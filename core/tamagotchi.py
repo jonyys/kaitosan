@@ -50,7 +50,19 @@ def activo() -> bool:
     return (settings_get("tamagotchi") or "0") == "1"
 
 
-def set_activo(on: bool) -> None:
+def set_activo(on: bool, ahora: float = None) -> None:
+    """Apagado, el tiempo no corre: al apagar se guardan las barras al día y al encender el reloj sigue
+    desde ahora, así vuelve tal como se quedó."""
+    ahora = ahora or time.time()
+    if on and not activo():
+        try:
+            e = json.loads(settings_get("tamagotchi_estado") or "")
+            e["ultima"] = ahora
+            _guardar(e)
+        except Exception:  # noqa: BLE001 — sin estado: _cargar lo creará
+            pass
+    elif not on and activo():
+        _guardar(_cargar(ahora))
     settings_set("tamagotchi", "1" if on else "0")
 
 

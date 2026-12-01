@@ -104,6 +104,17 @@ def test_hablarle_sube_el_animo():
     t.set_activo(True)
 
 
+def test_apagado_se_congela():
+    _de_cero()
+    t.ganar_yenes(70, B)
+    antes = t.estado(B + 10 * H)
+    t.set_activo(False, B + 10 * H)
+    t.set_activo(True, B + 200 * H)    # 190 h apagado: no cuentan
+    despues = t.estado(B + 200 * H)
+    assert all(despues[k] == antes[k] for k in ("hambre", "sed", "animo", "yenes")), (antes, despues)
+    assert t.estado(B + 212 * H)["hambre"] < antes["hambre"]   # encendido, vuelve a bajar
+
+
 def test_trampas():
     _de_cero()
     assert t.trampa("vaciar", B) and t.estado(B)["hambre"] == 5
