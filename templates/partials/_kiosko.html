@@ -129,7 +129,6 @@
   }
   #kioskoDrawer .btns button.on { background: var(--rosa-accion, #e0a44d); border-color: var(--rosa-accion, #e0a44d); color: var(--on-acc, #15100a); font-weight: 500; }
   #kioskoDrawer .btns button:active { background: var(--border-fuerte, #3a2a14); }
-  #kioskoDrawer .btns button[data-salir] { grid-column: 1 / -1; width: 150px; justify-self: center; border-color: var(--border, #3a2a14); color: var(--peligro-tinta, #e88a8a); }
   /* Alarma o temporizador sonando: pantalla completa, como la del iPhone */
   #kioskoSonando {
     position: fixed; inset: 0; z-index: 10000; display: none; flex-direction: column;
@@ -341,7 +340,6 @@
         '<div class="btns">' +
         '<button data-go="/admin/ajustes">Ajustes</button>' +
         '<button data-mascota aria-label="Mascota">Mascota</button>' +
-        '<button data-salir>Salir</button>' +
         "</div></div>";
 
       document.body.appendChild(bd);
@@ -421,13 +419,6 @@
       dw.querySelectorAll(".btns button").forEach(function (b) {
         if (b.hasAttribute("data-mascota")) return;
         b.addEventListener("click", function () {
-          if (b.hasAttribute("data-salir")) {
-            if (confirm("¿Salir a la pantalla del sistema? Kaito se cerrará; " +
-                        "vuelve a abrirlo con el icono «Kaito» del escritorio.")) {
-              fetch("/kiosko/salir", { method: "POST" });
-            }
-            return;
-          }
           var go = b.getAttribute("data-go");
           if (go === ruta) { cerrar(); return; }
           cerrar();

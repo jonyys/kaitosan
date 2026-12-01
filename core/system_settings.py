@@ -2013,26 +2013,6 @@ def reiniciar_servicio() -> dict:
                         "unos segundos; recárgala enseguida.")}
 
 
-def salir_al_escritorio() -> dict:
-    """Mata el navegador en kiosco y para `kaito.service` para dejar libre el
-    escritorio del robot (tocar la bandeja de red sin teclado, p. ej.). Se
-    vuelve con el lanzador «Kaito» del escritorio, que arranca el servicio y
-    reabre el navegador. Responde antes de cerrar nada.
-    """
-    if _simulado():
-        return {"ok": True, "simulado": True,
-                "mensaje": "En la Pi saldría al escritorio ahora."}
-
-    def _worker():
-        time.sleep(0.5)                       # deja que responda el fetch
-        # ponytail: pkill por nombre; en esta Pi solo hay un Chromium
-        _cmd(["/usr/bin/pkill", "-f", "chromium"], timeout=10)
-        _cmd(["sudo", "-n", "systemctl", "stop", "kaito"], timeout=30)
-
-    threading.Thread(target=_worker, daemon=True).start()
-    return {"ok": True, "mensaje": "Saliendo al escritorio…"}
-
-
 def reset_fabrica() -> dict:
     """Reset de fábrica: copia de la BD -> borra BD, claves de `app_settings` y
     conexiones de NetworkManager -> vuelve al onboarding (§5, §11). Irreversible;

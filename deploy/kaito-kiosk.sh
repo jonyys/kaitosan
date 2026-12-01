@@ -7,6 +7,10 @@ set -u
 
 URL="http://localhost:5000"
 
+# Si el servicio está parado (la sesión gráfica se reinició con Kaito apagado), lo arranca:
+# si no, la pantalla de carga se quedaría esperando para siempre. --no-block: no frena el kiosko.
+sudo -n systemctl start --no-block kaito 2>/dev/null || true
+
 # Pantalla de carga de la marca (deploy/arranque, la copia instalar-splash.sh):
 # se abre ya y ella sola pasa a la cara cuando el servicio responde, así no se
 # ve el escritorio mientras arranca. Sin ella, se espera al servicio (~2 min).

@@ -453,15 +453,6 @@ def kiosko_mascota():
     return jsonify({"ok": True, "activo": tamagotchi.activo()})
 
 
-@app.route("/kiosko/salir", methods=["POST"])
-def kiosko_salir():
-    """Cierra el navegador en kiosco y para el servicio: deja el escritorio del
-    robot libre para tocar la bandeja de red sin teclado. Se vuelve con el
-    lanzador «Kaito» del escritorio."""
-    if not _solo_local():
-        abort(403)
-    return jsonify(system_settings.salir_al_escritorio())
-
 @app.route("/reloj/tiempo", methods=["GET"])
 def reloj_tiempo():
     # El reloj lo pide después de pintar; con caché de 10 min en la skill
