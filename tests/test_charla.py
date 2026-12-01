@@ -73,3 +73,33 @@ def test_repetidas_lista_lo_dicho_tres_veces_o_mas():
     for frase in ["【らーめん】 【すきです】", "【らーめん】 y más", "【らーめん】 【ふね】", "【おちゃ】"]:
         ms += [{"role": "user", "content": "x"}, {"role": "assistant", "content": frase + "\nPIZARRA: -"}]
     assert _repetidas(ms) == ["らーめん"]
+
+
+def test_pizarra_vacia_al_final_no_revienta():
+    # qwen3.7-flash acabó una respuesta en «PIZARRA:» sin nada detrás: IndexError
+    assert ProfesorJapones._separar_pizarra("Vale, sigamos.\nPIZARRA:") == ("Vale, sigamos.", [])
+
+
+def test_pizarra_con_letra_cirilica_se_separa_y_no_se_habla():
+    from ai.sensei.profesor import _latinizar
+    texto, pizarra = ProfesorJapones._separar_pizarra(_latinizar("Vale.\nPIZARRА: ラーメン = ramen"))  # А cirílica
+    assert texto == "Vale." and pizarra == [{"jp": "ラーメン", "es": "ramen"}]
+
+
+def test_pizarra_sin_lo_que_no_se_dijo_en_voz():
+    from ai.sensei.profesor import _quitar_no_dichos
+    dicha = [{"jp": "ラーメンが すきです"}, {"jp": "どれを いちばん たべたいですか"}]
+    assert _quitar_no_dichos(dicha, "Di 【ラーメンが すきです】") == [{"jp": "ラーメンが すきです"}]
+    # nada coincide → la última frase japonesa de la respuesta
+    assert _quitar_no_dichos([{"jp": "ねこ"}], "Di 【いぬが すきです】") == [{"jp": "いぬが すきです"}]
+
+
+def test_cierres_repetidos_avisan_y_la_segunda_pregunta_seguida_pide_cerrar_sin_pregunta():
+    from ai.sensei.profesor import _aviso_cierres
+    m = lambda t: {"role": "assistant", "content": t + "\nPIZARRA: -"}
+    assert _aviso_cierres([m("Hola. ¿Qué tal?")]) == ""                       # un solo turno: nada
+    assert _aviso_cierres([m("Vale."), m("Bien.")]) == ""                      # sin preguntas: nada
+    un = _aviso_cierres([m("Bien."), m("Sí. ¿Lo dices una vez?")])
+    assert "¿Lo dices una vez?" in un and "SIN pregunta" not in un
+    dos = _aviso_cierres([m("Hola. ¿Puedes decir otra?"), m("Bien. ¿Lo dices una vez?")])
+    assert "SIN pregunta" in dos and "¿Puedes decir otra?" in dos

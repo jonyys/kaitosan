@@ -50,6 +50,46 @@ def _texto_pizarra(entradas):
     return "; ".join(f"{e['jp']} = {e['es']}" if e.get("es") else e["jp"] for e in entradas or [])
 
 
+# Letras cirílicas que el modelo cuela por latinas (luna escribió «PIZARRА» con А cirílica y la línea
+# entera se leyó en voz alta). En el texto de Kaito el cirílico nunca es legítimo.
+_CIRILICO = str.maketrans("АВЕКМНОРСТХІаеорсух", "ABEKMHOPCTXIaeopcyx")
+
+
+def _latinizar(texto):
+    return (texto or "").translate(_CIRILICO)
+
+
+def _cierre(texto):
+    """La última frase de un mensaje de Kaito (sin la línea PIZARRA)."""
+    frases = [f for f in re.split(r"(?<=[.!?。])\s+", _sin_pizarra(texto)) if f.strip()]
+    return frases[-1].strip() if frases else ""
+
+
+def _aviso_cierres(mensajes):
+    """Si Kaito acaba siempre igual (con una pregunta que pide repetir algo), se lo recuerda: en la
+    simulación del 1-dic, 40 de 42 turnos acababan en pregunta y 14 con las mismas cuatro fórmulas."""
+    ultimos = [_cierre(m["content"]) for m in mensajes or [] if m["role"] == "assistant"][-3:]
+    if len(ultimos) < 2 or not any(c.endswith("?") for c in ultimos):
+        return ""
+    txt = ("\n\n== CÓMO HAS CERRADO LOS ÚLTIMOS TURNOS ==\n" + "\n".join(f"- {c}" for c in ultimos)
+           + "\nNo cierres con la misma fórmula.")
+    if all(c.endswith("?") for c in ultimos[-2:]):
+        txt += (" Este turno acaba SIN pregunta: con una reacción, un comentario o algo tuyo, sin pedirle "
+                "nada; ya preguntarás en el siguiente.")
+    return txt
+
+
+def _quitar_no_dichos(pizarra, respuesta):
+    """Fuera de la pizarra lo que Kaito no dijo en voz (simulación 1-dic: ponía una frase que ni había
+    nombrado). Si no queda nada, la última frase japonesa de la respuesta."""
+    dicho = re.sub(r"[\s、。，．,.!?！？]", "", a_kana(" ".join(bloques_japones(respuesta))))
+    ok = [e for e in pizarra if re.sub(r"[\s、。，．,.!?！？]", "", e["jp"]) in dicho]
+    if ok or not pizarra:
+        return ok
+    ultima = _ultima_frase_jp(respuesta)
+    return [{"jp": ultima}] if ultima else []
+
+
 def _sin_pizarra(texto):
     """Un mensaje del historial sin su línea PIZARRA (para el juez y para el extractor)."""
     return _RE_PIZARRA.split(texto or "", 1)[0].strip()
@@ -346,7 +386,7 @@ class ProfesorJapones:
             for trozo in self.provider.completar_stream(
                     historial, max_tokens=MAX_TOKENS_EXPLICACION, temperature=TEMPERATURE_SENSEI,
                     reasoning_effort=REASONING_EFFORT_SENSEI):
-                trozo = trozo.replace("**", "")
+                trozo = _latinizar(trozo.replace("**", ""))
                 total += trozo
                 buf += trozo
                 frases, buf = cortar_frases(buf)
@@ -369,7 +409,7 @@ class ProfesorJapones:
         if not m:
             return texto, None
         out = []
-        for ent in texto[m.end():].splitlines()[0].split(";"):
+        for ent in (texto[m.end():].splitlines() or [""])[0].split(";"):
             jp, _, es = ent.partition("=")
             jp = a_kana(jp.replace("【", "").replace("】", "").strip())
             if _RE_JP_CHAR.search(jp):
@@ -397,6 +437,7 @@ class ProfesorJapones:
             sistema += ("\n\n== YA REPETIDO EN ESTA CLASE ==\nLlevas mucho rato con estas palabras y frases: " + ", ".join(rep)
                         + ". La gramática que estáis practicando puedes seguir usándola; lo que toca es cambiar el "
                         "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
+        sistema += _aviso_cierres(self.mensajes)
         usuario = mensaje
         if pron_contexto:
             usuario += f"\n[Pronunciación (no la menciones como sistema): {pron_contexto}]"
@@ -420,8 +461,10 @@ class ProfesorJapones:
             return "【ちょっとまってください。】 Un momento, hubo un problema técnico."
         # La línea PIZARRA no se habla ni se muestra, pero SÍ va al historial: así el modelo ve su
         # propio formato y recuerda qué puso (el juez y el extractor la quitan: _sin_pizarra).
-        respuesta, pizarra = self._separar_pizarra(respuesta)
+        respuesta, pizarra = self._separar_pizarra(_latinizar(respuesta))
         respuesta = normalizar_bloques_jp(respuesta)  # japonés suelto → 【】
+        if pizarra:
+            pizarra = _quitar_no_dichos(pizarra, respuesta)
         if pizarra is None:  # se olvidó de la línea: la pizarra enseña lo último que dijo en japonés
             ultima = _ultima_frase_jp(respuesta)
             pizarra = [{"jp": ultima}] if ultima else []

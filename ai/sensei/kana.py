@@ -25,6 +25,11 @@ _JP_RUN = re.compile(
 )
 
 
+# Nombres de la vida de Laura en katakana → como se dicen en español (la voz japonesa los destroza).
+_NOMBRE_ES = {"ラウラ": "Laura", "ジョナサン": "Jonathan", "ホセ": "José", "マリサ": "Marisa",
+              "アナ": "Ana", "トロイ": "Troy", "ソー": "Thor"}
+
+
 def normalizar_bloques_jp(texto: str) -> str:
     """Reescribe el marcado 【】: quita TODOS los corchetes y vuelve a envolver
     cada tramo corrido de japonés en un único 【】.
@@ -36,11 +41,15 @@ def normalizar_bloques_jp(texto: str) -> str:
     bloque se conserva tal cual (solo se recortan espacios en los bordes)."""
     if not texto:
         return texto
-    sin = texto.replace("【", "").replace("】", "")
+    # Las comillas japonesas se quitan: con ellas el modelo partía frases en 【「】español【」…】.
+    sin = re.sub(r"[「」『』]", "", texto.replace("【", "").replace("】", ""))
 
     def _envolver(m):
         s = m.group(0).strip("　 \t")
-        return f"【{s}】" if s else m.group(0)
+        if not s:
+            return m.group(0)
+        # Un nombre propio suelto va con la voz española («¡Muy bien, 【ラウラ】!» → «Laura»).
+        return _NOMBRE_ES.get(s) or f"【{s}】"
 
     return _JP_RUN.sub(_envolver, sin)
 
@@ -194,6 +203,10 @@ if __name__ == "__main__":
     # frase japonesa con espacios, o bloques seguidos: un solo bloque; el español de en medio lo corta
     assert normalizar_bloques_jp("【すしの】 【ほうが】 【すきです。】 Vale") == "【すしの ほうが すきです。】 Vale"
     assert normalizar_bloques_jp("【はい】 es sí y 【いいえ】 no") == "【はい】 es sí y 【いいえ】 no"
+    # comillas japonesas sueltas y nombres propios solos
+    assert "「" not in normalizar_bloques_jp("【「】pescado crudo【」は「なまざかな」です。】")
+    assert normalizar_bloques_jp("¡Muy bien, 【ラウラ】!") == "¡Muy bien, Laura!"
+    assert normalizar_bloques_jp("【ラウラは すきです】") == "【ラウラは すきです】"
     assert romaji("がくせい") == "gakusei", romaji("がくせい")
     assert romaji("すみません") == "sumimasen", romaji("すみません")
     for s in ("Sí.", "No sé", "no", "けさ おきて, y luego desayuné", "¿のんで?", "Vale."):
