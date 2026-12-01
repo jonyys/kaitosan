@@ -145,8 +145,11 @@ def _repetidas(mensajes, minimo=3, tope=8):
     cuenta = {}
     for m in mensajes or []:
         if m["role"] == "assistant":
-            for b in bloques_japones(_sin_pizarra(m["content"])):
-                cuenta[b] = cuenta.get(b, 0) + 1
+            # Por palabras (los bloques ya son frases enteras): sin partículas ni signos sueltos.
+            palabras = {w.strip("、。！？!?") for b in bloques_japones(_sin_pizarra(m["content"])) for w in b.split()}
+            for w in palabras:
+                if len(w) >= 3:
+                    cuenta[w] = cuenta.get(w, 0) + 1
     return [b for b, n in sorted(cuenta.items(), key=lambda kv: -kv[1]) if n >= minimo][:tope]
 
 

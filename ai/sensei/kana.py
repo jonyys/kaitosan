@@ -18,8 +18,10 @@ _JP = re.compile(r"[぀-ヿ㐀-䶿一-鿿]")
 
 # Tramo corrido de japonés: puntuación CJK (、。〜…「」), kana, kanji y katakana
 # de media anchura. Los 【】 se quitan antes, así que no estorban aquí.
+# Con espacios normales de por medio: «すしの ほうが すきです» es UNA frase, un solo trozo de voz
+# (partido en tres, la voz hace una pausa y ~1 s de audio por cada trozo).
 _JP_RUN = re.compile(
-    r"[　-〿぀-ヿㇰ-ㇿ一-鿿｡-ﾟ]+"
+    r"[　-〿぀-ヿㇰ-ㇿ一-鿿｡-ﾟ]+(?: +[　-〿぀-ヿㇰ-ㇿ一-鿿｡-ﾟ]+)*"
 )
 
 
@@ -189,6 +191,9 @@ if __name__ == "__main__":
     assert normalizar_bloques_jp("【みず。】") == "【みず。】", normalizar_bloques_jp("【みず。】")
     assert normalizar_bloques_jp("【a【b】c】 y 日本語 suelto") == "abc y 【日本語】 suelto", \
         normalizar_bloques_jp("【a【b】c】 y 日本語 suelto")
+    # frase japonesa con espacios, o bloques seguidos: un solo bloque; el español de en medio lo corta
+    assert normalizar_bloques_jp("【すしの】 【ほうが】 【すきです。】 Vale") == "【すしの ほうが すきです。】 Vale"
+    assert normalizar_bloques_jp("【はい】 es sí y 【いいえ】 no") == "【はい】 es sí y 【いいえ】 no"
     assert romaji("がくせい") == "gakusei", romaji("がくせい")
     assert romaji("すみません") == "sumimasen", romaji("すみません")
     for s in ("Sí.", "No sé", "no", "けさ おきて, y luego desayuné", "¿のんで?", "Vale."):
