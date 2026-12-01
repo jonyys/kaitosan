@@ -1,17 +1,8 @@
 """ProfesorJapones: el modo sensei.
 
-El código decide qué toca y comprueba; el LLM solo habla. Cada can-do (datos en
-ai/sensei/candos_clase.json) pasa por fases fijas:
-  presentar → practicar (2 aciertos) → tarea (2 aciertos) → conseguido → siguiente.
-Orden de la sesión (_siguiente): primero los pendientes (conseguidos otro día: repaso,
-solo tarea en una situación nueva, 1 acierto), luego los nuevos de la unidad (y de la
-siguiente) por tandas de NUEVOS_POR_TANDA, cada tanda seguida de un refuerzo de lo conseguido
-hoy (sin tocar el boletín), con 1 repaso de algo ya dominado cada 2 nuevos; sin nada más,
-charla guiada sobre lo trabajado. Tras 5 intentos
-seguidos sin acierto, Kaito da un modelo y se pasa a lo siguiente.
-Las conjugaciones (て, た) las comprueba ai/sensei/conjugar.py y el resto
-ai/sensei/clase.py, sin LLM. Al modelo le llega un prompt corto
-(ai/prompts/sensei_clase.txt) y una INSTRUCCIÓN por turno.
+Charla libre con Kaito (prompt corto en ai/prompts/sensei_charla.txt, sin fases ni juez). El
+historial va entero; al pasar de RESUMIR_A mensajes sin resumir, lo viejo se resume en segundo
+plano. Los can-dos siguen en el temario (curriculum + can_do_progreso) solo para el boletín.
 
 ponytail: sin frase objetivo para Azure (Laura produce frases suyas, no repite):
 la evaluación de pronunciación no tiene con qué comparar.
@@ -27,41 +18,21 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 from ai.prompts import cargar_prompt
-from ai.sensei.clase import (
-    ACIERTOS_ANTIGUO,
-    cortar_frases,
-    ACIERTOS_PRACTICA,
-    ACIERTOS_TAREA,
-    FALLOS_MAX,
-    LIBRE_TURNOS_TEMA,
-    PEDIR_FRASE,
-    NUEVOS_POR_ANTIGUO,
-    NUEVOS_POR_TANDA,
-    errores,
-    presentar,
-    que_hacer,
-    tarea,
-    tarea_nueva,
-    MOTIVOS,
-    juez_cumple,
-    usa_patron,
-)
-from ai.sensei.curriculum import CURRICULUM, unidad_actual
+from ai.sensei.clase import cortar_frases
+from ai.sensei.curriculum import CURRICULUM
 from core import tamagotchi
-from ai.sensei.kana import a_kana, bloques_japones, normalizar_bloques_jp, normalizar_japones
+from ai.sensei.kana import a_kana, bloques_japones, normalizar_bloques_jp
 from core.config import (
     EXTRACCION_PAUSA_LLAMADAS_SEG,
     EXTRACCION_RETRASO_SEG,
     MAX_TOKENS_EXPLICACION,
-    NOMBRES_PROPIOS,
     REASONING_EFFORT_SENSEI,
     TEMPERATURE_SENSEI,
     THROTTLE_DUE,
 )
 
 MAX_PALABRAS_VISTAS = 60  # tope de la lista «palabras que Laura ya ha visto» que va en cada turno
-MAX_TURNOS = 8  # pares user/assistant conservados en el contexto del LLM
-# Modo charla (SENSEI_CHARLA=1): conversación libre con prompt corto, sin can-dos ni juez. El historial
+# Conversación libre con prompt corto, sin can-dos ni juez. El historial
 # va entero; al pasar de RESUMIR_A mensajes sin resumir, lo viejo (menos los últimos CONSERVAR) se resume.
 RESUMIR_A = 40
 CONSERVAR = 12
@@ -70,12 +41,6 @@ _RESUMEN_PROMPT = (
     "sin perder el hilo. Incluye: lo que Laura contó de sí misma, temas hablados, palabras y frases que "
     "aprendió o le costaron, errores repetidos, su nivel y ánimo, y lo que Kaito dejó pendiente. "
     "Máximo 150 palabras, en español. Quita la línea PIZARRA.")
-# Laura dice que no sabe / no se acuerda / pide ayuda (en español): hay que ayudarla.
-_RE_NO_SE = re.compile(
-    r"\bno (lo )?s[eé]\b|no me acuerdo|no recuerdo|no entiendo|expl[ií]ca|ay[uú]da|"
-    r"c[oó]mo se (hace|usa)|no s[eé] c[oó]mo|"
-    # Quejas de que le pide demasiado («sin habérmelo enseñado», «muchas cosas»): igual.
-    r"ense[ñn]ad|muchas cosas|pidiendo mucho|demasiad|dif[ií]cil", re.IGNORECASE)  # «cómo se dice X» es solo vocabulario: no cuenta
 # Línea final que el LLM añade para la pizarra: «PIZARRA: kana = significado; kana = significado».
 _RE_PIZARRA = re.compile(r"PIZARRA\s*:", re.IGNORECASE)
 
@@ -90,46 +55,6 @@ def _sin_pizarra(texto):
     return _RE_PIZARRA.split(texto or "", 1)[0].strip()
 
 
-_RE_FRASE = re.compile(r"(?<=[。．.!?！？:：])\s*|[¿¡\n]")
-_RE_LETRA = re.compile(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]")
-_RE_TRAMO_JP = re.compile(r"[぀-ヿ一-鿿][぀-ヿ一-鿿ー\s、・]*[。．.！？!?]?")
-
-
-def _frases(texto):
-    return [f.strip() for f in _RE_FRASE.split(texto or "") if f and f.strip()]
-
-
-def _frases_japonesas(texto):
-    """Lo que Laura dijo en japonés, tal cual (con espacios y katakana), sin el español de
-    alrededor («Pero si lo he dicho: わたしの ちちは ホセです» → わたしの ちちは ホセです).
-    Simulación 15-nov: con el mensaje entero y normalizado el juez aceptó 6 de 42 frases buenas;
-    solo con el japonés, 27. Fuera: el kana citado en una duda en español («¿y どれ y どっち son lo
-    mismo?») y las palabras sueltas de 1-2 kana."""
-    tramos = []
-    for f in _frases(texto):
-        if "?" in f and len(_RE_LETRA.findall(f)) > len(_RE_JP_CHAR.findall(f)):
-            continue
-        tramos += [t.strip() for t in _RE_TRAMO_JP.findall(f) if len(_RE_JP_CHAR.findall(t)) >= 3]
-    # Con alguna frase terminada, solo esas: lo demás suele ser una palabra citada al comentarla
-    # («わたしの あねは アナです。 La の está entre わたし y あね» → sin el わたし suelto).
-    enteras = [t for t in tramos if t[-1] in "。．.！？!?"]
-    return " ".join(enteras or tramos)
-
-
-# ponytail: solo el caso inequívoco. Citar una palabra y comentarla («しごと ya lo sabía», «dije
-# それは ペンです. Lo que…») es lo normal y no es mezcla: en ~800 mensajes simulados, buscar español
-# entre japonés dio 39 positivos y casi ninguno lo era. «わたしは perro です» lo juzga el juez.
-_RE_MEZCLA_TE = re.compile(r"^[぀-ヿ一-鿿][぀-ヿ一-鿿ー\s、]*[てで][\s,、]+[A-Za-zÁÉÍÓÚáéíóúñ]")  # けさ おきて, y luego…
-
-
-def _frase_mezclada(texto):
-    """¿Deja una frase japonesa a medias en て/で y la acaba en español («けさ おきて, y luego desayuné»)?"""
-    return any("?" not in f and _RE_MEZCLA_TE.match(f.lstrip(" ,.…-")) for f in _frases(texto))
-# Laura quiere pasar a lo siguiente / dice que ya lo sabe: no hay que insistir.
-_RE_SIGUIENTE = re.compile(
-    r"pas(a|o|ar|emos)( a| con)? (lo|el|la) siguiente|vamos a lo siguiente|"
-    r"siguiente (tema|lecci[oó]n|cosa|ejercicio)|\bya (me )?lo s[eé]\b|"
-    r"cambia(r|mos)? de (tema|lecci[oó]n)|otra (cosa|lecci[oó]n)", re.IGNORECASE)
 # Vocabulario del temario por forma escrita (jp y lectura, sin 〜 ni glosas): sirve para saber qué
 # palabras dijo Kaito. ponytail: solo palabras de 2+ kana y como token entero (con o sin partícula
 # pegada); las de 1 kana (き, め…) no se detectan.
@@ -167,10 +92,6 @@ def _vocab_dicho(mensajes):
     return list(vistas.values())
 
 
-# Todos los can-dos con datos de clase, por id (la cola puede cruzar unidades).
-_POR_ID = {cd["id"]: cd for u in CURRICULUM for cd in u.get("can_dos", [])
-           if cd.get("explicacion") and cd.get("tarea")}
-
 # Saludo/despedida de apertura: expresión japonesa CORTA + el resto en español,
 # para que se entienda sea cual sea el nivel (una frase japonesa entera aquí es
 # justo lo que el alumno principiante no pilla).
@@ -194,24 +115,8 @@ DESPEDIDAS = [
 # Cualquier carácter japonés.
 _RE_JP_CHAR = re.compile(r'[぀-ゟ゠-ヿ一-鿿]')
 
-# Fase 17 — arco de sesión. Palabras con que Laura suele despedirse; heurística
-# a propósito simple (el gate real es calentamiento vs foco por turno).
-# Simulación 15-nov: «Bueno, lo dejamos» (el tema) y «…no me voy» cerraban la clase: sin «lo
-# dejamos» suelto y sin contar lo negado.
-_RE_DESPEDIDA_LAURA = re.compile(
-    r"(?<!no )\b(adi[oó]s|hasta luego|hasta la pr[oó]xima|hasta ma[ñn]ana|hasta la semana|me voy|"
-    r"nos vemos|lo dej(o|amos) (aqu[ií]|por hoy)|ya es suficiente|suficiente por hoy|"
-    r"ya est[aá] bien por hoy)\b", re.IGNORECASE)
-
-
-# Mezcla: dice en japonés lo que sabe y rellena en español lo que le falta. No cuenta como
-# acierto, pero es la ocasión de darle la palabra.
-_MEZCLA = ("Laura ha mezclado: lo que sabe en japonés y en español lo que le falta. Dile en media "
-           "frase que la parte en japonés va bien, dale en japonés solo lo que dijo en español (corto) "
-           "y pídele que diga la frase entera en japonés.")
-
-# Cierre de las instrucciones que encadenan dos cosas (felicitar + abrir lo nuevo).
-_UNA_PETICION = " Todo el turno acaba con UNA sola petición (la de lo nuevo); nada de «luego» ni segunda tarea."
+# Cualquier carácter japonés.
+_RE_JP_CHAR = re.compile(r'[぀-ゟ゠-ヿ一-鿿]')
 
 _EXTRACCION_PROMPT = cargar_prompt("extraccion_sesion")
 # La familia de Laura: lo que «Kaito dijo de sí mismo» con ellos dentro es un ejemplo de ejercicio
@@ -262,10 +167,7 @@ class ProfesorJapones:
         self.activo = False
         self.timer = None
         self.session_id = None
-        # Veredictos del juez adelantados mientras Azure transcribe (precalentar_juez).
-        self._juez_previo = {}
-        self._falta = ""  # lo que el juez dijo que falta en el turno actual (clase.MOTIVOS)
-        self._pool_juez = ThreadPoolExecutor(max_workers=2)
+        self._pool = ThreadPoolExecutor(max_workers=1)  # el resumen de la charla, en segundo plano
         self.mensajes = []          # historial propio de la sesión sensei (solo user/assistant)
         # Lo lee la pizarra (frases_para_card): lista [{"jp","es"}] de la línea PIZARRA del
         # turno, [] si no hay nada que enseñar, None si el modelo no la puso. Azure no la
@@ -273,25 +175,13 @@ class ProfesorJapones:
         self.ultima_frase_objetivo = None
         # Lo que Laura ve ahora en la pizarra (lista [{"jp","es"}]); Kaito lo sabe en cada turno.
         self.pizarra_actual = []
-        # {"cd": id, "fase": presentar|repaso|practicar|tarea|libre, "aciertos": n}
-        self.clase = None
-        self._resumen, self._resumido, self._fut_resumen = "", 0, None  # modo charla
-
-        # Unidad abierta e ítems nuevos, resueltos una vez por sesión en entrar()
-        # y persistidos al cerrar (_ejecutar_extraccion).
-        self._foco_unidad = None
-        self._ja_alt = None  # el turno oído forzando japonés (oir_japones), solo para este turno
+        self._resumen, self._resumido, self._fut_resumen = "", 0, None
 
     # ── Ciclo de vida ─────────────────────────────────────────────────────────
 
     # Un solo modo. Se mantiene el nombre por los call sites de STT
     # (transcribir_para_turno): False = evalúa pronunciación cuando toca.
     modo_conv = False
-
-    @property
-    def charla(self) -> bool:
-        """Interruptor: SENSEI_CHARLA=1 → charla libre con prompt mínimo (ver `sensei_charla.txt`)."""
-        return os.getenv("SENSEI_CHARLA", "0") == "1"
 
     def _aplicar_resumen(self):
         """Si el resumen que se pidió en segundo plano ya está, lo adopta (y con él, el corte)."""
@@ -317,75 +207,24 @@ class ProfesorJapones:
         def _tarea():
             r = self.provider.completar([{"role": "user", "content": pedido}], max_tokens=400, temperature=0.2)
             return r.strip(), hasta
-        self._fut_resumen = self._pool_juez.submit(_tarea)
-    juez = staticmethod(juez_cumple)  # los tests lo cambian por None
-    # Turno «en español» que puede ser japonés mal transcrito (ver _NOTA_ROMAJI).
-    juez_romaji = staticmethod(lambda cd, m, fase, contexto=None:
-                               juez_cumple(cd, m, fase, romaji=True, contexto=contexto))
-
-    @staticmethod
-    def _clave_juez(texto):
-        """Lo mismo dicho por Whisper y por Azure (con o sin puntuación, kanji o kana)."""
-        return re.sub(r"[\s、。，．,.!?！？]", "", a_kana(normalizar_japones(texto or "")))
-
-    def precalentar_juez(self, texto):
-        """Mientras Azure transcribe, el juez ya valora lo que dijo Whisper. Si Azure
-        escribe lo mismo, el veredicto ya está (ahorra ~1 s); si no, se pregunta de nuevo."""
-        if not self.espera_japones or not texto:
-            return
-        cd = self._cd()
-        if not cd or cd.get("patron") in ("te", "ta", "tekudasai", "llano"):
-            return  # esos los decide el código, sin juez
-        fase = self.clase["fase"]
-        texto = _frases_japonesas(texto) or normalizar_japones(texto)  # lo mismo que juzga _instruccion
-        clave = (cd["id"], fase, self._clave_juez(texto))
-        if clave not in self._juez_previo:
-            self._juez_previo[clave] = (self._pool_juez.submit(
-                self.juez, cd, texto, fase, contexto=self._ultimo_kaito()), texto)
-
-    def oir_japones(self, texto):
-        """El STT: este turno, que Whisper tomó por español, oído forzando japonés."""
-        self._ja_alt = texto
-
-    def _juzgar(self, cd, mensaje, fase):
-        previo = self._juez_previo.get((cd["id"], fase, self._clave_juez(mensaje)))
-        if previo is not None:
-            fut, texto = previo
-            try:
-                v = fut.result(timeout=8)
-                self._falta = MOTIVOS.get(texto, "")
-                return v
-            except Exception:  # noqa: BLE001
-                pass
-        v = self.juez(cd, mensaje, fase, contexto=self._ultimo_kaito())
-        self._falta = MOTIVOS.get(mensaje, "")
-        return v
-
+        self._fut_resumen = self._pool.submit(_tarea)
     def _ultimo_kaito(self):
-        """Lo último que dijo Kaito: la situación a la que responde Laura (para el juez)."""
+        """Lo último que dijo Kaito: a lo que responde Laura."""
         return next((_sin_pizarra(m["content"]) for m in reversed(self.mensajes) if m["role"] == "assistant"), None)
 
     @property
     def espera_japones(self) -> bool:
-        """Lo lee el STT antes de grabar: en práctica y tarea Laura contesta en
-        japonés, así que su audio puede ir a Azure (pronunciación). En charla no hay fases: se espera
-        japonés si Kaito acaba de dar una frase en 【】 (se la pide); sin esto Whisper, con el audio
-        suelto, lo oía como coreano o islandés (logs del 24-nov)."""
-        if self.charla:
-            return self.activo and "【" in (self._ultimo_kaito() or "")
-        return self.activo and bool(self.clase) and self.clase["fase"] in ("practicar", "tarea")
+        """Lo lee el STT antes de grabar: se espera japonés si Kaito acaba de dar una frase en 【】
+        (se la pide); sin esto Whisper, con el audio suelto, lo oía como coreano o islandés (logs del 24-nov)."""
+        return self.activo and "【" in (self._ultimo_kaito() or "")
 
     def entrar(self):
         """Activa el modo sensei y abre una sesión en la BD."""
         self.activo = True
         self.mensajes = []
         self._resumen, self._resumido, self._fut_resumen = "", 0, None
-        self._juez_previo = {}
         self.ultima_frase_objetivo = None
         self.pizarra_actual = []
-
-        # La unidad abierta se resuelve UNA vez por sesión (no una por turno).
-        self._foco_unidad = unidad_actual(self.jap_memory)
 
         now = datetime.now().isoformat(sep=" ", timespec="seconds")
         with self.jap_memory._conectar() as conn:
@@ -397,7 +236,6 @@ class ProfesorJapones:
         if self.timer:
             self.timer.cancel()
         self._renovar_timer()
-        self._empezar_clase()
         self.entrada_ts = time.monotonic()  # la pantalla empieza ahora la animación de la cara
         self.socketio.emit("modo_sensei", {"activo": True})
         print("🎌 Modo Sensei activado")
@@ -428,11 +266,9 @@ class ProfesorJapones:
         try:
             resumen = self.resumen_clase()
             self.socketio.emit("sensei_resumen", resumen)
-            if resumen:  # clase con algo logrado: comida y yenes para Kaito (si el modo tamagotchi está activo)
+            if resumen:  # clase con palabras vistas: comida y yenes para Kaito (si el modo tamagotchi está activo)
                 regalo = tamagotchi.ganar("clase")
-                cl = self.clase or {}
-                yenes = tamagotchi.cobrar_clase(len(cl.get("logros", [])), cl.get("nuevos", 0),
-                                                len(resumen.get("palabras", [])))
+                yenes = tamagotchi.cobrar_clase(0, 0, len(resumen.get("palabras", [])))
                 if yenes:
                     self.socketio.emit("yenes", {"cantidad": yenes, "motivo": "clase", "objeto": regalo})
         except Exception as e:  # noqa: BLE001 — un resumen fallido no debe romper la despedida
@@ -442,16 +278,15 @@ class ProfesorJapones:
         print("🎌 Modo Sensei desactivado")
 
     def resumen_clase(self) -> dict:
-        """Lo que se enseña al acabar la clase: can-dos conseguidos hoy y hasta 5 palabras
-        vistas, en kana (nunca kanji). Vacío ({}) si no hubo nada que celebrar."""
-        logros = [_POR_ID[i]["texto"] for i in (self.clase or {}).get("logros", []) if i in _POR_ID][:3]
+        """Lo que se enseña al acabar la clase: hasta 5 palabras del temario que Kaito dijo, en kana
+        (nunca kanji). Vacío ({}) si no hubo ninguna."""
         palabras = []
         for it in _vocab_dicho(self.mensajes or [])[:5]:
             jp = re.sub(r"[（(].*?[)）]", "", it.get("reading") or it["jp"]).replace("〜", "").split(";")[0].strip()
             palabras.append({"jp": a_kana(jp), "es": it.get("meaning", "")})
-        if not logros and not palabras:
+        if not palabras:
             return {}
-        return {"titulo": "¡Buena clase!", "logros": logros, "palabras": palabras}
+        return {"titulo": "¡Buena clase!", "logros": [], "palabras": palabras}
 
     def esta_activo(self) -> bool:
         return self.activo
@@ -468,218 +303,11 @@ class ProfesorJapones:
         self.timer = threading.Timer(20 * 60, _timeout)
         self.timer.daemon = True
         self.timer.start()
-    # ── Clase: fases por código ───────────────────────────────────────────────
-
-    def _cds(self):
-        return [cd for cd in (self._foco_unidad or {}).get("can_dos", [])
-                if cd.get("explicacion") and cd.get("tarea")]
-
-    def _cd(self):
-        return _POR_ID.get(self.clase["cd"])
-
-    def _progreso(self):
-        prog = self.jap_memory.can_dos_progreso()
-        return prog if isinstance(prog, dict) else {}
-
-    def _siguiente(self):
-        """Qué toca ahora: (can-do, tipo) o (None, None). Tipos: 'pendiente'
-        (conseguido una vez otro día), 'antiguo' (dominado, 1 cada 2 nuevos) y
-        'nuevo' (de la unidad abierta o, si se acabó, de la siguiente)."""
-        st, prog = self.clase, self._progreso()
-        hechos = set(st.get("hechos", []))
-        orden = [u for u in CURRICULUM if u.get("can_dos")]
-        foco = (self._foco_unidad or {}).get("id")
-        idx = next((k for k, u in enumerate(orden) if u["id"] == foco), 0)
-
-        def candidatos(unidades, estado):
-            return [cd for u in unidades for cd in u["can_dos"]
-                    if cd["id"] in _POR_ID and cd["id"] not in hechos
-                    and prog.get(cd["id"], {}).get("estado", "no_intentado") in estado]
-
-        por_fecha = lambda cd: prog.get(cd["id"], {}).get("ultima_sesion") or 0
-        # Hasta idx+1, igual que los nuevos: si no, lo empezado de la unidad siguiente no era ni
-        # pendiente ni nuevo y la 2.ª clase se quedaba en charla libre (simulación 15-nov: 38-41 de 50 turnos).
-        pend = sorted(candidatos(orden[:idx + 2], ("en_progreso",)), key=por_fecha)
-        if pend:
-            return pend[0], "pendiente"
-        n = st.get("nuevos", 0)
-        # Al empezar (nada hecho aún) y sin pendientes, la clase abre repasando 1 dominado.
-        if (n and n % NUEVOS_POR_ANTIGUO == 0 and st.get("antiguo_en") != n) or not hechos:
-            viejos = sorted(candidatos(orden[:idx + 1], ("dominado",)), key=por_fecha)
-            if viejos:
-                st["antiguo_en"] = n
-                return viejos[0], "antiguo"
-        # Por tandas: NUEVOS_POR_TANDA nuevos → refuerzo de los nuevos conseguidos (otra situación, sin
-        # tocar el boletín) → otra tanda. Simulación 15-nov: sin tandas se cerraban ~12 can-dos por
-        # clase sin consolidar; con un tope y charla después, 35 de 50 turnos sin un ejercicio.
-        nuevos = candidatos(orden[idx:idx + 2], ("no_intentado",))
-        if nuevos and st.get("abiertos", 0) < NUEVOS_POR_TANDA:
-            return nuevos[0], "nuevo"
-        reforzados = st.setdefault("reforzados", [])
-        ref = next((c for c in st.get("nuevos_ids", []) if c not in reforzados), None)
-        if ref:
-            reforzados.append(ref)
-            return _POR_ID[ref], "refuerzo"
-        if nuevos:  # tanda reforzada: la siguiente
-            st["abiertos"] = 0
-            return self._siguiente()
-        return None, None
-
-    def _abrir(self, cd, tipo):
-        """Pone la clase en ese can-do y devuelve qué tiene que hacer Kaito."""
-        st = self.clase
-        st.update(cd=cd["id"], tipo=tipo, aciertos=0, fallos=0, fallos_cd=0)
-        if tipo == "nuevo":
-            st["fase"] = "practicar"
-            st["abiertos"] = st.get("abiertos", 0) + 1
-            # Boletín: ◐ desde que se empieza a enseñar, no solo al acertar ni al cerrarlo.
-            try:
-                self.jap_memory.set_can_do(cd["id"], "empezado", self.session_id)
-            except Exception as e:  # noqa: BLE001 — guardar el progreso no debe romper el turno
-                print(f"⚠️ No se pudo guardar el can-do empezado: {e}")
-            return presentar(cd)
-        st["fase"] = "tarea"
-        retoma = "" if st.get("hechos") else self._retoma_errores()
-        cuando = "Esto lo habéis practicado hace un rato" if cd["id"] in st.get("logros", []) else (
-            "Esto ya lo trabajasteis otro día")
-        return (f"{cuando} ({cd['texto']}): dile en media frase que vais a ver si lo recuerda y, "
-                "sin explicárselo, " + tarea_nueva(cd)[0].lower() + tarea_nueva(cd)[1:] + retoma)
-
-    def _retoma_errores(self):
-        """Primer repaso de la clase: lo que quedó mal la última vez, SOLO si hay datos guardados
-        (sin_corregir / nota del profe). Nunca se inventa nada: sin datos, no añade nada."""
-        try:
-            perfil = self.jap_memory.resumen_perfil()
-            datos = [d.strip() for d in [perfil.get("sin_corregir"), *(perfil.get("notas_profe") or [])[:1]]
-                     if isinstance(d, str) and d.strip()]
-        except Exception as e:  # noqa: BLE001 — la memoria no debe romper el turno
-            print(f"⚠️ No se pudo leer lo pendiente de la última clase: {e}")
-            return ""
-        if not datos:
-            return ""
-        return (" Al retomarlo, en UNA frase corta, recuérdale lo que quedó mal la última vez usando SOLO "
-                f"esto, tal cual: «según tus notas de la última clase: {'; '.join(datos)[:300]}». "
-                "Si no tiene relación con esto, no lo menciones. No inventes ningún error.")
-
-    def _cerrar_cd(self, cd, resultado):
-        """Guarda el resultado del can-do y pasa al siguiente. Devuelve la
-        instrucción para abrirlo (o la de charla si no queda nada)."""
-        st = self.clase
-        if st.get("tipo") != "refuerzo":  # el refuerzo es práctica extra: el boletín no cambia
-            self.jap_memory.set_can_do(cd["id"], resultado, self.session_id)
-            st.setdefault("hechos", []).append(cd["id"])
-            if resultado == "conseguido":
-                st.setdefault("logros", []).append(cd["id"])
-            if resultado == "conseguido" and st.get("tipo", "nuevo") == "nuevo":
-                st["nuevos"] = st.get("nuevos", 0) + 1
-                st.setdefault("nuevos_ids", []).append(cd["id"])  # lo que reforzará la tanda
-        sig, tipo = self._siguiente()
-        if not sig:
-            st.update(cd=None, fase="libre", aciertos=0)
-            return "Luego charla con ella de lo que quiera, usando en japonés solo lo que ya sabe."
-        return "Luego: " + self._abrir(sig, tipo) + _UNA_PETICION
-
-    def _fallo(self, cd, instr):
-        """Un intento en japonés sin acierto. A los FALLOS_MAX seguidos, en vez de
-        insistir: Kaito le da un modelo y se pasa a lo siguiente (se volverá a ver)."""
-        st = self.clase
-        st["fallos"] = st.get("fallos", 0) + 1
-        st["fallos_cd"] = st.get("fallos_cd", 0) + 1  # fallos desde que se abrió este can-do
-        if st["fallos"] < FALLOS_MAX:
-            return instr
-        # Lo dominado que falla baja a en_progreso ('error'); lo demás queda empezado.
-        resultado = "error" if st.get("tipo") == "antiguo" else "parcial"
-        return ("Laura lleva varios intentos sin conseguirlo. Sin agobiarla: dale tú UNA frase "
-                f"modelo corta, correcta y sencilla en japonés que haga esto: {que_hacer(cd)} "
-                "Es solo para que la oiga: no le pidas que la repita. "
-                "Dile en media frase que lo volveréis a ver otro día y cambia de tema. "
-                + self._cerrar_cd(cd, resultado))
-
-    def _empezar_clase(self):
-        self.clase = {"cd": None, "fase": "libre", "aciertos": 0, "fallos": 0,
-                      "nuevos": 0, "hechos": []}
-        if self.charla:
-            return  # sin can-dos: todo es charla libre
-        cd, tipo = self._siguiente()
-        if cd:
-            # La fase real se pone al primer turno (_abrir): antes, Laura saluda.
-            self.clase.update(cd=cd["id"], tipo=tipo,
-                              fase="presentar" if tipo == "nuevo" else "repaso")
-
-    def _instruccion(self, mensaje):
-        st, cd = self.clase, self._cd()
-        ja_alt, self._ja_alt = self._ja_alt, None  # vale solo para este turno
-        self._falta = ""
-        if _RE_DESPEDIDA_LAURA.search(mensaje):
-            return ("Laura se despide. Despídete con cariño en una o dos frases, recordándole "
-                    "en media frase lo que ha practicado hoy. No le pidas nada más.")
-        if st["fase"] == "libre" or not cd:
-            return self._charla_guiada()
-        if (st["fase"] in ("practicar", "tarea") and not _RE_JP_CHAR.search(mensaje)
-                and _RE_SIGUIENTE.search(mensaje)):
-            # Sin marcarlo como conseguido (no se ha comprobado): queda en progreso y vuelve
-            # en un repaso. Un repaso de algo ya dominado no cambia de estado.
-            resultado = "no_intentado" if st.get("tipo") == "antiguo" else "parcial"
-            return ("Laura quiere pasar a lo siguiente. Dile en media frase que vale, que lo "
-                    "volveréis a ver otro día en un repaso rápido, sin discutir ni explicarle nada "
-                    "más de esto. " + self._cerrar_cd(cd, resultado))
-        if st["fase"] in ("presentar", "repaso"):
-            return "Responde en una frase a lo que te diga. Luego: " + self._abrir(
-                cd, st.get("tipo") or ("nuevo" if st["fase"] == "presentar" else "pendiente"))
-
-        # Simulación 15-nov: cualquier comentario en español junto a una frase japonesa entera
-        # («Vale, a ver. これは…», «Bebo agua: みずを のみます») contaba como mezcla y Kaito pedía
-        # «dime la frase entera» sin que el juez la viera (~45 turnos). Ahora: mezcla solo si la
-        # MISMA frase empieza en japonés y sigue en español; el juez ve solo el japonés.
-        jp = _frases_japonesas(mensaje)  # su intento en japonés, sin los comentarios en español
-        mezcla = _frase_mezclada(mensaje)
-        # kana citado en una pregunta en español: no es un intento
-        cita = _RE_JP_CHAR.search(mensaje) and not jp and not mezcla
-        mensaje = normalizar_japones(mensaje)  # romaji/katakana de Whisper → hiragana
-        intento = mensaje if mezcla else "" if cita else (normalizar_japones(jp) if jp else mensaje)
-        para_juez = jp or intento  # el juez lee el japonés tal cual: sin espacios se lía con las partículas
-        if _RE_JP_CHAR.search(intento):
-            errs = errores(cd, intento)
-            if errs:
-                dicho, bien, motivo = errs[0]
-                return self._fallo(cd, f"Laura ha dicho 【{dicho}】 y lo correcto es 【{bien}】 porque {motivo}. "
-                        "Si te ha preguntado algo, contéstalo primero en una frase. Corrige SOLO "
-                        "este error diciéndole el porqué (la regla, en español) y pídele que lo "
-                        "intente otra vez con otra frase suya (una sola petición, sin darle la frase hecha).")
-            if mezcla:
-                return self._fallo(cd, _MEZCLA)
-            if usa_patron(cd, intento, juez=lambda c, m: self._juzgar(c, para_juez, st["fase"])):
-                # Acierto con una duda al lado («¿y por qué が?»): antes la duda se quedaba sin contestar.
-                return (("Laura te ha preguntado algo: contéstaselo primero, corto y bien. "
-                         if "?" in mensaje or "¿" in mensaje else "") + self._acierto(cd))
-            return self._fallo(cd, self._instr_no_cumple(cd, para_juez))
-        if _RE_NO_SE.search(mensaje):
-            return self._fallo(cd, self._ayuda(cd))
-        # «En español» sin preguntar nada: puede ser su respuesta en japonés que Whisper
-        # tomó por español («Ohio por la mañana, con Bangwa por la noche»).
-        # Las conjugaciones (te/ta/…) no se pueden juzgar sobre letras mal transcritas.
-        if ("?" not in mensaje and "¿" not in mensaje
-                and cd.get("patron") not in ("te", "ta", "tekudasai", "llano")
-                # Primero lo oído forzando japonés, solo (mezclado con el español el juez
-                # se lía); si no, el texto de Whisper con letras españolas.
-                and any(self.juez_romaji(cd, m, st["fase"], contexto=self._ultimo_kaito())
-                        for m in ([ja_alt] if ja_alt else []) + [mensaje])):
-            return self._acierto(cd)
-        if st["fase"] != "tarea":
-            vuelta = "pídele una frase con lo de hoy. " + PEDIR_FRASE
-        else:  # la MISMA situación, no una nueva en cada turno
-            vuelta = "vuelve a plantearle la misma situación que le planteaste, sin cambiarla."
-        return ("Laura habla en español (o es japonés que el reconocimiento de voz no ha "
-                "entendido: si lo que llega no tiene sentido en español, NO le digas que ha "
-                "hablado en español; dile que no la has oído bien y que lo repita despacio). "
-                "Responde a lo que dice o pregunta, corto (si pregunta algo de japonés, "
-                f"explícaselo). Luego retoma: {vuelta}")
-
     def _historial_llm(self):
         """Los últimos turnos para el LLM. La línea PIZARRA solo en los dos últimos mensajes de Kaito
         (basta para que no pierda el formato; en los demás son tokens de más en cada turno)."""
         out, vistos = [], 0
-        base = self.mensajes[self._resumido:] if self.charla else self.mensajes[-(MAX_TURNOS * 2):]
+        base = self.mensajes[self._resumido:]
         for m in reversed(base):
             if m["role"] == "assistant":
                 vistos += 1
@@ -687,84 +315,6 @@ class ProfesorJapones:
                     m = {**m, "content": _sin_pizarra(m["content"])}
             out.append(m)
         return out[::-1]
-
-    def _instr_no_cumple(self, cd, mensaje):
-        """El juez dijo que no. Kaito dice SOLO lo que el juez comprobó que falta. Logs (12-nov
-        noche): sin saber qué fallaba, se inventó un «じゃありません» que Laura no dijo y le dio la
-        vuelta al orden de lo que dijo."""
-        if self._falta:
-            # No «comprobado»: el corrector también se equivoca (simulación 15-nov: con これ/それ al
-            # revés, Kaito lo repetía como verdad y enseñaba あれ para lo que tiene cerca quien escucha).
-            causa = (f"Según el corrector falta: {self._falta}. Si con lo que se enseña hoy ves que "
-                     "lo que dijo sí está bien, no le digas que está mal: pídele que lo diga otra vez "
-                     "entero. Si de verdad falta, dile solo eso, con el porqué. ")
-        else:
-            causa = "No se ha podido comprobar qué falla: no señales ningún error; pídele que lo repita entero y despacio. "
-        return (f"Lo que ha dicho Laura aún no cumple lo de hoy ({cd['texto']}). Dijo, en su orden: "
-                f"«{a_kana(mensaje)}». " + causa + "No menciones nada que no esté ahí ni cambies su orden. "
-                "Respóndele en una frase (sin decir que está bien) y sin darle la frase hecha.")
-
-    def _acierto(self, cd):
-        """Laura ha hecho lo de hoy: cuenta el acierto y dice qué toca después."""
-        st = self.clase
-        st["aciertos"] += 1
-        st["fallos"] = 0
-        if tamagotchi.cobrar_acierto():  # monedas al momento en la pantalla (si la mascota está activa)
-            self.socketio.emit("yenes", {"cantidad": tamagotchi.YENES_ACIERTO, "motivo": "acierto"})
-        if st["fase"] == "practicar" and st["aciertos"] >= ACIERTOS_PRACTICA:
-            st.update(fase="tarea", aciertos=0)
-            return ("Ha acertado. Celébralo en media frase, con calidez y sin repetir "
-                    "fórmulas. Luego: " + tarea(cd))
-        # Lo nuevo, a fondo (2+2); un repaso de otro día basta con ver que lo recuerda.
-        meta = ACIERTOS_ANTIGUO if st.get("tipo") in ("antiguo", "pendiente", "refuerzo") else ACIERTOS_TAREA
-        if st["fase"] == "tarea" and st["aciertos"] >= meta:
-            return (f"Felicítala: ya sabe hacer esto: {cd['texto']}. "
-                    + self._cerrar_cd(cd, "conseguido"))
-        # Logs (12-nov noche): con que_hacer(cd) entero pedía «una cosa que haces cada día Y otra que
-        # nunca haces» en el mismo turno: solo UNA de las acciones.
-        otra = ("plantéale otra situación distinta y corta, inventada por ti, en la que tenga que (pídele "
-                "UNA sola cosa; si aquí hay varias, solo una): "
-                + que_hacer(cd) if st["fase"] == "tarea"
-                else "pídele otra frase con lo mismo, sobre otro tema. " + PEDIR_FRASE)
-        return (f"Ha acertado. Celébralo en media frase, con calidez y sin repetir fórmulas, "
-                f"y {otra}, sin darle la respuesta (una sola petición, nada de «luego»). Lo que dice Laura viene de reconocimiento "
-                "de voz y puede estar mal transcrito: NO corrijas nada más (ni partículas "
-                "ni palabras): la corrección de conjugación ya la hace el programa.")
-
-    def _charla_guiada(self):
-        """Modo libre: charla que, cada LIBRE_TURNOS_TEMA turnos, empuja a Laura a usar
-        un can-do ya trabajado (el más antiguo primero), sin examen ni nota."""
-        st = self.clase
-        st["libre_turnos"] = st.get("libre_turnos", 0) + 1
-        base = ("Ya ha conseguido todo lo que toca por ahora. Charla con ella de lo que quiera, "
-                "usando en japonés solo lo que ya sabe.")
-        if (st["libre_turnos"] - 1) % LIBRE_TURNOS_TEMA:
-            return base
-        prog = self._progreso()
-        vistos = set(st.get("charlados", []))
-        viejos = sorted((cd for u in CURRICULUM for cd in u.get("can_dos", [])
-                         if cd["id"] in _POR_ID and cd["id"] not in vistos
-                         and prog.get(cd["id"], {}).get("estado") in ("dominado", "en_progreso")),
-                        key=lambda cd: prog[cd["id"]].get("ultima_sesion") or 0)
-        if not viejos:
-            return base
-        st.setdefault("charlados", []).append(viejos[0]["id"])
-        return (base + f" Lleva la charla hacia algo que le haga usar esto, que ya trabajasteis: "
-                f"{viejos[0]['texto']}. Una pregunta abierta sobre su vida, natural, sin anunciarlo "
-                "como repaso ni examen y sin explicárselo.")
-
-    def _ayuda(self, cd):
-        """Laura dice que no sabe, no se acuerda o pide que se lo expliquen. Un profesor
-        da primero lo que falta y simplifica; si era un repaso, vuelve a explicarlo."""
-        st = self.clase
-        if st.get("tipo") in ("pendiente", "antiguo", "refuerzo") and st["fase"] == "tarea":
-            st.update(fase="practicar", aciertos=0)  # no se acuerda: se vuelve a presentar
-            return ("Laura no se acuerda de esto. Empieza por la palabra o frase que le falte, "
-                    "en japonés y en español, y vuelve a explicárselo con calma. "
-                    + presentar(cd))
-        return ("Laura no sabe cómo hacerlo. Contesta primero a lo que pregunta: dale TÚ la palabra "
-                "o la frase que le falte (en japonés, con su significado). Luego simplifica: "
-                "pídele UNA sola cosa corta, no varias.")
 
     # ── Turno de conversación ─────────────────────────────────────────────────
 
@@ -836,23 +386,15 @@ class ProfesorJapones:
         se vuelve al camino normal (y `on_frase` no se llama)."""
         self._renovar_timer()
         self.ultima_frase_objetivo = None  # lo fija el LLM cada turno (línea PIZARRA)
-        if self.clase is None:  # instancia sin entrar() (p. ej. tests)
-            self._empezar_clase()
-        if self.charla:
-            self._aplicar_resumen()
-            sistema = (cargar_prompt("sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
-                       .replace("{RESUMEN}", self._resumen or "(todavía nada: acabáis de empezar)"))
-            rep = _repetidas(self.mensajes[self._resumido:])
-            if rep:
-                sistema += ("\n\n== YA REPETIDO EN ESTA CLASE ==\nLlevas mucho rato con estas palabras y frases: " + ", ".join(rep)
-                            + ". La gramática que estáis practicando puedes seguir usándola; lo que toca es cambiar el "
-                            "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
-            usuario = mensaje
-        else:
-            sistema = cargar_prompt("sensei_clase").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
-            instr = self._instruccion(mensaje)
-            print(f"🧭 Clase [{self.clase['cd']} · {self.clase['fase']} · {self.clase['aciertos']}]: {instr[:120]}")
-            usuario = f"{mensaje}\n\n[INSTRUCCIÓN: {instr}]"
+        self._aplicar_resumen()
+        sistema = (cargar_prompt("sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
+                   .replace("{RESUMEN}", self._resumen or "(todavía nada: acabáis de empezar)"))
+        rep = _repetidas(self.mensajes[self._resumido:])
+        if rep:
+            sistema += ("\n\n== YA REPETIDO EN ESTA CLASE ==\nLlevas mucho rato con estas palabras y frases: " + ", ".join(rep)
+                        + ". La gramática que estáis practicando puedes seguir usándola; lo que toca es cambiar el "
+                        "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
+        usuario = mensaje
         if pron_contexto:
             usuario += f"\n[Pronunciación (no la menciones como sistema): {pron_contexto}]"
         # Logs (12-nov noche): sin este recordatorio el modelo se olvidaba de la línea PIZARRA en
@@ -888,8 +430,7 @@ class ProfesorJapones:
         self.mensajes.append({"role": "user", "content": mensaje})
         self.mensajes.append({"role": "assistant",
                               "content": f"{respuesta}\nPIZARRA: {_texto_pizarra(pizarra) or '-'}"})
-        if self.charla:
-            self._resumir_si_toca()
+        self._resumir_si_toca()
         return respuesta
 
     # ── Memoria de Laura ──────────────────────────────────────────────────────
@@ -969,19 +510,18 @@ class ProfesorJapones:
 
         Corre en segundo plano. Espera EXTRACCION_RETRASO_SEG antes de llamar al
         extractor para no compartir ventana de tokens/min con la despedida.
-        Se lleva una copia de mensajes/foco: una sesión nueva puede empezar
+        Se lleva una copia de los mensajes: una sesión nueva puede empezar
         durante la espera y pisar self.*."""
         if not self.session_id:
             return
         session_id = self.session_id
         mensajes = list(self.mensajes)
-        foco_unidad = self._foco_unidad
         self.session_id = None  # liberar ya: la sesión siguiente puede abrir mientras esperamos
 
         self._dormir(EXTRACCION_RETRASO_SEG)
 
         try:
-            self._ejecutar_extraccion(session_id, mensajes, foco_unidad)
+            self._ejecutar_extraccion(session_id, mensajes)
         except Exception as e:
             print(f"⚠️ Error inesperado en extracción de sesión {session_id}: {e}")
             try:
@@ -1000,7 +540,7 @@ class ProfesorJapones:
         except Exception:
             pass
 
-    def _ejecutar_extraccion(self, session_id: int, mensajes=None, foco_unidad=None):
+    def _ejecutar_extraccion(self, session_id: int, mensajes=None):
         # Sin argumentos → usa el estado vivo (call sites de tests). Con ellos →
         # la instantánea que tomó cerrar_sesion_y_extraer antes de esperar.
         mensajes = self.mensajes if mensajes is None else mensajes
@@ -1008,8 +548,6 @@ class ProfesorJapones:
             # Solo el saludo de apertura: no hay nada que extraer.
             self.jap_memory.guardar_resumen_sesion(session_id, summary=None)
             return
-
-        unidad = (self._foco_unidad if foco_unidad is None else foco_unidad) or {}
 
         # Las clases NO crean ni tocan flashcards (decisión 23-nov: el audio falla y las palabras van
         # por un lado y las clases por otro). Lo visto en clase queda en el resumen de la sesión.
@@ -1031,7 +569,7 @@ class ProfesorJapones:
         summary_basico = self._extraer_resumen_basico(transcript)
 
         # Nivel 2: extracción completa (ítems nuevos, episodios, notas). Los
-        # can-dos NO: los marca el código durante la clase (_instruccion).
+        # can-dos NO: el boletín los marca a mano.
         # Solo con el modelo principal (strict=True): los alternativos producen
         # JSON con japonés corrupto que contamina la BD.
         self._dormir(EXTRACCION_PAUSA_LLAMADAS_SEG)  # separa esta llamada del resumen

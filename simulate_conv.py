@@ -272,7 +272,7 @@ def main():
     linea(f"Fecha/Hora : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     linea(f"BD         : {DB_PATH}")
     linea(f"Modo       : {'interactivo' if args.interactive else 'automático (conversación predefinida)'}")
-    linea(f"Prompt     : sensei_clase.txt")
+    linea(f"Prompt     : sensei_charla.txt")
 
     if args.clean:
         seccion("LIMPIANDO DATOS JAPONESES")
@@ -298,7 +298,7 @@ def main():
     seccion("ACTIVANDO MODO SENSEI")
     profesor.entrar()
     linea(f"Session ID en japanese_sessions: {profesor.session_id}")
-    linea("Prompt cargado: sensei_clase.txt")
+    linea("Prompt cargado: sensei_charla.txt")
     linea("Timer de inactividad (20 min) activo — se cancela al salir")
 
     seccion("CONVERSACIÓN")

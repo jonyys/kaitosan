@@ -1,4 +1,4 @@
-"""Modo charla (SENSEI_CHARLA=1): prompt mínimo, sin can-dos ni instrucción, historial entero y resumen."""
+"""Modo charla: prompt mínimo, sin can-dos ni instrucción, historial entero y resumen."""
 import os
 import sys
 import tempfile
@@ -12,7 +12,6 @@ from ai.sensei.profesor import ProfesorJapones
 
 
 def _prof(monkeypatch, respuestas):
-    monkeypatch.setenv("SENSEI_CHARLA", "1")
     monkeypatch.setenv("LLM_STREAMING", "0")
     memoria = MagicMock()
     memoria.obtener_perfil.return_value = ""
@@ -26,7 +25,7 @@ def _prof(monkeypatch, respuestas):
 
 def test_sin_cando_ni_instruccion(monkeypatch):
     p, prov = _prof(monkeypatch, ["【こんにちは】 Hola.\nPIZARRA: こんにちは = hola"])
-    assert p.clase["cd"] is None and p.clase["fase"] == "libre" and not p.espera_japones
+    assert not p.espera_japones
     p.responder_turno("hola")
     msgs = prov.completar.call_args[0][0]
     assert "ラウラ" in msgs[0]["content"] and "INSTRUCCIÓN" not in msgs[-1]["content"]

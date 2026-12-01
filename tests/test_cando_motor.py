@@ -165,22 +165,6 @@ def _profesor(jap):
     return prof
 
 
-def test_entrar_abre_el_primer_cando():
-    """BD limpia: la clase arranca presentando el primer can-do de la primera
-    unidad. Si ese can-do se empezó otro día, arranca por el repaso (la tarea)."""
-    jm = _jm()
-    prof = _profesor(jm)
-    prof.entrar()
-    if prof.timer:
-        prof.timer.cancel()
-    primero = CURRICULUM[0]["can_dos"][0]["id"]
-    assert (prof.clase["cd"], prof.clase["fase"], prof.clase["aciertos"]) == (primero, "presentar", 0)
-
-    jm.set_can_do(primero, "conseguido", 1)  # una vez → en_progreso
-    prof.entrar()
-    if prof.timer:
-        prof.timer.cancel()
-    assert prof.clase["fase"] == "repaso"
 
 
 def test_unidad_avanza_por_candos():
@@ -265,72 +249,8 @@ def test_items_de_cando_existen_en_su_unidad():
                 assert [it["jp"] for it in items_de_cando(u, cd)] == cd["items"], cd["id"]
 
 
-def _avanza(prof, frase="これは ためしです"):
-    """Acierta con el juez falso hasta cerrar el can-do actual; devuelve la instrucción final."""
-    cd = prof.clase["cd"]
-    out = prof._instruccion("hola")  # abre (presentar/repaso)
-    while prof.clase["cd"] == cd and prof.clase["fase"] != "libre":
-        out = prof._instruccion(frase)
-    return out
 
 
-def test_cola_pendientes_nuevos_y_repaso_antiguo():
-    """Primero lo pendiente (repaso, sin explicar), luego lo nuevo por tandas de
-    NUEVOS_POR_TANDA, cada tanda seguida de un refuerzo de esos nuevos (sin tocar el boletín);
-    cada 2 nuevos conseguidos, 1 repaso de algo dominado; fuera del refuerzo, nunca se repite."""
-    jm = _jm()
-    prof = _profesor(jm)
-    prof.juez = lambda cd, m, fase="tarea", **k: True
-    u0 = CURRICULUM[0]["can_dos"]
-    for s in (-1, -2, -3):                                     # dominado (3 sesiones)
-        jm.set_can_do(u0[0]["id"], "conseguido", s)
-    jm.set_can_do(u0[1]["id"], "conseguido", -1)              # pendiente
-    prof.entrar()
-    if prof.timer:
-        prof.timer.cancel()
-    assert (prof.clase["cd"], prof.clase["tipo"]) == (u0[1]["id"], "pendiente")
-    assert "inventada por ti" in prof._instruccion("hola")     # repaso: situación nueva
-    vistos, boletin = [], []
-    for _ in range(9):
-        vistos.append((prof.clase["cd"], prof.clase.get("tipo")))
-        boletin.append(jm.can_dos_progreso())
-        _avanza(prof)
-    tipos = [t for _, t in vistos]
-    assert tipos == ["pendiente", "nuevo", "nuevo", "antiguo", "nuevo",
-                     "refuerzo", "refuerzo", "refuerzo", "nuevo"]
-    assert vistos[3][0] == u0[0]["id"]
-    assert [c for c, t in vistos[5:8]] == [c for c, t in vistos if t == "nuevo"][:3]  # refuerza la tanda
-    assert boletin[5] == boletin[6] == boletin[7]                # el refuerzo no toca el boletín
-    fuera = [c for c, t in vistos if t != "refuerzo"]
-    assert len(set(fuera)) == len(fuera)                       # sin repetir en la sesión
 
 
-def test_tras_5_fallos_da_modelo_y_pasa_al_siguiente():
-    jm = _jm()
-    prof = _profesor(jm)
-    prof.juez = lambda cd, m, fase="tarea", **k: False
-    prof.entrar()
-    if prof.timer:
-        prof.timer.cancel()
-    primero = prof.clase["cd"]
-    prof._instruccion("hola")
-    for _ in range(4):
-        assert "varios intentos" not in prof._instruccion("これは ちがいます")
-    assert "varios intentos" in prof._instruccion("これは ちがいます")
-    assert prof.clase["cd"] != primero
-    assert jm.can_dos_progreso()[primero]["estado"] == "en_progreso"   # parcial: se verá otro día
 
-
-def test_charla_libre_guiada_hacia_lo_antiguo():
-    """En modo libre, cada 3 turnos se guía hacia un can-do ya trabajado, sin repetir."""
-    jm = _jm()
-    prof = _profesor(jm)
-    cds = CURRICULUM[0]["can_dos"]
-    jm.set_can_do(cds[0]["id"], "conseguido", 1)   # en_progreso
-    prof.entrar()
-    if prof.timer:
-        prof.timer.cancel()
-    prof.clase.update(cd=None, fase="libre")
-    out = [prof._instruccion("hola") for _ in range(4)]
-    assert cds[0]["texto"] in out[0] and cds[0]["texto"] not in out[1] + out[2]
-    assert cds[0]["texto"] not in out[3]           # ya charlado: no se repite
