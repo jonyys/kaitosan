@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0805">
 <title>Kaito — Configurar WiFi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,29 +15,25 @@
        Fichero único, sin framework. Contrato (PLAN_AJUSTES §3.3):
          GET  /networks  -> [ {ssid, security} | "ssid" ... ]
          POST /connect   -> { ssid, identity:"", passphrase }
-       Paleta pastel de Kaito (§13) — mismos tokens que el panel de admin.
+       Tema «cristal oscuro» del panel (ámbar sobre negro) — mismos tokens.
        ================================================================ */
     :root {
-        --bg:            #fff5f8;
-        --bg-alt:        #ffeaf2;
-        --surface:       #ffffff;
-        --surface-2:     #fff0f5;
-        --border:        #f6d4e2;
-        --border-fuerte: #efb9d0;
-        --text:          #5b3a4a;
-        --text-soft:     #8a6b7a;
-        --text-faint:    #c8aeba;
-        --rosa:          #f7b8d2;
-        --rosa-medio:    #f090b6;
-        --rosa-accion:   #d9568c;
-        --rosa-tinta:    #9d3564;
-        --ok-bg:         #e7f7f0;   --ok: #3fae86;   --ok-tinta: #1c7355;
-        --peligro-bg:    #fdecec;   --peligro: #c85a5a;   --peligro-tinta: #a83232;
+        color-scheme: dark;
+        --bg: #0b0805; --bg-alt: rgba(255,255,255,.07); --surface: rgba(255,255,255,.08); --surface-2: rgba(255,255,255,.07);
+        --border: rgba(255,255,255,.14); --border-fuerte: rgba(255,255,255,.26);
+        --text: #ffffff; --text-soft: rgba(255,255,255,.66); --text-faint: rgba(255,255,255,.4);
+        --rosa: rgba(224,164,77,.32); --rosa-medio: #e0a44d; --rosa-accion: #e0a44d; --rosa-tinta: #f6c063;
+        --ok: #4fd1a5; --ok-bg: rgba(79,209,165,.15); --ok-tinta: #86e5c4;
+        --peligro: #e5645f; --peligro-bg: rgba(229,100,95,.16); --peligro-tinta: #ff9d98;
+        --sombra: 0 10px 32px rgba(0,0,0,.45); --sombra-sm: 0 2px 10px rgba(0,0,0,.35);
+        --on-acc: #1a1206; --acc-boton: #e0a44d; --foco: rgba(224,164,77,.4);
+        --brillo-borde: rgba(255,255,255,.14);
+        --blobs: radial-gradient(420px 420px at 92% 4%, rgba(224,164,77,.5), transparent 70%),
+                 radial-gradient(480px 480px at 0% 58%, rgba(79,209,197,.26), transparent 70%),
+                 radial-gradient(420px 420px at 100% 100%, rgba(224,164,77,.28), transparent 70%);
         --radio:         18px;
         --radio-sm:      12px;
         --radio-pill:    999px;
-        --sombra:        0 8px 24px rgba(217, 86, 140, 0.15);
-        --sombra-sm:     0 2px 8px  rgba(217, 86, 140, 0.12);
         --toque:         48px;
         --fuente: 'M PLUS Rounded 1c', 'Nunito', 'Segoe UI', system-ui, sans-serif;
     }
@@ -54,12 +51,13 @@
         touch-action: manipulation;
         min-height: 100vh;
     }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--blobs); }
 
     .wrap { max-width: 30rem; margin: 0 auto; }
 
     header { text-align: center; margin-bottom: clamp(18px, 6vw, 28px); }
     h1 {
-        color: var(--rosa-tinta);
+        color: var(--text);
         font-weight: 700;
         font-size: clamp(20px, 5.5vw, 26px);
         margin-top: 6px;
@@ -70,7 +68,8 @@
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radio);
-        box-shadow: var(--sombra);
+        box-shadow: var(--sombra), inset 0 1px 0 var(--brillo-borde);
+        -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
         padding: clamp(18px, 5vw, 24px);
     }
 
@@ -121,7 +120,7 @@
     input:focus {
         outline: none;
         border-color: var(--rosa-accion);
-        box-shadow: 0 0 0 3px rgba(217, 86, 140, .25);
+        box-shadow: 0 0 0 3px var(--foco);
     }
     ::placeholder { color: var(--text-faint); }
 
@@ -148,9 +147,8 @@
     .btn:active { transform: scale(.98); }
     .btn[disabled] { opacity: .6; cursor: default; }
     .btn-primario {
-        background: var(--rosa-tinta);
-        background-image: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,0));
-        color: #fff;
+        background: var(--acc-boton);
+        color: var(--on-acc);
     }
     .btn-sec {
         background: var(--surface-2);
