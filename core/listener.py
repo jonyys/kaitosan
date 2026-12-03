@@ -224,6 +224,7 @@ class VoiceListener:
             self.stt, archivo,
             sensei_activo=self.brain.profesor.esta_activo(),
             referencia=self.brain.profesor.referencia,
+            ensenada=self.brain.profesor.ensenada,
             segundos_desde_turno=time.monotonic() - self.brain.ultimo_turno_ts,
         )
         if not texto:

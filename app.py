@@ -187,6 +187,7 @@ def grabar():
             stt, archivo,
             sensei_activo=brain.profesor.esta_activo(),
             referencia=brain.profesor.referencia,
+            ensenada=brain.profesor.ensenada,
             segundos_desde_turno=time.monotonic() - brain.ultimo_turno_ts,
         )
 

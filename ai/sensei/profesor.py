@@ -183,6 +183,19 @@ _RE_REPASAR = re.compile(r"repas|contin[uú]|segui(mos|r)", re.IGNORECASE)
 _RE_CAMBIO_FIN = re.compile(r"cambi|otra cosa|men[uú]", re.IGNORECASE)
 
 
+def _es_la_pedida(oido, pedida, frases):
+    """¿Ha dicho ESA? Hay frases casi iguales (これは/それは なんですか): si lo oído se parece más a otra, no."""
+    a = _clave_paso(oido)
+    parecido = lambda jp: difflib.SequenceMatcher(None, a, _clave_paso(jp)).ratio()
+    return _coincide(oido, pedida) and parecido(pedida) >= max(map(parecido, frases), default=0)
+
+
+def _es_alguna(oido, frases):
+    """¿Lo reconocido es (o contiene) alguna de estas frases?"""
+    a = _clave_paso(oido)
+    return any(_coincide(oido, jp) or (len(_clave_paso(jp)) >= 4 and _clave_paso(jp) in a) for jp in frases)
+
+
 def _coincide(oido, jp):
     """¿Ha dicho la frase del paso? Las formas cortas (これ/それ/あれ) tienen que ser exactas."""
     a, b = _clave_paso(oido), _clave_paso(jp)
@@ -310,6 +323,45 @@ class ProfesorJapones:
             return self.cola[0]["jp"]
         return max((e["jp"] for e in self.pizarra_actual or []), key=len, default=None)
 
+    def _frases_de(self, candos):
+        return list(dict.fromkeys(p["jp"] for c in candos for p in _PASOS.get(c, [])))
+
+    def ensenada(self, ja) -> bool:
+        """¿Es una frase de los can-dos de hoy? (lo usa el STT para saber que ha hablado japonés)."""
+        return _es_alguna(ja, self._frases_de(self.candos))
+
+    # Situaciones: la frase que toca la decide el código, de una lista que se va tachando. Elegida
+    # por el modelo, pedía la misma una y otra vez (log 3-dic 22:01).
+    def _barajar(self, candos):
+        self.pendientes = self._frases_de(candos)
+        random.shuffle(self.pendientes)
+        self.objetivo, self._fallos, self._orden = None, 0, ""
+
+    def _turno_situacion(self, mensaje, en_japones):
+        """Lleva la lista en un turno de situaciones o repaso. True si no queda ninguna por pedir."""
+        pide = (f"Plantea UNA situación corta y NUEVA, distinta de las que ya has usado, cuya respuesta sea "
+                "«{}». No digas la respuesta.")
+        saltar = bool(self.objetivo and _RE_PASAR.search(orden(mensaje)))
+        if self.objetivo and (en_japones or saltar):
+            # Solo vale la que se pide (otra de la clase, aunque sea correcta, no la tacha).
+            if saltar or getattr(mensaje, "bien", False) or _es_la_pedida(mensaje, self.objetivo, self._frases_de(self.candos)):
+                self.pendientes.remove(self.objetivo)
+                self._fallos, self.objetivo = 0, None
+                if not self.pendientes:
+                    return True
+                self.objetivo = self.pendientes[0]
+                self._orden = ("Dile en pocas palabras que está bien. " + pide.format(self.objetivo))
+            else:  # se repite hasta que salga; «siguiente» la salta
+                self._fallos += 1
+                self._orden = (f"No ha dicho la frase que toca (otra distinta no vale, aunque sea correcta): dile que aquí era «{self.objetivo}» y pídele que la repita."
+                               + (" Recuérdale que puede decir «siguiente» para saltarla." if self._fallos >= 3 else ""))
+        elif self.objetivo:  # pregunta o español
+            self._orden = f"Contesta a lo que ha dicho y vuelve a la situación cuya respuesta es «{self.objetivo}», sin decirla."
+        else:
+            self.objetivo = self.pendientes[0]
+            self._orden = pide.format(self.objetivo)
+        return False
+
     def entrar(self):
         """Activa el modo sensei y abre una sesión en la BD."""
         self.activo = True
@@ -320,6 +372,7 @@ class ProfesorJapones:
         self.candos, self.menu_abierto = [], False
         self.cola, self.explicado, self._fallos = [], [], 0
         self.fase, self._i, self._practicas = None, 0, 0
+        self._barajar([])
 
         now = datetime.now().isoformat(sep=" ", timespec="seconds")
         with self.jap_memory._conectar() as conn:
@@ -409,7 +462,8 @@ class ProfesorJapones:
         """Arranca el can-do número `_i`: con pasos escritos los explica el código; sin ellos, el modelo."""
         cid = self.candos[self._i]
         self.cola, self.explicado = list(_PASOS.get(cid, [])), []
-        self._fallos = self._practicas = 0
+        self._barajar([])
+        self._practicas = 0
         if self.cola:
             self.fase = "pasos"
             return self._decir_paso(antes)
@@ -433,6 +487,7 @@ class ProfesorJapones:
         if self.cola:
             return self._decir_paso(antes)
         self.fase = "practica"
+        self._barajar(self.candos[self._i:self._i + 1])
         self._poner_pizarra([])
         return f"{antes} Ya te lo he explicado. Ahora vamos a usarlo en situaciones. ¿Preparada?"
 
@@ -490,6 +545,8 @@ class ProfesorJapones:
             txt += "\nEs el REPASO: situaciones que mezclen todo lo de la lista, saltando de uno a otro."
         if self.fase == "fin":
             return txt + "\nYa ha practicado todo. Contesta a lo que diga y pregúntale si quiere repasar o cambiar."
+        if self.objetivo:
+            return txt + "\nLo que toca en este turno: " + self._orden
         return (txt + "\nPonle UNA situación corta cada vez para que elija y use lo que toca. La respuesta tiene que ser una de las frases ya explicadas, tal cual: nunca una situación que pida una palabra o un verbo que no le has enseñado. Si no acierta, recuérdale "
                 "cómo se decía o vuelve a explicárselo en corto y pídele que lo repita. NUNCA digas la respuesta junto "
                 "con la pregunta (ni en la PIZARRA): que la piense ella.")
@@ -654,7 +711,9 @@ class ProfesorJapones:
             if self.fase == "pasos":
                 fija = self._turno_pasos(mensaje)
             elif self.fase == "practica":
-                if _RE_PASAR.search(orden(mensaje)):
+                if self.pendientes:
+                    cierra = self._turno_situacion(mensaje, en_japones)
+                elif _RE_PASAR.search(orden(mensaje)):
                     fija = self._siguiente_cando("Vale.")
                 elif en_japones:
                     self._practicas += 1
@@ -662,7 +721,12 @@ class ProfesorJapones:
                     cierra = self._practicas >= (PRACTICAS_POR_CANDO if self.explicado else 3 * PRACTICAS_POR_CANDO)
             elif self.fase == "fin":
                 if _RE_REPASAR.search(dicho):
-                    self.fase, self.explicado = "repaso", []
+                    self.fase = "repaso"
+                    self._barajar(self.candos)
+                    self.explicado = list(self.pendientes)
+                    self._turno_situacion(mensaje, False)
+            elif self.fase == "repaso" and self.pendientes:
+                cierra = self._turno_situacion(mensaje, en_japones)
             if fija:
                 self.mensajes += [{"role": "user", "content": mensaje}, {"role": "assistant", "content": fija}]
                 return fija
@@ -722,6 +786,8 @@ class ProfesorJapones:
             ultima = _ultima_frase_jp(respuesta)
             pizarra = [{"jp": ultima}] if ultima else []
             print(f"⚠️ El modelo no puso la línea PIZARRA (final de su respuesta: «{respuesta[-70:]}»)")
+        if self.fase in ("practica", "repaso") and self.objetivo:  # la respuesta la saca ella, salvo al repetir
+            pizarra = [{"jp": self.objetivo}] if self._fallos else []
         if self.cola:  # en mitad de un paso la pizarra sigue siendo la del paso
             pizarra = [{"jp": self.cola[0]["jp"], "es": self.cola[0]["es"]}]
         self.ultima_frase_objetivo = self.pizarra_actual = pizarra

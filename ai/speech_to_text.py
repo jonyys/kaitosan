@@ -322,14 +322,15 @@ def orden(texto) -> str:
 
 
 def transcribir_para_turno(stt: SpeechToText, archivo: str, *, sensei_activo: bool,
-                           referencia: str = None, segundos_desde_turno: float = None):
+                           referencia: str = None, segundos_desde_turno: float = None, ensenada=None):
     """Transcribe un turno y descarta la alucinación de agradecimiento de Whisper.
 
     Si `segundos_desde_turno` (tiempo desde la última pregunta/respuesta) supera
     STT_AGRADECIMIENTO_TIMEOUT_SEG y lo transcrito es solo "gracias"/"thank you",
     devuelve `("", None)` para que el llamante no responda.
     """
-    texto, pron = _ruta_transcripcion(stt, archivo, sensei_activo=sensei_activo, referencia=referencia)
+    texto, pron = _ruta_transcripcion(stt, archivo, sensei_activo=sensei_activo, referencia=referencia,
+                                     ensenada=ensenada)
     # «おやすみなさい» sola también es una frase de clase: si Azure la ha puntuado hubo voz de verdad
     # (log 3-dic: Laura la dijo bien dos veces y se descartó sin contestarle).
     if sensei_activo and _es_alucinacion_ja(texto) and not (pron and _BUENAS_NOCHES.match(texto.strip())):
@@ -372,10 +373,19 @@ def _hablo_espanol(es: str) -> bool:
     return _es_salida_sensei(t) or tiene_espanol(t) or any(p in t for p in TRIGGERS_PREGUNTA_LIBRE_SENSEI)
 
 
-def _ruta_transcripcion(stt: SpeechToText, archivo: str, *, sensei_activo: bool, referencia: str = None):
+# Con esto en la lectura española, Laura está hablando español aunque Azure oiga una frase conocida.
+_RE_SEGURO_ES = re.compile(r"siguiente|repas|cambi|quiero|c[oó]mo |qu[eé] ", re.IGNORECASE)
+
+
+def _ruta_transcripcion(stt: SpeechToText, archivo: str, *, sensei_activo: bool, referencia: str = None,
+                        ensenada=None):
     """Fuera del sensei: Whisper en español. En sensei, a la vez: Whisper forzado a español (sin
     forzarlo se inventaba islandés o coreano), Azure en japonés y, si hay frase en la pizarra
     (`referencia`), Azure puntuando contra ella.
+
+    Whisper en español escribe el japonés como frases españolas («y de ahí yo voy a poder» era
+    「いいえ、大丈夫」, log 3-dic): si Azure da por dicha la frase, o lo japonés es una frase de la clase
+    (`ensenada(ja)`), es japonés.
 
     Devuelve `(Oido, pron_contexto)`. La nota solo existe si había referencia y no habló español.
     """
@@ -395,6 +405,9 @@ def _ruta_transcripcion(stt: SpeechToText, archivo: str, *, sensei_activo: bool,
     if not es and not ja:
         return "", None
     espanol = _hablo_espanol(es) or not ja
+    if espanol and ja and ((nota or {}).get("bien") or (ensenada and ensenada(ja))):
+        espanol = bool(_es_salida_sensei(es) or _RE_SEGURO_ES.search(es)
+                       or any(p in es.lower() for p in TRIGGERS_PREGUNTA_LIBRE_SENSEI))
     bien, pron = False, None
     if nota and not espanol:
         bien, pron = nota.get("bien", False), nota.get("pron")

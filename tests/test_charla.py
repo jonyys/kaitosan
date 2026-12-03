@@ -241,15 +241,21 @@ def test_cada_cando_pasos_practica_y_al_final_repasar_o_cambiar(monkeypatch):
         for _ in P._PASOS[cid]:
             p.responder_turno("siguiente")
         assert p.fase == "practica"
-        p.responder_turno("vale, preparada")                  # español: no cuenta
-        for _ in range(P.PRACTICAS_POR_CANDO - 1):
-            p.responder_turno("こんにちは")
-        assert p.fase == "practica"
-        r = p.responder_turno("こんにちは")                    # la 3.ª: valora y encadena
+        p.responder_turno("vale, preparada")                  # plantea la primera situación
+        pedidas = []
+        while len(p.pendientes) > 1:
+            pedidas.append(p.objetivo)
+            p.responder_turno(p.objetivo)
+        assert p.fase == "practica" and len(set(pedidas)) == len(pedidas) == len(P._PASOS[cid]) - 1
+        r = p.responder_turno(p.objetivo)                     # la última: valora y encadena
     assert p.fase == "fin" and "Repasamos o cambiamos" in r and not p.menu_abierto  # escucha, sin botones
     p.responder_turno("continuar")
     sistema = prov.completar.call_args[0][0][0]["content"]
-    assert p.fase == "repaso" and "REPASO" in sistema and "\n2. " in sistema
+    assert p.fase == "repaso" and "REPASO" in sistema and "\n2. " in sistema and p.objetivo in sistema
+    total = len(p.pendientes)
+    for _ in range(total):                                    # el repaso se acaba: una por frase
+        r = p.responder_turno(p.objetivo)
+    assert p.fase == "fin" and "Repasamos o cambiamos" in r
     p.fase = "fin"
     assert "Qué hacemos" in p.responder_turno("cambiamos")
     assert p.menu_abierto
@@ -281,3 +287,37 @@ def test_charla_libre_no_pide_repetir_ni_repasa(monkeypatch):
         ultimo = prov.completar.call_args[0][0][-1]["content"]
         assert "REPASO" not in ultimo and "lo que pides" not in ultimo
     assert "NUNCA le pidas que repita" in prov.completar.call_args[0][0][0]["content"]
+
+
+def test_japones_leido_como_espanol_sigue_siendo_japones():
+    import ai.speech_to_text as stt
+    p = ProfesorJapones.__new__(ProfesorJapones)
+    p.candos = ["saludos_disculpa"]
+    texto, _ = stt._ruta_transcripcion(_stt("y de ahí yo voy a poder", "いいえ。大丈夫です。"), "x",
+                                       sensei_activo=True, ensenada=p.ensenada)
+    assert texto == "いいえ。大丈夫です。"
+    texto, _ = stt._ruta_transcripcion(_stt("Quiero cambiar", "大丈夫です。"), "x",
+                                       sensei_activo=True, ensenada=p.ensenada)
+    assert texto == "Quiero cambiar"
+
+
+def test_en_situaciones_se_repite_hasta_acertar_y_siguiente_salta_la_frase(monkeypatch):
+    p, prov = _prof(monkeypatch, None)
+    prov.completar.side_effect = lambda m, **kw: "Vale.\nPIZARRA: -"
+    p.saludo_inicial()
+    p.elegir_foco("cando", ["saludos_disculpa"])
+    for _ in P._PASOS["saludos_disculpa"]:
+        p.responder_turno("siguiente")
+    p.responder_turno("vale")
+    primera, total = p.objetivo, len(p.pendientes)
+    otra = next(f for f in p.pendientes if f != primera)
+    for dicho in ("ねこ", otra, "ねこ", otra):                  # otra frase de la clase tampoco vale
+        p.responder_turno(dicho)
+    assert p.objetivo == primera and p.pizarra_actual == [{"jp": primera}] and len(p.pendientes) == total
+    p.responder_turno("siguiente")
+    assert p.objetivo != primera and len(p.pendientes) == total - 1 and p.fase == "practica"
+
+
+def test_una_frase_casi_igual_de_la_clase_no_vale():
+    dos = ["これは なんですか", "それは なんですか"]
+    assert P._es_la_pedida("これはなんですか。", dos[0], dos) and not P._es_la_pedida("それは何ですか。", dos[0], dos)
