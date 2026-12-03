@@ -683,7 +683,10 @@ class ProfesorJapones:
         es, ja = getattr(mensaje, "es", ""), getattr(mensaje, "ja", "")
         if es and ja:
             usuario = ("[El mismo audio reconocido dos veces. Una suele salir mal: quédate con la que tenga sentido y, "
-                       "si mezcló idiomas, junta las dos. No la corrijas por diferencias entre ellas.]\n"
+                       "si mezcló idiomas, junta las dos. No la corrijas por diferencias entre ellas. Pero si ves que metió "
+                       "una palabra española en una frase japonesa («watashi no trabajo wa…»; la lectura japonesa la deforma, "
+                       "p. ej. タバコ), es que no sabía decirla: no la des por buena ni la arregles en silencio; dile que esa "
+                       "la ha dicho en español, cómo se dice en japonés y la frase entera.]\n"
                        f"Como español: «{es}»\nComo japonés: «{ja}»")
         if cierra:  # sin streaming: lo que añade el código tiene que sonar detrás
             on_frase = None
