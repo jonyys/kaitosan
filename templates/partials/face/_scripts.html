@@ -1294,6 +1294,44 @@
     else if (marcados.size < MAX_CANDOS) marcados.add(id);
   }
   empezarEl.addEventListener("click", () => elegir("cando", [...marcados]));
+
+  // Deslizar la lista a mano: esta pantalla táctil manda pulsaciones como de ratón y el scroll del
+  // navegador no se entera (igual que en reloj.html). Con inercia, y sin que soltar cuente como toque.
+  const cajaEl = menuEl.querySelector(".ms-caja");
+  let arrastre = null, inercia = 0, arrastrado = false;
+  menuEl.addEventListener("pointerdown", (e) => {
+    cancelAnimationFrame(inercia);
+    arrastrado = false;
+    arrastre = { y: e.clientY, scroll: cajaEl.scrollTop, antes: e.clientY, t: e.timeStamp, v: 0 };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!arrastre) return;
+    const dy = e.clientY - arrastre.y;
+    if (!arrastrado && Math.abs(dy) < 8) return;
+    arrastrado = true;
+    cajaEl.scrollTop = arrastre.scroll - dy * 1.4;
+    arrastre.v = ((arrastre.antes - e.clientY) * 1.4) / Math.max(1, e.timeStamp - arrastre.t);
+    arrastre.antes = e.clientY;
+    arrastre.t = e.timeStamp;
+  });
+  const soltarLista = (e) => {
+    if (!arrastre) return;
+    let v = arrastrado && e.timeStamp - arrastre.t < 80 ? arrastre.v : 0, t0 = performance.now();
+    arrastre = null;
+    const paso = (ahora) => {
+      const d = Math.min(ahora - t0, 50);
+      t0 = ahora;
+      v *= Math.pow(0.94, d / 16.7);
+      cajaEl.scrollTop += v * d;
+      if (Math.abs(v) > 0.02) inercia = requestAnimationFrame(paso);
+    };
+    if (Math.abs(v) > 0.02) inercia = requestAnimationFrame(paso);
+  };
+  window.addEventListener("pointerup", soltarLista);
+  window.addEventListener("pointercancel", soltarLista);
+  menuEl.addEventListener("click", (e) => {
+    if (arrastrado) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   function cerrarMenu() {
     clearTimeout(menuTimer);
     menuEl.hidden = true;

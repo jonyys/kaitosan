@@ -306,7 +306,9 @@
     padding: 62px 70px 90px;
     display: flex;
     flex-direction: column;
-    touch-action: pan-y;
+    touch-action: none; /* se desliza por código (_scripts.html) */
+    -webkit-user-select: none;
+    user-select: none;
     scrollbar-width: none;
   }
   .ms-caja::-webkit-scrollbar { display: none; }

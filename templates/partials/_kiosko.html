@@ -479,7 +479,8 @@
       // contador en pantalla antes de cambiarlo)
       var y0 = null, x0 = 0;
       document.addEventListener("pointerdown", function (e) {
-        y0 = e.clientY <= 100 ? e.clientY : null;
+        // En el menú del sensei un arrastre desde arriba desliza la lista, no abre los ajustes
+        y0 = e.clientY <= 100 && !e.target.closest("#senseiMenu") ? e.clientY : null;
         x0 = e.clientX;
       }, { passive: true });
       document.addEventListener("pointermove", function (e) {
