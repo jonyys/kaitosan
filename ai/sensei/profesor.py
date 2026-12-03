@@ -61,6 +61,15 @@ def _texto_pizarra(entradas):
 _CIRILICO = str.maketrans("АВЕКМНОРСТХІаеорсух", "ABEKMHOPCTXIaeopcyx")
 
 
+# «cerca de mí, Kaito, y lejos de ti» → «cerca de mí y lejos de ti»: las fichas hablan de «Kaito» en
+# tercera persona y el modelo lo copiaba (clase del 3-dic).
+_RE_YO_KAITO = re.compile(r"\b(mí|yo|conmigo),\s*Kaito\b,?", re.IGNORECASE)
+
+
+def _sin_nombrarse(texto):
+    return _RE_YO_KAITO.sub(r"\1", texto or "")
+
+
 def _latinizar(texto):
     return (texto or "").translate(_CIRILICO)
 
@@ -386,6 +395,17 @@ class ProfesorJapones:
 
     def elegir_foco(self, tipo: str, ids: list = None):
         """Laura ha tocado una opción. Devuelve lo que dice Kaito (sin LLM) o None si no procede."""
+        if tipo in ("repasar", "cambiar"):  # los botones del final de la clase
+            if not self.activo or self.fase != "fin":
+                return None
+            if tipo == "cambiar":
+                self.abrir_menu()
+                return None
+            self.cerrar_menu()
+            self.fase, self.explicado = "repaso", []
+            frase = "¡Vale, repasamos! ¿Preparada?"
+            self.mensajes.append({"role": "assistant", "content": frase})
+            return frase
         ids = list(dict.fromkeys(ids or []))[:MAX_CANDOS]
         if not self.activo or (tipo == "cando" and (not ids or any(i not in _CANDOS for i in ids))):
             return None
@@ -435,6 +455,9 @@ class ProfesorJapones:
         self.fase, self.cola = "fin", []
         self._poner_pizarra([])
         hechos = "esto" if len(self.candos) == 1 else f"los {len(self.candos)}"
+        # Se elige tocando: con el menú puesto no se pone a escuchar
+        self.menu_abierto = True
+        self.socketio.emit("sensei_menu_fin", {})
         return f"{antes} Ya hemos practicado {hechos}. ¿Prefieres repasar o cambiamos?"
 
     def _avanzar(self, antes):
@@ -589,7 +612,7 @@ class ProfesorJapones:
             if m:
                 cortado, f = True, f[:m.start()]
             if f.strip():
-                on_frase(normalizar_bloques_jp(f.strip()))
+                on_frase(normalizar_bloques_jp(_sin_nombrarse(f.strip())))
                 dichas += 1
 
         try:
@@ -715,7 +738,7 @@ class ProfesorJapones:
             return "【ちょっとまってください。】 Un momento, hubo un problema técnico."
         # La línea PIZARRA no se habla ni se muestra, pero SÍ va al historial: así el modelo ve su
         # propio formato y recuerda qué puso (el juez y el extractor la quitan: _sin_pizarra).
-        respuesta, pizarra = self._separar_pizarra(_latinizar(respuesta))
+        respuesta, pizarra = self._separar_pizarra(_sin_nombrarse(_latinizar(respuesta)))
         respuesta = normalizar_bloques_jp(respuesta)  # japonés suelto → 【】
         if pizarra:
             pizarra = _quitar_no_dichos(pizarra, respuesta)

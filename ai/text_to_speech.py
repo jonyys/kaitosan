@@ -167,6 +167,9 @@ class TextToSpeech:
                         limpio = self._limpiar_para_voz(sp)
                         # Con una letra basta: «no», «es», «y» entre dos bloques japoneses ("es 【ほ】, no 【わ】")
                         # sí suenan; solo se descartan los restos sin letras (« » . ,)
+                        # Una «y» sola la voz la deletrea («i griega» / «ye»): se escribe como suena.
+                        if re.fullmatch(r"[\s,;:.]*[yY][\s,;:.]*", limpio):
+                            limpio = "i"
                         if re.search(r'[A-Za-zÁ-ÿ]', limpio):
                             print(f"🎙️ Segmento español: '{limpio}'")
                             segmentos.append((limpio, self.voice_es))

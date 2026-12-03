@@ -79,5 +79,1093 @@
     {"jp": "しゃしんを とって ください", "es": "Haz una foto, por favor", "voz": "Ojo, 【とる】, hacer una foto, también da 【とって】, no 【とて】. Para pedirlo: 【しゃしんを とって ください】, haz una foto, por favor."},
     {"jp": "ここに かいて ください", "es": "Escríbelo aquí, por favor", "voz": "Si acaba en 【く】, pasa a 【いて】. 【かく】, escribir, da 【かいて】: 【ここに かいて ください】, escríbelo aquí. Muy útil para precios o direcciones."},
     {"jp": "すみません、しゃしんを とって ください", "es": "Perdón, haz una foto, por favor", "voz": "Con desconocidos, empieza con 【すみません】: 【すみません、しゃしんを とって ください】. Así suena mucho más amable."}
+  ],
+  "desumasu_presentar": [
+    {"jp": "はじめまして", "es": "Encantada (la primera vez)", "voz": "【はじめまして】 es encantada de conocerte. Se dice solo la primera vez que ves a alguien, al empezar a presentarte."},
+    {"jp": "ラウラです", "es": "Soy Laura", "voz": "Para decir tu nombre, pones el nombre y 【です】 detrás: 【ラウラです】, soy Laura. Así de corto ya es educado."},
+    {"jp": "わたしは ラウラです", "es": "Yo soy Laura", "voz": "【わたしは ラウラです】 es yo soy Laura. Aquí 【は】 suena como 【わ】 y marca de quién hablas. Al presentarte, esa primera parte muchas veces se omite."},
+    {"jp": "どうぞ よろしく", "es": "Mucho gusto", "voz": "Para cerrar la presentación se dice 【どうぞ よろしく】, algo como mucho gusto, cuento contigo. Sin esto suena cortada."},
+    {"jp": "どうぞ よろしく おねがいします", "es": "Mucho gusto (más educado)", "voz": "Con un profesor o alguien mayor queda mejor la forma larga, 【どうぞ よろしく おねがいします】."},
+    {"jp": "おなまえは なんですか", "es": "¿Cómo se llama?", "voz": "Para preguntar el nombre de otra persona se dice 【おなまえは なんですか】, ¿cuál es su nombre? La 【お】 de delante lo hace cortés."}
+  ],
+  "desumasu_afirmar_negar": [
+    {"jp": "がくせいです", "es": "Soy estudiante", "voz": "【がくせいです】 es soy estudiante. Con 【です】 dices lo que eres de forma educada."},
+    {"jp": "わたしは スペインじんです", "es": "Soy española", "voz": "La nacionalidad es el país más 【じん】, persona: 【わたしは スペインじんです】, yo soy española."},
+    {"jp": "せんせいじゃ ありません", "es": "No soy profesora", "voz": "Para negar, cambias 【です】 por 【じゃ ありません】: 【せんせいじゃ ありません】, no soy profesora."},
+    {"jp": "せんせいでは ありません", "es": "No soy profesora (formal)", "voz": "【せんせいでは ありません】 significa lo mismo, pero suena a discurso o a escrito. Hablando es más normal 【じゃ ありません】."},
+    {"jp": "にほんじんですか", "es": "¿Eres japonesa?", "voz": "Para preguntar, se añade 【か】 al final: 【にほんじんですか】, ¿eres japonesa?"},
+    {"jp": "はい、そうです", "es": "Sí, eso es", "voz": "Para contestar que sí, lo más sencillo es 【はい、そうです】, sí, así es."},
+    {"jp": "いいえ、ちがいます", "es": "No, no es así", "voz": "Para contestar que no, se dice 【いいえ、ちがいます】, no, no es así. Es educado y sirve para casi todo."},
+    {"jp": "いいえ、にほんじんじゃ ありません", "es": "No, no soy japonesa", "voz": "También puedes negar con la frase entera, 【いいえ、にほんじんじゃ ありません】, y luego decir lo que sí eres: 【スペインじんです】."}
+  ],
+  "desumasu_rutina": [
+    {"jp": "のみます", "es": "Bebo / beberé", "voz": "【のみます】 es bebo. Los verbos educados acaban en 【ます】, y sirven tanto para lo de siempre como para el futuro."},
+    {"jp": "コーヒーを のみます", "es": "Bebo café", "voz": "Lo que bebes o comes va delante con 【を】: 【コーヒーを のみます】, bebo café."},
+    {"jp": "まいにち コーヒーを のみます", "es": "Bebo café cada día", "voz": "Con 【まいにち】, cada día, cuentas una costumbre: 【まいにち コーヒーを のみます】, bebo café todos los días."},
+    {"jp": "うちで にほんごを べんきょうします", "es": "Estudio japonés en casa", "voz": "El sitio donde haces algo lleva 【で】: 【うちで にほんごを べんきょうします】, estudio japonés en casa."},
+    {"jp": "たべません", "es": "No como", "voz": "Para negar, 【ます】 se convierte en 【ません】: 【たべません】, no como."},
+    {"jp": "にくは たべません", "es": "No como carne", "voz": "【にくは たべません】 es no como carne. Para algo que nunca haces suena natural con 【は】, que marca el contraste."},
+    {"jp": "あした がっこうに いきます", "es": "Mañana iré a la escuela", "voz": "El mismo verbo vale para el futuro: 【あした がっこうに いきます】, mañana iré a la escuela. Lo decide el contexto."},
+    {"jp": "なにを しますか", "es": "¿Qué haces?", "voz": "Para preguntar, se añade 【か】: 【なにを しますか】, ¿qué haces? Te sirve para devolver la pregunta."}
+  ],
+  "desumasu_pasado": [
+    {"jp": "みました", "es": "Vi", "voz": "Para el pasado, 【ます】 se convierte en 【ました】: 【みました】, vi."},
+    {"jp": "きのう えいがを みました", "es": "Ayer vi una película", "voz": "【きのう えいがを みました】 es ayer vi una película. 【きのう】, ayer, va al principio y no lleva partícula."},
+    {"jp": "しませんでした", "es": "No lo hice", "voz": "En negativo, el pasado acaba en 【ませんでした】: 【しませんでした】, no lo hice."},
+    {"jp": "しゅくだいを しませんでした", "es": "No hice los deberes", "voz": "Con lo que no hiciste delante: 【しゅくだいを しませんでした】, no hice los deberes."},
+    {"jp": "きのうは あめでした", "es": "Ayer llovió", "voz": "Con sustantivos, el pasado de 【です】 es 【でした】: 【きのうは あめでした】, ayer llovió."},
+    {"jp": "あめじゃ ありませんでした", "es": "No llovió", "voz": "En negativo se dice 【あめじゃ ありませんでした】, no llovió. Existe 【あめでは ありませんでした】, pero es muy formal."},
+    {"jp": "いい てんきでした", "es": "Hizo buen tiempo", "voz": "Para contar qué tiempo hizo: 【いい てんきでした】, hizo buen tiempo."},
+    {"jp": "さむかったです", "es": "Hacía frío", "voz": "Ojo con adjetivos como 【さむい】, frío: no llevan 【でした】. El pasado es 【さむかったです】, hacía frío."}
+  ],
+  "desumasu_proponer": [
+    {"jp": "たべましょう", "es": "Comamos", "voz": "Para proponer algo juntos, el verbo acaba en 【ましょう】: 【たべましょう】, comamos."},
+    {"jp": "いっしょに たべましょう", "es": "Comamos juntos", "voz": "Con 【いっしょに】, juntos, queda más claro: 【いっしょに たべましょう】. Das por hecho que el otro acepta."},
+    {"jp": "コーヒーを のみましょうか", "es": "¿Tomamos un café?", "voz": "Con 【か】 al final tanteas y dejas decidir al otro: 【コーヒーを のみましょうか】, ¿tomamos un café?"},
+    {"jp": "てつだいましょうか", "es": "¿Te ayudo?", "voz": "La misma forma sirve para ofrecer ayuda: 【てつだいましょうか】, ¿te ayudo?"},
+    {"jp": "にもつを もちましょうか", "es": "¿Te llevo las bolsas?", "voz": "Si alguien va cargado, lo típico es 【にもつを もちましょうか】, ¿te llevo el equipaje o las bolsas?"},
+    {"jp": "はい、そうしましょう", "es": "Sí, hagámoslo", "voz": "Para aceptar una propuesta se dice 【はい、そうしましょう】, sí, hagámoslo."},
+    {"jp": "すみません、ちょっと", "es": "Lo siento, es que...", "voz": "Para decir que no sin ser brusca, se deja la frase a medias: 【すみません、ちょっと】, lo siento, es que..."}
+  ],
+  "part_tema": [
+    {"jp": "わたしは ラウラです", "es": "Yo soy Laura", "voz": "【は】 marca de qué hablas y va justo detrás: 【わたしは ラウラです】, en cuanto a mí, soy Laura. Se pronuncia como 【わ】."},
+    {"jp": "スペインじんです", "es": "Soy española", "voz": "Si ya se sabe de quién hablas, el tema se omite: 【スペインじんです】, soy española, sin decir otra vez 【わたしは】."},
+    {"jp": "ともだちは やさしいです", "es": "Mi amiga es amable", "voz": "Con 【は】 puedes hablar de cualquier persona o cosa: 【ともだちは やさしいです】, mi amiga es amable."},
+    {"jp": "ともだちも スペインじんです", "es": "Mi amiga también es española", "voz": "Para decir también, 【は】 se cambia por 【も】: 【ともだちも スペインじんです】, mi amiga también es española."},
+    {"jp": "わたしも", "es": "Yo también", "voz": "Si alguien dice algo que también vale para ti, basta con 【わたしも】, yo también. Nunca se dice 【わたしはも】."}
+  ],
+  "part_objeto_accion": [
+    {"jp": "みずを のみます", "es": "Bebo agua", "voz": "【みずを のみます】 es bebo agua. 【を】 marca lo que bebes, y se pronuncia como 【お】."},
+    {"jp": "パンを たべます", "es": "Como pan", "voz": "Igual con la comida: 【パンを たべます】, como pan. 【を】 va entre la cosa y el verbo, y el verbo al final."},
+    {"jp": "わたしは パンを たべます", "es": "Yo como pan", "voz": "Con el tema delante: 【わたしは パンを たべます】. Primero de quién hablas, luego qué, y el verbo al final."},
+    {"jp": "あさ コーヒーを のみます", "es": "Por la mañana tomo café", "voz": "Con 【あさ】, por la mañana, delante: 【あさ コーヒーを のみます】, por las mañanas tomo café."},
+    {"jp": "ほんを よみます", "es": "Leo un libro", "voz": "Otro verbo útil es 【よみます】, leo: 【ほんを よみます】, leo un libro."},
+    {"jp": "にほんごを べんきょうします", "es": "Estudio japonés", "voz": "【にほんごを べんきょうします】 es estudio japonés. Ojo, con verbos como ir o dormir no se pone 【を】."},
+    {"jp": "なにを たべますか", "es": "¿Qué comes?", "voz": "Para preguntar qué, 【なに】 ocupa el sitio de la cosa: 【なにを たべますか】, ¿qué comes?"}
+  ],
+  "part_lugar_tiempo": [
+    {"jp": "がっこうに いきます", "es": "Voy a la escuela", "voz": "【に】 marca adónde vas: 【がっこうに いきます】, voy a la escuela."},
+    {"jp": "がっこうへ いきます", "es": "Voy a la escuela", "voz": "También vale 【へ】, que aquí suena como 【え】: 【がっこうへ いきます】 significa lo mismo."},
+    {"jp": "しちじに おきます", "es": "Me levanto a las siete", "voz": "【に】 marca también la hora exacta: 【しちじに おきます】, me levanto a las siete."},
+    {"jp": "あした いきます", "es": "Iré mañana", "voz": "Pero 【あした】, mañana, no lleva 【に】: 【あした いきます】, iré mañana. Lo mismo pasa con hoy o cada día."},
+    {"jp": "としょかんで べんきょうします", "es": "Estudio en la biblioteca", "voz": "【で】 marca dónde haces algo: 【としょかんで べんきょうします】, estudio en la biblioteca."},
+    {"jp": "あした くじに としょかんに いきます", "es": "Mañana a las nueve voy a la biblioteca", "voz": "Todo junto: 【あした くじに としょかんに いきます】, mañana a las nueve voy a la biblioteca. Primero cuándo, luego adónde."},
+    {"jp": "としょかんで ほんを よみます", "es": "En la biblioteca leo libros", "voz": "Lo que haces allí va con 【で】: 【としょかんで ほんを よみます】, en la biblioteca leo libros. Adonde vas lleva 【に】."}
+  ],
+  "part_compania_y": [
+    {"jp": "ともだちと", "es": "Con una amiga", "voz": "【と】 detrás de una persona significa con: 【ともだちと】, con una amiga."},
+    {"jp": "ともだちと ごはんを たべます", "es": "Como con una amiga", "voz": "La persona con 【と】 va antes del verbo: 【ともだちと ごはんを たべます】, como con una amiga."},
+    {"jp": "かぞくと でかけます", "es": "Salgo con mi familia", "voz": "Otro ejemplo: 【かぞくと でかけます】, salgo con mi familia."},
+    {"jp": "パンと たまご", "es": "Pan y huevos (nada más)", "voz": "Entre cosas, 【と】 equivale a la y española, con la lista cerrada: 【パンと たまご】, pan y huevos, nada más."},
+    {"jp": "パンや たまご", "es": "Pan, huevos y cosas así", "voz": "【や】 da solo algunos ejemplos: 【パンや たまご】, pan, huevos y cosas así. Solo une cosas, nunca frases."},
+    {"jp": "ほんと さいふと スマホ", "es": "Un libro, la cartera y el móvil", "voz": "Con más de dos cosas, 【と】 va entre cada una: 【ほんと さいふと スマホ】, un libro, la cartera y el móvil."}
+  ],
+  "part_pregunta_matiz": [
+    {"jp": "がくせいですか", "es": "¿Eres estudiante?", "voz": "Para preguntar basta con 【か】 al final: 【がくせいですか】, ¿eres estudiante? Al hablar, el tono sube un poco."},
+    {"jp": "カイトさんも がくせいですか", "es": "¿Tú también eres estudiante?", "voz": "Para devolver la pregunta, usa su nombre con 【さん】 y la partícula 【も】: 【カイトさんも がくせいですか】."},
+    {"jp": "そうですか", "es": "¿Ah, sí?", "voz": "Cuando te cuentan algo nuevo, se reacciona con 【そうですか】, ah, ¿sí?, con el tono bajando."},
+    {"jp": "いい てんきですね", "es": "Hace buen tiempo, ¿verdad?", "voz": "【ね】 al final busca que el otro esté de acuerdo: 【いい てんきですね】, hace buen tiempo, ¿verdad?"},
+    {"jp": "そうですね", "es": "Sí, es verdad", "voz": "Para darle la razón a alguien, lo más natural es 【そうですね】, sí, es verdad."},
+    {"jp": "あした やすみですよ", "es": "Mañana es fiesta, ¿sabes?", "voz": "【よ】 avisa de algo que el otro no sabe: 【あした やすみですよ】, mañana es fiesta, ¿sabes? Si abusas, suena insistente."}
+  ],
+  "kata_pedir": [
+    {"jp": "これ、ください", "es": "Esto, por favor", "voz": "Para pedir basta con señalar y decir 【これ、ください】, esto, por favor."},
+    {"jp": "コーヒーを ください", "es": "Un café, por favor", "voz": "Si sabes el nombre, va con 【を】: 【コーヒーを ください】, un café, por favor."},
+    {"jp": "コーヒーと パンを ください", "es": "Un café y un pan, por favor", "voz": "Para pedir dos cosas, se unen con 【と】: 【コーヒーと パンを ください】, un café y un pan, por favor."},
+    {"jp": "コーヒー、おねがいします", "es": "Un café, por favor (amable)", "voz": "Más amable aún, el nombre y 【おねがいします】: 【コーヒー、おねがいします】."},
+    {"jp": "テイクアウトで", "es": "Para llevar", "voz": "Para llevártelo, añade 【テイクアウトで】, para llevar. El camarero quizá pregunte 【おもちかえりですか】, ¿es para llevar?"},
+    {"jp": "コーヒーと パン、テイクアウトで おねがいします", "es": "Café y pan para llevar, por favor", "voz": "Todo junto: 【コーヒーと パン、テイクアウトで おねがいします】, un café y un pan para llevar, por favor."}
+  ],
+  "kata_precio": [
+    {"jp": "いくらですか", "es": "¿Cuánto cuesta?", "voz": "【いくら】 es cuánto. Para preguntar un precio: 【いくらですか】, ¿cuánto cuesta?"},
+    {"jp": "これは いくらですか", "es": "¿Cuánto cuesta esto?", "voz": "Señalando algo que tienes cerca: 【これは いくらですか】, ¿cuánto cuesta esto?"},
+    {"jp": "それは いくらですか", "es": "¿Cuánto cuesta eso?", "voz": "Si la cosa está junto al dependiente, se dice 【それ】: 【それは いくらですか】, ¿cuánto cuesta eso?"},
+    {"jp": "コーヒーは いくらですか", "es": "¿Cuánto cuesta el café?", "voz": "Con el nombre de la cosa y 【は】: 【コーヒーは いくらですか】, ¿cuánto cuesta el café?"},
+    {"jp": "さんびゃくえんです", "es": "Son trescientos yenes", "voz": "La respuesta es un número con 【えん】, yenes: 【さんびゃくえんです】, son trescientos yenes."},
+    {"jp": "さんびゃくえんですね", "es": "Trescientos yenes, ¿no?", "voz": "Para confirmar el precio que te han dicho, se añade 【ね】: 【さんびゃくえんですね】, trescientos yenes, ¿verdad?"}
+  ],
+  "kata_transporte_lugar": [
+    {"jp": "バス", "es": "Autobús", "voz": "【バス】 es autobús. Viene del inglés, por eso se escribe en katakana."},
+    {"jp": "タクシー", "es": "Taxi", "voz": "【タクシー】 es taxi. En Japón es caro, y la puerta de atrás se abre sola."},
+    {"jp": "ホテル", "es": "Hotel", "voz": "【ホテル】 es un hotel de estilo occidental. El alojamiento tradicional japonés se llama 【りょかん】."},
+    {"jp": "バスで いきます", "es": "Voy en autobús", "voz": "El medio de transporte lleva 【で】: 【バスで いきます】, voy en autobús."},
+    {"jp": "ホテルに いきます", "es": "Voy al hotel", "voz": "El destino lleva 【に】: 【ホテルに いきます】, voy al hotel."},
+    {"jp": "タクシーで ホテルに いきます", "es": "Voy al hotel en taxi", "voz": "Todo junto: 【タクシーで ホテルに いきます】, voy al hotel en taxi."},
+    {"jp": "ホテルは どこですか", "es": "¿Dónde está el hotel?", "voz": "Para preguntar dónde está algo: 【ホテルは どこですか】, ¿dónde está el hotel?"}
+  ],
+  "kata_foto": [
+    {"jp": "しゃしん", "es": "Foto", "voz": "【しゃしん】 es foto."},
+    {"jp": "カメラ", "es": "Cámara", "voz": "【カメラ】 es cámara, palabra prestada y por eso en katakana."},
+    {"jp": "とります", "es": "Hago (una foto)", "voz": "Hacer una foto es 【とります】. Suena igual que coger, pero con fotos significa sacarla."},
+    {"jp": "しゃしんを とります", "es": "Voy a hacer una foto", "voz": "Con 【を】: 【しゃしんを とります】, voy a hacer una foto. Sirve para avisar a quien va contigo."},
+    {"jp": "しゃしん、おねがいします", "es": "Una foto, por favor", "voz": "Para que alguien te haga una foto, le das tu cámara y dices 【しゃしん、おねがいします】, una foto, por favor."},
+    {"jp": "すみません、しゃしんを とって もらえますか", "es": "Perdone, ¿me puede hacer una foto?", "voz": "Más completa y muy natural: 【すみません、しゃしんを とって もらえますか】, perdone, ¿me podría hacer una foto?"}
+  ],
+  "num_contar": [
+    {"jp": "いち に さん", "es": "Uno, dos, tres", "voz": "Se empieza a contar así: 【いち に さん】, uno, dos, tres."},
+    {"jp": "よん ご ろく", "es": "Cuatro, cinco, seis", "voz": "Sigue 【よん ご ろく】. El cuatro también se dice 【し】, sobre todo al contar seguido."},
+    {"jp": "なな はち きゅう じゅう", "es": "Siete, ocho, nueve, diez", "voz": "Y termina 【なな はち きゅう じゅう】, hasta diez. El siete también se dice 【しち】."},
+    {"jp": "じゅういち", "es": "Once", "voz": "Del once en adelante se suma: 【じゅういち】 es diez más uno, once."},
+    {"jp": "にじゅうご", "es": "Veinticinco", "voz": "Las decenas se multiplican: 【にじゅう】 es dos veces diez, veinte, y 【にじゅうご】 es veinticinco."},
+    {"jp": "さんびゃく", "es": "Trescientos", "voz": "Cien es 【ひゃく】. Algunas centenas cambian de sonido: trescientos es 【さんびゃく】, seiscientos 【ろっぴゃく】."},
+    {"jp": "ろっぴゃく ななじゅう はち", "es": "Seiscientos setenta y ocho", "voz": "Se dice por partes: 【ろっぴゃく ななじゅう はち】, seiscientos setenta y ocho. Ochocientos también cambia, 【はっぴゃく】."},
+    {"jp": "にせん", "es": "Dos mil", "voz": "Mil es 【せん】, y dos mil 【にせん】. Cuidado con tres mil, que es 【さんぜん】."}
+  ],
+  "num_precio": [
+    {"jp": "ひゃくえん", "es": "Cien yenes", "voz": "Un precio es el número más 【えん】, yenes: 【ひゃくえん】, cien yenes."},
+    {"jp": "さんびゃく ごじゅうえん", "es": "Trescientos cincuenta yenes", "voz": "Se dice por partes: 【さんびゃく ごじゅうえん】, trescientos cincuenta yenes."},
+    {"jp": "せん よんひゃく はちじゅうえん", "es": "Mil cuatrocientos ochenta yenes", "voz": "Con miles, igual: 【せん よんひゃく はちじゅうえん】, mil cuatrocientos ochenta yenes. Mil va sin uno delante."},
+    {"jp": "いちまんえん", "es": "Diez mil yenes", "voz": "Diez mil tiene palabra propia, 【まん】, y siempre lleva número delante: 【いちまんえん】, diez mil yenes."},
+    {"jp": "いくらですか", "es": "¿Cuánto es?", "voz": "Para preguntar el precio se dice 【いくらですか】, ¿cuánto es?"},
+    {"jp": "これは ごひゃくえんです", "es": "Esto cuesta quinientos yenes", "voz": "La respuesta típica es 【これは ごひゃくえんです】, esto cuesta quinientos yenes."},
+    {"jp": "やすいですね", "es": "Qué barato, ¿verdad?", "voz": "Si algo cuesta poco, es 【やすい】, barato: 【やすいですね】, qué barato, ¿verdad?"}
+  ],
+  "num_edad": [
+    {"jp": "にじゅうごさい", "es": "Veinticinco años", "voz": "La edad es el número más 【さい】: 【にじゅうごさい】, veinticinco años."},
+    {"jp": "わたしは にじゅうごさいです", "es": "Tengo veinticinco años", "voz": "Con 【です】 al final: 【わたしは にじゅうごさいです】, tengo veinticinco años."},
+    {"jp": "じゅっさい", "es": "Diez años", "voz": "Algunas edades cambian de sonido: uno es 【いっさい】, ocho 【はっさい】, diez 【じゅっさい】."},
+    {"jp": "じゅうはっさい", "es": "Dieciocho años", "voz": "Por eso dieciocho años es 【じゅうはっさい】, con el mismo cambio del ocho."},
+    {"jp": "はたち", "es": "Veinte años", "voz": "Los veinte años tienen palabra propia, 【はたち】. Es una edad especial en Japón, con su propia celebración."},
+    {"jp": "なんさいですか", "es": "¿Cuántos años tienes?", "voz": "Para preguntar la edad se dice 【なんさいですか】, ¿cuántos años tienes?"},
+    {"jp": "おいくつですか", "es": "¿Cuántos años tiene?", "voz": "Con más educación se dice 【おいくつですか】. Aun así, a la gente mayor mejor no preguntárselo."}
+  ],
+  "num_cantidad": [
+    {"jp": "ひとつ ふたつ みっつ", "es": "Uno, dos, tres (cosas)", "voz": "Para contar cosas sin contador especial se usa otra serie: 【ひとつ ふたつ みっつ】, una, dos, tres."},
+    {"jp": "よっつ いつつ むっつ", "es": "Cuatro, cinco, seis (cosas)", "voz": "Sigue 【よっつ いつつ むっつ】, cuatro, cinco, seis."},
+    {"jp": "ななつ やっつ ここのつ とお", "es": "Siete, ocho, nueve, diez (cosas)", "voz": "Y termina 【ななつ やっつ ここのつ とお】, hasta diez. A partir de once se usan los números normales."},
+    {"jp": "いくつですか", "es": "¿Cuántos?", "voz": "Para preguntar cuántos se dice 【いくつですか】, ¿cuántos?"},
+    {"jp": "ひとつ ください", "es": "Uno, por favor", "voz": "Para pedir una sola cosa, 【ひとつ ください】, uno, por favor, suena suave y natural."},
+    {"jp": "りんごを みっつ ください", "es": "Tres manzanas, por favor", "voz": "La cantidad va tras la cosa con 【を】, justo antes del verbo: 【りんごを みっつ ください】, tres manzanas, por favor."},
+    {"jp": "オレンジは いくつ ありますか", "es": "¿Cuántas naranjas hay?", "voz": "Para preguntar cuántos hay: 【オレンジは いくつ ありますか】. La respuesta sería 【むっつ あります】, hay seis."}
+  ],
+  "num_telefono": [
+    {"jp": "ばんごう", "es": "Número", "voz": "【ばんごう】 es número, por ejemplo el de teléfono o el de una habitación."},
+    {"jp": "でんわばんごう", "es": "Número de teléfono", "voz": "Con 【でんわ】, teléfono, delante: 【でんわばんごう】, número de teléfono."},
+    {"jp": "でんわばんごうは なんですか", "es": "¿Cuál es tu número de teléfono?", "voz": "Para pedirlo se dice 【でんわばんごうは なんですか】, ¿cuál es tu número de teléfono?"},
+    {"jp": "ゼロ", "es": "Cero", "voz": "El cero en un teléfono se dice 【ゼロ】. También se oye 【れい】."},
+    {"jp": "よん なな きゅう", "es": "Cuatro, siete, nueve", "voz": "Para no confundirse se dice 【よん なな きゅう】, cuatro, siete, nueve. Se evitan 【し】, 【しち】 porque se parecen."},
+    {"jp": "ゼロ きゅう ゼロ の いち に さん よん", "es": "Cero nueve cero, uno dos tres cuatro", "voz": "Se dice cifra a cifra, con 【の】 entre grupos: 【ゼロ きゅう ゼロ の いち に さん よん】."},
+    {"jp": "ご ろく なな はち ですね", "es": "Cinco seis siete ocho, ¿verdad?", "voz": "Para comprobar un número que te dictan, se vuelve a decir con 【ですね】: 【ご ろく なな はち ですね】, ¿es así?"}
+  ],
+  "cont_personas": [
+    {"jp": "ひとり", "es": "Una persona", "voz": "【ひとり】 es una persona. Es irregular: no sigue la regla del resto de números."},
+    {"jp": "ふたり", "es": "Dos personas", "voz": "【ふたり】 es dos personas, también irregular. Con estas dos ya puedes ir a un restaurante sola o acompañada."},
+    {"jp": "さんにん", "es": "Tres personas", "voz": "Desde tres se dice el número más 【にん】: 【さんにん】, tres personas. Igual con cinco, 【ごにん】."},
+    {"jp": "よにん", "es": "Cuatro personas", "voz": "Ojo con el cuatro: es 【よにん】, no 【よんにん】."},
+    {"jp": "ふたりです", "es": "Somos dos", "voz": "En la puerta de un restaurante basta con el número y 【です】: 【ふたりです】, somos dos."},
+    {"jp": "なんにんですか", "es": "¿Cuántas personas sois?", "voz": "Para preguntar cuántas personas se dice 【なんにんですか】. En los restaurantes oirás la forma más cortés, 【なんめいさまですか】."},
+    {"jp": "ひとりで いきます", "es": "Voy sola", "voz": "【ひとりで】 significa solo, sin compañía: 【ひとりで いきます】, voy sola."}
+  ],
+  "cont_objetos": [
+    {"jp": "いっこ", "es": "Una cosa pequeña", "voz": "Las cosas pequeñas y compactas, como una manzana, se cuentan con 【こ】. Una es 【いっこ】, dos son 【にこ】."},
+    {"jp": "りんごを にこ かいました", "es": "Compré dos manzanas", "voz": "Primero el objeto con 【を】, luego la cantidad y al final el verbo: 【りんごを にこ かいました】, compré dos manzanas."},
+    {"jp": "いっぽん", "es": "Una cosa larga y fina", "voz": "Lo largo y fino, como bolígrafos o botellas, va con 【ほん】, que cambia de sonido: uno es 【いっぽん】, tres son 【さんぼん】."},
+    {"jp": "ペンを にほん かいました", "es": "Compré dos bolígrafos", "voz": "Con la misma estructura: 【ペンを にほん かいました】, compré dos bolígrafos."},
+    {"jp": "かみを さんまい かいました", "es": "Compré tres hojas", "voz": "Lo plano, como hojas, billetes o camisetas, va con 【まい】, sin cambios de sonido: 【かみを さんまい かいました】, compré tres hojas."},
+    {"jp": "ほんを いっさつ かいました", "es": "Compré un libro", "voz": "Libros y cuadernos van con 【さつ】, y uno es 【いっさつ】: 【ほんを いっさつ かいました】, compré un libro."},
+    {"jp": "コーヒーを にはい のみました", "es": "Bebí dos cafés", "voz": "Vasos y tazas van con 【はい】. Dos son 【にはい】: 【コーヒーを にはい のみました】, bebí dos cafés."},
+    {"jp": "ほんを いっさつと ペンを にほん かいました", "es": "Compré un libro y dos bolígrafos", "voz": "Para juntar dos cosas, pon 【と】 tras la primera cantidad: 【ほんを いっさつと ペンを にほん かいました】."}
+  ],
+  "cont_animales_vehiculos": [
+    {"jp": "いっぴき", "es": "Un animal pequeño", "voz": "Gatos, perros pequeños y peces se cuentan con 【ひき】. El uno cambia de sonido: 【いっぴき】, un animal."},
+    {"jp": "さんびき", "es": "Tres animales", "voz": "También cambian el tres, 【さんびき】, y el seis, 【ろっぴき】. El dos es normal: 【にひき】."},
+    {"jp": "ねこが にひき います", "es": "Hay dos gatos", "voz": "El animal lleva 【が】 y, como es un ser vivo, se usa 【います】: 【ねこが にひき います】, hay dos gatos."},
+    {"jp": "いちだい", "es": "Un vehículo o aparato", "voz": "Coches, bicis, ordenadores o neveras se cuentan con 【だい】, sin cambios de sonido: 【いちだい】, uno; 【にだい】, dos."},
+    {"jp": "くるまが いちだい あります", "es": "Hay un coche", "voz": "Para cosas se usa 【あります】: 【くるまが いちだい あります】, hay un coche."},
+    {"jp": "うちに いぬが いっぴき います", "es": "En casa tengo un perro", "voz": "El sitio va delante con 【に】: 【うちに いぬが いっぴき います】, en casa tengo un perro."},
+    {"jp": "なんびき いますか", "es": "¿Cuántos animales hay?", "voz": "Para preguntar cuántos animales: 【なんびき いますか】. Para coches o aparatos: 【なんだい ありますか】."}
+  ],
+  "cont_veces": [
+    {"jp": "いっかい", "es": "Una vez", "voz": "Para contar veces se usa el número más 【かい】. Una vez es 【いっかい】, con sonido doble."},
+    {"jp": "にかい", "es": "Dos veces", "voz": "Luego es regular: 【にかい】, dos veces; 【さんかい】, tres veces."},
+    {"jp": "しゅうに さんかい", "es": "Tres veces por semana", "voz": "Con un periodo y 【に】 delante indica frecuencia: 【しゅうに さんかい】, tres veces por semana."},
+    {"jp": "しゅうに さんかい プールへ いきます", "es": "Voy a la piscina tres veces por semana", "voz": "La frecuencia va antes del verbo: 【しゅうに さんかい プールへ いきます】, voy a la piscina tres veces por semana."},
+    {"jp": "しゅうに にかい にほんごを べんきょうします", "es": "Estudio japonés dos veces por semana", "voz": "Con el japonés: 【しゅうに にかい にほんごを べんきょうします】, estudio japonés dos veces por semana."},
+    {"jp": "いちど", "es": "Una vez (una ocasión)", "voz": "【いちど】 también es una vez, pero habla de una ocasión concreta, como en 【もう いちど】, otra vez."},
+    {"jp": "なんかいですか", "es": "¿Cuántas veces?", "voz": "Para preguntar cuántas veces: 【なんかいですか】. Yo te puedo preguntar 【しゅうに なんかい】, cuántas veces por semana."}
+  ],
+  "hora_hora": [
+    {"jp": "さんじ", "es": "Las tres", "voz": "La hora en punto es el número más 【じ】: 【さんじ】, las tres."},
+    {"jp": "よじ", "es": "Las cuatro", "voz": "Ojo con tres horas: 【よじ】, las cuatro; 【しちじ】, las siete; 【くじ】, las nueve."},
+    {"jp": "じゅうごふん", "es": "Quince minutos", "voz": "Los minutos son el número más 【ふん】: 【じゅうごふん】, quince minutos. Algunos cambian de sonido, como diez: 【じゅっぷん】."},
+    {"jp": "さんじはんです", "es": "Son las tres y media", "voz": "La media es 【はん】, detrás de la hora: 【さんじはんです】, son las tres y media."},
+    {"jp": "ごご ごじ じゅうごふん", "es": "Las cinco y cuarto de la tarde", "voz": "Para la tarde se pone 【ごご】 delante; para la mañana, 【ごぜん】: 【ごご ごじ じゅうごふん】, las cinco y cuarto de la tarde."},
+    {"jp": "いま なんじですか", "es": "¿Qué hora es ahora?", "voz": "Para preguntar la hora: 【いま なんじですか】, qué hora es ahora."},
+    {"jp": "ごぜん じゅうじです", "es": "Son las diez de la mañana", "voz": "Se contesta con 【です】 al final: 【ごぜん じゅうじです】, son las diez de la mañana."}
+  ],
+  "hora_diasemana": [
+    {"jp": "げつようび", "es": "Lunes", "voz": "Los días acaban en 【ようび】. 【げつようび】 es lunes, el día de la luna."},
+    {"jp": "かようび", "es": "Martes", "voz": "【かようび】, martes, es el día del fuego; 【すいようび】, miércoles, el del agua."},
+    {"jp": "もくようび", "es": "Jueves", "voz": "【もくようび】, jueves, es el de la madera; 【きんようび】, viernes, el del metal."},
+    {"jp": "どようび", "es": "Sábado", "voz": "El fin de semana: 【どようび】, sábado, día de la tierra; 【にちようび】, domingo, día del sol."},
+    {"jp": "きょうは なんようびですか", "es": "¿Qué día es hoy?", "voz": "【きょう】 es hoy. Para preguntar el día: 【きょうは なんようびですか】."},
+    {"jp": "きょうは もくようびです", "es": "Hoy es jueves", "voz": "Se contesta así: 【きょうは もくようびです】, hoy es jueves."},
+    {"jp": "あしたは きんようびです", "es": "Mañana es viernes", "voz": "【あした】 es mañana: 【あしたは きんようびです】, mañana es viernes."},
+    {"jp": "どようびに あいます", "es": "Nos vemos el sábado", "voz": "Para algo que pasa en un día concreto se añade 【に】: 【どようびに あいます】, nos vemos el sábado. Con hoy o mañana, sin ella."}
+  ],
+  "hora_fecha": [
+    {"jp": "いちがつ", "es": "Enero", "voz": "El mes es el número más 【がつ】: 【いちがつ】, enero; 【じゅうにがつ】, diciembre."},
+    {"jp": "しがつ", "es": "Abril", "voz": "Hay tres meses con trampa: abril es 【しがつ】, julio 【しちがつ】, septiembre 【くがつ】."},
+    {"jp": "ついたち", "es": "Día uno", "voz": "Los días del uno al diez tienen nombre propio. El uno es 【ついたち】, el dos 【ふつか】, el tres 【みっか】."},
+    {"jp": "よっか", "es": "Día cuatro", "voz": "Siguen 【よっか】, cuatro; 【いつか】, cinco; 【むいか】, seis."},
+    {"jp": "なのか", "es": "Día siete", "voz": "Luego 【なのか】, siete; 【ようか】, ocho; 【ここのか】, nueve."},
+    {"jp": "とおか", "es": "Día diez", "voz": "El diez es 【とおか】, y el veinte también tiene nombre propio: 【はつか】."},
+    {"jp": "じゅうよっか", "es": "Día catorce", "voz": "Desde el once es el número más 【にち】: 【じゅういちにち】, once. Pero el catorce es 【じゅうよっか】, igual que el veinticuatro."},
+    {"jp": "たんじょうびは しがつ よっかです", "es": "Mi cumpleaños es el cuatro de abril", "voz": "Primero el mes y luego el día: 【たんじょうびは しがつ よっかです】. Para la fecha de hoy, empieza con 【きょうは】."}
+  ],
+  "hora_referencias": [
+    {"jp": "きょう", "es": "Hoy", "voz": "【きのう】 es ayer, 【きょう】 es hoy, 【あした】 es mañana."},
+    {"jp": "あしたは やすみです", "es": "Mañana descanso", "voz": "Estas palabras van sin 【に】, a menudo con 【は】: 【あしたは やすみです】, mañana descanso."},
+    {"jp": "あしたは しごとです", "es": "Mañana trabajo", "voz": "Si trabajas, cambia 【やすみ】 por 【しごと】: 【あしたは しごとです】, mañana trabajo."},
+    {"jp": "らいしゅう", "es": "La semana que viene", "voz": "Con semanas: 【せんしゅう】, la semana pasada; 【こんしゅう】, esta semana; 【らいしゅう】, la que viene."},
+    {"jp": "らいげつ", "es": "El mes que viene", "voz": "Con meses es igual: 【せんげつ】, el mes pasado; 【こんげつ】, este mes; 【らいげつ】, el que viene."},
+    {"jp": "らいしゅうは いそがしいです", "es": "La semana que viene estoy ocupada", "voz": "【いそがしい】 es ocupado: 【らいしゅうは いそがしいです】, la semana que viene estoy ocupada."},
+    {"jp": "らいしゅうの どようびは ひまです", "es": "El sábado que viene estoy libre", "voz": "Para decir que estás libre se usa 【ひま】: 【らいしゅうの どようびは ひまです】, el sábado de la semana que viene estoy libre."}
+  ],
+  "hora_cita": [
+    {"jp": "いつ", "es": "Cuándo", "voz": "【いつ】 significa cuándo. Sirve para preguntar por cualquier momento."},
+    {"jp": "いつが いいですか", "es": "¿Cuándo te va bien?", "voz": "Para quedar con alguien: 【いつが いいですか】, cuándo te va bien."},
+    {"jp": "さんじごろ", "es": "Hacia las tres", "voz": "【ごろ】 detrás de una hora la hace aproximada: 【さんじごろ】, hacia las tres."},
+    {"jp": "ごご さんじごろは どうですか", "es": "¿Qué tal hacia las tres de la tarde?", "voz": "Para proponer, añade 【は どうですか】, qué tal: 【ごご さんじごろは どうですか】."},
+    {"jp": "あしたの ごご さんじごろは どうですか", "es": "¿Qué tal mañana hacia las tres?", "voz": "Con el día delante y 【の】: 【あしたの ごご さんじごろは どうですか】, qué tal mañana hacia las tres de la tarde."},
+    {"jp": "さんじかん ぐらい", "es": "Unas tres horas", "voz": "Ojo: 【ごろ】 es solo para un momento. Para una duración se usa 【ぐらい】: 【さんじかん ぐらい】, unas tres horas."},
+    {"jp": "さんじはんは どうですか", "es": "¿Qué tal a las tres y media?", "voz": "Si lo tienes claro, da la hora exacta, sin aproximar: 【さんじはんは どうですか】, qué tal a las tres y media."}
+  ],
+  "verbos_rutina": [
+    {"jp": "おきます", "es": "Me levanto", "voz": "【おきます】 es me levanto. Los verbos educados acaban en 【ます】 y van al final de la frase."},
+    {"jp": "しちじに おきます", "es": "Me levanto a las siete", "voz": "La hora lleva 【に】: 【しちじに おきます】, me levanto a las siete."},
+    {"jp": "パンを たべます", "es": "Como pan", "voz": "【たべます】 es como. Lo que comes lleva 【を】: 【パンを たべます】, como pan."},
+    {"jp": "コーヒーを のみます", "es": "Bebo café", "voz": "Con 【のみます】, bebo, pasa igual: 【コーヒーを のみます】, bebo café."},
+    {"jp": "にほんごを べんきょうします", "es": "Estudio japonés", "voz": "Estudiar es 【べんきょうします】: 【にほんごを べんきょうします】, estudio japonés."},
+    {"jp": "じゅういちじに ねます", "es": "Me acuesto a las once", "voz": "【ねます】 es me acuesto: 【じゅういちじに ねます】, me acuesto a las once."},
+    {"jp": "まいにち ろくじに おきます", "es": "Todos los días me levanto a las seis", "voz": "Para lo de cada día, pon 【まいにち】 al principio, sin 【に】: 【まいにち ろくじに おきます】."},
+    {"jp": "あさ パンを たべます", "es": "Por la mañana como pan", "voz": "Por la mañana es 【あさ】, también sin 【に】: 【あさ パンを たべます】, desayuno pan."}
+  ],
+  "verbos_comunicar": [
+    {"jp": "にほんごを はなします", "es": "Hablo japonés", "voz": "【はなします】 es hablar, y el idioma lleva 【を】: 【にほんごを はなします】, hablo japonés."},
+    {"jp": "かぞくと スペインごを はなします", "es": "Hablo español con mi familia", "voz": "Con quien hablas lleva 【と】: 【かぞくと スペインごを はなします】, hablo español con mi familia."},
+    {"jp": "おんがくを ききます", "es": "Escucho música", "voz": "【ききます】 es escuchar: 【おんがくを ききます】, escucho música."},
+    {"jp": "せんせいに ききます", "es": "Le pregunto al profesor", "voz": "【ききます】 también es preguntar, y a quien preguntas lleva 【に】: 【せんせいに ききます】, le pregunto al profesor."},
+    {"jp": "にほんごが わかります", "es": "Entiendo japonés", "voz": "【わかります】 es entender, y lo que entiendes lleva 【が】: 【にほんごが わかります】, entiendo japonés."},
+    {"jp": "すこし わかります", "es": "Entiendo un poco", "voz": "Para matizar: 【すこし わかります】, entiendo un poco. Si no entiendes nada, 【わかりません】."},
+    {"jp": "ありがとうと いいます", "es": "Digo gracias", "voz": "【いいます】 es decir. Lo que dices va delante con 【と】: 【ありがとうと いいます】, digo gracias."}
+  ],
+  "verbos_ir_volver": [
+    {"jp": "いきます", "es": "Voy", "voz": "【いきます】 es ir: alejarte de donde estás ahora."},
+    {"jp": "がっこうに いきます", "es": "Voy a la escuela", "voz": "El destino lleva 【に】: 【がっこうに いきます】, voy a la escuela."},
+    {"jp": "かえります", "es": "Vuelvo", "voz": "【かえります】 es volver a tu sitio, como tu casa o tu país."},
+    {"jp": "ろくじに うちに かえります", "es": "Vuelvo a casa a las seis", "voz": "Con la hora delante: 【ろくじに うちに かえります】, vuelvo a casa a las seis."},
+    {"jp": "きます", "es": "Vengo", "voz": "【きます】 es venir: acercarse a donde está quien habla."},
+    {"jp": "あした うちに きますか", "es": "¿Vienes mañana a mi casa?", "voz": "Si alguien va a tu casa, usa 【きます】: 【あした うちに きますか】, vienes mañana a mi casa."},
+    {"jp": "カイトさんの うちに いきます", "es": "Voy a tu casa, Kaito", "voz": "Al revés, si tú vas a casa de otra persona, siempre 【いきます】: 【カイトさんの うちに いきます】."}
+  ],
+  "verbos_estudio_trabajo": [
+    {"jp": "べんきょうします", "es": "Estudio", "voz": "【べんきょうします】 es estudiar: la palabra estudio más 【します】."},
+    {"jp": "にほんごを べんきょうします", "es": "Estudio japonés", "voz": "Lo que estudias lleva 【を】: 【にほんごを べんきょうします】, estudio japonés."},
+    {"jp": "うちで べんきょうします", "es": "Estudio en casa", "voz": "El lugar donde lo haces lleva 【で】: 【うちで べんきょうします】, estudio en casa."},
+    {"jp": "はたらきます", "es": "Trabajo", "voz": "【はたらきます】 es trabajar, como actividad."},
+    {"jp": "びょういんで はたらきます", "es": "Trabajo en un hospital", "voz": "El lugar también lleva 【で】: 【びょういんで はたらきます】, trabajo en un hospital."},
+    {"jp": "ぎんこうに つとめています", "es": "Trabajo en un banco (empleada)", "voz": "Para la empresa donde estás empleada se usa 【つとめています】 con 【に】: 【ぎんこうに つとめています】, trabajo en un banco."},
+    {"jp": "としょかんで にほんごを べんきょうします", "es": "Estudio japonés en la biblioteca", "voz": "Todo junto, con el lugar primero: 【としょかんで にほんごを べんきょうします】, estudio japonés en la biblioteca."}
+  ],
+  "vmov_transporte": [
+    {"jp": "のります", "es": "Me subo", "voz": "【のります】 es subirse a un transporte."},
+    {"jp": "バスに のります", "es": "Me subo al autobús", "voz": "El transporte lleva 【に】: 【バスに のります】, me subo al autobús."},
+    {"jp": "でんしゃに のります", "es": "Cojo el tren", "voz": "Igual con el tren: 【でんしゃに のります】, cojo el tren."},
+    {"jp": "おります", "es": "Me bajo", "voz": "【おります】 es bajarse de un transporte."},
+    {"jp": "でんしゃを おります", "es": "Me bajo del tren", "voz": "Ojo: al bajar, el transporte lleva 【を】, no 【に】: 【でんしゃを おります】, me bajo del tren."},
+    {"jp": "えきで おります", "es": "Me bajo en la estación", "voz": "El sitio donde te bajas lleva 【で】: 【えきで おります】, me bajo en la estación."},
+    {"jp": "つぎの えきで おります", "es": "Me bajo en la próxima estación", "voz": "【つぎの】 es siguiente: 【つぎの えきで おります】, me bajo en la próxima. Muy útil en el tren."}
+  ],
+  "vmov_entrar_salir": [
+    {"jp": "はいります", "es": "Entro", "voz": "【はいります】 es entrar."},
+    {"jp": "へやに はいります", "es": "Entro en la habitación", "voz": "El sitio donde entras lleva 【に】: 【へやに はいります】, entro en la habitación."},
+    {"jp": "でます", "es": "Salgo", "voz": "【でます】 es salir."},
+    {"jp": "うちを でます", "es": "Salgo de casa", "voz": "El sitio del que sales lleva 【を】: 【うちを でます】, salgo de casa."},
+    {"jp": "しちじに うちを でます", "es": "Salgo de casa a las siete", "voz": "La hora va delante con 【に】: 【しちじに うちを でます】, salgo de casa a las siete."},
+    {"jp": "それから カフェに はいります", "es": "Luego entro en una cafetería", "voz": "【それから】 es luego: 【それから カフェに はいります】, luego entro en una cafetería."}
+  ],
+  "vmov_usar_objetos": [
+    {"jp": "あけて ください", "es": "Abre, por favor", "voz": "Para pedir algo, el verbo cambia a una forma acabada en 【て】 y se añade 【ください】: 【あけて ください】, abre, por favor."},
+    {"jp": "まどを あけて ください", "es": "Abre la ventana, por favor", "voz": "Lo que se abre lleva 【を】: 【まどを あけて ください】, abre la ventana, por favor."},
+    {"jp": "しめて ください", "es": "Cierra, por favor", "voz": "Cerrar queda 【しめて ください】, cierra, por favor."},
+    {"jp": "ドアを しめて ください", "es": "Cierra la puerta, por favor", "voz": "Con la puerta: 【ドアを しめて ください】, cierra la puerta, por favor."},
+    {"jp": "つかって ください", "es": "Úsalo, por favor", "voz": "Usar queda 【つかって ください】. Fíjate en el sonido doble antes de 【て】."},
+    {"jp": "わたしの ペンを つかって ください", "es": "Usa mi bolígrafo, por favor", "voz": "【わたしの】 es mi: 【わたしの ペンを つかって ください】, usa mi bolígrafo, por favor."},
+    {"jp": "まどを あけます", "es": "Abro la ventana", "voz": "Si no pides nada y solo cuentas lo que haces tú, usa 【ます】: 【まどを あけます】, abro la ventana."}
+  ],
+  "vmov_vestirse": [
+    {"jp": "きます", "es": "Me pongo (ropa de arriba)", "voz": "Para ropa del torso, como camisas o abrigos, se usa 【きます】. Suena igual que venir, pero es otro verbo."},
+    {"jp": "シャツを きます", "es": "Me pongo una camisa", "voz": "La prenda lleva 【を】: 【シャツを きます】, me pongo una camisa."},
+    {"jp": "はきます", "es": "Me pongo (piernas y pies)", "voz": "Para piernas y pies se usa 【はきます】: pantalones, faldas, calcetines o zapatos."},
+    {"jp": "ズボンを はきます", "es": "Me pongo pantalones", "voz": "【ズボン】 son pantalones: 【ズボンを はきます】, me pongo pantalones."},
+    {"jp": "くつを はきます", "es": "Me pongo los zapatos", "voz": "Los zapatos también: 【くつを はきます】, me pongo los zapatos."},
+    {"jp": "かぶります", "es": "Me pongo (en la cabeza)", "voz": "Para lo que va en la cabeza se usa 【かぶります】."},
+    {"jp": "ぼうしを かぶります", "es": "Me pongo un gorro", "voz": "【ぼうし】 es gorro o sombrero: 【ぼうしを かぶります】, me pongo un gorro."}
+  ],
+  "vmov_actividades": [
+    {"jp": "はしります", "es": "Corro", "voz": "【はしります】 es correr."},
+    {"jp": "こうえんで はしります", "es": "Corro en el parque", "voz": "El sitio de la actividad lleva 【で】: 【こうえんで はしります】, corro en el parque."},
+    {"jp": "およぎます", "es": "Nado", "voz": "【およぎます】 es nadar."},
+    {"jp": "プールで およぎます", "es": "Nado en la piscina", "voz": "También con 【で】: 【プールで およぎます】, nado en la piscina."},
+    {"jp": "あそびます", "es": "Me divierto, juego", "voz": "【あそびます】 es jugar o pasarlo bien. Ojo, no sirve para deportes: el tenis se juega con 【します】."},
+    {"jp": "ともだちと あそびます", "es": "Quedo con amigos para divertirme", "voz": "Con quien lo haces lleva 【と】: 【ともだちと あそびます】, quedo con amigos para pasarlo bien."},
+    {"jp": "しゅうまつは プールで およぎます", "es": "El fin de semana nado en la piscina", "voz": "【しゅうまつ】 es fin de semana: 【しゅうまつは プールで およぎます】, el fin de semana nado en la piscina."}
+  ],
+  "adj_describir_cosas": [
+    {"jp": "おおきい", "es": "Grande", "voz": "【おおきい】 es grande, y 【ちいさい】, pequeño. Son adjetivos que acaban en 【い】."},
+    {"jp": "おおきい かばん", "es": "Un bolso grande", "voz": "Van delante del nombre, sin nada en medio: 【おおきい かばん】, un bolso grande."},
+    {"jp": "この かばんは かるいです", "es": "Este bolso es ligero", "voz": "【かるい】 es ligero. Al final de la frase va con 【です】: 【この かばんは かるいです】, este bolso es ligero."},
+    {"jp": "あたらしい", "es": "Nuevo", "voz": "【あたらしい】 es nuevo, y 【ふるい】, viejo."},
+    {"jp": "ふるくないです", "es": "No es viejo", "voz": "Para negar, la 【い】 final cambia: 【ふるくないです】, no es viejo."},
+    {"jp": "ふるかったです", "es": "Era viejo", "voz": "En pasado, la 【い】 final también cambia: 【ふるかったです】, era viejo."},
+    {"jp": "カイトさんの うちは どんな うちですか", "es": "¿Cómo es tu casa, Kaito?", "voz": "Para preguntar cómo es algo se usa 【どんな】: 【カイトさんの うちは どんな うちですか】, cómo es tu casa."}
+  ],
+  "adj_opinar": [
+    {"jp": "おもしろいです", "es": "Es interesante", "voz": "【おもしろいです】 es interesante o divertido, para una película, un libro o una clase."},
+    {"jp": "つまらないです", "es": "Es aburrido", "voz": "Lo contrario es 【つまらないです】, es aburrido."},
+    {"jp": "この えいがは おもしろいです", "es": "Esta película es interesante", "voz": "Lo que opinas va delante con 【は】: 【この えいがは おもしろいです】, esta película es interesante."},
+    {"jp": "おもしろくないです", "es": "No es interesante", "voz": "Para negar, la 【い】 final cambia: 【おもしろくないです】, no es interesante."},
+    {"jp": "おもしろかったです", "es": "Fue interesante", "voz": "Para algo que ya viste, en pasado: 【おもしろかったです】, fue interesante. Con aburrido, 【つまらなかったです】."},
+    {"jp": "たのしかったです", "es": "Me lo pasé bien", "voz": "【たのしい】 es divertido cuando lo pasas bien tú: 【たのしかったです】, me lo pasé bien."},
+    {"jp": "にほんごは むずかしいです", "es": "El japonés es difícil", "voz": "【むずかしい】 es difícil, y 【やさしい】, fácil: 【にほんごは むずかしいです】, el japonés es difícil."},
+    {"jp": "むずかしいですね", "es": "Es difícil, ¿verdad?", "voz": "Con 【ね】 al final buscas que el otro esté de acuerdo: 【むずかしいですね】, es difícil, ¿verdad?"}
+  ],
+  "adj_na": [
+    {"jp": "しずか", "es": "Tranquilo", "voz": "【しずか】 es tranquilo. Es un adjetivo de otro tipo, que lleva 【な】 delante de un nombre."},
+    {"jp": "しずかな まち", "es": "Una ciudad tranquila", "voz": "Delante del nombre se pone 【な】: 【しずかな まち】, una ciudad tranquila."},
+    {"jp": "わたしの まちは しずかです", "es": "Mi ciudad es tranquila", "voz": "Al final de la frase va sin 【な】, con 【です】: 【わたしの まちは しずかです】, mi ciudad es tranquila."},
+    {"jp": "にぎやかです", "es": "Es animado", "voz": "Lo contrario es 【にぎやかです】, es animado, con mucha gente y ambiente."},
+    {"jp": "しずかじゃ ありません", "es": "No es tranquilo", "voz": "Para negar: 【しずかじゃ ありません】, no es tranquilo. Con amigos, 【しずかじゃ ない】."},
+    {"jp": "きれいな まち", "es": "Una ciudad bonita", "voz": "【きれい】 es bonito o limpio, y también lleva 【な】: 【きれいな まち】, una ciudad bonita."},
+    {"jp": "ゆうめいな ひと", "es": "Una persona famosa", "voz": "【ゆうめい】 es famoso: 【ゆうめいな ひと】, una persona famosa."},
+    {"jp": "にぎやかで ゆうめいな まちです", "es": "Es una ciudad animada y famosa", "voz": "Para juntar dos, el primero acaba en 【で】: 【にぎやかで ゆうめいな まちです】, es una ciudad animada y famosa."}
+  ],
+  "adj_valorar": [
+    {"jp": "いいです", "es": "Está bien", "voz": "【いいです】 significa está bien o es bueno."},
+    {"jp": "てんきが いいです", "es": "Hace buen tiempo", "voz": "【てんき】 es el tiempo: 【てんきが いいです】, hace buen tiempo."},
+    {"jp": "よくないです", "es": "No está bien", "voz": "Cuidado: al negar, 【いい】 cambia de forma: 【よくないです】, no está bien."},
+    {"jp": "よかったです", "es": "Estuvo bien", "voz": "En pasado también cambia: 【よかったです】, estuvo bien. Sirve para decir que tu fin de semana fue bien."},
+    {"jp": "わるいです", "es": "Está mal, es malo", "voz": "【わるいです】 es malo o está mal. Este es regular: en pasado, 【わるかったです】."},
+    {"jp": "てんきが わるいです", "es": "Hace mal tiempo", "voz": "Con el tiempo: 【てんきが わるいです】, hace mal tiempo."},
+    {"jp": "あぶないです", "es": "Es peligroso", "voz": "Para algo peligroso, 【あぶないです】. Para algo sucio, 【きたないです】."},
+    {"jp": "どうしてですか", "es": "¿Por qué?", "voz": "Para preguntar por qué, 【どうしてですか】. Sirve cuando alguien dice que un sitio está mal."}
+  ],
+  "conjadj_cambio": [
+    {"jp": "さむく なります", "es": "Va a hacer frío", "voz": "Para decir que algo cambia, 【さむい】 cambia su final por 【く】 y se añade el verbo hacerse: 【さむく なります】, va a hacer frío."},
+    {"jp": "あつく なりました", "es": "Ya hace calor (ha cambiado)", "voz": "En pasado, 【あつく なりました】: ya ha empezado a hacer calor. Es un cambio que pasa solo, sin que nadie lo provoque."},
+    {"jp": "よく なりました", "es": "Ha mejorado / Me he puesto mejor", "voz": "Ojo con 【いい】, que aquí se convierte en 【よく】: 【よく なりました】, ha mejorado, o me he puesto mejor."},
+    {"jp": "げんきに なりました", "es": "Me he puesto bien", "voz": "Con 【げんき】 y los adjetivos de su tipo no se cambia el final, se añade 【に】: 【げんきに なりました】, ya me he recuperado."},
+    {"jp": "はるに なりました", "es": "Ha llegado la primavera", "voz": "Con sustantivos se hace igual: 【はるに なりました】, ya es primavera. Literalmente, se ha hecho primavera."},
+    {"jp": "だんだん あつく なります", "es": "Poco a poco hace más calor", "voz": "【だんだん】 significa poco a poco: 【だんだん あつく なります】, cada vez hace más calor. Sirve para decir que el tiempo está cambiando."},
+    {"jp": "でも、もう げんきに なりました", "es": "Pero ya me he puesto bien", "voz": "Si estabas mal y ya no, empieza con 【でも、もう】, pero ya: 【でも、もう げんきに なりました】, pero ya estoy bien."}
+  ],
+  "conjadj_enlazar": [
+    {"jp": "ひろくて あかるいです", "es": "Es amplia y luminosa", "voz": "Para unir dos cualidades, 【ひろい】 cambia su final por 【くて】: 【ひろくて あかるいです】, es amplia y luminosa."},
+    {"jp": "やすくて おいしいです", "es": "Es barato y está rico", "voz": "Otro ejemplo: 【やすくて おいしいです】, es barato y está rico. Solo cambia el primer adjetivo; el último queda como siempre."},
+    {"jp": "てんきが よくて あたたかいです", "es": "Hace buen tiempo y se está a gusto", "voz": "Ojo con 【いい】, que pasa a 【よくて】: 【てんきが よくて あたたかいです】, hace buen tiempo y se está calentito."},
+    {"jp": "しずかで きれいです", "es": "Es tranquila y bonita", "voz": "Con 【しずか】 y los adjetivos de su tipo se pone 【で】: 【しずかで きれいです】, es tranquila y bonita."},
+    {"jp": "わたしの まちは しずかで きれいです", "es": "Mi ciudad es tranquila y bonita", "voz": "Para hablar de tu ciudad: 【わたしの まちは しずかで きれいです】, mi ciudad es tranquila y bonita."},
+    {"jp": "あたまが いたくて ねました", "es": "Me dolía la cabeza y me acosté", "voz": "La misma forma da un motivo: 【あたまが いたくて ねました】, como me dolía la cabeza, me acosté."},
+    {"jp": "やすくて おいしかったです", "es": "Era barato y estaba rico", "voz": "El pasado solo va en el último adjetivo: 【やすくて おいしかったです】, era barato y estaba rico."}
+  ],
+  "conjadj_facil_dificil": [
+    {"jp": "かきやすいです", "es": "Es fácil de escribir", "voz": "Al verbo 【かきます】 se le quita el final y se pone 【やすい】, fácil de: 【かきやすいです】, se escribe con facilidad."},
+    {"jp": "この ペンは かきやすいです", "es": "Este boli escribe muy cómodo", "voz": "Con la cosa delante: 【この ペンは かきやすいです】, este boli escribe muy cómodo."},
+    {"jp": "この くつは あるきやすいです", "es": "Con estos zapatos se anda bien", "voz": "De 【あるきます】, andar, sale 【この くつは あるきやすいです】: con estos zapatos se anda cómodo."},
+    {"jp": "おぼえにくいです", "es": "Cuesta memorizarlo", "voz": "Para lo contrario va 【にくい】: 【おぼえにくいです】, cuesta memorizarlo. No quiere decir que no puedas, solo que cuesta."},
+    {"jp": "にほんごは おぼえにくいです", "es": "El japonés cuesta de memorizar", "voz": "Con el tema delante: 【にほんごは おぼえにくいです】, el japonés cuesta de memorizar."},
+    {"jp": "たべにくかったです", "es": "Era difícil de comer", "voz": "Se conjugan como los adjetivos acabados en 【い】. En pasado: 【たべにくかったです】, costaba comerlo."},
+    {"jp": "かんじが おおくて おぼえにくいです", "es": "Hay muchos kanji y cuesta memorizar", "voz": "Para decir por qué, une el motivo con 【くて】: 【かんじが おおくて おぼえにくいです】, hay muchos kanji y cuesta memorizar."}
+  ],
+  "conjadj_provocar_cambio": [
+    {"jp": "コーヒーに します", "es": "Tomaré café (me decido por café)", "voz": "Para elegir al pedir se usa 【に します】: 【コーヒーに します】, me decido por el café, tomaré café."},
+    {"jp": "わたしは コーヒーに します", "es": "Yo tomaré café", "voz": "Con 【わたしは】 delante queda 【わたしは コーヒーに します】, yo tomaré café. Muy útil cuando cada uno pide lo suyo."},
+    {"jp": "これに します", "es": "Me quedo con esto", "voz": "Señalando la carta, 【これに します】: me quedo con esto, quiero esto."},
+    {"jp": "おとを おおきく します", "es": "Subo el volumen", "voz": "Si eres tú quien cambia algo a propósito, el adjetivo acaba en 【く】 y va con hacer: 【おとを おおきく します】, subo el volumen."},
+    {"jp": "おとを ちいさく して ください", "es": "Baje el volumen, por favor", "voz": "Para pedírselo a otro, 【して ください】: 【おとを ちいさく して ください】, baje el volumen de la música, por favor."},
+    {"jp": "へやを あかるく して ください", "es": "Ponga más luz, por favor", "voz": "Con la luz: 【へやを あかるく して ください】, ilumine más la sala, por favor."},
+    {"jp": "しずかに して ください", "es": "Silencio, por favor", "voz": "Con 【しずか】 va 【に】: 【しずかに して ください】, silencio, por favor. Suena bastante directo, úsalo con cuidado."}
+  ],
+  "familia_mi_familia": [
+    {"jp": "わたしの かぞくは よにんです", "es": "Mi familia somos cuatro", "voz": "【かぞく】 es familia. Para decir cuántos sois: 【わたしの かぞくは よにんです】, en mi familia somos cuatro."},
+    {"jp": "ちちと はは", "es": "Mi padre y mi madre", "voz": "Hablando con otros, tu padre es 【ちち】 y tu madre es 【はは】. Juntos: 【ちちと はは】."},
+    {"jp": "りょうしん", "es": "Mis padres", "voz": "Los dos a la vez son 【りょうしん】, mis padres."},
+    {"jp": "あにと あね", "es": "Mi hermano mayor y mi hermana mayor", "voz": "Tu hermano mayor es 【あに】 y tu hermana mayor es 【あね】: 【あにと あね】."},
+    {"jp": "おとうとと いもうと", "es": "Mi hermano menor y mi hermana menor", "voz": "El hermano menor es 【おとうと】 y la hermana menor es 【いもうと】: 【おとうとと いもうと】."},
+    {"jp": "あねは せんせいです", "es": "Mi hermana mayor es profesora", "voz": "Para decir a qué se dedica: 【あねは せんせいです】, mi hermana es profesora. A los tuyos nunca les pongas 【さん】 hablando con otros."},
+    {"jp": "ちちは かいしゃいんです", "es": "Mi padre es oficinista", "voz": "【かいしゃいん】 es empleado de empresa: 【ちちは かいしゃいんです】, mi padre trabaja en una oficina."}
+  ],
+  "familia_otra": [
+    {"jp": "おとうさん", "es": "Su padre (de otra persona)", "voz": "El padre de otra persona es 【おとうさん】, con cortesía. También es como llamas a tu propio padre cuando le hablas."},
+    {"jp": "おかあさん", "es": "Su madre (de otra persona)", "voz": "La madre de otra persona es 【おかあさん】. Para la tuya, hablando con otros, se dice 【はは】."},
+    {"jp": "おにいさんと おねえさん", "es": "Su hermano y su hermana mayores", "voz": "Los hermanos mayores de otro se llaman así, con cortesía: 【おにいさんと おねえさん】, su hermano mayor y su hermana mayor."},
+    {"jp": "おくさん", "es": "Su esposa (de otra persona)", "voz": "La esposa de otra persona es 【おくさん】. Nunca se usa para la tuya."},
+    {"jp": "おかあさんは おげんきですか", "es": "¿Su madre está bien?", "voz": "Para preguntar con educación: 【おかあさんは おげんきですか】, ¿está bien su madre?"},
+    {"jp": "ごきょうだいは いますか", "es": "¿Tiene hermanos?", "voz": "Algunas palabras llevan 【ご】 en vez de 【お】: 【ごきょうだいは いますか】, ¿tiene hermanos?"},
+    {"jp": "ごかぞくは なんにんですか", "es": "¿Cuántos son en su familia?", "voz": "Para la familia entera: 【ごかぞくは なんにんですか】, ¿cuántos son en su familia?"}
+  ],
+  "familia_relaciones": [
+    {"jp": "ともだち", "es": "Amigo, amiga", "voz": "【ともだち】 es amigo o amiga."},
+    {"jp": "わたしの ともだちです", "es": "Es mi amiga", "voz": "Con 【わたしの】 delante: 【わたしの ともだちです】, es mi amiga."},
+    {"jp": "こちらは わたしの ともだちです", "es": "Esta es mi amiga", "voz": "Para presentar a alguien que está delante se usa 【こちら】, no 【これ】, que es para cosas: 【こちらは わたしの ともだちです】."},
+    {"jp": "あの ひとは わたしの せんせいです", "es": "Esa persona es mi profesora", "voz": "【せんせい】 es profesor o profesora: 【あの ひとは わたしの せんせいです】, esa persona es mi profesora."},
+    {"jp": "たなか せんせい", "es": "El profesor Tanaka", "voz": "Al profesor se le llama con el apellido y 【せんせい】, nunca con 【さん】: 【たなか せんせい】."},
+    {"jp": "クラスメートです", "es": "Es una compañera de clase", "voz": "Para una compañera de clase: 【クラスメートです】, es una compañera de clase."},
+    {"jp": "わたしたち", "es": "Nosotros, nosotras", "voz": "【たち】 hace el plural de personas: 【わたしたち】, nosotros o nosotras."},
+    {"jp": "みんな ともだちです", "es": "Todos son amigos", "voz": "Para todo el mundo se dice 【みんな】: 【みんな ともだちです】, todos son amigos."}
+  ],
+  "familia_estado": [
+    {"jp": "けっこん しています", "es": "Está casado / casada", "voz": "Para decir que alguien está casado: 【けっこん しています】. Habla del estado, no de la boda."},
+    {"jp": "あねは けっこん しています", "es": "Mi hermana mayor está casada", "voz": "Con la persona delante: 【あねは けっこん しています】, mi hermana mayor está casada."},
+    {"jp": "けっこん していますか", "es": "¿Estás casada?", "voz": "Para preguntarlo, se añade 【か】: 【けっこん していますか】, ¿estás casada?"},
+    {"jp": "いいえ、していません", "es": "No, no lo estoy", "voz": "Si estás soltera, contestas 【いいえ、していません】, no, no lo estoy. Si lo estás, 【はい、しています】."},
+    {"jp": "らいねん けっこん します", "es": "Me caso el año que viene", "voz": "Sin esa forma de estado, habla del acto de casarse: 【らいねん けっこん します】, me caso el año que viene."},
+    {"jp": "おとうとは わかいです", "es": "Mi hermano menor es joven", "voz": "【わかい】 es joven: 【おとうとは わかいです】, mi hermano menor es joven."},
+    {"jp": "わかくないです", "es": "No es joven", "voz": "Para negarlo, cambia el final por 【くないです】: 【わかくないです】, no es joven."},
+    {"jp": "こどもは いません", "es": "No tengo hijos", "voz": "【こども】 es niño o hijo: 【こどもは いません】, no tengo hijos. Con hijos, 【こどもが います】."}
+  ],
+  "tiempolugar_posicion": [
+    {"jp": "つくえの うえ", "es": "Encima de la mesa", "voz": "La posición se dice con la cosa, 【の】 y el lugar: 【つくえの うえ】, encima de la mesa."},
+    {"jp": "ほんは つくえの うえに あります", "es": "El libro está encima de la mesa", "voz": "Con 【に あります】 dices dónde está una cosa: 【ほんは つくえの うえに あります】, el libro está encima de la mesa."},
+    {"jp": "ねこは いすの したに います", "es": "El gato está debajo de la silla", "voz": "Para personas y animales va 【います】, no 【あります】: 【ねこは いすの したに います】, el gato está debajo de la silla."},
+    {"jp": "かばんの なかに あります", "es": "Está dentro del bolso", "voz": "【なか】 es dentro: 【かばんの なかに あります】, está dentro del bolso."},
+    {"jp": "いえの まえ", "es": "Delante de la casa", "voz": "【まえ】 es delante: 【いえの まえ】, delante de la casa."},
+    {"jp": "いすの うしろ", "es": "Detrás de la silla", "voz": "【うしろ】 es detrás: 【いすの うしろ】, detrás de la silla."},
+    {"jp": "ぎんこうの となり", "es": "Al lado del banco", "voz": "【となり】 es al lado, entre cosas del mismo tipo, como dos edificios o dos personas sentadas: 【ぎんこうの となり】."},
+    {"jp": "テレビの よこ", "es": "Al lado de la tele", "voz": "【よこ】 es al lado de cualquier cosa, sin más: 【テレビの よこ】, al lado de la tele."}
+  ],
+  "tiempolugar_preguntar_sitio": [
+    {"jp": "えきは どこですか", "es": "¿Dónde está la estación?", "voz": "Para preguntar por un sitio: 【えきは どこですか】, ¿dónde está la estación?"},
+    {"jp": "ちかいです", "es": "Está cerca", "voz": "【ちかいです】 significa está cerca."},
+    {"jp": "とおいです", "es": "Está lejos", "voz": "Lo contrario es 【とおいです】, está lejos."},
+    {"jp": "えきから ちかいですか", "es": "¿Está cerca de la estación?", "voz": "Con 【から】 indicas desde dónde mides: 【えきから ちかいですか】, ¿está cerca de la estación?"},
+    {"jp": "ちかくに カフェが ありますか", "es": "¿Hay una cafetería por aquí cerca?", "voz": "【ちかくに】 es por aquí cerca: 【ちかくに カフェが ありますか】, ¿hay una cafetería por aquí cerca?"},
+    {"jp": "わたしの いえは えきから ちかいです", "es": "Mi casa está cerca de la estación", "voz": "Para hablar de tu casa: 【わたしの いえは えきから ちかいです】, mi casa está cerca de la estación."},
+    {"jp": "ちょっと とおいですね", "es": "Está un poco lejos, ¿eh?", "voz": "Más suave: 【ちょっと とおいですね】, está un poco lejos, ¿eh?"}
+  ],
+  "tiempolugar_quedar": [
+    {"jp": "ともだちに あいます", "es": "Veo a una amiga", "voz": "Para ver a alguien o quedar con él, la persona lleva 【に】: 【ともだちに あいます】, veo a una amiga. También vale con 【と】."},
+    {"jp": "あいましょう", "es": "Quedemos / Veámonos", "voz": "Para proponer quedar: 【あいましょう】, quedemos."},
+    {"jp": "えきで あいましょう", "es": "Quedemos en la estación", "voz": "El lugar lleva 【で】: 【えきで あいましょう】, quedemos en la estación."},
+    {"jp": "さんじに えきで あいましょう", "es": "Quedemos a las tres en la estación", "voz": "La hora lleva 【に】: 【さんじに えきで あいましょう】, quedemos a las tres en la estación."},
+    {"jp": "なんじに あいますか", "es": "¿A qué hora quedamos?", "voz": "Para preguntar la hora: 【なんじに あいますか】, ¿a qué hora quedamos?"},
+    {"jp": "どこで あいますか", "es": "¿Dónde quedamos?", "voz": "Para preguntar el sitio: 【どこで あいますか】, ¿dónde quedamos?"},
+    {"jp": "いっしょに いきませんか", "es": "¿Vamos juntos?", "voz": "【いっしょに】 es juntos: 【いっしょに いきませんか】, ¿vamos juntos?"},
+    {"jp": "どようびに こうえんで あいましょう", "es": "Quedemos el sábado en el parque", "voz": "【どようび】 es sábado: 【どようびに こうえんで あいましょう】, quedemos el sábado en el parque."}
+  ],
+  "tiempolugar_disponibilidad": [
+    {"jp": "ひまです", "es": "Estoy libre", "voz": "【ひまです】 significa estoy libre, no tengo planes."},
+    {"jp": "きょうは ひまです", "es": "Hoy estoy libre", "voz": "Con el día delante: 【きょうは ひまです】, hoy estoy libre."},
+    {"jp": "いま ひまですか", "es": "¿Estás libre ahora?", "voz": "【いま】 es ahora: 【いま ひまですか】, ¿estás libre ahora?"},
+    {"jp": "じかんが ありますか", "es": "¿Tienes tiempo?", "voz": "【じかん】 es tiempo: 【じかんが ありますか】, ¿tienes tiempo? Con un superior suena mejor que hablar de estar libre."},
+    {"jp": "すみません、じかんが ありません", "es": "Lo siento, no tengo tiempo", "voz": "Para decir que no, con suavidad: 【すみません、じかんが ありません】, lo siento, no tengo tiempo."},
+    {"jp": "まいにち いそがしいです", "es": "Cada día estoy ocupada", "voz": "【まいにち】 es todos los días y no lleva partícula: 【まいにち いそがしいです】, cada día estoy ocupada."},
+    {"jp": "あしたの ごごは じかんが あります", "es": "Mañana por la tarde tengo tiempo", "voz": "【あしたの ごご】 es mañana por la tarde: 【あしたの ごごは じかんが あります】, mañana por la tarde tengo tiempo."}
+  ],
+  "comida_gustos": [
+    {"jp": "すきです", "es": "Me gusta", "voz": "【すきです】 significa me gusta."},
+    {"jp": "さかなが すきです", "es": "Me gusta el pescado", "voz": "Lo que te gusta lleva 【が】: 【さかなが すきです】, me gusta el pescado."},
+    {"jp": "おちゃが だいすきです", "es": "Me encanta el té", "voz": "Si algo te encanta, 【だいすきです】: 【おちゃが だいすきです】, me encanta el té."},
+    {"jp": "にくは きらいです", "es": "La carne no me gusta", "voz": "【きらいです】 es no me gusta nada, y suena fuerte. Con 【は】 marcas el contraste: 【にくは きらいです】."},
+    {"jp": "やさいは すきじゃ ありません", "es": "Las verduras no me gustan", "voz": "Más suave: 【やさいは すきじゃ ありません】, las verduras no me gustan."},
+    {"jp": "なにが すきですか", "es": "¿Qué te gusta?", "voz": "Para preguntar: 【なにが すきですか】, ¿qué te gusta? Respondes con la comida y 【すきです】."},
+    {"jp": "のみものは なにが すきですか", "es": "¿Qué bebida te gusta?", "voz": "【のみもの】 es bebida: 【のみものは なにが すきですか】, ¿qué bebida te gusta?"}
+  ],
+  "comida_pedir": [
+    {"jp": "すみません", "es": "Perdone (para llamar al camarero)", "voz": "Para llamar al camarero se dice 【すみません】, perdone."},
+    {"jp": "みずを ください", "es": "Agua, por favor", "voz": "Se pide con 【を ください】: 【みずを ください】, agua, por favor."},
+    {"jp": "カレーを おねがいします", "es": "Un curry, por favor", "voz": "También vale 【を おねがいします】, más educado: 【カレーを おねがいします】, un curry, por favor."},
+    {"jp": "おちゃを ひとつ ください", "es": "Un té, por favor", "voz": "La cantidad va antes de 【ください】: 【おちゃを ひとつ ください】, un té, por favor."},
+    {"jp": "のみものは なにが ありますか", "es": "¿Qué hay de beber?", "voz": "Para preguntar qué bebidas hay: 【のみものは なにが ありますか】, ¿qué hay de beber?"},
+    {"jp": "カレーと おちゃを おねがいします", "es": "Un curry y un té, por favor", "voz": "Con 【と】 pides dos cosas: 【カレーと おちゃを おねがいします】, un curry y un té, por favor."}
+  ],
+  "comida_precio": [
+    {"jp": "いくらですか", "es": "¿Cuánto cuesta?", "voz": "Para preguntar el precio: 【いくらですか】, ¿cuánto cuesta?"},
+    {"jp": "これは いくらですか", "es": "¿Cuánto cuesta esto?", "voz": "Señalando el plato: 【これは いくらですか】, ¿cuánto cuesta esto?"},
+    {"jp": "ごひゃくえんです", "es": "Son quinientos yenes", "voz": "El precio se da en 【えん】, yenes: 【ごひゃくえんです】, son quinientos yenes."},
+    {"jp": "さんびゃくえんです", "es": "Son trescientos yenes", "voz": "Ojo, trescientos suena distinto: 【さんびゃくえんです】, son trescientos yenes."},
+    {"jp": "せんにひゃくえんです", "es": "Son mil doscientos yenes", "voz": "【せん】 es mil: 【せんにひゃくえんです】, son mil doscientos yenes."},
+    {"jp": "ごひゃくえんですね", "es": "Quinientos yenes, ¿verdad?", "voz": "Para confirmar, di el precio con 【ね】 al final: 【ごひゃくえんですね】, quinientos yenes, ¿verdad?"},
+    {"jp": "おかいけい、おねがいします", "es": "La cuenta, por favor", "voz": "Para pedir la cuenta: 【おかいけい、おねがいします】, la cuenta, por favor."}
+  ],
+  "comida_valorar": [
+    {"jp": "おいしいです", "es": "Está rico", "voz": "【おいしいです】 significa está rico. Al probar la comida siempre queda bien."},
+    {"jp": "とても おいしいです", "es": "Está muy rico", "voz": "Con 【とても】 delante: 【とても おいしいです】, está muy rico."},
+    {"jp": "あまいです", "es": "Es dulce", "voz": "【あまいです】 significa es dulce."},
+    {"jp": "からいです", "es": "Es picante", "voz": "【からいです】 significa pica, es picante."},
+    {"jp": "からくないです", "es": "No pica", "voz": "Para negarlo, cambia el final por 【くないです】: 【からくないです】, no pica."},
+    {"jp": "まずいです", "es": "Está malo", "voz": "【まずいです】 es está malo, pero suena muy directo. Solo entre amigos."},
+    {"jp": "あまり おいしくないです", "es": "No está muy rico", "voz": "Con otra persona, mejor 【あまり おいしくないです】, no está muy rico."}
+  ],
+  "comida_mesa": [
+    {"jp": "いただきます", "es": "Antes de comer (gracias por la comida)", "voz": "Antes de empezar a comer se dice siempre 【いただきます】, aunque comas sola. Es una forma de agradecer la comida."},
+    {"jp": "ごちそうさまでした", "es": "Al terminar (gracias por la comida)", "voz": "Al terminar se dice 【ごちそうさまでした】. También al despedirte de quien te ha invitado o al salir del restaurante."},
+    {"jp": "ごちそうさま", "es": "Al terminar (con confianza)", "voz": "Con familia y amigos se acorta: 【ごちそうさま】."},
+    {"jp": "おいしそうですね", "es": "¡Qué buena pinta!", "voz": "Al ver la comida: 【おいしそうですね】, qué buena pinta tiene."},
+    {"jp": "おいしかったです", "es": "Estaba rico", "voz": "Al acabar, queda bien añadir 【おいしかったです】, estaba rico."},
+    {"jp": "おかわり、おねがいします", "es": "Otra ración, por favor", "voz": "Para repetir plato: 【おかわり、おねがいします】, otra ración, por favor."}
+  ],
+  "ropa_color": [
+    {"jp": "あか", "es": "Rojo", "voz": "【あか】 es rojo. En japonés los colores son nombres, como en español decimos el rojo."},
+    {"jp": "あかです", "es": "Es rojo", "voz": "Para decir de qué color es algo, añade 【です】: 【あかです】, es rojo. Así contestas si te enseñan un tomate."},
+    {"jp": "なにいろですか", "es": "¿De qué color es?", "voz": "Para preguntar el color se dice 【なにいろですか】, de qué color es. 【いろ】 significa color."},
+    {"jp": "そらは あおです", "es": "El cielo es azul", "voz": "Azul es 【あお】. Con 【は】 dices de qué hablas: 【そらは あおです】, el cielo es azul."},
+    {"jp": "くろです", "es": "Es negro", "voz": "Blanco es 【しろ】, negro es 【くろ】. De un café solo dirías 【くろです】, es negro."},
+    {"jp": "きいろです", "es": "Es amarillo", "voz": "Amarillo es 【きいろ】, el color del plátano: 【きいろです】, es amarillo."},
+    {"jp": "あかい くるま", "es": "Un coche rojo", "voz": "Delante de una cosa, los colores básicos llevan 【い】: 【あかい くるま】, un coche rojo. El color siempre va delante."},
+    {"jp": "みどりの ふく", "es": "Ropa verde", "voz": "Verde es 【みどり】, y no cambia como los demás. Va con 【の】: 【みどりの ふく】, ropa verde."}
+  ],
+  "ropa_prendas": [
+    {"jp": "シャツ", "es": "Camisa o camiseta", "voz": "【シャツ】 es camisa o camiseta. Como muchas prendas, es una palabra extranjera y va en katakana."},
+    {"jp": "ズボン", "es": "Pantalón", "voz": "El pantalón es 【ズボン】. Curiosamente viene del francés, no del inglés."},
+    {"jp": "スカート", "es": "Falda", "voz": "Falda es 【スカート】, muy parecida a la palabra inglesa."},
+    {"jp": "セーター", "es": "Jersey", "voz": "Jersey es 【セーター】. Imprescindible para un viaje a la nieve."},
+    {"jp": "コート", "es": "Abrigo", "voz": "Abrigo es 【コート】. Encima del jersey, para el frío de verdad."},
+    {"jp": "ぼうし", "es": "Sombrero o gorra", "voz": "【ぼうし】 es sombrero o gorra. Esta es una palabra japonesa, por eso no va en katakana."},
+    {"jp": "くつと くつした", "es": "Zapatos y calcetines", "voz": "Zapatos es 【くつ】. Calcetines es 【くつした】, lo que va debajo del zapato. Para unir las dos: 【くつと くつした】."},
+    {"jp": "くろい コート", "es": "Un abrigo negro", "voz": "Con colores, el color va delante de la prenda: 【くろい コート】, un abrigo negro."}
+  ],
+  "ropa_llevar_quitar": [
+    {"jp": "シャツを きます", "es": "Me pongo la camisa", "voz": "Para ponerte algo de cintura para arriba se usa 【きます】: 【シャツを きます】, me pongo la camisa."},
+    {"jp": "ズボンを はきます", "es": "Me pongo el pantalón", "voz": "De cintura para abajo cambia el verbo, es 【はきます】: 【ズボンを はきます】, me pongo el pantalón."},
+    {"jp": "くつを はきます", "es": "Me pongo los zapatos", "voz": "Los zapatos y los calcetines también van con 【はきます】: 【くつを はきます】, me pongo los zapatos."},
+    {"jp": "ぼうしを かぶります", "es": "Me pongo el sombrero", "voz": "Para la cabeza hay otro verbo, 【かぶります】: 【ぼうしを かぶります】, me pongo el sombrero o la gorra."},
+    {"jp": "ネクタイを しめます", "es": "Me pongo la corbata", "voz": "La corbata se ata, con 【しめます】: 【ネクタイを しめます】, me pongo la corbata."},
+    {"jp": "セーターを きて います", "es": "Llevo puesto un jersey", "voz": "Para lo que llevas puesto ahora: 【セーターを きて います】, llevo un jersey. Con pantalón sería 【ズボンを はいて います】."},
+    {"jp": "くつを ぬぎます", "es": "Me quito los zapatos", "voz": "Para quitarte cualquier prenda hay un solo verbo, 【ぬぎます】: 【くつを ぬぎます】, me quito los zapatos."},
+    {"jp": "げんかんで くつを ぬぎます", "es": "Me quito los zapatos en la entrada", "voz": "En una casa japonesa te descalzas en la entrada, 【げんかん】: 【げんかんで くつを ぬぎます】."}
+  ],
+  "ropa_probar": [
+    {"jp": "きて みます", "es": "Me lo pruebo", "voz": "Forma 【て】 más 【みます】 es probar a hacer algo. Con ropa, 【きて みます】 es me lo pruebo."},
+    {"jp": "きて みても いいですか", "es": "¿Me lo puedo probar?", "voz": "Para pedir permiso cambia el final: 【きて みても いいですか】, me lo puedo probar."},
+    {"jp": "この シャツ、きて みても いいですか", "es": "¿Puedo probarme esta camisa?", "voz": "Señalando la prenda: 【この シャツ、きて みても いいですか】. Con 【すみません】 delante suena más amable."},
+    {"jp": "はいて みても いいですか", "es": "¿Me lo puedo probar? (pantalón, zapatos)", "voz": "Con pantalones o zapatos el verbo es 【はく】, así que se dice 【はいて みても いいですか】."},
+    {"jp": "ちょっと ちいさいです", "es": "Me queda un poco pequeño", "voz": "Al salir del probador: 【ちょっと ちいさいです】, me queda un poco pequeño. 【ちいさい】 es pequeño."},
+    {"jp": "ちょっと おおきいです", "es": "Me queda un poco grande", "voz": "Si te sobra tela: 【ちょっと おおきいです】, me queda un poco grande. 【おおきい】 es grande."}
+  ],
+  "clima_tiempo_hoy": [
+    {"jp": "はれです", "es": "Hace sol", "voz": "【はれ】 es cielo despejado. Para decir que hace sol: 【はれです】."},
+    {"jp": "くもりです", "es": "Está nublado", "voz": "Nublado es 【くもり】: 【くもりです】, está nublado."},
+    {"jp": "あめです", "es": "Llueve", "voz": "Lluvia es 【あめ】, así que 【あめです】 es llueve, hoy es día de lluvia."},
+    {"jp": "きょうは はれです", "es": "Hoy hace sol", "voz": "Con 【きょうは】 delante dices de qué día hablas: 【きょうは はれです】, hoy hace sol."},
+    {"jp": "きょうの てんきは どうですか", "es": "¿Qué tiempo hace hoy?", "voz": "El tiempo es 【てんき】. Para preguntar: 【きょうの てんきは どうですか】, qué tiempo hace hoy."},
+    {"jp": "あめが ふって います", "es": "Está lloviendo", "voz": "Con verbo, la lluvia cae, 【ふります】. Para lo que pasa ahora mismo: 【あめが ふって います】, está lloviendo."},
+    {"jp": "きのうは あめでした", "es": "Ayer llovió", "voz": "Para el pasado, 【です】 pasa a 【でした】: 【きのうは あめでした】, ayer llovió."},
+    {"jp": "いい てんきですね", "es": "Hace buen tiempo, ¿eh?", "voz": "Para comentar el tiempo con alguien se añade 【ね】: 【いい てんきですね】, qué buen tiempo hace."}
+  ],
+  "clima_sensacion": [
+    {"jp": "あついです", "es": "Hace calor", "voz": "【あつい】 es caluroso. Para decir que hace calor: 【あついです】."},
+    {"jp": "さむいです", "es": "Hace frío", "voz": "Lo contrario es 【さむい】: 【さむいです】, hace frío."},
+    {"jp": "きょうは あついですね", "es": "Hoy hace calor, ¿eh?", "voz": "Con 【ね】 al final buscas complicidad: 【きょうは あついですね】, hoy hace calor, verdad."},
+    {"jp": "あたたかいです", "es": "Se está templado", "voz": "【あたたかいです】 es que se está templado, ese calorcito agradable de la primavera."},
+    {"jp": "すずしいです", "es": "Hace fresquito", "voz": "【すずしいです】 es que hace fresquito, pero agradable, como una tarde de otoño. No es lo mismo que frío."},
+    {"jp": "きのうは さむかったです", "es": "Ayer hizo frío", "voz": "Para el pasado, la 【い】 final pasa a 【かったです】: 【きのうは さむかったです】, ayer hizo frío."},
+    {"jp": "つめたい みず", "es": "Agua fría", "voz": "Ojo: 【つめたい】 es frío al tacto, de bebidas o agua: 【つめたい みず】. Para el ambiente se dice 【さむい】."}
+  ],
+  "clima_estaciones": [
+    {"jp": "はる", "es": "Primavera", "voz": "Primavera es 【はる】, la época de los cerezos. Justo cuando vas a Japón."},
+    {"jp": "なつ", "es": "Verano", "voz": "Verano es 【なつ】. En Japón es muy caluroso y húmedo."},
+    {"jp": "あき", "es": "Otoño", "voz": "Otoño es 【あき】, la época de las hojas rojas."},
+    {"jp": "ふゆ", "es": "Invierno", "voz": "Invierno es 【ふゆ】. Las cuatro en orden: 【はる、なつ、あき、ふゆ】."},
+    {"jp": "どの きせつが すきですか", "es": "¿Qué estación te gusta?", "voz": "Estación del año es 【きせつ】. Para preguntar cuál te gusta: 【どの きせつが すきですか】."},
+    {"jp": "わたしは はるが すきです", "es": "Me gusta la primavera", "voz": "Al contestar, lo que te gusta lleva 【が】: 【わたしは はるが すきです】, me gusta la primavera."},
+    {"jp": "はるは あたたかいですから", "es": "Porque la primavera es templada", "voz": "Para dar el porqué, añade 【から】 al final: 【はるは あたたかいですから】, porque en primavera hace buena temperatura."},
+    {"jp": "なつに うみへ いきます", "es": "En verano voy a la playa", "voz": "Para lo que haces en esa época, la estación lleva 【に】: 【なつに うみへ いきます】, en verano voy a la playa."}
+  ],
+  "clima_prevision": [
+    {"jp": "そらが くもって います", "es": "El cielo está nublado", "voz": "【そら】 es el cielo. Si está cubierto se dice 【そらが くもって います】, el cielo está nublado."},
+    {"jp": "あめが ふります", "es": "Llueve", "voz": "Llover se dice 【あめが ふります】, literalmente cae la lluvia."},
+    {"jp": "あめが ふりそうです", "es": "Parece que va a llover", "voz": "Quita 【ます】 y pon 【そうです】: 【あめが ふりそうです】, parece que va a llover. Es lo que ves venir mirando el cielo."},
+    {"jp": "ゆきが ふりそうです", "es": "Parece que va a nevar", "voz": "Con la nieve, 【ゆき】, funciona igual: 【ゆきが ふりそうです】, parece que va a nevar."},
+    {"jp": "かさ", "es": "Paraguas", "voz": "Paraguas es 【かさ】. En Japón venden paraguas transparentes baratos en cualquier tienda."},
+    {"jp": "かさを もって いきましょう", "es": "Llevemos paraguas", "voz": "Para aconsejar llevarlo: 【かさを もって いきましょう】, llevemos paraguas. 【もって いく】 es llevar algo contigo."},
+    {"jp": "かさを もって いって ください", "es": "Llévate el paraguas", "voz": "Si sale solo la otra persona: 【かさを もって いって ください】, llévate el paraguas."}
+  ],
+  "casa_habitaciones": [
+    {"jp": "へや", "es": "Habitación", "voz": "【へや】 es habitación, cualquier cuarto de la casa."},
+    {"jp": "だいどころ", "es": "Cocina", "voz": "La cocina es 【だいどころ】, donde se prepara la comida."},
+    {"jp": "げんかん", "es": "Entrada (donde te descalzas)", "voz": "【げんかん】 es la entrada de la casa, el rincón donde te quitas los zapatos antes de subir."},
+    {"jp": "おふろ", "es": "Baño (con bañera)", "voz": "【おふろ】 es el cuarto de la bañera. En Japón el váter va aparte y se llama 【トイレ】."},
+    {"jp": "にわ", "es": "Jardín", "voz": "Jardín es 【にわ】. En las casas japonesas suele ser pequeñito."},
+    {"jp": "うちに だいどころが あります", "es": "En casa hay cocina", "voz": "Para decir qué hay en casa: 【うちに だいどころが あります】. El lugar lleva 【に】, la cosa lleva 【が】."},
+    {"jp": "だいどころと おふろが あります", "es": "Hay cocina y baño", "voz": "Para enumerar, une con 【と】: 【だいどころと おふろが あります】, hay cocina y baño."},
+    {"jp": "トイレは あそこです", "es": "El servicio está allí", "voz": "Para ubicar algo: 【トイレは あそこです】, el servicio está allí. Muy útil también fuera de casa."}
+  ],
+  "casa_objetos": [
+    {"jp": "いす", "es": "Silla", "voz": "Silla es 【いす】."},
+    {"jp": "つくえ", "es": "Escritorio", "voz": "【つくえ】 es la mesa de estudio, el escritorio. La mesa de comer es otra palabra."},
+    {"jp": "テーブル", "es": "Mesa (de comer)", "voz": "La mesa de comer es 【テーブル】, una palabra extranjera."},
+    {"jp": "ベッド", "es": "Cama", "voz": "Cama es 【ベッド】, también en katakana."},
+    {"jp": "ほんだな", "es": "Estantería", "voz": "【ほんだな】 es estantería: 【ほん】 es libro, así que es la balda de los libros."},
+    {"jp": "れいぞうこ", "es": "Nevera", "voz": "Nevera es 【れいぞうこ】. Es larga, pero se usa muchísimo."},
+    {"jp": "へやに つくえが あります", "es": "En mi habitación hay un escritorio", "voz": "Para decir qué hay, el lugar va con 【に】, el objeto con 【が】: 【へやに つくえが あります】. Con cosas, el verbo es este."},
+    {"jp": "ベッドと ほんだなと いすが あります", "es": "Hay cama, estantería y silla", "voz": "Para enumerar varias cosas, únelas con 【と】: 【ベッドと ほんだなと いすが あります】."}
+  ],
+  "casa_ubicar": [
+    {"jp": "つくえの うえ", "es": "Encima de la mesa", "voz": "Las posiciones se unen con 【の】: 【つくえの うえ】, encima de la mesa. 【うえ】 es arriba."},
+    {"jp": "つくえの した", "es": "Debajo de la mesa", "voz": "Lo contrario es 【した】: 【つくえの した】, debajo de la mesa."},
+    {"jp": "かばんの なか", "es": "Dentro del bolso", "voz": "Dentro es 【なか】: 【かばんの なか】, dentro del bolso."},
+    {"jp": "いすの となり", "es": "Al lado de la silla", "voz": "Al lado es 【となり】: 【いすの となり】, al lado de la silla."},
+    {"jp": "かばんは つくえの うえに あります", "es": "El bolso está encima de la mesa", "voz": "Para decir dónde está algo, la cosa lleva 【は】, el sitio 【に】: 【かばんは つくえの うえに あります】."},
+    {"jp": "かぎは かばんの なかに あります", "es": "Las llaves están dentro del bolso", "voz": "Llave es 【かぎ】: 【かぎは かばんの なかに あります】, las llaves están dentro del bolso."},
+    {"jp": "かばんを つくえの うえに おきます", "es": "Dejo el bolso encima de la mesa", "voz": "Para dejar algo en un sitio, el verbo es 【おきます】: 【かばんを つくえの うえに おきます】."}
+  ],
+  "casa_vivienda": [
+    {"jp": "マドリードに すんで います", "es": "Vivo en Madrid", "voz": "Para decir dónde vives, la ciudad lleva 【に】 y luego 【すんで います】: 【マドリードに すんで います】, vivo en Madrid."},
+    {"jp": "どこに すんで いますか", "es": "¿Dónde vives?", "voz": "Para preguntarlo: 【どこに すんで いますか】, dónde vives."},
+    {"jp": "アパート", "es": "Piso (en edificio sencillo)", "voz": "Un piso es 【アパート】, sobre todo en un edificio bajo y sencillo. Si es grande y moderno se dice 【マンション】."},
+    {"jp": "うちは ひろいです", "es": "Mi casa es amplia", "voz": "【ひろい】 es amplio, con mucho espacio: 【うちは ひろいです】, mi casa es amplia."},
+    {"jp": "へやは せまいです", "es": "La habitación es pequeña", "voz": "Lo contrario es 【せまい】, con poco espacio: 【へやは せまいです】, la habitación es pequeña."},
+    {"jp": "ひろくないです", "es": "No es amplia", "voz": "En negativo, la 【い】 final cambia a 【くないです】: 【ひろくないです】, no es amplia."},
+    {"jp": "エレベーターが あります", "es": "Hay ascensor", "voz": "Ascensor es 【エレベーター】. Si tu edificio lo tiene: 【エレベーターが あります】."},
+    {"jp": "エレベーターは ありません", "es": "No hay ascensor", "voz": "Si no tiene: 【エレベーターは ありません】. En negativo, 【が】 suele cambiar a 【は】."}
+  ],
+  "casa_acciones": [
+    {"jp": "でんき", "es": "La luz", "voz": "【でんき】 es electricidad, y en casa también la luz."},
+    {"jp": "でんきを つけます", "es": "Enciendo la luz", "voz": "Encender es 【つけます】: 【でんきを つけます】, enciendo la luz."},
+    {"jp": "でんきを けします", "es": "Apago la luz", "voz": "Apagar es 【けします】: 【でんきを けします】, apago la luz."},
+    {"jp": "かぎを かけます", "es": "Cierro con llave", "voz": "Llave es 【かぎ】. Cerrar con llave es 【かぎを かけます】."},
+    {"jp": "かぎを かけました", "es": "He cerrado con llave", "voz": "En pasado, 【ます】 pasa a 【ました】: 【かぎを かけました】, ya he cerrado con llave."},
+    {"jp": "でんきを けして ください", "es": "Apaga la luz, por favor", "voz": "Para pedírselo a alguien: 【でんきを けして ください】, apaga la luz, por favor."},
+    {"jp": "かぎを かけて ください", "es": "Cierra con llave, por favor", "voz": "Al salir de casa: 【かぎを かけて ください】, cierra con llave, por favor."},
+    {"jp": "かぎ かけた", "es": "¿Has cerrado con llave? (con confianza)", "voz": "En familia, al salir, se pregunta 【かぎ かけた】 con tono de pregunta: has cerrado con llave."}
+  ],
+  "teforma_encadenar": [
+    {"jp": "たべて", "es": "Comer (forma te)", "voz": "Para encadenar acciones, todos los verbos menos el último van en forma 【て】. Comer, 【たべる】, cambia la última sílaba: 【たべて】."},
+    {"jp": "おきて、たべて、でかけます", "es": "Me levanto, como y salgo", "voz": "Solo el último verbo lleva el tiempo: 【おきて、たべて、でかけます】, me levanto, como y salgo."},
+    {"jp": "のんで", "es": "Beber (forma te)", "voz": "Otros verbos cambian más. Beber, 【のむ】, da 【のんで】. Pasa con los que acaban en 【む】."},
+    {"jp": "かって", "es": "Comprar (forma te)", "voz": "Comprar, 【かう】, da 【かって】, con una pausa antes del final. Ojo, volver a casa, 【かえる】, también hace eso."},
+    {"jp": "かいて", "es": "Escribir (forma te)", "voz": "Escribir, 【かく】, da 【かいて】. Es la regla para los verbos que acaban en 【く】."},
+    {"jp": "いって", "es": "Ir (forma te)", "voz": "Ir, 【いく】, es una excepción: da 【いって】, no lo que esperarías."},
+    {"jp": "して", "es": "Hacer (forma te)", "voz": "Hacer, 【する】, da 【して】. Venir también es irregular y da 【きて】."},
+    {"jp": "かいものに いって、えいがを みました", "es": "Fui de compras y vi una peli", "voz": "Para contar el fin de semana: 【かいものに いって、えいがを みました】. El pasado va solo en el último verbo."}
+  ],
+  "teforma_permiso": [
+    {"jp": "しゃしんを とっても いいですか", "es": "¿Puedo hacer una foto?", "voz": "Para pedir permiso, el verbo va en forma 【て】 con 【もいいですか】: 【しゃしんを とっても いいですか】, puedo hacer una foto."},
+    {"jp": "はい、どうぞ", "es": "Sí, adelante", "voz": "Si te dejan, oirás 【はい、どうぞ】, sí, adelante."},
+    {"jp": "すみません、ちょっと", "es": "Lo siento, mejor no", "voz": "Para decir que no con suavidad, se deja la frase a medias: 【すみません、ちょっと】. Es un no educado."},
+    {"jp": "ここに すわっても いいですか", "es": "¿Puedo sentarme aquí?", "voz": "Sentarse es 【すわる】, que da 【すわって】: 【ここに すわっても いいですか】, puedo sentarme aquí."},
+    {"jp": "しゃしんを とっては いけません", "es": "No se pueden hacer fotos", "voz": "Para prohibir, forma 【て】 con 【はいけません】: 【しゃしんを とっては いけません】, no se pueden hacer fotos."},
+    {"jp": "ここで たべては いけません", "es": "Aquí no se puede comer", "voz": "Para normas de un lugar, el sitio lleva 【で】: 【ここで たべては いけません】, aquí no se puede comer."},
+    {"jp": "さわっちゃ だめ", "es": "No lo toques (con confianza)", "voz": "Con amigos se acorta: 【さわっちゃ だめ】, no se toca. Es informal, no para un museo."}
+  ],
+  "teforma_progresivo": [
+    {"jp": "たべて います", "es": "Estoy comiendo", "voz": "Para lo que haces ahora mismo: forma 【て】 más 【います】. 【たべて います】, estoy comiendo."},
+    {"jp": "いま テレビを みて います", "es": "Ahora estoy viendo la tele", "voz": "Con 【いま】, ahora: 【いま テレビを みて います】, ahora estoy viendo la tele."},
+    {"jp": "なにを して いますか", "es": "¿Qué estás haciendo?", "voz": "Para preguntarlo: 【なにを して いますか】, qué estás haciendo."},
+    {"jp": "たべてます", "es": "Estoy comiendo (hablado)", "voz": "Hablando rápido se come la 【い】: 【たべてます】. Lo oirás mucho en conversación."},
+    {"jp": "たべて いません", "es": "No estoy comiendo", "voz": "En negativo, 【います】 pasa a 【いません】: 【たべて いません】, no estoy comiendo."},
+    {"jp": "マドリードに すんで います", "es": "Vivo en Madrid", "voz": "También sirve para un estado que dura. Vivir es 【すむ】: 【マドリードに すんで います】, vivo en Madrid."},
+    {"jp": "けっこんして います", "es": "Estoy casada", "voz": "【けっこんして います】 es estoy casada. Es un estado, no que te estés casando en este momento."},
+    {"jp": "けっこんして いません", "es": "No estoy casada", "voz": "Si estás soltera, lo más sencillo es 【けっこんして いません】, no estoy casada."}
+  ],
+  "teforma_favores": [
+    {"jp": "かして あげました", "es": "Se lo presté", "voz": "Forma 【て】 más 【あげます】 es hacer algo por otra persona. Prestar da 【かして あげました】, se lo presté."},
+    {"jp": "ともだちに ほんを かして あげました", "es": "Le presté un libro a una amiga", "voz": "Quien recibe el favor lleva 【に】: 【ともだちに ほんを かして あげました】, le presté un libro a una amiga."},
+    {"jp": "てつだって くれました", "es": "Me ayudó", "voz": "Cuando alguien hace algo por ti se usa 【くれます】: 【てつだって くれました】, me ayudó."},
+    {"jp": "ともだちが てつだって くれました", "es": "Una amiga me ayudó", "voz": "Quien te hace el favor lleva 【が】: 【ともだちが てつだって くれました】, una amiga me ayudó."},
+    {"jp": "せんせいが おしえて くれました", "es": "El profesor me lo explicó", "voz": "Enseñar es 【おしえる】: 【せんせいが おしえて くれました】, el profesor me lo explicó."},
+    {"jp": "ともだちに おしえて もらいました", "es": "Me lo explicó una amiga", "voz": "Con 【もらいます】 lo cuentas desde quien recibe, y quien lo hace lleva 【に】: 【ともだちに おしえて もらいました】."}
+  ],
+  "permiso_prohibir_pedir": [
+    {"jp": "たべない", "es": "No como (forma negativa)", "voz": "Comer, 【たべる】, en negativo es 【たべない】: cambias la última sílaba por 【ない】."},
+    {"jp": "たべないで ください", "es": "No coma, por favor", "voz": "Añadiendo 【で ください】 pides que no lo hagan: 【たべないで ください】, no coma, por favor."},
+    {"jp": "のまない", "es": "No bebo (forma negativa)", "voz": "En otros verbos, la última sílaba pasa a su versión con a: beber, 【のむ】, da 【のまない】."},
+    {"jp": "かわない", "es": "No compro (forma negativa)", "voz": "Si acaba en 【う】, aparece una 【わ】: comprar da 【かわない】."},
+    {"jp": "さわらないで ください", "es": "No toque, por favor", "voz": "Ojo, tocar, 【さわる】, sigue esa regla aunque acabe en 【る】: 【さわらないで ください】, no toque, por favor."},
+    {"jp": "かべに さわらないで ください", "es": "No toque la pared, por favor", "voz": "Lo que se toca lleva 【に】. Pared es 【かべ】: 【かべに さわらないで ください】."},
+    {"jp": "はいらないで ください", "es": "No entre, por favor", "voz": "Entrar es 【はいる】, que da 【はいらない】: 【はいらないで ください】, no entre, por favor."},
+    {"jp": "くつで はいらないで ください", "es": "No entre con zapatos, por favor", "voz": "Con 【で】 dices con qué: 【くつで はいらないで ください】, no entre con zapatos, por favor."}
+  ],
+  "permiso_obligacion": [
+    {"jp": "いかない", "es": "No voy (forma negativa)", "voz": "Ir, 【いく】, en negativo es 【いかない】. De ahí sale la obligación."},
+    {"jp": "いかなければ なりません", "es": "Tengo que ir", "voz": "Quita la última sílaba, pon 【ければ】 y añade 【なりません】: 【いかなければ なりません】, tengo que ir."},
+    {"jp": "たべなければ なりません", "es": "Tengo que comer", "voz": "Con comer, 【たべない】 da 【たべなければ なりません】, tengo que comer."},
+    {"jp": "あした はやく おきなければ なりません", "es": "Mañana tengo que madrugar", "voz": "Sirve para deberes y normas: 【あした はやく おきなければ なりません】, mañana tengo que levantarme temprano."},
+    {"jp": "いかなくては いけません", "es": "Tengo que ir (más hablado)", "voz": "En conversación también se dice 【いかなくては いけません】. Significa lo mismo, tengo que ir."},
+    {"jp": "しごとが ありますから", "es": "Porque tengo trabajo", "voz": "Para explicar por qué, añade 【から】: 【しごとが ありますから】, porque tengo trabajo."},
+    {"jp": "あしたは びょういんに いかなければ なりません", "es": "Mañana tengo que ir al médico", "voz": "Todo junto: 【あしたは びょういんに いかなければ なりません】. 【びょういん】 es el hospital o la clínica."}
+  ],
+  "permiso_no_hace_falta": [
+    {"jp": "たべなくても いいです", "es": "No hace falta comer", "voz": "Para decir que no hace falta: en la forma negativa, cambia el final por 【くても】 y añade 【いいです】: 【たべなくても いいです】."},
+    {"jp": "いかなくても いいです", "es": "No hace falta ir", "voz": "Con ir: 【いかなくても いいです】, no hace falta ir, puedes no hacerlo."},
+    {"jp": "あした はやく おきなくても いいです", "es": "Mañana no hace falta madrugar", "voz": "Es lo contrario de la obligación: 【あした はやく おきなくても いいです】, mañana no hace falta madrugar."},
+    {"jp": "こなくても いいです", "es": "No hace falta que vengas", "voz": "Venir, 【くる】, en negativo es 【こない】: 【こなくても いいです】, no hace falta que vengas."},
+    {"jp": "はやく こなくても いいです", "es": "No hace falta que vengas temprano", "voz": "Temprano es 【はやく】: 【はやく こなくても いいです】, no hace falta que vengas temprano."},
+    {"jp": "なにも もって こなくても いいです", "es": "No hace falta que traigas nada", "voz": "Traer es 【もって くる】. Con 【なにも】: 【なにも もって こなくても いいです】, no hace falta que traigas nada."},
+    {"jp": "だいじょうぶです", "es": "Tranquilo, no pasa nada", "voz": "Para tranquilizar a alguien, empieza con 【だいじょうぶです】, tranquilo, no pasa nada."}
+  ],
+  "permiso_consejo": [
+    {"jp": "のまない ほうが いいです", "es": "Mejor no bebas", "voz": "Para aconsejar no hacer algo, forma negativa más 【ほうが いいです】: 【のまない ほうが いいです】, mejor no bebas."},
+    {"jp": "いかない ほうが いいです", "es": "Mejor no vayas", "voz": "Con ir: 【いかない ほうが いいです】, mejor no vayas. Es más suave que una prohibición."},
+    {"jp": "でかけない ほうが いいです", "es": "Mejor no salgas", "voz": "Salir es 【でかける】: 【でかけない ほうが いいです】, mejor no salgas."},
+    {"jp": "きょうは でかけない ほうが いいです", "es": "Hoy mejor no salgas", "voz": "Con 【きょうは】 delante: 【きょうは でかけない ほうが いいです】, hoy mejor no salgas."},
+    {"jp": "おさけを のまない ほうが いいです", "es": "Mejor no bebas alcohol", "voz": "Alcohol es 【おさけ】: 【おさけを のまない ほうが いいです】, mejor no bebas alcohol."},
+    {"jp": "ねつが ありますから", "es": "Porque tienes fiebre", "voz": "Con una razón suena más amable. Fiebre es 【ねつ】: 【ねつが ありますから】, porque tienes fiebre."},
+    {"jp": "やすんだ ほうが いいです", "es": "Mejor descansa", "voz": "Ojo: el consejo positivo va en pasado, aunque hable del futuro: 【やすんだ ほうが いいです】, mejor descansa."}
+  ],
+  "negcond_deseo": [
+    {"jp": "いきたいです", "es": "Quiero ir", "voz": "【いきたいです】 es quiero ir. Para decir lo que quieres hacer, quitas 【ます】 al verbo y añades 【たいです】."},
+    {"jp": "カラオケに いきたいです", "es": "Quiero ir al karaoke", "voz": "El sitio va con 【に】: 【カラオケに いきたいです】, quiero ir al karaoke."},
+    {"jp": "すしが たべたいです", "es": "Quiero comer sushi", "voz": "Lo que quieres puede llevar 【が】 o 【を】: 【すしが たべたいです】, quiero comer sushi."},
+    {"jp": "いきたくないです", "es": "No quiero ir", "voz": "Para decir que no, 【たい】 cambia a 【たくないです】: 【いきたくないです】, no quiero ir."},
+    {"jp": "はくぶつかんには いきたくないです", "es": "Al museo no quiero ir", "voz": "Con 【には】 destacas el sitio al que no quieres ir: 【はくぶつかんには いきたくないです】, al museo no quiero ir."},
+    {"jp": "おにいさんは いきたがっています", "es": "Tu hermano tiene ganas de ir", "voz": "Para otra persona no vale 【たい】, se dice 【たがっています】: 【おにいさんは いきたがっています】, tu hermano tiene ganas de ir."},
+    {"jp": "おにいさんは いきたがっていません", "es": "Tu hermano no tiene ganas de ir", "voz": "En negativo queda 【おにいさんは いきたがっていません】. 【おにいさん】 es el hermano mayor de otra persona."}
+  ],
+  "negcond_condicion": [
+    {"jp": "あめが ふったら", "es": "Si llueve", "voz": "Para poner una condición, usas el verbo en pasado llano más 【ら】. 【ふった】 da 【あめが ふったら】, si llueve."},
+    {"jp": "あめが ふったら、えいがを みましょう", "es": "Si llueve, vemos una película", "voz": "Detrás va el plan: 【あめが ふったら、えいがを みましょう】, si llueve, vamos a ver una película."},
+    {"jp": "あめが ふらなかったら、こうえんに いきましょう", "es": "Si no llueve, vamos al parque", "voz": "Si no llueve, el negativo 【ふらない】 pasa a 【ふらなかったら】: 【あめが ふらなかったら、こうえんに いきましょう】."},
+    {"jp": "やすかったら かいます", "es": "Si es barato, lo compro", "voz": "Con adjetivos, la 【い】 final pasa a 【かったら】: 【やすかったら かいます】, si es barato, lo compro."},
+    {"jp": "ひまだったら、いっしょに いきませんか", "es": "Si estás libre, ¿vamos juntos?", "voz": "Con palabras como 【ひま】, libre, va 【だったら】: 【ひまだったら、いっしょに いきませんか】, si estás libre, vamos juntos."},
+    {"jp": "じかんが あれば いきます", "es": "Si tengo tiempo, voy", "voz": "Otra forma de decir si: 【ある】 cambia a 【あれば】. 【じかんが あれば いきます】, si tengo tiempo, voy."},
+    {"jp": "にほんなら、きょうとが いいです", "es": "Si hablamos de Japón, Kioto", "voz": "【なら】 recoge el tema que saca el otro. Si te preguntan por Japón: 【にほんなら、きょうとが いいです】, para Japón, Kioto está bien."}
+  ],
+  "negcond_motivo": [
+    {"jp": "つかれましたから、かえります", "es": "Estoy cansada, así que me voy", "voz": "Primero va el motivo, luego 【から】 y lo que haces: 【つかれましたから、かえります】, estoy cansada, así que me voy a casa."},
+    {"jp": "いそがしいから、いけません", "es": "Estoy ocupada, no puedo ir", "voz": "【から】 también va tras la forma llana: 【いそがしいから、いけません】, estoy ocupada, así que no puedo ir."},
+    {"jp": "ねつが あるので、やすみます", "es": "Tengo fiebre, así que no voy", "voz": "【ので】 es más suave que 【から】, ideal para excusas: 【ねつが あるので、やすみます】, como tengo fiebre, hoy falto."},
+    {"jp": "しゅくだいが あるので、いけません", "es": "Tengo deberes, no puedo ir", "voz": "Delante de 【ので】 va la forma llana: 【しゅくだいが あるので、いけません】, como tengo deberes, no puedo ir."},
+    {"jp": "あしたは ひまなので、いけます", "es": "Mañana estoy libre, puedo ir", "voz": "Con palabras como 【ひま】 se dice 【なので】: 【あしたは ひまなので、いけます】, como mañana estoy libre, puedo ir."},
+    {"jp": "すみません、こんやは いそがしいので、いけません", "es": "Lo siento, esta noche no puedo", "voz": "Para decir que no con educación, empieza con 【すみません】: 【すみません、こんやは いそがしいので、いけません】."}
+  ],
+  "negcond_secuencia": [
+    {"jp": "ねる まえに", "es": "Antes de dormir", "voz": "【まえに】 es antes de, y el verbo va en presente llano: 【ねる まえに】, antes de dormir."},
+    {"jp": "ねる まえに はを みがきます", "es": "Antes de dormir me lavo los dientes", "voz": "Detrás va lo que haces, y aquí 【は】 es diente: 【ねる まえに はを みがきます】, antes de dormir me lavo los dientes."},
+    {"jp": "でかける まえに シャワーを あびます", "es": "Antes de salir me ducho", "voz": "Para tu mañana: 【でかける まえに シャワーを あびます】, antes de salir, me ducho."},
+    {"jp": "たべた あとで", "es": "Después de comer", "voz": "【あとで】 es después de, pero aquí el verbo va en pasado llano: 【たべた あとで】, después de comer."},
+    {"jp": "あさごはんを たべた あとで、コーヒーを のみます", "es": "Después de desayunar tomo café", "voz": "【あさごはん】 es el desayuno: 【あさごはんを たべた あとで、コーヒーを のみます】, después de desayunar, tomo café."},
+    {"jp": "おんがくを ききながら べんきょうします", "es": "Estudio escuchando música", "voz": "Mientras es 【ながら】, pegado al verbo sin 【ます】: 【おんがくを ききながら べんきょうします】, estudio escuchando música."},
+    {"jp": "おんがくを ききながら かいしゃに いきます", "es": "Voy al trabajo escuchando música", "voz": "Lo principal va al final, y las dos cosas las haces tú: 【おんがくを ききながら かいしゃに いきます】, voy al trabajo escuchando música."}
+  ],
+  "negcond_opinion": [
+    {"jp": "いいと おもいます", "es": "Creo que está bien", "voz": "Para dar tu opinión, dices la idea y luego 【と おもいます】: 【いいと おもいます】, creo que está bien."},
+    {"jp": "にほんの りょうりは おいしいと おもいます", "es": "Creo que la comida japonesa es rica", "voz": "Con adjetivos en 【い】 va directo: 【にほんの りょうりは おいしいと おもいます】, creo que la comida japonesa está rica."},
+    {"jp": "あしたは あめが ふると おもいます", "es": "Creo que mañana lloverá", "voz": "Con verbos, la forma llana: 【あしたは あめが ふると おもいます】, creo que mañana lloverá."},
+    {"jp": "あしたは あめが ふらないと おもいます", "es": "Creo que mañana no lloverá", "voz": "Si crees que no, la negación va dentro, en 【ふらない】: 【あしたは あめが ふらないと おもいます】, creo que mañana no lloverá."},
+    {"jp": "しずかだと おもいます", "es": "Creo que es tranquilo", "voz": "Con palabras como 【しずか】 se añade 【だ】: 【しずかだと おもいます】, creo que es tranquilo."},
+    {"jp": "あしたは いい てんきだと おもいます", "es": "Creo que mañana hará buen tiempo", "voz": "【いい てんき】 es buen tiempo. 【あしたは いい てんきだと おもいます】, creo que mañana hará buen tiempo."}
+  ],
+  "advcant_intensidad": [
+    {"jp": "とても おいしいです", "es": "Está muy rico", "voz": "【とても】 es muy, y va justo antes del adjetivo: 【とても おいしいです】, está muy rico."},
+    {"jp": "ちょっと さむいです", "es": "Hace un poco de frío", "voz": "【ちょっと】 es un poco: 【ちょっと さむいです】, hace un poco de frío."},
+    {"jp": "すこし あついです", "es": "Hace un poco de calor", "voz": "【すこし】 también es un poco, algo más formal que 【ちょっと】: 【すこし あついです】, hace un poco de calor."},
+    {"jp": "あまり たかくないです", "es": "No es muy caro", "voz": "【あまり】 es no mucho, y el adjetivo va en negativo. 【たかい】 pasa a 【あまり たかくないです】, no es muy caro."},
+    {"jp": "あまり しずかじゃ ありません", "es": "No es muy tranquilo", "voz": "Con palabras como 【しずか】 el negativo es 【じゃ ありません】: 【あまり しずかじゃ ありません】, no es muy tranquilo."},
+    {"jp": "わたしの まちは ふゆが とても さむいです", "es": "En mi ciudad el invierno es muy frío", "voz": "Para hablar de tu ciudad: 【わたしの まちは ふゆが とても さむいです】, en mi ciudad, el invierno es muy frío."}
+  ],
+  "advcant_frecuencia": [
+    {"jp": "いつも コーヒーを のみます", "es": "Siempre tomo café", "voz": "【いつも】 es siempre, y va antes del verbo: 【いつも コーヒーを のみます】, siempre tomo café."},
+    {"jp": "よく えいがを みます", "es": "Veo películas a menudo", "voz": "【よく】 es a menudo: 【よく えいがを みます】, veo películas a menudo."},
+    {"jp": "ときどき りょうりを します", "es": "A veces cocino", "voz": "【ときどき】 es a veces: 【ときどき りょうりを します】, a veces cocino."},
+    {"jp": "あまり テレビを みません", "es": "No veo mucho la tele", "voz": "Para poca frecuencia, 【あまり】 con el verbo en negativo: 【あまり テレビを みません】, no veo mucho la tele."},
+    {"jp": "よく スポーツを しますか", "es": "¿Haces deporte a menudo?", "voz": "Para preguntar, añades 【か】 al final: 【よく スポーツを しますか】, haces deporte a menudo."},
+    {"jp": "はい、よく します", "es": "Sí, a menudo", "voz": "Para contestar basta con el adverbio y el verbo: 【はい、よく します】, sí, a menudo."}
+  ],
+  "advcant_cantidad": [
+    {"jp": "たくさん たべました", "es": "Comí mucho", "voz": "【たくさん】 es mucho, y va antes del verbo: 【たくさん たべました】, comí mucho."},
+    {"jp": "すこし たべました", "es": "Comí un poco", "voz": "【すこし】 es un poco: 【すこし たべました】, comí un poco."},
+    {"jp": "ぜんぶ たべました", "es": "Me lo comí todo", "voz": "【ぜんぶ】 es todo: 【ぜんぶ たべました】, me lo comí todo."},
+    {"jp": "ひとが たくさん いました", "es": "Había mucha gente", "voz": "Para personas el verbo es 【います】: 【ひとが たくさん いました】, había mucha gente."},
+    {"jp": "たべものが たくさん ありました", "es": "Había mucha comida", "voz": "Para cosas es 【あります】: 【たべものが たくさん ありました】, había mucha comida."},
+    {"jp": "ひとが おおかったです", "es": "Había mucha gente", "voz": "【おおい】 es ser muchos, y es un adjetivo. En pasado: 【ひとが おおかったです】, había mucha gente."},
+    {"jp": "のみものが すくなかったです", "es": "Había poca bebida", "voz": "Lo contrario es 【すくない】, ser pocos: 【のみものが すくなかったです】, había poca bebida."},
+    {"jp": "ぜんぶ なくなりました", "es": "Se acabó todo", "voz": "【なくなりました】 es se acabó: 【ぜんぶ なくなりました】, se acabó todo."}
+  ],
+  "advcant_estado": [
+    {"jp": "もう たべました", "es": "Ya he comido", "voz": "【もう】 es ya, con el verbo en pasado: 【もう たべました】, ya he comido."},
+    {"jp": "もう たべましたか", "es": "¿Has comido ya?", "voz": "Para preguntarlo, añades 【か】: 【もう たべましたか】, has comido ya."},
+    {"jp": "はい、もう たべました", "es": "Sí, ya he comido", "voz": "Para contestar que sí: 【はい、もう たべました】, sí, ya he comido."},
+    {"jp": "まだです", "es": "Todavía no", "voz": "【まだ】 es todavía. Para decir que aún no, basta con 【まだです】, todavía no."},
+    {"jp": "いいえ、まだ たべていません", "es": "No, todavía no he comido", "voz": "La frase completa usa 【ていません】: 【いいえ、まだ たべていません】, no, todavía no he comido."},
+    {"jp": "もう たべません", "es": "Ya no como más", "voz": "Ojo, 【もう】 con un verbo negativo es ya no: 【もう たべません】, ya no como más. Para todavía no, usa 【まだ】."},
+    {"jp": "しゅくだいは もう しました", "es": "Los deberes ya los he hecho", "voz": "Con 【は】 pones el tema delante: 【しゅくだいは もう しました】, los deberes ya los he hecho."}
+  ],
+  "casual_si_no": [
+    {"jp": "うん", "es": "Sí (con confianza)", "voz": "Entre amigos, 【うん】 es sí, en lugar de 【はい】. Se dice corto."},
+    {"jp": "ううん", "es": "No (con confianza)", "voz": "【ううん】 es no, en lugar de 【いいえ】. Es más largo que 【うん】, así que no los confundas."},
+    {"jp": "うん、たべた", "es": "Sí, he comido", "voz": "Detrás va el verbo en forma corta, sin 【ます】: 【うん、たべた】, sí, he comido."},
+    {"jp": "ううん、まだ", "es": "No, todavía no", "voz": "Para decir que aún no: 【ううん、まだ】, no, todavía no."},
+    {"jp": "うん、いいね", "es": "Sí, buena idea", "voz": "Para aceptar un plan entre amigos: 【うん、いいね】, sí, buena idea."},
+    {"jp": "ううん、きょうは ちょっと", "es": "No, hoy no me va bien", "voz": "Para decir que no con suavidad: 【ううん、きょうは ちょっと】, no, hoy no me va bien. Con un jefe, mejor 【いいえ】."}
+  ],
+  "casual_plain": [
+    {"jp": "たべる", "es": "Como (forma llana)", "voz": "Con amigos no usas 【ます】: 【たべます】 pasa a 【たべる】, la forma de diccionario."},
+    {"jp": "たべない", "es": "No como", "voz": "El negativo llano acaba en 【ない】: 【たべない】, no como."},
+    {"jp": "たべた", "es": "Comí", "voz": "El pasado llano acaba en 【た】: 【たべた】, comí."},
+    {"jp": "きのう ラーメンを たべた", "es": "Ayer comí ramen", "voz": "Así cuentas lo de ayer a un amigo: 【きのう ラーメンを たべた】, ayer comí ramen."},
+    {"jp": "おいしかった", "es": "Estaba rico", "voz": "Con adjetivos basta con quitar 【です】: 【おいしかったです】 queda 【おいしかった】, estaba rico."},
+    {"jp": "あした、えいがを みる", "es": "Mañana veo una película", "voz": "Para planes, la forma de diccionario: 【あした、えいがを みる】, mañana veo una película."},
+    {"jp": "あした、なに する？", "es": "¿Qué haces mañana?", "voz": "Las preguntas no llevan 【か】, basta con subir el tono: 【あした、なに する？】, qué haces mañana."}
+  ],
+  "casual_conectar": [
+    {"jp": "じゃあ", "es": "Bueno, pues", "voz": "【じゃあ】 es bueno, pues. Es la forma hablada de 【では】, y suena de confianza."},
+    {"jp": "じゃあ、またね", "es": "Bueno, nos vemos", "voz": "Para despedirte de un amigo: 【じゃあ、またね】, bueno, nos vemos."},
+    {"jp": "じゃあ、また あした", "es": "Bueno, hasta mañana", "voz": "Si os veis al día siguiente: 【じゃあ、また あした】, bueno, hasta mañana."},
+    {"jp": "じゃ、またね", "es": "Venga, nos vemos", "voz": "【じゃ】 es todavía más corta y rápida que 【じゃあ】: 【じゃ、またね】, venga, nos vemos."},
+    {"jp": "じゃあ、ごはんに しよう", "es": "Bueno, pues vamos a comer", "voz": "También sirve para cambiar de tema: 【じゃあ、ごはんに しよう】, bueno, pues vamos a comer. 【しよう】 es vamos a, con confianza."},
+    {"jp": "それでは、しつれいします", "es": "Bueno, con permiso, me retiro", "voz": "Con un jefe o un cliente se usa 【それでは】: 【それでは、しつれいします】, bueno, con su permiso, me retiro."}
+  ],
+  "viaje_billete": [
+    {"jp": "きっぷを ください", "es": "Un billete, por favor", "voz": "【きっぷ】 es el billete de tren o metro. Para pedirlo: 【きっぷを ください】, un billete, por favor."},
+    {"jp": "きょうとまで いちまい ください", "es": "Uno hasta Kioto, por favor", "voz": "【まで】 es hasta, y 【いちまい】 es uno, para papeles: 【きょうとまで いちまい ください】."},
+    {"jp": "この でんしゃは きょうとに いきますか", "es": "¿Este tren va a Kioto?", "voz": "【でんしゃ】 es el tren. Para preguntar adónde va: 【この でんしゃは きょうとに いきますか】."},
+    {"jp": "ちかてつの えきは どこですか", "es": "¿Dónde está la estación de metro?", "voz": "【ちかてつ】 es el metro: 【ちかてつの えきは どこですか】, dónde está la estación de metro."},
+    {"jp": "でんしゃに のります", "es": "Tomo el tren", "voz": "Subir al tren es 【のります】, con 【に】: 【でんしゃに のります】, tomo el tren."},
+    {"jp": "なんばんせんですか", "es": "¿De qué andén sale?", "voz": "Para saber de qué andén sale el tren: 【なんばんせんですか】, qué andén es."}
+  ],
+  "viaje_direcciones": [
+    {"jp": "えきは どこですか", "es": "¿Dónde está la estación?", "voz": "【えき】 es la estación: 【えきは どこですか】, dónde está la estación."},
+    {"jp": "えきまで どう いきますか", "es": "¿Cómo se va a la estación?", "voz": "【どう】 es cómo: 【えきまで どう いきますか】, cómo se va hasta la estación."},
+    {"jp": "まっすぐ いって ください", "es": "Siga recto, por favor", "voz": "【まっすぐ】 es recto: 【まっすぐ いって ください】, siga recto."},
+    {"jp": "みぎに まがって ください", "es": "Gire a la derecha", "voz": "【みぎ】 es derecha, 【まがって】 viene de girar: 【みぎに まがって ください】, gire a la derecha."},
+    {"jp": "ひだりに まがります", "es": "Giro a la izquierda", "voz": "【ひだり】 es izquierda: 【ひだりに まがります】, giro a la izquierda."},
+    {"jp": "さいしょの かどを みぎに まがります", "es": "En la primera esquina, a la derecha", "voz": "【かど】 es la esquina, con 【を】: 【さいしょの かどを みぎに まがります】, en la primera esquina giro a la derecha."},
+    {"jp": "こうさてんを わたります", "es": "Cruzo el cruce", "voz": "【こうさてん】 es el cruce, y cruzar es 【わたります】: 【こうさてんを わたります】."},
+    {"jp": "まっすぐ いって、みぎですね", "es": "Recto y luego a la derecha, ¿no?", "voz": "Para comprobar lo que has entendido, termina con 【ね】: 【まっすぐ いって、みぎですね】, recto y luego a la derecha, verdad."}
+  ],
+  "viaje_sitios": [
+    {"jp": "ぎんこうは どこですか", "es": "¿Dónde está el banco?", "voz": "El sitio, luego 【は】 más 【どこですか】: 【ぎんこうは どこですか】, dónde está el banco."},
+    {"jp": "すみません、ゆうびんきょくは どこですか", "es": "Perdone, ¿dónde está correos?", "voz": "Con un desconocido, empieza con 【すみません】: 【すみません、ゆうびんきょくは どこですか】, perdone, dónde está correos."},
+    {"jp": "としょかんは ちかいですか", "es": "¿La biblioteca está cerca?", "voz": "【ちかい】 es cerca: 【としょかんは ちかいですか】, la biblioteca está cerca."},
+    {"jp": "ぎんこうは えきの よこに あります", "es": "El banco está al lado de la estación", "voz": "【よこ】 es al lado, y para sitios el verbo es 【あります】: 【ぎんこうは えきの よこに あります】."},
+    {"jp": "こうばんは あそこです", "es": "La caseta de policía está allí", "voz": "【こうばん】 es la caseta de policía del barrio, donde puedes preguntar si te pierdes: 【こうばんは あそこです】."},
+    {"jp": "うちの ちかくに スーパーが あります", "es": "Cerca de mi casa hay un súper", "voz": "Para contar qué hay en tu barrio, el sitio va primero con 【に】: 【うちの ちかくに スーパーが あります】."}
+  ],
+  "viaje_orientarse": [
+    {"jp": "きた", "es": "Norte", "voz": "【きた】 es norte, y su contrario, el sur, es 【みなみ】."},
+    {"jp": "ひがし", "es": "Este", "voz": "【ひがし】 es este, y el oeste es 【にし】."},
+    {"jp": "わたしの まちは スペインの きたに あります", "es": "Mi ciudad está en el norte de España", "voz": "Para situar tu ciudad: 【わたしの まちは スペインの きたに あります】, mi ciudad está en el norte de España."},
+    {"jp": "バレンシアは スペインの ひがしに あります", "es": "Valencia está en el este de España", "voz": "Igual con el este: 【バレンシアは スペインの ひがしに あります】, Valencia está en el este de España."},
+    {"jp": "ポルトガルは スペインの にしに あります", "es": "Portugal está al oeste de España", "voz": "Y con el oeste: 【ポルトガルは スペインの にしに あります】, Portugal está al oeste de España."},
+    {"jp": "ひがしぐち", "es": "Salida este", "voz": "En las estaciones, 【ぐち】 es salida: 【ひがしぐち】 es la salida este."},
+    {"jp": "ひがしぐちは どちらですか", "es": "¿Por dónde es la salida este?", "voz": "【どちら】 pregunta por la dirección: 【ひがしぐちは どちらですか】, por dónde es la salida este."}
+  ],
+  "cuerpo_partes": [
+    {"jp": "あたま", "es": "Cabeza", "voz": "【あたま】 es la cabeza, y la cara es 【かお】."},
+    {"jp": "め", "es": "Ojo", "voz": "【め】 es el ojo, y la nariz es 【はな】, que se escribe igual que flor."},
+    {"jp": "くち", "es": "Boca", "voz": "【くち】 es la boca, y la oreja es 【みみ】."},
+    {"jp": "は", "es": "Diente", "voz": "【は】 es el diente. Ojo, aquí suena tal como se escribe, no como la partícula 【は】 del tema."},
+    {"jp": "て", "es": "Mano", "voz": "【て】 es la mano."},
+    {"jp": "あし", "es": "Pie o pierna", "voz": "【あし】 sirve tanto para el pie como para la pierna."},
+    {"jp": "おなか", "es": "Barriga", "voz": "【おなか】 es la barriga o la tripa."},
+    {"jp": "これは てです", "es": "Esto es la mano", "voz": "Para nombrar una parte señalándola: 【これは てです】, esto es la mano."}
+  ],
+  "cuerpo_dolor": [
+    {"jp": "いたい", "es": "Duele", "voz": "【いたい】 significa que duele, y es un adjetivo en 【い】."},
+    {"jp": "あたまが いたいです", "es": "Me duele la cabeza", "voz": "La parte del cuerpo va con 【が】: 【あたまが いたいです】, me duele la cabeza."},
+    {"jp": "おなかが いたいです", "es": "Me duele la barriga", "voz": "Igual con la barriga: 【おなかが いたいです】, me duele la barriga."},
+    {"jp": "はが いたいです", "es": "Me duelen los dientes", "voz": "Para el dentista: 【はが いたいです】, me duelen los dientes o una muela."},
+    {"jp": "とても いたいです", "es": "Me duele mucho", "voz": "Con 【とても】 delante refuerzas: 【とても いたいです】, me duele mucho."},
+    {"jp": "あたまも いたいです", "es": "También me duele la cabeza", "voz": "Para decir también, cambias 【が】 por 【も】: 【あたまも いたいです】, también me duele la cabeza."},
+    {"jp": "いたくないです", "es": "No me duele", "voz": "Como es un adjetivo en 【い】, se niega así: 【いたくないです】, no me duele."}
+  ],
+  "cuerpo_estado": [
+    {"jp": "げんきです", "es": "Estoy bien", "voz": "【げんきです】 es estoy bien, con energía."},
+    {"jp": "げんきじゃ ありません", "es": "No estoy bien", "voz": "En negativo: 【げんきじゃ ありません】, no estoy bien."},
+    {"jp": "びょうきです", "es": "Estoy enferma", "voz": "【びょうき】 es enfermedad: 【びょうきです】, estoy enferma."},
+    {"jp": "かぜを ひきました", "es": "Me he resfriado", "voz": "【かぜ】 es el resfriado, y se coge con 【ひきました】: 【かぜを ひきました】, me he resfriado."},
+    {"jp": "つかれました", "es": "Estoy cansada", "voz": "【つかれました】 está en pasado, pero describe cómo estás ahora: estoy cansada."},
+    {"jp": "とても つかれました", "es": "Estoy muy cansada", "voz": "Con 【とても】 delante: 【とても つかれました】, estoy muy cansada."},
+    {"jp": "つかれた", "es": "Estoy cansada (con confianza)", "voz": "Con amigos se dice más corto: 【つかれた】, estoy cansada."},
+    {"jp": "だいじょうぶです", "es": "Estoy bien, no te preocupes", "voz": "Para tranquilizar a alguien: 【だいじょうぶです】, estoy bien, no te preocupes."}
+  ],
+  "cuerpo_explicar": [
+    {"jp": "あたまが いたいんです", "es": "Es que me duele la cabeza", "voz": "【んです】 añade un es que: 【あたまが いたいんです】, es que me duele la cabeza."},
+    {"jp": "ねつが あるんです", "es": "Es que tengo fiebre", "voz": "【ねつ】 es fiebre, y con verbos también va 【んです】: 【ねつが あるんです】, es que tengo fiebre."},
+    {"jp": "かぜなんです", "es": "Es que estoy resfriada", "voz": "Con un nombre se dice 【なんです】: 【かぜなんです】, es que estoy resfriada."},
+    {"jp": "ちょっと かぜなんです", "es": "Es que estoy algo resfriada", "voz": "Con 【ちょっと】 suena más suave: 【ちょっと かぜなんです】, es que estoy algo resfriada."},
+    {"jp": "こんやは いけません", "es": "Esta noche no puedo ir", "voz": "【いけません】 es no puedo ir: 【こんやは いけません】, esta noche no puedo ir."},
+    {"jp": "すみません、こんやは いけません。かぜなんです", "es": "Lo siento, no puedo: estoy resfriada", "voz": "Todo junto, con disculpa y motivo: 【すみません、こんやは いけません。かぜなんです】."}
+  ],
+  "comp_comparar": [
+    {"jp": "とうきょうは たかいです", "es": "Tokio es cara", "voz": "Empezamos con algo simple: 【とうきょうは たかいです】, Tokio es cara. 【たかい】 significa caro, y también alto."},
+    {"jp": "とうきょうは おおさかより たかいです", "es": "Tokio es más cara que Osaka", "voz": "Para comparar, pon 【より】 detrás de la otra cosa: 【とうきょうは おおさかより たかいです】, Tokio es más cara que Osaka."},
+    {"jp": "とうきょうは おおさかより おおきいです", "es": "Tokio es más grande que Osaka", "voz": "Cambiando el adjetivo comparas otra cosa: 【とうきょうは おおさかより おおきいです】, Tokio es más grande que Osaka."},
+    {"jp": "とうきょうと おおさかと どちらが たかいですか", "es": "¿Cuál es más cara, Tokio u Osaka?", "voz": "Para preguntar cuál de las dos: 【とうきょうと おおさかと どちらが たかいですか】. 【どちらが】 significa cuál."},
+    {"jp": "とうきょうの ほうが たかいです", "es": "Tokio es más cara", "voz": "Al contestar, pon 【の ほうが】 detrás de la elegida: 【とうきょうの ほうが たかいです】, la más cara es Tokio."},
+    {"jp": "もっと たかいです", "es": "Es todavía más cara", "voz": "【もっと】 significa todavía más, y va delante del adjetivo: 【もっと たかいです】, es todavía más cara."},
+    {"jp": "おおさかは とうきょうほど たかく ないです", "es": "Osaka no es tan cara como Tokio", "voz": "Para decir no tan como, usa 【ほど】 y el adjetivo en negativo: 【おおさかは とうきょうほど たかく ないです】, Osaka no es tan cara como Tokio."},
+    {"jp": "ラーメンは すしほど おいしく ないです", "es": "El ramen no está tan rico como el sushi", "voz": "Con comida funciona igual: 【ラーメンは すしほど おいしく ないです】, el ramen no está tan rico como el sushi."}
+  ],
+  "comp_preferir": [
+    {"jp": "おちゃが すきです", "es": "Me gusta el té", "voz": "Primero lo básico: 【おちゃが すきです】, me gusta el té. Lo que te gusta lleva 【が】."},
+    {"jp": "コーヒーと おちゃと どちらが すきですか", "es": "¿Qué te gusta más, café o té?", "voz": "Para elegir entre dos se pregunta 【コーヒーと おちゃと どちらが すきですか】, ¿qué te gusta más, el café o el té?"},
+    {"jp": "おちゃの ほうが すきです", "es": "Prefiero el té", "voz": "Respondes con 【の ほうが】 detrás de lo que eliges: 【おちゃの ほうが すきです】, prefiero el té."},
+    {"jp": "どっちが すき", "es": "¿Cuál te gusta más? (con confianza)", "voz": "Entre amigos, 【どちら】 se vuelve 【どっち】: 【どっちが すき】, ¿cuál te gusta más?, con tono de pregunta."},
+    {"jp": "いちばん", "es": "El más, el número uno", "voz": "【いちばん】 significa el número uno, el más. Sirve para elegir entre muchas cosas, no solo entre dos."},
+    {"jp": "すしが いちばん すきです", "es": "Lo que más me gusta es el sushi", "voz": "Va justo delante de 【すき】: 【すしが いちばん すきです】, lo que más me gusta es el sushi."},
+    {"jp": "いちばん たかいです", "es": "Es el más caro", "voz": "Con otros adjetivos funciona igual: 【いちばん たかいです】, es el más caro."},
+    {"jp": "なにが いちばん すきですか", "es": "¿Qué es lo que más te gusta?", "voz": "Para preguntarlo se usa 【なに】, qué: 【なにが いちばん すきですか】, ¿qué es lo que más te gusta?"}
+  ],
+  "comp_gustos": [
+    {"jp": "ねこが すきです", "es": "Me gustan los gatos", "voz": "【ねこが すきです】 es me gustan los gatos. Ojo, lo que te gusta lleva 【が】, no 【を】."},
+    {"jp": "サッカーが だいすきです", "es": "Me encanta el fútbol", "voz": "Para decir que te encanta, usa 【だいすき】: 【サッカーが だいすきです】, me encanta el fútbol."},
+    {"jp": "やさいは あまり すきじゃ ないです", "es": "No me gustan mucho las verduras", "voz": "Para decir que algo no te gusta con suavidad: 【やさいは あまり すきじゃ ないです】, no me gustan mucho las verduras."},
+    {"jp": "なっとうが きらいです", "es": "No soporto el natto", "voz": "【きらいです】 suena fuerte, casi a odio: 【なっとうが きらいです】, no soporto el natto. Guárdalo para lo que de verdad no aguantas."},
+    {"jp": "とけいが ほしいです", "es": "Quiero un reloj", "voz": "【ほしいです】 es quiero, pero solo para cosas: 【とけいが ほしいです】, quiero un reloj. También lleva 【が】."},
+    {"jp": "たんじょうびに とけいが ほしいです", "es": "Para mi cumpleaños quiero un reloj", "voz": "【たんじょうび】 es cumpleaños: 【たんじょうびに とけいが ほしいです】, para mi cumpleaños quiero un reloj."},
+    {"jp": "ねこが すき", "es": "Me gustan los gatos (con amigos)", "voz": "Con amigos se quita 【です】: 【ねこが すき】. Suena cercano y natural."}
+  ],
+  "comp_habilidad": [
+    {"jp": "じょうずです", "es": "Se le da bien", "voz": "【じょうずです】 significa que a alguien se le da bien algo. Se dice de otras personas, como cumplido."},
+    {"jp": "りょうりが じょうずですね", "es": "Qué bien cocinas", "voz": "Lo que se le da bien lleva 【が】: 【りょうりが じょうずですね】, qué bien cocinas. El 【ね】 final lo hace más cálido."},
+    {"jp": "スペインごが じょうずですね", "es": "Qué bien hablas español", "voz": "Para halagar mi español: 【スペインごが じょうずですね】, qué bien hablas español."},
+    {"jp": "へたです", "es": "Se me da mal", "voz": "【へたです】 es se me da mal. Dilo solo de ti misma, por modestia; a otra persona sería de muy mala educación."},
+    {"jp": "うたが へたです", "es": "Se me da mal cantar", "voz": "También con 【が】: 【うたが へたです】, se me da mal cantar."},
+    {"jp": "いいえ、まだ へたです", "es": "Qué va, todavía lo hago mal", "voz": "Si te halagan, lo típico es quitarle importancia: 【いいえ、まだ へたです】, qué va, todavía lo hago mal."},
+    {"jp": "りょうりが できます", "es": "Sé cocinar", "voz": "Para decir lo que haces bien sin presumir, usa 【できます】: 【りょうりが できます】, sé cocinar."},
+    {"jp": "にほんごが すこし わかります", "es": "Entiendo un poco de japonés", "voz": "【わかります】 también lleva 【が】: 【にほんごが すこし わかります】, entiendo un poco de japonés."}
+  ],
+  "comp_suavizar": [
+    {"jp": "あしたは あめでしょう", "es": "Mañana probablemente lloverá", "voz": "【でしょう】 al final significa probablemente: 【あしたは あめでしょう】, mañana seguramente lloverá. Así habla el hombre del tiempo."},
+    {"jp": "あしたは はれでしょう", "es": "Mañana probablemente hará sol", "voz": "【はれ】 es cielo despejado: 【あしたは はれでしょう】, mañana seguramente hará sol."},
+    {"jp": "あめかもしれません", "es": "Puede que llueva", "voz": "Si estás menos segura, usa 【かもしれません】, puede que: 【あめかもしれません】. Detrás de un nombre va directo."},
+    {"jp": "さむいかもしれません", "es": "Puede que haga frío", "voz": "Con adjetivos también: 【さむいかもしれません】, puede que haga frío."},
+    {"jp": "おいしそうです", "es": "Tiene buena pinta", "voz": "【そうです】 tras el adjetivo sin la última 【い】 es tiene pinta de: 【おいしそうです】, tiene buena pinta. Lo dices por lo que ves."},
+    {"jp": "あの レストランは よさそうです", "es": "Ese restaurante parece bueno", "voz": "Ojo, 【いい】 cambia a 【よさそうです】: 【あの レストランは よさそうです】, ese restaurante parece bueno."},
+    {"jp": "おいしいかもしれません", "es": "Puede que esté rico", "voz": "Si aún no lo has visto, mejor 【おいしいかもしれません】, puede que esté rico. Así opinas sin imponer."}
+  ],
+  "extra_andamiaje": [
+    {"jp": "これは どういう いみですか", "es": "¿Qué significa esto?", "voz": "【いみ】 es significado. 【これは どういう いみですか】 es ¿qué significa esto?"},
+    {"jp": "その ことばは どういう いみですか", "es": "¿Qué significa esa palabra?", "voz": "【ことば】 es palabra. Para preguntar por una que acabas de oír: 【その ことばは どういう いみですか】."},
+    {"jp": "にほんごで なんと いいますか", "es": "¿Cómo se dice en japonés?", "voz": "Para preguntar cómo se dice algo: 【にほんごで なんと いいますか】, ¿cómo se dice en japonés?"},
+    {"jp": "これは にほんごで なんと いいますか", "es": "¿Cómo se dice esto en japonés?", "voz": "Señalando la cosa queda muy natural: 【これは にほんごで なんと いいますか】, ¿cómo se dice esto en japonés?"},
+    {"jp": "ゆっくり おねがいします", "es": "Más despacio, por favor", "voz": "【ゆっくり】 es despacio. Con 【ゆっくり おねがいします】 pides que te hablen más despacio."},
+    {"jp": "もう いちど ゆっくり おねがいします", "es": "Otra vez, despacio, por favor", "voz": "【もう いちど】 es otra vez. Juntándolo: 【もう いちど ゆっくり おねがいします】, otra vez y despacio, por favor."},
+    {"jp": "しつもんが あります", "es": "Tengo una pregunta", "voz": "【しつもん】 es pregunta. Antes de preguntar algo, avisa con 【しつもんが あります】, tengo una pregunta."}
+  ],
+  "extra_escuela": [
+    {"jp": "じゅぎょう", "es": "Clase", "voz": "【じゅぎょう】 es clase, la lección en sí."},
+    {"jp": "きょうしつ", "es": "Aula", "voz": "El aula, el sitio donde se da la clase, es 【きょうしつ】."},
+    {"jp": "あしたは テストが あります", "es": "Mañana tengo examen", "voz": "【テスト】 es examen. 【あしたは テストが あります】 es mañana tengo examen; lo que hay lleva 【が】."},
+    {"jp": "あしたは じゅぎょうが あります", "es": "Mañana tengo clase", "voz": "Igual con la clase: 【あしたは じゅぎょうが あります】, mañana tengo clase."},
+    {"jp": "しゅくだいを しました", "es": "He hecho los deberes", "voz": "【しゅくだい】 son los deberes. 【しゅくだいを しました】 es hice los deberes, en pasado."},
+    {"jp": "にほんごを ならって います", "es": "Estoy aprendiendo japonés", "voz": "【ならいます】 es aprender con alguien que te enseña. Para algo que haces estos meses: 【にほんごを ならって います】, estoy aprendiendo japonés."},
+    {"jp": "ことばを おぼえます", "es": "Memorizo palabras", "voz": "【おぼえます】 es memorizar: 【ことばを おぼえます】, memorizo palabras."},
+    {"jp": "まいにち ことばを おぼえます", "es": "Memorizo palabras todos los días", "voz": "Con 【まいにち】, todos los días: 【まいにち ことばを おぼえます】. Así cuentas cómo estudias."}
+  ],
+  "extra_ocio": [
+    {"jp": "ほんを よみます", "es": "Leo libros", "voz": "【ほん】 es libro, y leer es 【よみます】: 【ほんを よみます】, leo libros."},
+    {"jp": "えいがを みます", "es": "Veo películas", "voz": "【えいが】 es película, y va con el verbo ver: 【えいがを みます】."},
+    {"jp": "おんがくを ききます", "es": "Escucho música", "voz": "【おんがく】 es música, con el verbo escuchar: 【おんがくを ききます】."},
+    {"jp": "うたを うたいます", "es": "Canto canciones", "voz": "【うた】 es canción, y cantar es 【うたいます】: 【うたを うたいます】, canto canciones."},
+    {"jp": "ときどき えいがを みます", "es": "A veces veo películas", "voz": "Para la frecuencia, 【よく】 es a menudo, 【ときどき】 a veces: 【ときどき えいがを みます】."},
+    {"jp": "えいがが すきです", "es": "Me gustan las películas", "voz": "Con gustar la partícula cambia a 【が】: 【えいがが すきです】, me gustan las películas."},
+    {"jp": "どんな おんがくが すきですか", "es": "¿Qué música te gusta?", "voz": "【どんな】 es qué tipo de: 【どんな おんがくが すきですか】, ¿qué música te gusta?"},
+    {"jp": "ロックが すきです", "es": "Me gusta el rock", "voz": "Para contestar, di el tipo: 【ロックが すきです】, me gusta el rock."}
+  ],
+  "extra_animales_paises": [
+    {"jp": "いぬが すきです", "es": "Me gustan los perros", "voz": "【いぬ】 es perro: 【いぬが すきです】, me gustan los perros."},
+    {"jp": "どうぶつが すきです", "es": "Me gustan los animales", "voz": "【どうぶつ】 es animal en general: 【どうぶつが すきです】, me gustan los animales."},
+    {"jp": "うちに ねこが います", "es": "En casa tengo un gato", "voz": "【ねこ】 es gato. Para seres vivos se dice 【います】: 【うちに ねこが います】, en casa tengo un gato."},
+    {"jp": "とりが います", "es": "Hay un pájaro", "voz": "【とり】 es pájaro: 【とりが います】, hay un pájaro."},
+    {"jp": "わたしの くには スペインです", "es": "Mi país es España", "voz": "【くに】 es país: 【わたしの くには スペインです】, mi país es España. Los países extranjeros suelen ir en katakana, como 【スペイン】."},
+    {"jp": "どこの くにですか", "es": "¿De qué país es?", "voz": "Para preguntar: 【どこの くにですか】, ¿de qué país es?"},
+    {"jp": "がいこく", "es": "El extranjero", "voz": "【がいこく】 es el extranjero, otros países. Para ti, Japón es 【がいこく】."},
+    {"jp": "がいこくへ いきたいです", "es": "Quiero ir al extranjero", "voz": "【がいこくへ いきたいです】 es quiero ir al extranjero. 【へ】 marca adónde vas y aquí suena e."}
+  ],
+  "extra_pedir_prestar": [
+    {"jp": "かします", "es": "Presto", "voz": "【かします】 es prestar, cuando eres tú quien deja algo a otra persona."},
+    {"jp": "ペンを かします", "es": "Te presto el bolígrafo", "voz": "Lo que prestas lleva 【を】: 【ペンを かします】, te presto el bolígrafo."},
+    {"jp": "かります", "es": "Tomo prestado", "voz": "Al revés, 【かります】 es tomar prestado, cuando eres tú quien recibe la cosa."},
+    {"jp": "ともだちに ほんを かりました", "es": "Tomé prestado un libro de un amigo", "voz": "Quien te lo deja lleva 【に】: 【ともだちに ほんを かりました】, un amigo me prestó un libro."},
+    {"jp": "じしょを かして ください", "es": "Préstame el diccionario", "voz": "Para pedirlo, usa 【かして ください】: 【じしょを かして ください】, préstame el diccionario, por favor."},
+    {"jp": "じしょを かりても いいですか", "es": "¿Me dejas el diccionario?", "voz": "Otra forma, pidiendo permiso: 【じしょを かりても いいですか】, ¿puedo cogerte el diccionario?"},
+    {"jp": "かえします", "es": "Devuelvo", "voz": "Devolver es 【かえします】. Se usa al entregar lo que te han prestado."},
+    {"jp": "あした かえします", "es": "Te lo devuelvo mañana", "voz": "Para decir cuándo: 【あした かえします】, te lo devuelvo mañana."}
+  ],
+  "potencial_poder": [
+    {"jp": "できます", "es": "Puedo, sé hacerlo", "voz": "【できます】 significa puedo o sé hacerlo."},
+    {"jp": "にほんごが できます", "es": "Sé japonés", "voz": "Lo que sabes hacer lleva 【が】: 【にほんごが できます】, sé hablar japonés."},
+    {"jp": "できません", "es": "No puedo, no sé", "voz": "En negativo, 【できません】, no puedo o no sé. Entre amigos, 【できない】."},
+    {"jp": "ピアノが できません", "es": "No sé tocar el piano", "voz": "Por ejemplo: 【ピアノが できません】, no sé tocar el piano."},
+    {"jp": "できますか", "es": "¿Puedes? ¿Sabes hacerlo?", "voz": "Para preguntar se añade 【か】: 【できますか】, ¿sabes hacerlo?"},
+    {"jp": "およぐ ことが できます", "es": "Sé nadar", "voz": "Con un verbo, pon la forma de diccionario y 【ことが】: 【およぐ ことが できます】, sé nadar."},
+    {"jp": "およぐ ことが できません", "es": "No sé nadar", "voz": "En negativo: 【およぐ ことが できません】, no sé nadar."}
+  ],
+  "potencial_ayuda": [
+    {"jp": "てつだって くれますか", "es": "¿Me ayudas?", "voz": "【てつだって くれますか】 es ¿me echas una mano? 【くれますか】 pide un favor para ti."},
+    {"jp": "てつだって くれませんか", "es": "¿Podría ayudarme?", "voz": "En negativo suena más educado: 【てつだって くれませんか】, ¿podría ayudarme? Es mejor con desconocidos."},
+    {"jp": "すみません、ちょっと てつだって くれませんか", "es": "Perdone, ¿me ayuda un momento?", "voz": "Con desconocidos empieza con 【すみません】 y añade 【ちょっと】, un momento: 【すみません、ちょっと てつだって くれませんか】."},
+    {"jp": "てつだって くれる", "es": "¿Me ayudas? (con confianza)", "voz": "Con amigos basta 【てつだって くれる】, con tono de pregunta."},
+    {"jp": "これ、あけて くれませんか", "es": "¿Me abre esto?", "voz": "Funciona con otros verbos. 【あけて】 viene de abrir: 【これ、あけて くれませんか】, ¿me abre esto?"},
+    {"jp": "もって くれませんか", "es": "¿Me lo sujeta?", "voz": "【もって】 viene de llevar o sujetar: 【もって くれませんか】, ¿me lo sujeta? Útil si vas cargada de bolsas."},
+    {"jp": "ありがとうございます、たすかりました", "es": "Gracias, me ha salvado", "voz": "Al final, da las gracias: 【ありがとうございます、たすかりました】. 【たすかりました】 es me ha salvado."}
+  ],
+  "potencial_intentar": [
+    {"jp": "やって みます", "es": "Lo intento", "voz": "【やって みます】 es lo intento, a ver qué tal. Se dice cuando te proponen algo nuevo."},
+    {"jp": "はい、やって みます", "es": "Sí, lo intento", "voz": "Con 【はい】 delante: 【はい、やって みます】, sí, voy a probar."},
+    {"jp": "やって みる", "es": "Lo intento (con confianza)", "voz": "Entre amigos se dice 【やって みる】, la forma de confianza."},
+    {"jp": "たべて みます", "es": "Lo pruebo (comida)", "voz": "【みます】 tras la forma en 【て】 es probar a hacerlo: 【たべて みます】, lo pruebo, a ver qué tal sabe."},
+    {"jp": "つくって みます", "es": "Probaré a hacerlo", "voz": "【つくって】 viene de hacer o cocinar: 【つくって みます】, voy a probar a hacerlo."},
+    {"jp": "にほんの りょうりを つくって みます", "es": "Probaré a cocinar comida japonesa", "voz": "Completo: 【にほんの りょうりを つくって みます】, voy a probar a cocinar comida japonesa."},
+    {"jp": "がんばります", "es": "Me esforzaré", "voz": "Ojo, 【がんばります】 es me esforzaré. 【やって みます】 es más bien probar, a ver qué sale."}
+  ],
+  "transint_pasa_solo": [
+    {"jp": "はじまります", "es": "Empieza", "voz": "【はじまります】 es empieza: algo empieza, sin decir quién lo empieza."},
+    {"jp": "じゅぎょうが はじまります", "es": "La clase empieza", "voz": "Lo que empieza lleva 【が】, nunca 【を】: 【じゅぎょうが はじまります】, la clase empieza."},
+    {"jp": "じゅぎょうは くじに はじまります", "es": "La clase empieza a las nueve", "voz": "Para horarios se usa 【は】 y la hora con 【に】: 【じゅぎょうは くじに はじまります】, la clase empieza a las nueve."},
+    {"jp": "あきます", "es": "Abre, se abre", "voz": "【あきます】 es abrirse. Se usa para tiendas: la tienda abre, sin decir quién la abre."},
+    {"jp": "みせは じゅうじに あきます", "es": "La tienda abre a las diez", "voz": "Por ejemplo: 【みせは じゅうじに あきます】, la tienda abre a las diez."},
+    {"jp": "しまります", "es": "Cierra, se cierra", "voz": "Lo contrario es 【しまります】, cerrarse, para tiendas o puertas."},
+    {"jp": "みせは はちじに しまります", "es": "La tienda cierra a las ocho", "voz": "Así dices cuándo cierra: 【みせは はちじに しまります】, la tienda cierra a las ocho."},
+    {"jp": "ドアが しまります", "es": "La puerta se cierra", "voz": "Lo oirás en el tren: 【ドアが しまります】, la puerta se cierra. Nadie dice quién la cierra."}
+  ],
+  "transint_yo_hago": [
+    {"jp": "あけます", "es": "Abro (algo)", "voz": "【あけます】 es abrir algo tú: hay alguien que hace la acción."},
+    {"jp": "まどを あけます", "es": "Abro la ventana", "voz": "Lo que abres lleva 【を】: 【まどを あけます】, abro la ventana."},
+    {"jp": "あきます", "es": "Se abre", "voz": "【あきます】 es abrirse: la cosa se abre, sin decir quién la abre."},
+    {"jp": "ドアが あきます", "es": "La puerta se abre", "voz": "Aquí la cosa lleva 【が】: 【ドアが あきます】, la puerta se abre."},
+    {"jp": "となりの ひとの ドアが あきます", "es": "Se abre la puerta del vecino", "voz": "【となりの ひと】 es el vecino: 【となりの ひとの ドアが あきます】, se abre la puerta del vecino."},
+    {"jp": "ドアを しめます", "es": "Cierro la puerta", "voz": "Lo mismo para cerrar: 【ドアを しめます】, cierro la puerta, con 【を】."},
+    {"jp": "ドアが しまります", "es": "La puerta se cierra", "voz": "Y si se cierra sola: 【ドアが しまります】, con 【が】."}
+  ],
+  "transint_estado": [
+    {"jp": "あいて います", "es": "Está abierto", "voz": "【あいて います】 es está abierto: describe cómo está algo ahora."},
+    {"jp": "ドアが あいて います", "es": "La puerta está abierta", "voz": "【ドアが あいて います】, la puerta está abierta. Es lo que ves ahora, no quién la abrió."},
+    {"jp": "しまって います", "es": "Está cerrado", "voz": "Cerrado es 【しまって います】."},
+    {"jp": "へやの ドアが しまって います", "es": "La puerta de mi cuarto está cerrada", "voz": "【へや】 es habitación: 【へやの ドアが しまって います】, la puerta de mi cuarto está cerrada."},
+    {"jp": "としょかんは あいて いますか", "es": "¿Está abierta la biblioteca?", "voz": "【としょかん】 es biblioteca. Para preguntar: 【としょかんは あいて いますか】, ¿está abierta la biblioteca?"},
+    {"jp": "いいえ、しまって います", "es": "No, está cerrada", "voz": "La respuesta: 【いいえ、しまって います】, no, está cerrada."},
+    {"jp": "ドアが あけて あります", "es": "La puerta está abierta (a propósito)", "voz": "Con el verbo de abrir tú se usa 【あります】: 【ドアが あけて あります】, alguien la ha dejado abierta."}
+  ],
+  "vida_trabajo": [
+    {"jp": "しごと", "es": "Trabajo", "voz": "【しごと】 es trabajo. Lo oirás mucho al presentarte."},
+    {"jp": "かいしゃ", "es": "Empresa", "voz": "【かいしゃ】 es empresa, la compañía donde trabajas."},
+    {"jp": "かいしゃいんです", "es": "Soy empleada de empresa", "voz": "【かいしゃいんです】 es soy empleada de una empresa. Es la respuesta más simple si te preguntan en qué trabajas."},
+    {"jp": "かいしゃで はたらいて います", "es": "Trabajo en una empresa", "voz": "Otra forma: 【かいしゃで はたらいて います】, trabajo en una empresa. 【で】 marca dónde."},
+    {"jp": "おしごとは なんですか", "es": "¿En qué trabaja?", "voz": "Te lo preguntarán así: 【おしごとは なんですか】, ¿en qué trabaja? Con 【お】 delante suena educado."},
+    {"jp": "しごとは ごじまでです", "es": "Trabajo hasta las cinco", "voz": "【まで】 es hasta: 【しごとは ごじまでです】, trabajo hasta las cinco."},
+    {"jp": "しごとが たいへんです", "es": "El trabajo es duro", "voz": "Si es duro: 【しごとが たいへんです】. 【たいへん】 es duro, agotador."}
+  ],
+  "vida_telefono": [
+    {"jp": "でんわ", "es": "Teléfono, llamada", "voz": "【でんわ】 es teléfono, y también la llamada."},
+    {"jp": "でんわします", "es": "Llamo por teléfono", "voz": "Para decir que llamas: 【でんわします】, llamo."},
+    {"jp": "あとで でんわします", "es": "Luego te llamo", "voz": "【あとで】 es luego, más tarde: 【あとで でんわします】, luego te llamo."},
+    {"jp": "たなかさんに でんわします", "es": "Llamo a Tanaka", "voz": "A quién llamas lleva 【に】: 【たなかさんに でんわします】, llamo a Tanaka."},
+    {"jp": "でんわを かけます", "es": "Hago una llamada", "voz": "Otra forma de decirlo es 【でんわを かけます】, hago una llamada."},
+    {"jp": "でんわが ありました", "es": "Ha habido una llamada", "voz": "Si alguien te ha llamado: 【でんわが ありました】, ha llamado alguien."},
+    {"jp": "あとで おでんわします", "es": "Luego le llamo (formal)", "voz": "Con un jefe o un cliente queda más cortés: 【あとで おでんわします】, luego le llamo."}
+  ],
+  "vida_problema": [
+    {"jp": "もんだい", "es": "Problema", "voz": "【もんだい】 es problema. En los exámenes también es pregunta o ejercicio."},
+    {"jp": "もんだいが あります", "es": "Hay un problema", "voz": "Para avisar: 【もんだいが あります】, hay un problema."},
+    {"jp": "もんだいは ありません", "es": "No hay ningún problema", "voz": "Para decir que todo va bien: 【もんだいは ありません】. En negativo suele ir con 【は】."},
+    {"jp": "ちゅうもんに もんだいが あります", "es": "Hay un problema con el pedido", "voz": "【ちゅうもん】 es pedido: 【ちゅうもんに もんだいが あります】, hay un problema con el pedido."},
+    {"jp": "かくにんします", "es": "Lo compruebo", "voz": "【かくにんします】 es lo compruebo. Es muy típico en el trabajo cuando algo no está claro."},
+    {"jp": "すぐ かくにんします", "es": "Lo compruebo enseguida", "voz": "Con 【すぐ】, enseguida: 【すぐ かくにんします】. Suena responsable."},
+    {"jp": "ちゅうもんに もんだいが あります。かくにんします", "es": "Hay un problema con el pedido; lo miro", "voz": "Todo junto: 【ちゅうもんに もんだいが あります。かくにんします】."}
+  ],
+  "vida_valorar": [
+    {"jp": "べんりです", "es": "Es práctico", "voz": "【べんりです】 significa que algo es práctico o cómodo."},
+    {"jp": "スマホは べんりです", "es": "El móvil es práctico", "voz": "【スマホ】 es el móvil: 【スマホは べんりです】, el móvil es práctico."},
+    {"jp": "べんりな スマホ", "es": "Un móvil práctico", "voz": "Delante de una cosa lleva 【な】: 【べんりな スマホ】, un móvil práctico."},
+    {"jp": "たいせつです", "es": "Es importante", "voz": "【たいせつです】 significa que algo es importante o valioso para ti."},
+    {"jp": "かぞくは たいせつです", "es": "La familia es importante", "voz": "【かぞく】 es familia: 【かぞくは たいせつです】, la familia es importante."},
+    {"jp": "たいせつな ひと", "es": "Una persona importante", "voz": "También con 【な】: 【たいせつな ひと】, una persona importante para ti."},
+    {"jp": "べんりじゃ ありません", "es": "No es práctico", "voz": "En negativo: 【べんりじゃ ありません】, no es práctico."}
   ]
 }

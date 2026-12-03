@@ -238,9 +238,17 @@ def test_cada_cando_pasos_practica_y_al_final_repasar_o_cambiar(monkeypatch):
         assert p.fase == "practica"
         r = p.responder_turno("こんにちは")                    # la 3.ª: valora y encadena
     assert p.fase == "fin" and "repasar o cambiamos" in r
+    assert p.menu_abierto and not p.espera_japones          # en pantalla, sin escuchar
+    assert "repasamos" in p.elegir_foco("repasar") and not p.menu_abierto and p.fase == "repaso"
+    p.fase, p.menu_abierto = "fin", True
     p.responder_turno("repasamos")
     sistema = prov.completar.call_args[0][0][0]["content"]
     assert p.fase == "repaso" and "REPASO" in sistema and "\n2. " in sistema
     p.fase = "fin"
     p.responder_turno("cambiamos")
     assert p.menu_abierto
+
+
+def test_no_se_nombra_a_si_mismo():
+    assert P._sin_nombrarse("Está cerca de mí, Kaito, y lejos de ti.") == "Está cerca de mí y lejos de ti."
+    assert P._sin_nombrarse("Soy Kaito. 【カイトです】") == "Soy Kaito. 【カイトです】"
