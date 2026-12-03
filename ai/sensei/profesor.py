@@ -360,15 +360,15 @@ class ProfesorJapones:
         repasar = next((c for c in reversed(todos) if c["estado"] == "en_progreso"), None)
         return {"nuevo": nuevo, "repasar": repasar, "unidades": unidades}
 
-    def abrir_menu(self, tras_voz=False, salir=False):
-        """`tras_voz`: la pantalla no lo enseña hasta que Kaito acabe de hablar. `salir`: con botón Salir."""
+    def abrir_menu(self, tras_voz=False):
+        """`tras_voz`: la pantalla no lo enseña hasta que Kaito acabe de hablar."""
         try:
             datos = self.datos_menu()
         except Exception as e:  # noqa: BLE001 — sin menú se charla igual
             print(f"⚠️ No se pudo montar el menú del sensei: {e}")
             return
         self.menu_abierto = True
-        self.socketio.emit("sensei_menu", {**datos, "tras_voz": tras_voz, "salir": salir})
+        self.socketio.emit("sensei_menu", {**datos, "tras_voz": tras_voz})
 
     def cerrar_menu(self):
         if self.menu_abierto:
@@ -633,7 +633,7 @@ class ProfesorJapones:
         dicho = orden(mensaje)
         if _RE_CAMBIAR.search(dicho) or (self.fase == "fin" and _RE_CAMBIO_FIN.search(dicho)
                                          and not _RE_REPASAR.search(dicho)):
-            self.abrir_menu(tras_voz=True, salir=True)
+            self.abrir_menu(tras_voz=True)
             fija = "¡Vale! ¿Qué hacemos ahora?"
         elif self.candos and _RE_DOMINADO.search(dicho):
             if len(self.candos) > 1 and not _RE_TODOS.search(dicho):

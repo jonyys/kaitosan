@@ -252,7 +252,7 @@ def test_cada_cando_pasos_practica_y_al_final_repasar_o_cambiar(monkeypatch):
     assert p.fase == "repaso" and "REPASO" in sistema and "\n2. " in sistema
     p.fase = "fin"
     assert "Qué hacemos" in p.responder_turno("cambiamos")
-    assert p.menu_abierto and p.socketio.emit.call_args[0][1]["salir"]
+    assert p.menu_abierto
 
 
 def test_no_se_nombra_a_si_mismo():
