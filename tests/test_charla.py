@@ -265,3 +265,21 @@ def test_charla_libre_y_cando_usan_prompts_distintos(monkeypatch):
     p.elegir_foco("cando", ["saludos_saludar"])
     p.responder_turno("¿y eso cuándo se usa?")
     assert "LLEVAR LA CLASE" not in sistema() and "HA DECIDIDO PRACTICAR" in sistema()
+
+
+def test_en_charla_cada_pocos_turnos_pregunta_sobre_lo_ensenado(monkeypatch):
+    p, prov = _prof(monkeypatch, None)
+    palabras = iter(["ねこ", "いぬ", "とり", "さる"] * 9)
+
+    def responder(m, **kw):
+        w = next(palabras)
+        return f"Di 【{w}】\nPIZARRA: {w} = animal"
+    prov.completar.side_effect = responder
+    sistema = lambda: prov.completar.call_args[0][0][-1]["content"]
+    for i in range(P.CADA_REPASO - 1):
+        p.responder_turno("vale")
+        assert "TURNO ES DE REPASO" not in sistema()
+    p.responder_turno("vale")
+    assert "TURNO ES DE REPASO" in sistema() and "«ねこ» (animal)" in sistema() and p.pizarra_actual == []
+    p.responder_turno("vale")
+    assert "TURNO ES DE REPASO" not in sistema()

@@ -172,6 +172,7 @@ _RE_REPITE = re.compile(r"repet|rep[ií]te|otra vez|no te he o[ií]do", re.IGNOR
 _RE_DOMINADO = re.compile(r"m[aá]rca(lo|la|melo|los|las|melos)?( todos| todas)? (como )?(dominad|conseguid|aprendid)[oa]s?", re.IGNORECASE)
 _RE_TODOS = re.compile(r"\b(los|las|melos|todos|todas)\b|m[aá]rca(los|las|melos)", re.IGNORECASE)
 PRACTICAS_POR_CANDO = 3  # respuestas en japonés en situaciones antes de pasar al siguiente can-do
+CADA_REPASO = 4  # en charla libre, cada 4 turnos Kaito pregunta sobre lo enseñado hoy
 MAX_CANDOS = 3  # más a la vez dispersa la clase y alarga el prompt
 _CANDOS = {cd["id"]: cd for u in CURRICULUM for cd in u.get("can_dos", [])}
 
@@ -279,6 +280,8 @@ class ProfesorJapones:
         self.menu_abierto = False  # la pantalla enseña el menú de «qué hacemos»
         self.pedido = []           # la última pizarra con algo: lo que se le está pidiendo
         self.cola, self.explicado, self._fallos = [], [], 0  # pasos por explicar / ya explicados
+        self._repasado = set()
+        self.ensenado, self._turnos_libres = {}, 0           # charla: lo que ha salido en la pizarra hoy
         self.fase, self._i, self._practicas = None, 0, 0     # pasos → practica → (siguiente can-do) → fin → repaso
 
     # ── Ciclo de vida ─────────────────────────────────────────────────────────
@@ -339,6 +342,7 @@ class ProfesorJapones:
         self.candos, self.menu_abierto, self.pedido = [], False, []
         self.cola, self.explicado, self._fallos = [], [], 0
         self.fase, self._i, self._practicas = None, 0, 0
+        self.ensenado, self._turnos_libres, self._repasado = {}, 0, set()
 
         now = datetime.now().isoformat(sep=" ", timespec="seconds")
         with self.jap_memory._conectar() as conn:
@@ -713,7 +717,24 @@ class ProfesorJapones:
                         + ". La gramática que estáis practicando puedes seguir usándola; lo que toca es cambiar el "
                         "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
         sistema += "" if libre else self._bloque_foco() + _aviso_cierres(self.mensajes)
+        # Pregunta de repaso: el modelo no cuenta turnos (pidiéndolo en el prompt salió 1 de cada 20).
+        repaso = None
+        if libre:
+            self._turnos_libres += 1
+            if (self._turnos_libres >= CADA_REPASO and len(self.ensenado) >= 2
+                    and "?" not in mensaje and "cómo" not in mensaje.lower()):  # si pregunta ella, otro turno
+                self._turnos_libres = 0
+                # Una cosa cada vez y rotando: con la lista entera salía siempre la misma pregunta
+                jp = next((k for k in self.ensenado if k not in self._repasado), None)
+                if jp is None:
+                    self._repasado, jp = set(), next(iter(self.ensenado))
+                self._repasado.add(jp)
+                repaso = (jp, self.ensenado[jp])
         usuario = mensaje
+        if repaso:  # en el mensaje y no en el sistema: allí el modelo la ignoraba (3 de 5 veces)
+            usuario += ("\n[ESTE TURNO ES DE REPASO: reacciona en una frase y hazle UNA pregunta en japonés sencillo cuya "
+                        f"respuesta sea «{repaso[0]}» ({repaso[1]}), que ya le enseñaste hoy. No digas esa respuesta ni se la "
+                        "des a elegir, y acaba con PIZARRA: -]")
         if cierra:  # sin streaming: lo que añade el código tiene que sonar detrás
             on_frase = None
             sistema += "\n\nEsta es su última situación: dile solo si está bien (o cómo era). SIN preguntas ni peticiones."
@@ -751,6 +772,10 @@ class ProfesorJapones:
             print(f"⚠️ El modelo no puso la línea PIZARRA (final de su respuesta: «{respuesta[-70:]}»)")
         if self.cola:  # en mitad de un paso la pizarra sigue siendo la del paso
             pizarra = [{"jp": self.cola[0]["jp"], "es": self.cola[0]["es"]}]
+        if libre:
+            if repaso:
+                pizarra = []  # la respuesta la tiene que sacar ella
+            self.ensenado.update({e["jp"]: e["es"] for e in pizarra if e.get("es")})
         self.ultima_frase_objetivo = self.pizarra_actual = pizarra
         self.pedido = pizarra or self.pedido
         print(f"🧑‍🏫 Pizarra: {pizarra}")  # para revisar en los logs si cuadra con lo pedido
