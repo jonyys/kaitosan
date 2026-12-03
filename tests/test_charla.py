@@ -103,3 +103,17 @@ def test_cierres_repetidos_avisan_y_la_segunda_pregunta_seguida_pide_cerrar_sin_
     assert "¿Lo dices una vez?" in un and "SIN pregunta" not in un
     dos = _aviso_cierres([m("Hola. ¿Puedes decir otra?"), m("Bien. ¿Lo dices una vez?")])
     assert "SIN pregunta" in dos and "¿Puedes decir otra?" in dos
+
+
+def test_frase_en_espanol_con_romaji_no_va_a_azure():
+    from ai.sensei.kana import tiene_espanol
+    assert tiene_espanol("Zuni wa nandeska. En esa frase Zuni significa afición.")  # log 3-dic
+    assert not tiene_espanol("Watashiwa, lordes.")
+
+
+def test_nota_de_pronunciacion_solo_si_se_parece_a_la_pizarra():
+    from ai.sensei.profesor import _se_parece
+    pizarra = [{"jp": "しがつに いきます"}]
+    assert _se_parece("4月に行きます。", pizarra)
+    assert not _se_parece("法定だよ。", pizarra)
+    assert not _se_parece("一般人です。", [])

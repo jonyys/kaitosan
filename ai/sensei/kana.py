@@ -61,7 +61,8 @@ def normalizar_bloques_jp(texto: str) -> str:
 _PALABRAS_ES = frozenset(
     "sí sé que qué y el la los las es pero vale eso esto como cómo porque por para "
     "con una luego lo del al más bien también entonces está estoy cuando "
-    "dónde donde cuál hay ahora".split()
+    "dónde donde cuál hay ahora ese esa este esta frase palabra significa quiero puedo puedes digo "
+    "dices decir explica explícame".split()
 )
 _SOLO_ES = frozenset({"no", "si", "vale", "ok", "vale vale"})
 

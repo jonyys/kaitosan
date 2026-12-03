@@ -8,6 +8,7 @@ ponytail: sin frase objetivo para Azure (Laura produce frases suyas, no repite):
 la evaluación de pronunciación no tiene con qué comparar.
 """
 
+import difflib
 import json
 import os
 import random
@@ -88,6 +89,14 @@ def _quitar_no_dichos(pizarra, respuesta):
         return ok
     ultima = _ultima_frase_jp(respuesta)
     return [{"jp": ultima}] if ultima else []
+
+
+def _se_parece(mensaje, pizarra):
+    """¿Lo reconocido se parece a algo de lo que Laura ve en la pizarra?"""
+    def clave(t):
+        return re.sub(r"[\s、。，．,.!?！？]", "", a_kana(t or ""))
+    oido = clave(mensaje)
+    return any(difflib.SequenceMatcher(None, oido, clave(e["jp"])).ratio() >= 0.5 for e in pizarra or [])
 
 
 def _sin_pizarra(texto):
@@ -439,7 +448,9 @@ class ProfesorJapones:
                         "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
         sistema += _aviso_cierres(self.mensajes)
         usuario = mensaje
-        if pron_contexto:
+        # Sin frase de referencia, Azure puntúa lo que él cree oír: «法定だよ» sacaba BIEN 92 (log 3-dic).
+        # La nota solo vale si lo reconocido se parece a lo que está en la pizarra.
+        if pron_contexto and _se_parece(mensaje, self.pizarra_actual):
             usuario += f"\n[Pronunciación (no la menciones como sistema): {pron_contexto}]"
         # Logs (12-nov noche): sin este recordatorio el modelo se olvidaba de la línea PIZARRA en
         # 14 de 17 turnos. Y así sabe qué está viendo Laura ahora mismo.
