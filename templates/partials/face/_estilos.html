@@ -300,11 +300,13 @@
   }
   .menu-sensei[hidden] { display: none; }
   /* Entrada: el disco crece y el título y los botones suben detrás. Solo transform y opacity (Pi) */
-  .menu-sensei.entrando { animation: ms-disco 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  .menu-sensei.entrando { animation: ms-disco 0.25s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
   .menu-sensei.entrando .ms-tit,
-  .menu-sensei.entrando .ms-ops button { animation: ms-sube 0.4s ease-out 0.2s both; }
-  .menu-sensei.entrando .ms-ops button:nth-child(2) { animation-delay: 0.3s; }
-  .menu-sensei.entrando .ms-ops button:nth-child(n+3) { animation-delay: 0.4s; }
+  .menu-sensei.entrando .ms-ops button { animation: ms-sube 0.22s ease-out 0.08s both; }
+  .menu-sensei.entrando .ms-ops button:nth-child(2) { animation-delay: 0.12s; }
+  .menu-sensei.entrando .ms-ops button:nth-child(n+3) { animation-delay: 0.16s; }
+  .menu-sensei.saliendo { animation: ms-fuera 0.18s ease-in both; pointer-events: none; }
+  @keyframes ms-fuera { to { opacity: 0; transform: scale(0.82); } }
   @keyframes ms-disco { from { opacity: 0; transform: scale(0.82); } }
   @keyframes ms-sube { from { opacity: 0; transform: translateY(18px); } }
   .ms-caja {

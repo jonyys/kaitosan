@@ -1340,10 +1340,14 @@
     menuInicio();
   }
   socket.on("estado", (d) => { if (d.estado === "idle") menuPendiente(); });
+  let menuSalida = 0;
   function cerrarMenu() {
     menuTrasVoz = false;
     clearTimeout(menuTimer);
-    menuEl.hidden = true;
+    if (menuEl.hidden || menuEl.classList.contains("saliendo")) return;
+    menuEl.classList.remove("entrando");
+    menuEl.classList.add("saliendo");
+    menuSalida = setTimeout(() => { menuEl.hidden = true; menuEl.classList.remove("saliendo"); }, 180);
   }
   function pantallaMenu(titulo, botones, volver) {
     menuEl.querySelector(".ms-tit").textContent = titulo;
@@ -1362,7 +1366,10 @@
     menuEl.querySelector(".ms-caja").scrollTop = 0;
     empezarEl.hidden = true;
     menuEl.classList.remove("con-empezar");
-    menuEl.classList.toggle("entrando", menuEl.hidden); // la animación solo al aparecer, no entre pantallas
+    clearTimeout(menuSalida);
+    // la animación de entrada solo al aparecer, no entre pantallas
+    menuEl.classList.toggle("entrando", menuEl.hidden || menuEl.classList.contains("saliendo"));
+    menuEl.classList.remove("saliendo");
     menuEl.hidden = false;
   }
   function elegir(tipo, ids) {
@@ -1372,7 +1379,7 @@
   const corto = (c) => c.texto.replace(/^Puedo /, "").replace(/\.$/, "").replace(/^./, (l) => l.toUpperCase());
   const menuInicio = () => pantallaMenu("¿Qué hacemos hoy?", [
     ["Charlar", "", () => elegir("charla"), "ms-chico"],
-    ["Can-do", "", menuCando, "ms-chico"],
+    ["Can-do", "", () => { cerrarMenu(); menuTimer = setTimeout(menuCando, 190); }, "ms-chico"],
   ]);
   function menuCando() {
     const { nuevo, repasar } = menuDatos;
