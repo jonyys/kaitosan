@@ -34,8 +34,6 @@ def test_el_prompt_llega_al_sistema_sin_placeholders():
     prof.responder_turno("hola")
     sistema = prof.provider.completar.call_args[0][0][0]["content"]
     assert "{" not in sistema, sistema  # ningún placeholder sin rellenar
-    # modo_conv sigue existiendo para el enrutado de STT, y es siempre False
-    assert prof.modo_conv is False
 
 
 def test_explicar_no_esta_vetado():

@@ -4,8 +4,6 @@ Charla libre con Kaito (prompt corto en ai/prompts/sensei_charla.txt, sin fases 
 historial va entero; al pasar de RESUMIR_A mensajes sin resumir, lo viejo se resume en segundo
 plano. Los can-dos siguen en el temario (curriculum + can_do_progreso) solo para el boletín.
 
-ponytail: sin frase objetivo para Azure (Laura produce frases suyas, no repite):
-la evaluación de pronunciación no tiene con qué comparar.
 """
 
 import difflib
@@ -19,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 from ai.prompts import cargar_prompt
+from ai.speech_to_text import orden
 from ai.sensei.clase import cortar_frases
 from ai.sensei.curriculum import CURRICULUM
 from core import tamagotchi
@@ -105,14 +104,6 @@ def _quitar_no_dichos(pizarra, respuesta):
     return [{"jp": ultima}] if ultima else []
 
 
-def _se_parece(mensaje, pizarra):
-    """¿Lo reconocido se parece a algo de lo que Laura ve en la pizarra?"""
-    def clave(t):
-        return re.sub(r"[\s、。，．,.!?！？]", "", a_kana(t or ""))
-    oido = clave(mensaje)
-    return any(difflib.SequenceMatcher(None, oido, clave(e["jp"])).ratio() >= 0.5 for e in pizarra or [])
-
-
 def _sin_pizarra(texto):
     """Un mensaje del historial sin su línea PIZARRA (para el juez y para el extractor)."""
     return _RE_PIZARRA.split(texto or "", 1)[0].strip()
@@ -167,8 +158,6 @@ SALUDOS = [
 # tema» dentro de una charla es conversación, no un cambio de foco.
 _RE_CAMBIAR = re.compile(r"quiero cambiar|cambiar de actividad|volver al men[uú]|(abre|saca|pon) el men[uú]|"
                          r"vamos a (cambiar|otra cosa)|cambiemos", re.IGNORECASE)
-# Kaito pidiendo que repita sin volver a decir la frase: sigue esperando japonés.
-_RE_REPITE = re.compile(r"repet|rep[ií]te|otra vez|no te he o[ií]do", re.IGNORECASE)
 _RE_DOMINADO = re.compile(r"m[aá]rca(lo|la|melo|los|las|melos)?( todos| todas)? (como )?(dominad|conseguid|aprendid)[oa]s?", re.IGNORECASE)
 _RE_TODOS = re.compile(r"\b(los|las|melos|todos|todas)\b|m[aá]rca(los|las|melos)", re.IGNORECASE)
 PRACTICAS_POR_CANDO = 3  # respuestas en japonés en situaciones antes de pasar al siguiente can-do
@@ -190,7 +179,7 @@ def _clave_paso(texto):
     return t.replace("こんにちわ", "こんにちは").replace("こんばんわ", "こんばんは")
 
 
-_RE_REPASAR = re.compile(r"repas", re.IGNORECASE)
+_RE_REPASAR = re.compile(r"repas|contin[uú]|segui(mos|r)", re.IGNORECASE)
 _RE_CAMBIO_FIN = re.compile(r"cambi|otra cosa|men[uú]", re.IGNORECASE)
 
 
@@ -277,15 +266,10 @@ class ProfesorJapones:
         self._resumen, self._resumido, self._fut_resumen = "", 0, None
         self.candos = []           # can-dos que Laura ha elegido practicar ([] = charla libre)
         self.menu_abierto = False  # la pantalla enseña el menú de «qué hacemos»
-        self.pedido = []           # la última pizarra con algo: lo que se le está pidiendo
         self.cola, self.explicado, self._fallos = [], [], 0  # pasos por explicar / ya explicados
         self.fase, self._i, self._practicas = None, 0, 0     # pasos → practica → (siguiente can-do) → fin → repaso
 
     # ── Ciclo de vida ─────────────────────────────────────────────────────────
-
-    # Un solo modo. Se mantiene el nombre por los call sites de STT
-    # (transcribir_para_turno): False = evalúa pronunciación cuando toca.
-    modo_conv = False
 
     def _aplicar_resumen(self):
         """Si el resumen que se pidió en segundo plano ya está, lo adopta (y con él, el corte)."""
@@ -317,17 +301,14 @@ class ProfesorJapones:
         return next((_sin_pizarra(m["content"]) for m in reversed(self.mensajes) if m["role"] == "assistant"), None)
 
     @property
-    def espera_japones(self) -> bool:
-        """Lo lee el STT antes de grabar: se espera japonés si Kaito acaba de dar una frase en 【】
-        (se la pide); sin esto Whisper, con el audio suelto, lo oía como coreano o islandés (logs del 24-nov)."""
-        # Con el menú puesto contesta en español («charlamos»): no mandarlo a Azure japonés.
-        # También si solo le pide que repita («No te he oído bien»): el 2.º intento iba sin Azure (log 3-dic).
-        ultimo = self._ultimo_kaito() or ""
-        return self.activo and not self.menu_abierto and bool("【" in ultimo or (self.pedido and _RE_REPITE.search(ultimo)))
-
-    def encaja(self, texto: str) -> bool:
-        """¿Esto es lo que se le estaba pidiendo? (lo usa el STT cuando Whisper lo tomó por español)."""
-        return _se_parece(texto, self.pedido)
+    def referencia(self):
+        """La frase de la pizarra en un can-do, para que Azure puntúe contra ella. En charla, o sin
+        nada en la pizarra (situaciones: la saca ella), None."""
+        if not self.activo or self.menu_abierto or not self.candos:
+            return None
+        if self.cola:
+            return self.cola[0]["jp"]
+        return max((e["jp"] for e in self.pizarra_actual or []), key=len, default=None)
 
     def entrar(self):
         """Activa el modo sensei y abre una sesión en la BD."""
@@ -336,7 +317,7 @@ class ProfesorJapones:
         self._resumen, self._resumido, self._fut_resumen = "", 0, None
         self.ultima_frase_objetivo = None
         self.pizarra_actual = []
-        self.candos, self.menu_abierto, self.pedido = [], False, []
+        self.candos, self.menu_abierto = [], False
         self.cola, self.explicado, self._fallos = [], [], 0
         self.fase, self._i, self._practicas = None, 0, 0
 
@@ -379,15 +360,15 @@ class ProfesorJapones:
         repasar = next((c for c in reversed(todos) if c["estado"] == "en_progreso"), None)
         return {"nuevo": nuevo, "repasar": repasar, "unidades": unidades}
 
-    def abrir_menu(self, tras_voz=False):
-        """`tras_voz`: la pantalla no lo enseña hasta que Kaito acabe de hablar."""
+    def abrir_menu(self, tras_voz=False, salir=False):
+        """`tras_voz`: la pantalla no lo enseña hasta que Kaito acabe de hablar. `salir`: con botón Salir."""
         try:
             datos = self.datos_menu()
         except Exception as e:  # noqa: BLE001 — sin menú se charla igual
             print(f"⚠️ No se pudo montar el menú del sensei: {e}")
             return
         self.menu_abierto = True
-        self.socketio.emit("sensei_menu", {**datos, "tras_voz": tras_voz})
+        self.socketio.emit("sensei_menu", {**datos, "tras_voz": tras_voz, "salir": salir})
 
     def cerrar_menu(self):
         if self.menu_abierto:
@@ -396,17 +377,6 @@ class ProfesorJapones:
 
     def elegir_foco(self, tipo: str, ids: list = None):
         """Laura ha tocado una opción. Devuelve lo que dice Kaito (sin LLM) o None si no procede."""
-        if tipo in ("repasar", "cambiar"):  # los botones del final de la clase
-            if not self.activo or self.fase != "fin":
-                return None
-            if tipo == "cambiar":
-                self.abrir_menu()
-                return None
-            self.cerrar_menu()
-            self.fase, self.explicado = "repaso", []
-            frase = "¡Vale, repasamos! ¿Preparada?"
-            self.mensajes.append({"role": "assistant", "content": frase})
-            return frase
         ids = list(dict.fromkeys(ids or []))[:MAX_CANDOS]
         if not self.activo or (tipo == "cando" and (not ids or any(i not in _CANDOS for i in ids))):
             return None
@@ -429,7 +399,6 @@ class ProfesorJapones:
 
     def _poner_pizarra(self, entradas):
         self.ultima_frase_objetivo = self.pizarra_actual = entradas
-        self.pedido = entradas or self.pedido
 
     def _decir_paso(self, antes):
         paso = self.cola[0]
@@ -456,10 +425,7 @@ class ProfesorJapones:
         self.fase, self.cola = "fin", []
         self._poner_pizarra([])
         hechos = "esto" if len(self.candos) == 1 else f"los {len(self.candos)}"
-        # Se elige tocando: con el menú puesto no se pone a escuchar
-        self.menu_abierto = True
-        self.socketio.emit("sensei_menu_fin", {})
-        return f"{antes} Ya hemos practicado {hechos}. ¿Prefieres repasar o cambiamos?"
+        return f"{antes} Ya hemos practicado {hechos}. ¿Repasamos o cambiamos?"
 
     def _avanzar(self, antes):
         self.explicado.append(self.cola.pop(0)["jp"])
@@ -473,13 +439,13 @@ class ProfesorJapones:
     def _turno_pasos(self, mensaje):
         """Lo que contesta el código en un paso, o None si es cosa del modelo (pregunta, mezcla, duda).
         El código nunca dice que algo está mal: solo avanza cuando coincide."""
-        if _RE_PASAR.search(mensaje):
+        if _RE_PASAR.search(orden(mensaje)):
             return self._avanzar("Vale, siguiente.")
-        if _RE_OTRA.search(mensaje):
+        if _RE_OTRA.search(orden(mensaje)):
             return self._decir_paso("Claro.")
         if tiene_espanol(mensaje) or "¿" in mensaje:
             return None
-        if _coincide(mensaje, self.cola[0]["jp"]):
+        if getattr(mensaje, "bien", False) or _coincide(mensaje, self.cola[0]["jp"]):
             return self._avanzar(random.choice(("¡Bien!", "¡Eso es!", "¡Muy bien!", "¡Perfecto!")))
         self._fallos += 1
         if self._fallos >= 3:  # no se atasca: puede ser el reconocimiento
@@ -664,11 +630,13 @@ class ProfesorJapones:
         self._renovar_timer()
         self.cerrar_menu()  # ha hablado en vez de tocar: charla con lo que ha dicho
         fija = None
-        if _RE_CAMBIAR.search(mensaje):
-            self.abrir_menu()
-            fija = "Claro. Elige en la pantalla qué quieres hacer."
-        elif self.candos and _RE_DOMINADO.search(mensaje):
-            if len(self.candos) > 1 and not _RE_TODOS.search(mensaje):
+        dicho = orden(mensaje)
+        if _RE_CAMBIAR.search(dicho) or (self.fase == "fin" and _RE_CAMBIO_FIN.search(dicho)
+                                         and not _RE_REPASAR.search(dicho)):
+            self.abrir_menu(tras_voz=True, salir=True)
+            fija = "¡Vale! ¿Qué hacemos ahora?"
+        elif self.candos and _RE_DOMINADO.search(dicho):
+            if len(self.candos) > 1 and not _RE_TODOS.search(dicho):
                 fija = "Hoy llevamos varios: di «márcalos todos» o márcalo en el boletín."
             else:
                 for cid in self.candos:
@@ -686,18 +654,15 @@ class ProfesorJapones:
             if self.fase == "pasos":
                 fija = self._turno_pasos(mensaje)
             elif self.fase == "practica":
-                if _RE_PASAR.search(mensaje):
+                if _RE_PASAR.search(orden(mensaje)):
                     fija = self._siguiente_cando("Vale.")
                 elif en_japones:
                     self._practicas += 1
                     # sin pasos escritos el modelo explica y practica a la vez: más margen
                     cierra = self._practicas >= (PRACTICAS_POR_CANDO if self.explicado else 3 * PRACTICAS_POR_CANDO)
             elif self.fase == "fin":
-                if _RE_REPASAR.search(mensaje):
+                if _RE_REPASAR.search(dicho):
                     self.fase, self.explicado = "repaso", []
-                elif _RE_CAMBIO_FIN.search(mensaje):
-                    self.abrir_menu()
-                    fija = "Claro. Elige en la pantalla qué quieres hacer."
             if fija:
                 self.mensajes += [{"role": "user", "content": mensaje}, {"role": "assistant", "content": fija}]
                 return fija
@@ -714,13 +679,16 @@ class ProfesorJapones:
                         + ". La gramática que estáis practicando puedes seguir usándola; lo que toca es cambiar el "
                         "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
         sistema += "" if libre else self._bloque_foco() + _aviso_cierres(self.mensajes)
-        usuario = mensaje
+        usuario = str(mensaje)
+        es, ja = getattr(mensaje, "es", ""), getattr(mensaje, "ja", "")
+        if es and ja:
+            usuario = ("[El mismo audio reconocido dos veces. Una suele salir mal: quédate con la que tenga sentido y, "
+                       "si mezcló idiomas, junta las dos. No la corrijas por diferencias entre ellas.]\n"
+                       f"Como español: «{es}»\nComo japonés: «{ja}»")
         if cierra:  # sin streaming: lo que añade el código tiene que sonar detrás
             on_frase = None
             sistema += "\n\nEsta es su última situación: dile solo si está bien (o cómo era). SIN preguntas ni peticiones."
-        # Sin frase de referencia, Azure puntúa lo que él cree oír: «法定だよ» sacaba BIEN 92 (log 3-dic).
-        # La nota solo vale si lo reconocido se parece a lo que está en la pizarra.
-        if pron_contexto and _se_parece(mensaje, self.pizarra_actual):
+        if pron_contexto:  # solo llega cuando Azure puntuó contra la frase de la pizarra
             usuario += f"\n[Pronunciación (no la menciones como sistema): {pron_contexto}]"
         # Logs (12-nov noche): sin este recordatorio el modelo se olvidaba de la línea PIZARRA en
         # 14 de 17 turnos. Y así sabe qué está viendo Laura ahora mismo.
@@ -754,7 +722,6 @@ class ProfesorJapones:
         if self.cola:  # en mitad de un paso la pizarra sigue siendo la del paso
             pizarra = [{"jp": self.cola[0]["jp"], "es": self.cola[0]["es"]}]
         self.ultima_frase_objetivo = self.pizarra_actual = pizarra
-        self.pedido = pizarra or self.pedido
         print(f"🧑‍🏫 Pizarra: {pizarra}")  # para revisar en los logs si cuadra con lo pedido
         if not respuesta:
             return "Perdona, se me ha cruzado un cable. ¿Me lo repites? 【もういちど おねがいします】"

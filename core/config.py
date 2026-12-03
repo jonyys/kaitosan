@@ -225,8 +225,3 @@ AZURE_PRON_DEBUG = os.getenv("AZURE_PRON_DEBUG", "false").strip().lower() in (
 #  - a partir de este global (PronScore) sin fallos reales, el veredicto es BIEN
 AZURE_PRON_UMBRAL_PALABRA = int(os.getenv("AZURE_PRON_UMBRAL_PALABRA", "40"))
 AZURE_PRON_UMBRAL_BIEN = int(os.getenv("AZURE_PRON_UMBRAL_BIEN", "75"))
-# Por defecto la pronunciación solo se evalúa en modo sensei estructurado.
-# Ponlo a true para evaluarla también en el modo charla (gasta cuota más rápido).
-AZURE_PRON_EN_CHARLA = os.getenv("AZURE_PRON_EN_CHARLA", "false").strip().lower() in (
-    "1", "true", "yes", "si", "sí", "on",
-)

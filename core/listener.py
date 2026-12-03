@@ -5,7 +5,7 @@ import time
 import threading
 import unicodedata
 from audio.wakeword import WakeWordDetector
-from ai.speech_to_text import transcribir_para_turno
+from ai.speech_to_text import orden, transcribir_para_turno
 from ai.sensei.kana import frases_para_card
 from core.config import TRIGGERS_DESPEDIDA
 from core.red import VigilanteRed
@@ -195,16 +195,14 @@ class VoiceListener:
         texto, pron_ctx = transcribir_para_turno(
             self.stt, archivo,
             sensei_activo=self.brain.profesor.esta_activo(),
-            modo_conv=self.brain.profesor.modo_conv,
-            espera_japones=self.brain.profesor.espera_japones,
-            encaja=self.brain.profesor.encaja,
+            referencia=self.brain.profesor.referencia,
             segundos_desde_turno=time.monotonic() - self.brain.ultimo_turno_ts,
         )
         if not texto:
             self.state.cambiar("idle")
             return False
 
-        if _normalizar(texto) in TRIGGERS_DESPEDIDA:
+        if _normalizar(orden(texto)) in TRIGGERS_DESPEDIDA:
             print(f"🤫 Despedida detectada ({texto!r}) — silencio")
             self.state.cambiar("idle")
             return False

@@ -1,6 +1,9 @@
 import json
 import random
+import re
 import time
+
+from ai.speech_to_text import orden
 from ai.prompts import cargar_prompt
 from ai.fallback_provider import FallbackProvider
 from ai.sensei_provider import SenseiProvider
@@ -85,23 +88,30 @@ class Brain:
         finally:
             self.ultimo_turno_ts = time.monotonic()
 
+    def salir_sensei(self) -> str:
+        """Sale del modo sensei (por voz o con el botón) y devuelve la despedida."""
+        self.profesor.salir()
+        # 1) La pizarra baja y la cara vuelve al frente, aún con la cara sensei
+        self.socketio.emit("sensei_pizarra_fuera", {})
+        self.salida_ts = time.monotonic()
+        # 2) Kaito se despide; 3) y solo entonces la animación de salida (modo_sensei false)
+        self._emitir_desactivar_sensei = True
+        return random.choice(DESPEDIDAS)
+
     def _responder(self, mensaje: str, pron_contexto: str = None, on_frase=None) -> tuple[str, bool]:
         """`pron_contexto` — resumen de pronunciación (Azure) del audio de este
         turno; solo se usa cuando el modo sensei está activo.
         """
 
         # ── Comandos de modo sensei (un solo modo: profe particular medio colega) ──
-        _msg = mensaje.lower()
+        _msg = orden(mensaje).lower()
 
-        if any(f in _msg for f in TRIGGERS_SALIR_SENSEI):
+        # Al acabar los can-dos («¿repasamos o cambiamos?») basta con «salir»
+        _fin = (self.profesor.esta_activo() and getattr(self.profesor, "fase", None) == "fin"
+                and re.search(r"\bsal(ir|imos|go)\b", _msg))
+        if _fin or any(f in _msg for f in TRIGGERS_SALIR_SENSEI):
             if self.profesor.esta_activo():
-                self.profesor.salir()
-                # 1) La pizarra baja y la cara vuelve al frente, aún con la cara sensei
-                self.socketio.emit("sensei_pizarra_fuera", {})
-                self.salida_ts = time.monotonic()
-                # 2) Kaito se despide; 3) y solo entonces la animación de salida (modo_sensei false)
-                self._emitir_desactivar_sensei = True
-                return random.choice(DESPEDIDAS), False
+                return self.salir_sensei(), False
 
         _triggers_entrar = ["sensei", "entrar en modo", "entra en modo", "activar modo", "en modo",
                             "modo conversación", "modo conversacion", "modo charla", "modo colega",
@@ -116,7 +126,7 @@ class Brain:
             return self.profesor.saludo_inicial(), False
 
         if self.profesor.esta_activo():
-            lento_extra = any(p in mensaje.lower() for p in ["más lento", "despacio", "lentamente", "despacito"])
+            lento_extra = any(p in _msg for p in ["más lento", "despacio", "lentamente", "despacito"])
             respuesta = self.profesor.responder_turno(
                 mensaje, lento_extra, pron_contexto=pron_contexto,
                 on_frase=(lambda f: on_frase(f, lento_extra)) if on_frase else None)

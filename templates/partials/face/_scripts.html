@@ -1380,6 +1380,7 @@
   const menuInicio = () => pantallaMenu("¿Qué hacemos hoy?", [
     ["Charlar", "", () => elegir("charla"), "ms-chico"],
     ["Can-do", "", () => { cerrarMenu(); menuTimer = setTimeout(menuCando, 190); }, "ms-chico"],
+    ...(menuDatos.salir ? [["Salir", "", () => elegir("salir"), "ms-chico"]] : []),
   ]);
   function menuCando() {
     const { nuevo, repasar } = menuDatos;
@@ -1423,16 +1424,6 @@
     menuTimer = setTimeout(menuTrasVoz ? menuPendiente : menuInicio, menuTrasVoz ? 15000 : 300);
   });
   socket.on("sensei_menu_fuera", cerrarMenu);
-  // Al acabar los can-dos: repasar o cambiar (cambiar saca otra vez el menú de inicio)
-  socket.on("sensei_menu_fin", () => {
-    clearTimeout(menuTimer);
-    marcados.clear();
-    pantallaMenu("¿Qué hacemos?", [
-      ["Repasar", "", () => elegir("repasar"), "ms-chico"],
-      ["Cambiar", "", () => elegir("cambiar"), "ms-chico"],
-    ]);
-  });
-
   // De dónde parte la capa de la transición, para que no se note cuándo aparece
   function poseCara(dormido) {
     const [, x, y, r] = face.style.transform.match(/translate\((-?[\d.]+)px, *(-?[\d.]+)px\) rotate\((-?[\d.]+)deg/) || [0, 0, 0, 0];

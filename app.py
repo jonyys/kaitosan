@@ -186,9 +186,7 @@ def grabar():
         texto, pron_ctx = transcribir_para_turno(
             stt, archivo,
             sensei_activo=brain.profesor.esta_activo(),
-            modo_conv=brain.profesor.modo_conv,
-            espera_japones=brain.profesor.espera_japones,
-            encaja=brain.profesor.encaja,
+            referencia=brain.profesor.referencia,
             segundos_desde_turno=time.monotonic() - brain.ultimo_turno_ts,
         )
 
@@ -356,21 +354,31 @@ def _sensei_elegir(datos):
             if state.get() == "idle":
                 break
             socketio.sleep(0.1)
-        frase = brain.profesor.elegir_foco(datos.get("tipo"), datos.get("ids"))
+        salir = datos.get("tipo") == "salir"
+        if salir:
+            frase = brain.salir_sensei()
+        else:
+            frase = brain.profesor.elegir_foco(datos.get("tipo"), datos.get("ids"))
         if not frase:
             return
         tts.empezar_turno()
 
         def al_iniciar_audio():
             socketio.emit("mensaje", {"texto": frase})
-            emitir_japones_sensei(frase)  # la pizarra del primer paso
+            emitir_japones_sensei(frase)  # la pizarra del primer paso (al salir, nada)
             state.cambiar("speaking")
             socketio.emit("estado", {"estado": "speaking"})
 
+        if salir:
+            time.sleep(max(0.0, brain.salida_ts + SENSEI_SALIDA_SEG - time.monotonic()))
         tts.hablar(frase, on_start=al_iniciar_audio)
+        if salir and brain._emitir_desactivar_sensei:
+            brain._emitir_desactivar_sensei = False
+            socketio.emit("modo_sensei", {"activo": False})
         state.cambiar("idle")
         socketio.emit("estado", {"estado": "idle"})
-        voice_listener.on_boton()
+        if not salir:
+            voice_listener.on_boton()
 
     socketio.start_background_task(seguir)
 

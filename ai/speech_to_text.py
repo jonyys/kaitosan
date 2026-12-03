@@ -3,13 +3,13 @@ import json
 import os
 import re
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 import soundfile as sf
 from groq import Groq
 
 from core.config import (
     AZURE_PRON_DEBUG,
-    AZURE_PRON_EN_CHARLA,
     AZURE_PRON_UMBRAL_BIEN,
     AZURE_PRON_UMBRAL_PALABRA,
     AZURE_SPEECH_KEY,
@@ -96,10 +96,9 @@ class SpeechToText:
 
             {"texto": "<transcripción>", "pron": "<resumen legible o None>"}
 
-        Evaluación en modo *libre* (sin ReferenceText): así `Display` es la
-        transcripción real de lo que dijo Laura (en modo scripted Azure devuelve
-        el texto de referencia y no se sabe qué dijo de verdad). `referencia`, si
-        se pasa, solo se usa para comparar el objetivo con lo que se entendió.
+        Sin `referencia`, evaluación libre: `Display` es lo que Azure ha entendido.
+        Con ella, Azure puntúa contra esa frase (y `Display` ya no sirve como
+        transcripción); `bien` dice si la ha dado por dicha.
 
         Devuelve None si Azure no está configurado, si se ha agotado la cuota
         mensual del tier gratuito, o si la llamada falla por cualquier motivo
@@ -138,8 +137,8 @@ class SpeechToText:
 
             ref = (referencia or "").strip()
             pron_cfg = base64.b64encode(json.dumps({
-                # Vacío = evaluación libre: Display = lo que Laura dijo de verdad.
-                "ReferenceText": "",
+                "ReferenceText": ref,  # vacío = evaluación libre
+                "EnableMiscue": bool(ref),  # marca lo omitido o añadido respecto a la frase
                 "GradingSystem": "HundredMark",
                 "Granularity": "Phoneme",
                 "Dimension": "Comprehensive",
@@ -196,7 +195,9 @@ class SpeechToText:
             pron = self._resumir_pronunciacion(best, referencia=ref, oido=texto)
             print(f"✅ Transcripción (Azure): {texto}")
             print(f"🗣️  Pronunciación: {pron.replace(chr(10), '  |  ') if pron else 'sin datos de evaluación en la respuesta de Azure'}")
-            return {"texto": texto, "pron": pron, "conf": best.get("Confidence")}
+            comp = _num(best, "CompletenessScore")
+            bien = bool(ref and pron and pron.startswith("Veredicto: BIEN") and (comp or 0) >= 80)
+            return {"texto": texto, "pron": pron, "conf": best.get("Confidence"), "bien": bien}
 
         except Exception as e:
             print(f"❌ Error con Azure Speech: {e}. Uso Groq Whisper.")
@@ -302,18 +303,33 @@ def _es_alucinacion_ja(texto: str) -> bool:
     return bool(texto and _ALUCINACION_JA.search(texto))
 
 
+class Oido(str):
+    """Lo transcrito en un turno del sensei: el texto es la versión que usa el código; `es` y `ja`
+    son las dos lecturas del mismo audio (van las dos al modelo) y `bien`, si Azure dio por dicha
+    la frase de la pizarra."""
+    es = ja = ""
+    bien = False
+
+    def __new__(cls, texto, es="", ja="", bien=False):
+        o = super().__new__(cls, texto)
+        o.es, o.ja, o.bien = es, ja, bien
+        return o
+
+
+def orden(texto) -> str:
+    """Las órdenes se leen siempre de la transcripción en español (si la hay)."""
+    return getattr(texto, "es", "") or str(texto)
+
+
 def transcribir_para_turno(stt: SpeechToText, archivo: str, *, sensei_activo: bool,
-                           modo_conv: bool, espera_japones: bool = False,
-                           segundos_desde_turno: float = None, al_oir=None, encaja=None):
+                           referencia: str = None, segundos_desde_turno: float = None):
     """Transcribe un turno y descarta la alucinación de agradecimiento de Whisper.
 
     Si `segundos_desde_turno` (tiempo desde la última pregunta/respuesta) supera
     STT_AGRADECIMIENTO_TIMEOUT_SEG y lo transcrito es solo "gracias"/"thank you",
     devuelve `("", None)` para que el llamante no responda.
     """
-    texto, pron = _ruta_transcripcion(
-        stt, archivo, sensei_activo=sensei_activo, modo_conv=modo_conv,
-        espera_japones=espera_japones, al_oir=al_oir, encaja=encaja)
+    texto, pron = _ruta_transcripcion(stt, archivo, sensei_activo=sensei_activo, referencia=referencia)
     # «おやすみなさい» sola también es una frase de clase: si Azure la ha puntuado hubo voz de verdad
     # (log 3-dic: Laura la dijo bien dos veces y se descartó sin contestarle).
     if sensei_activo and _es_alucinacion_ja(texto) and not (pron and _BUENAS_NOCHES.match(texto.strip())):
@@ -348,68 +364,42 @@ def _es_pregunta_libre(texto: str) -> bool:
     return len(t.split()) > PREGUNTA_LIBRE_PALABRAS_MIN
 
 
-def _ruta_transcripcion(stt: SpeechToText, archivo: str, *, sensei_activo: bool,
-                        modo_conv: bool, espera_japones: bool = False, al_oir=None,
-                        encaja=None):
-    """Enruta la transcripción de un turno. `al_oir(texto)`, si se pasa, se llama con
-    lo que dijo Whisper justo antes de la llamada a Azure (el profesor lo usa para ir
-    adelantando el veredicto del juez mientras Azure transcribe). `encaja(texto)` dice si
-    lo que oye Azure es lo que se le pedía, cuando Whisper lo tomó por español.
-
-    - Sensei y Kaito espera japonés (fases de práctica y tarea): SIEMPRE una
-      pasada de Groq Whisper primero, dure lo que dure el audio (un «sí» o un
-      «no sé» no pueden ir a Azure ja-JP: saldrían como japonés sin sentido).
-      Con lo que oye Whisper:
-        · pide salir, pregunta algo, o hay español (frase entera o mezclada con
-          japonés) → se queda el texto de Whisper y NO se puntúa: Azure evalúa
-          un solo idioma y la parte en español daría una nota falsa.
-        · todo japonés → Azure Speech (ja-JP, evaluación libre sin
-          ReferenceText): transcripción + pronunciación en una llamada. Si Azure
-          no está (sin clave, cuota, error) → Whisper forzando japonés.
-    - Sensei sin esperar japonés (presentación, charla): Whisper autodetecta.
-    - Fuera de sensei: Whisper en español.
-
-    Devuelve `(texto, pron_contexto)`; `pron_contexto` es el resumen de
-    pronunciación o None.
-    """
+def _hablo_espanol(es: str) -> bool:
+    """¿Hay español de verdad en la lectura española? Sin «¿?»: Whisper también se los pone al
+    japonés («¿Ikura desu ka?»)."""
     from ai.sensei.kana import tiene_espanol
+    t = re.sub(r"[¿¡?!]", "", es or "").lower()
+    return _es_salida_sensei(t) or tiene_espanol(t) or any(p in t for p in TRIGGERS_PREGUNTA_LIBRE_SENSEI)
 
-    quiere_pron = sensei_activo and espera_japones and (not modo_conv or AZURE_PRON_EN_CHARLA)
-    if quiere_pron:
-        crudo = stt.transcribir(archivo, idioma=None)
-        if not re.search(r"\w", crudo or ""):  # vacío o solo «.»: no oyó nada, no asumir japonés
-            return "", None
-        if _es_salida_sensei(crudo):
-            print(f"🚪 Salida de sensei detectada en turno de práctica: «{crudo}»")
-            return crudo, None
-        if _es_pregunta_libre(crudo) or tiene_espanol(crudo):
-            print(f"💬 Español (o mezcla) en turno de práctica, sin puntuar: «{crudo}»")
-            # Whisper oye japonés corto como español («Subí más en» era すみません, log 3-dic): si son
-            # pocas palabras y no pregunta, se oye con Azure y se usa solo si es lo que se le pedía.
-            if (encaja and len(crudo.split()) <= 3 and "?" not in crudo and not _es_pregunta_libre(crudo)):
-                res = stt.transcribir_con_pronunciacion(archivo)
-                if res is not None and encaja(res["texto"]):
-                    print(f"🎌 Era japonés: whisper=«{crudo}» azure=«{res['texto']}»")
-                    return res["texto"], res.get("pron")
-            return crudo, None
-        if al_oir and re.search(r"[぀-ヿ一-鿿]", crudo):
-            try:
-                al_oir(crudo)
-            except Exception as e:  # noqa: BLE001
-                print(f"⚠️ al_oir falló: {e}")
-        res = stt.transcribir_con_pronunciacion(archivo)
-        if res is not None:
-            # Línea fija para calibrar luego un umbral: grep "📊 ASR" en los logs de la Pi
-            # (confianza de Azure + lo que oyó Whisper frente a lo que oyó Azure).
-            print(f"📊 ASR conf={res.get('conf')} whisper=«{crudo}» azure=«{res['texto']}»")
-            return res["texto"], res.get("pron")
-        print("↩️  Azure no disponible → Groq Whisper (ja) de reserva, sin evaluación")
-        return stt.transcribir(archivo, idioma="ja"), None
 
-    if sensei_activo:
-        return stt.transcribir(archivo, idioma=None), None
+def _ruta_transcripcion(stt: SpeechToText, archivo: str, *, sensei_activo: bool, referencia: str = None):
+    """Fuera del sensei: Whisper en español. En sensei, a la vez: Whisper forzado a español (sin
+    forzarlo se inventaba islandés o coreano), Azure en japonés y, si hay frase en la pizarra
+    (`referencia`), Azure puntuando contra ella.
 
-    return stt.transcribir(archivo, idioma="es"), None
+    Devuelve `(Oido, pron_contexto)`. La nota solo existe si había referencia y no habló español.
+    """
+    if not sensei_activo:
+        return stt.transcribir(archivo, idioma="es"), None
+
+    with ThreadPoolExecutor(max_workers=3) as hilos:
+        f_es = hilos.submit(stt.transcribir, archivo, idioma="es")
+        f_ja = hilos.submit(stt.transcribir_con_pronunciacion, archivo)
+        f_ref = hilos.submit(stt.transcribir_con_pronunciacion, archivo, referencia) if referencia else None
+        es, ja, nota = f_es.result(), f_ja.result(), f_ref.result() if f_ref else None
+
+    es = es if re.search(r"\w", es or "") else ""
+    if ja is not None and not ja["texto"]:  # Azure no oyó voz: Whisper con silencio se inventa frases
+        return "", None
+    ja = ja["texto"] if ja else ""
+    if not es and not ja:
+        return "", None
+    espanol = _hablo_espanol(es) or not ja
+    bien, pron = False, None
+    if nota and not espanol:
+        bien, pron = nota.get("bien", False), nota.get("pron")
+    print(f"📊 ASR es=«{es}» ja=«{ja}» pedida=«{referencia or '-'}» bien={bien}")
+    return Oido(es if espanol else ja, es=es, ja=ja, bien=bien), pron
 
 
 if __name__ == "__main__":
@@ -457,47 +447,3 @@ if __name__ == "__main__":
     assert "no ha dicho la frase pedida" in v, v
     print("✅ _resumir_pronunciacion OK")
 
-    # Enrutado: esperando japonés, Whisper SIEMPRE primero (aunque el audio
-    # sea corto) y Azure solo si lo oído es todo japonés.
-    class _FakeSTT:
-        def __init__(self, azure, whisper="けさ おきて"):
-            self._azure = azure
-            self._whisper = whisper
-            self.llamadas = []
-
-        def transcribir_con_pronunciacion(self, archivo, referencia=None):
-            self.llamadas.append(("azure", referencia))
-            return self._azure
-
-        def transcribir(self, archivo, idioma=None):
-            self.llamadas.append(("whisper", idioma))
-            return self._whisper
-
-    def _ruta(stt):
-        return _ruta_transcripcion(stt, "a.wav", sensei_activo=True, modo_conv=False,
-                                   espera_japones=True)
-
-    ok = _FakeSTT({"texto": "今朝起きて", "pron": "Veredicto: BIEN"})
-    assert _ruta(ok) == ("今朝起きて", "Veredicto: BIEN")
-    assert ok.llamadas == [("whisper", None), ("azure", None)], ok.llamadas
-
-    # Laura pide salir, pregunta, dice «sí»/«no sé» o mezcla → no llega a Azure.
-    for oido in ("quiero salir del modo sensei", "no sé cómo se dice descanso",
-                 "Sí.", "No sé", "けさ おきて, y luego desayuné"):
-        s = _FakeSTT({"texto": "x"}, whisper=oido)
-        assert _ruta(s) == (oido, None), oido
-        assert s.llamadas == [("whisper", None)], (oido, s.llamadas)
-
-    # Whisper convierte el japonés de Laura en latín raro: eso sí va a Azure.
-    raro = _FakeSTT({"texto": "わたしは", "pron": "p"}, whisper="Watashiwa, lordes.")
-    assert _ruta(raro) == ("わたしは", "p")
-
-    sin_azure = _FakeSTT(None)
-    assert _ruta(sin_azure) == ("けさ おきて", None)
-    assert sin_azure.llamadas == [
-        ("whisper", None), ("azure", None), ("whisper", "ja")], sin_azure.llamadas
-
-    libre = _FakeSTT(None)
-    _ruta_transcripcion(libre, "a.wav", sensei_activo=True, modo_conv=False)
-    assert libre.llamadas == [("whisper", None)], libre.llamadas
-    print("✅ _ruta_transcripcion OK")

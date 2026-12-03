@@ -25,7 +25,6 @@ def _prof(monkeypatch, respuestas):
 
 def test_sin_cando_ni_instruccion(monkeypatch):
     p, prov = _prof(monkeypatch, ["【こんにちは】 Hola.\nPIZARRA: こんにちは = hola"])
-    assert not p.espera_japones
     p.responder_turno("hola")
     msgs = prov.completar.call_args[0][0]
     assert "ラウラ" in msgs[0]["content"] and "INSTRUCCIÓN" not in msgs[-1]["content"]
@@ -48,14 +47,13 @@ def test_resume_lo_viejo_y_conserva_el_historial_entero(monkeypatch):
     assert len(p.mensajes) == 10                              # ...pero el historial completo se guarda
 
 
-def test_en_charla_espera_japones_si_kaito_acaba_de_pedir_una_frase(monkeypatch):
+def test_la_referencia_para_azure_es_la_frase_de_la_pizarra_solo_en_cando(monkeypatch):
     p, _ = _prof(monkeypatch, ["Di 【すしが すきです。】\nPIZARRA: すしが すきです = me gusta el sushi"])
-    assert not p.espera_japones                      # aún no ha dicho nada
     p.responder_turno("hola")
-    assert p.espera_japones                          # acaba de pedirle una frase: audio a la ruta de japonés
-    p.provider.completar.side_effect = ["Vale, cuéntame. ¿Qué tal el día?\nPIZARRA: -"]
-    p.responder_turno("bien")
-    assert not p.espera_japones                      # charla en español: Whisper normal
+    assert p.referencia is None                      # charla: no se puntúa
+    p.saludo_inicial()
+    p.elegir_foco("cando", ["teforma_pedir"])
+    assert p.referencia == P._PASOS["teforma_pedir"][0]["jp"]
 
 
 def test_pizarra_sin_linea_une_los_bloques_de_la_ultima_frase(monkeypatch):
@@ -111,18 +109,10 @@ def test_frase_en_espanol_con_romaji_no_va_a_azure():
     assert not tiene_espanol("Watashiwa, lordes.")
 
 
-def test_nota_de_pronunciacion_solo_si_se_parece_a_la_pizarra():
-    from ai.sensei.profesor import _se_parece
-    pizarra = [{"jp": "しがつに いきます"}]
-    assert _se_parece("4月に行きます。", pizarra)
-    assert not _se_parece("法定だよ。", pizarra)
-    assert not _se_parece("一般人です。", [])
-
-
 def test_menu_elegir_cando_pone_el_foco_y_lo_marca_empezado(monkeypatch):
     p, prov = _prof(monkeypatch, ["Vale.\nPIZARRA: -", "Hecho.\nPIZARRA: -"])
     p.saludo_inicial()
-    assert p.menu_abierto and not p.espera_japones          # contesta en español: nada de Azure
+    assert p.menu_abierto
     menu = p.datos_menu()
     cid = menu["unidades"][1]["candos"][0]["id"]  # sin pasos escritos: lo explica el modelo
     assert menu["repasar"] is None and menu["unidades"]
@@ -165,35 +155,54 @@ def test_buenas_noches_con_voz_real_no_se_descarta(monkeypatch):
     import ai.speech_to_text as stt
     for pron, esperado in (("BIEN 92", "おやすみなさい。"), (None, "")):
         monkeypatch.setattr(stt, "_ruta_transcripcion", lambda *a, **k: ("おやすみなさい。", pron))
-        assert stt.transcribir_para_turno(None, "x", sensei_activo=True, modo_conv=False)[0] == esperado
+        assert stt.transcribir_para_turno(None, "x", sensei_activo=True)[0] == esperado
 
 
-def test_japones_corto_tomado_por_espanol_va_a_azure_solo_si_es_lo_pedido():
-    import ai.speech_to_text as stt
+def _stt(es, ja, bien=False):
     m = MagicMock()
-    m.transcribir.return_value = "Subí más en."
-    m.transcribir_con_pronunciacion.return_value = {"texto": "すみません。", "pron": "BIEN"}
-    oir = lambda encaja: stt._ruta_transcripcion(m, "x", sensei_activo=True, modo_conv=False,
-                                                 espera_japones=True, encaja=encaja)
-    assert oir(lambda t: True) == ("すみません。", "BIEN")
-    assert oir(lambda t: False) == ("Subí más en.", None)
+    m.transcribir.return_value = es
+    m.transcribir_con_pronunciacion.side_effect = lambda a, ref=None: (
+        {"texto": ref, "pron": "Veredicto: BIEN", "bien": bien} if ref else {"texto": ja, "pron": "libre"})
+    return m
 
 
-def test_pedir_que_repita_sigue_esperando_japones_y_vamos_a_otra_cosa_abre_menu(monkeypatch):
-    p, prov = _prof(monkeypatch, ["Di 【すみません】\nPIZARRA: すみません = perdón",
-                                  "No te he oído bien. ¿Puedes repetirlo?\nPIZARRA: -"])
+def test_sensei_manda_las_dos_lecturas_y_solo_puntua_si_no_hablo_espanol():
+    import ai.speech_to_text as stt
+    oir = lambda m: stt._ruta_transcripcion(m, "x", sensei_activo=True, referencia="すみません")
+    texto, pron = oir(_stt("¿Sumimasen?", "すみません。", bien=True))
+    assert (texto, texto.es, texto.bien, pron) == ("すみません。", "¿Sumimasen?", True, "Veredicto: BIEN")
+    texto, pron = oir(_stt("¿Cómo se dice animales?", "駒瀬で。", bien=True))
+    assert (texto, texto.ja, texto.bien, pron) == ("¿Cómo se dice animales?", "駒瀬で。", False, None)
+    assert oir(_stt("you", ""))[0] == ""             # Azure no oyó voz
+
+
+def test_las_ordenes_se_leen_del_espanol(monkeypatch):
+    from ai.speech_to_text import Oido
+    p, prov = _prof(monkeypatch, None)
+    p.responder_turno(Oido("キエロ。", es="Quiero cambiar", ja="キエロ。"))
+    assert p.menu_abierto and prov.completar.call_count == 0
+
+
+def test_las_dos_lecturas_llegan_al_modelo(monkeypatch):
+    from ai.speech_to_text import Oido
+    p, prov = _prof(monkeypatch, ["Vale.\nPIZARRA: -"])
+    p.responder_turno(Oido("すみません", es="Sumimasen", ja="すみません"))
+    ultimo = prov.completar.call_args[0][0][-1]["content"]
+    assert "«Sumimasen»" in ultimo and "«すみません»" in ultimo
+
+
+def test_vamos_a_otra_cosa_abre_menu(monkeypatch):
+    p, prov = _prof(monkeypatch, ["Vale.\nPIZARRA: -"])
     p.responder_turno("hola")
-    p.responder_turno("Subí más en")
-    assert p.espera_japones and p.encaja("すみません。")
     p.responder_turno("Eso ya me lo has explicado, vamos a otra cosa")
-    assert p.menu_abierto and prov.completar.call_count == 2
+    assert p.menu_abierto and prov.completar.call_count == 1
 
 
 def test_pasos_los_lleva_el_codigo_y_lo_demas_va_al_modelo(monkeypatch):
     p, prov = _prof(monkeypatch, ["Se usa para pedir.\nPIZARRA: -"] * 3)
     p.saludo_inicial()
     pasos = P._PASOS["teforma_pedir"]
-    assert pasos[0]["voz"] in p.elegir_foco("cando", ["teforma_pedir"]) and p.espera_japones
+    assert pasos[0]["voz"] in p.elegir_foco("cando", ["teforma_pedir"])
     assert p.pizarra_actual[0]["jp"] == pasos[0]["jp"]
     r = p.responder_turno(pasos[0]["jp"] + "。")                  # bien dicho: «¡Bien!» y el siguiente, sin LLM
     assert pasos[1]["voz"] in r and prov.completar.call_count == 0
@@ -237,16 +246,13 @@ def test_cada_cando_pasos_practica_y_al_final_repasar_o_cambiar(monkeypatch):
             p.responder_turno("こんにちは")
         assert p.fase == "practica"
         r = p.responder_turno("こんにちは")                    # la 3.ª: valora y encadena
-    assert p.fase == "fin" and "repasar o cambiamos" in r
-    assert p.menu_abierto and not p.espera_japones          # en pantalla, sin escuchar
-    assert "repasamos" in p.elegir_foco("repasar") and not p.menu_abierto and p.fase == "repaso"
-    p.fase, p.menu_abierto = "fin", True
-    p.responder_turno("repasamos")
+    assert p.fase == "fin" and "Repasamos o cambiamos" in r and not p.menu_abierto  # escucha, sin botones
+    p.responder_turno("continuar")
     sistema = prov.completar.call_args[0][0][0]["content"]
     assert p.fase == "repaso" and "REPASO" in sistema and "\n2. " in sistema
     p.fase = "fin"
-    p.responder_turno("cambiamos")
-    assert p.menu_abierto
+    assert "Qué hacemos" in p.responder_turno("cambiamos")
+    assert p.menu_abierto and p.socketio.emit.call_args[0][1]["salir"]
 
 
 def test_no_se_nombra_a_si_mismo():
