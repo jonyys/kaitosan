@@ -295,6 +295,7 @@ class SpeechToText:
 
 # Lo que Whisper se inventa en japonés con silencio o ruido (subtítulos de vídeos).
 _ALUCINACION_JA = re.compile(r"ご?(視聴|清聴|覧いただき)|チャンネル登録|字幕|最後までご|おやすみなさい。?$")
+_BUENAS_NOCHES = re.compile(r"^おやすみなさい。?$")
 
 
 def _es_alucinacion_ja(texto: str) -> bool:
@@ -313,7 +314,9 @@ def transcribir_para_turno(stt: SpeechToText, archivo: str, *, sensei_activo: bo
     texto, pron = _ruta_transcripcion(
         stt, archivo, sensei_activo=sensei_activo, modo_conv=modo_conv,
         espera_japones=espera_japones, al_oir=al_oir, al_oir_ja=al_oir_ja)
-    if sensei_activo and _es_alucinacion_ja(texto):
+    # «おやすみなさい» sola también es una frase de clase: si Azure la ha puntuado hubo voz de verdad
+    # (log 3-dic: Laura la dijo bien dos veces y se descartó sin contestarle).
+    if sensei_activo and _es_alucinacion_ja(texto) and not (pron and _BUENAS_NOCHES.match(texto.strip())):
         print(f"🙅 Ignorada alucinación de Whisper en japonés: «{texto}»")
         return "", None
     if sensei_activo and re.fullmatch(r"\s*(thank you|thanks|thank you for watching|you)[.!\s]*",

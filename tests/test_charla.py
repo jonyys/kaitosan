@@ -159,3 +159,10 @@ def test_varios_candos_van_todos_al_prompt_y_se_marcan(monkeypatch):
     assert estado() == ["en_progreso"] * 2
     p.responder_turno("márcalos todos como dominados")
     assert estado() == ["dominado"] * 2 and prov.completar.call_count == 1
+
+
+def test_buenas_noches_con_voz_real_no_se_descarta(monkeypatch):
+    import ai.speech_to_text as stt
+    for pron, esperado in (("BIEN 92", "おやすみなさい。"), (None, "")):
+        monkeypatch.setattr(stt, "_ruta_transcripcion", lambda *a, **k: ("おやすみなさい。", pron))
+        assert stt.transcribir_para_turno(None, "x", sensei_activo=True, modo_conv=False)[0] == esperado

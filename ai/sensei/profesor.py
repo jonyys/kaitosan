@@ -378,8 +378,14 @@ class ProfesorJapones:
         varios = ("Son varios: no agotes uno antes de pasar al siguiente. Alterna cada pocos turnos, vuelve a los "
                   "anteriores y mézclalos en una misma situación. " if len(self.candos) > 1 else "")
         return ("\n\n== LO QUE LAURA HA DECIDIDO PRACTICAR HOY ==\n" + "\n".join(partes)
-                + "\nCentra la clase en esto: enséñaselo poco a poco y hazle usarlo en situaciones distintas "
-                "(el reparto de temas de arriba no aplica hoy). " + varios
+                + "\nCentra la clase en esto (el reparto de temas de arriba no aplica hoy). PRIMERO EXPLICA, LUEGO "
+                "PRACTICA: da por hecho que Laura no sabe nada. En tus primeros turnos preséntale TODAS las formas, una "
+                "o dos cada vez, diciendo qué significa cada una y cuándo se usa, y que la repita; no le pongas "
+                "situaciones hasta habérselas dado todas. NUNCA le preguntes «¿qué dirías?» por algo que no le hayas "
+                "enseñado ya en esta clase. Si dice que no sabe o pide que se lo expliques, explícaselo entero y con "
+                "calma: ahí puedes usar hasta 60 palabras y más de una palabra nueva (esto manda sobre las reglas de "
+                "arriba). Cada vez que ella diga algo en japonés, empieza diciéndole claramente si está bien o qué "
+                "falla. En la PIZARRA pon lo que estás explicando o pidiendo, con su significado. " + varios
                 + "No le digas que ya lo domina ni que está conseguido: eso lo decide ella.")
 
     def salir(self):
@@ -500,7 +506,7 @@ class ProfesorJapones:
         for ent in (texto[m.end():].splitlines() or [""])[0].split(";"):
             jp, _, es = ent.partition("=")
             jp = a_kana(jp.replace("【", "").replace("】", "").strip())
-            if _RE_JP_CHAR.search(jp):
+            if _RE_JP_CHAR.search(jp) and all(e["jp"] != jp for e in out):  # sin entradas repetidas
                 out.append({"jp": jp, **({"es": es.strip(" .")} if es.strip(" .") else {})})
         return texto[:m.start()].strip(), out[:3]
 
