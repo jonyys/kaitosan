@@ -1,10 +1,23 @@
 import json
 import os
+import threading
 from datetime import datetime
 
 TRACKER_FILE = os.path.join(
     os.path.dirname(__file__), "..", "data", "token_usage.json"
 )
+
+# Las transcripciones del sensei van en paralelo y todas apuntan aquí: sin turno, una leía el
+# fichero mientras otra lo escribía y el turno se caía con JSONDecodeError (log 3-dic 21:48).
+_CERROJO = threading.RLock()
+
+
+def _de_uno_en_uno(f):
+    def envuelto(*a, **k):
+        with _CERROJO:
+            return f(*a, **k)
+    return envuelto
+
 
 class TokenTracker:
     def __init__(self):
@@ -43,6 +56,7 @@ class TokenTracker:
         with open(TRACKER_FILE, "w") as f:
             json.dump(self.data, f)
 
+    @_de_uno_en_uno
     def añadir_tokens(self, modelo: str, tokens: int) -> dict:
         self._cargar()
         if "tokens" not in self.data:
@@ -52,6 +66,7 @@ class TokenTracker:
         self._guardar()
         return self.data
 
+    @_de_uno_en_uno
     def añadir_coste(self, modelo: str, coste: float) -> dict:
         """Suma el gasto REAL (USD) de una llamada — `usage.cost` de OpenRouter,
         no un cálculo. Acumulado por modelo, no se resetea."""
@@ -64,6 +79,7 @@ class TokenTracker:
         self._guardar()
         return self.data
 
+    @_de_uno_en_uno
     def añadir_audio(self, segundos: int) -> int:
         self._cargar()
         if "total_audio_seconds" not in self.data:
@@ -73,6 +89,7 @@ class TokenTracker:
         return self.data["total_audio_seconds"]
 
     # ── Azure Speech: cuota mensual de pronunciación ─────────────────────────
+    @_de_uno_en_uno
     def añadir_azure_stt(self, segundos: int) -> int:
         """Suma segundos de audio enviados a Azure este mes. Devuelve el acumulado."""
         self._cargar()
@@ -82,11 +99,13 @@ class TokenTracker:
         self._guardar()
         return bucket["azure_stt_seconds"]
 
+    @_de_uno_en_uno
     def azure_stt_segundos_mes(self) -> int:
         self._cargar()
         mes = self.data["date"][:7]
         return self.data["monthly"].get(mes, {}).get("azure_stt_seconds", 0)
 
+    @_de_uno_en_uno
     def consultar(self) -> dict:
         self._cargar()
         return self.data

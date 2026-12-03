@@ -12,7 +12,7 @@ from core.red import VigilanteRed
 from core.emociones import es_solo_gracias, gesto_para_gracias
 
 TIMEOUT_CONVERSACION_SEG = 3
-TOQUE_CORTO_SEG = 0.4  # en sensei, soltar antes de esto es un toque, no pulsar-para-hablar
+TOQUE_CORTO_SEG = 0.6  # en sensei, soltar antes de esto es un toque, no pulsar-para-hablar
 # La animación de la cara al entrar en sensei dura 1,9-2,3 s: el saludo no suena hasta que acaba.
 SENSEI_ENTRADA_SEG = float(os.getenv("SENSEI_ENTRADA_SEG", "2.4"))
 # Al salir: la despedida no suena hasta que la pizarra ha bajado y la cara está al frente
@@ -43,6 +43,7 @@ class VoiceListener:
     # Cada ciclo de voz toma un número. El bucle que, al quedar libre, ve que ha empezado otro, se
     # retira: si no, un bucle viejo se ponía a escuchar tras salir del sensei (log 3-dic 20:44).
     _turno = 0
+    _fue_toque = False  # la última pulsación del sensei resultó ser un toque
 
     def cortar_conversacion(self):
         """Quien vaya a hablar o escuchar por su cuenta (el menú del sensei) retira el bucle anterior."""
@@ -124,10 +125,26 @@ class VoiceListener:
         (Device unavailable): hay que pedirle que lo suelte. En "no molestar" ya está suelto."""
         if self.cancelar_escucha() or self._despertando:
             return
+        if self.state.get() in ("thinking", "speaking") and self.tts.callado():
+            # Le acaban de callar tocando la pantalla: la cara ya está en reposo pero el turno aún no
+            # ha terminado. La pulsación no se pierde: escucha en cuanto quede libre.
+            threading.Thread(target=self._boton_al_quedar_libre, daemon=True).start()
+            return
         if self._detector.en_pausa():
             self._on_wakeword()
         else:
             self._detector.disparar()
+
+    def _boton_al_quedar_libre(self):
+        for _ in range(100):
+            if self.state.get() == "idle":
+                break
+            time.sleep(0.1)
+        else:
+            return
+        time.sleep(1)  # lo que tarda el detector en volver a abrir el micro (antes no atiende al botón)
+        if self.state.get() == "idle":
+            self.on_boton()
 
     def boton_pulsado(self) -> bool:
         """Botón apretado. En modo sensei empieza ya el pulsar-para-hablar (devuelve True: el botón
@@ -151,14 +168,20 @@ class VoiceListener:
         if suelto.is_set() and self._boton_dur < TOQUE_CORTO_SEG:
             print("🔘 Toque corto en sensei: escucha normal")
             return self._on_wakeword()
-        # Un turno por pulsación: quien lo mantiene decide cuándo acaba, sin modo conversación
-        self._ciclo_voz(mantenido=suelto)
+        # Un turno por pulsación: quien lo mantiene decide cuándo acaba, sin modo conversación.
+        # Pero el micro suele quedar libre antes de que suelte un toque: _ciclo_voz lo detecta al
+        # soltar y escucha como siempre; entonces sí sigue la conversación.
+        if self._ciclo_voz(mantenido=suelto) and self._fue_toque:
+            self._seguir_conversacion()
 
     def _on_wakeword(self):
         # Primera interacción activada por wakeword
         if not self._ciclo_voz():
             return
 
+        self._seguir_conversacion()
+
+    def _seguir_conversacion(self):
         # Modo conversación: sigue escuchando tras cada respuesta
         print("💬 Modo conversación activo")
         while True:
@@ -186,6 +209,11 @@ class VoiceListener:
         self.state.cambiar("listening")
         if mantenido is not None:  # pulsar para hablar: graba hasta soltar el botón
             archivo = self.recorder.record_mientras(mantenido, al_nivel=self._emitir_nivel)
+            self._fue_toque = (mantenido.is_set() and self._boton_dur < TOQUE_CORTO_SEG
+                               and not (ev is not None and ev.is_set()))
+            if self._fue_toque:
+                print("🔘 Era un toque: escucha normal")
+                archivo = self.recorder.record_vad(al_nivel=self._emitir_nivel)
         else:
             archivo = self.recorder.record_vad(timeout_inicio_seg=timeout_inicio_seg, al_nivel=self._emitir_nivel)
         if not archivo:

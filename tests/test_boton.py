@@ -146,3 +146,32 @@ def test_wakeword_espera_a_que_la_cara_este_lista_antes_de_escuchar():
     vl._esperar_pantalla()
     assert time.monotonic() - t0 >= 0.7
     assert not vl._despertando
+
+
+def test_toque_corto_en_sensei_escucha_normal_aunque_el_micro_ya_grabara():
+    import threading
+    vl = _listener(en_pausa=True)
+    vl.brain, vl.state, vl.socketio, vl.tts, vl.stt = (mock.MagicMock() for _ in range(5))
+    vl.state.get.return_value = "idle"
+    vl.recorder.cancelar = threading.Event()
+    vl.recorder.record_mientras.return_value = None  # soltado enseguida
+    vl.recorder.record_vad.return_value = None
+    suelto = threading.Event()
+
+    def mientras(*a, **k):
+        vl._boton_dur = 0.2
+        suelto.set()
+    vl.recorder.record_mientras.side_effect = mientras
+    vl._ciclo_voz(mantenido=suelto)
+    vl.recorder.record_vad.assert_called_once()
+
+
+def test_boton_justo_despues_de_callarle_escucha_cuando_queda_libre(monkeypatch):
+    vl = _listener(en_pausa=False)
+    vl.tts = mock.MagicMock()
+    vl.tts.callado.return_value = True
+    vl.state.get.side_effect = ["speaking", "speaking"] + ["idle"] * 6
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setattr("threading.Thread", lambda target, daemon: mock.Mock(start=target))
+    vl.on_boton()
+    vl._detector.disparar.assert_called_once()

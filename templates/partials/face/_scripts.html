@@ -1430,9 +1430,10 @@
     return { x: +x, y: +y, r: +r, dormido, mini: dormido };
   }
   // Al reloj se llega con los ojos cerrados: dormido, o los cierra ahora si ha sido un
-  // doble toque. Con las piezas de sensei, sin transición: la capa dibuja la cara normal.
+  // doble toque. En modo sensei no se va.
   window.kaitoIrAlReloj = (ir, tipo) => {
-    if (!window.KaitoTransicion || face.classList.contains("sensei")) return ir();
+    if (face.classList.contains("sensei")) return; // en clase no hay reloj: al volver se perdía el sensei
+    if (!window.KaitoTransicion) return ir();
     const dormido = !!gesto && gesto.nombre === "dormirse" && !face.classList.contains("despierta");
     if (!dormido) m.cierre.t = 1;
     setTimeout(() => window.KaitoTransicion.aReloj({ pose: poseCara(dormido), tipo }).then(ir), dormido ? 0 : 500);
