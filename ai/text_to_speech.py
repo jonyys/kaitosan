@@ -178,10 +178,11 @@ class TextToSpeech:
     @staticmethod
     def _audible_ja(txt: str) -> str:
         """Una sílaba suelta («お», «ほ», «わ») la voz neural la sintetiza casi muda (-39 dB, medido en la
-        Pi con edge-tts); con «ー» detrás suena a -3 dB. Las de dos kana o más suenan bien."""
+        Pi con edge-tts); con «ー» detrás suena a -3 dB. Las de dos kana o más suenan bien.
+        «を» sola sale muda incluso con «ー» (-39 dB); suena igual que «お», así que se manda esa."""
         solo = re.sub(r'[\s、。，．,.!?！？「」]', '', txt)
         if len(solo) == 1 and re.match(r'[ぁ-ゖァ-ヺ]', solo):
-            return solo + 'ー'
+            return ('お' if solo in 'をヲ' else solo) + 'ー'
         return txt
 
     async def _generar_audio_segmento(self, texto: str, voz: str, tmp_path: str):

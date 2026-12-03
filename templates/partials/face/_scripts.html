@@ -1332,7 +1332,16 @@
   menuEl.addEventListener("click", (e) => {
     if (arrastrado) { e.stopPropagation(); e.preventDefault(); }
   }, true);
+  let menuTrasVoz = false; // el menú de entrada espera a que Kaito acabe de preguntar
+  function menuPendiente() {
+    if (!menuTrasVoz) return;
+    menuTrasVoz = false;
+    clearTimeout(menuTimer);
+    menuInicio();
+  }
+  socket.on("estado", (d) => { if (d.estado === "idle") menuPendiente(); });
   function cerrarMenu() {
+    menuTrasVoz = false;
     clearTimeout(menuTimer);
     menuEl.hidden = true;
   }
@@ -1353,6 +1362,7 @@
     menuEl.querySelector(".ms-caja").scrollTop = 0;
     empezarEl.hidden = true;
     menuEl.classList.remove("con-empezar");
+    menuEl.classList.toggle("entrando", menuEl.hidden); // la animación solo al aparecer, no entre pantallas
     menuEl.hidden = false;
   }
   function elegir(tipo, ids) {
@@ -1400,8 +1410,10 @@
     menuDatos = datos;
     marcados.clear();
     clearTimeout(menuTimer);
-    // Al entrar, espera a que termine la transición de la cara; a mitad de clase, enseguida
-    menuTimer = setTimeout(menuInicio, face.classList.contains("sensei") ? 300 : 2600);
+    cerrarMenu();
+    // Al entrar sale cuando Kaito termina de preguntar (el tope, por si no llega el «idle»)
+    menuTrasVoz = !!datos.tras_voz;
+    menuTimer = setTimeout(menuTrasVoz ? menuPendiente : menuInicio, menuTrasVoz ? 15000 : 300);
   });
   socket.on("sensei_menu_fuera", cerrarMenu);
   // Al acabar los can-dos: repasar o cambiar (cambiar saca otra vez el menú de inicio)

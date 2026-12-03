@@ -351,7 +351,7 @@ def _sensei_elegir(datos):
         # Estaba saludando o ya escuchando: se corta y se espera a que quede libre
         if state.get() == "speaking":
             tts.callar()
-        voice_listener.cancelar_escucha()
+        voice_listener.cortar_conversacion()
         for _ in range(50):
             if state.get() == "idle":
                 break

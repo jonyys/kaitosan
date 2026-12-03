@@ -363,7 +363,7 @@ class ProfesorJapones:
         saludo = random.choice(SALUDOS)
         limpio = saludo.split("! ", 1)[-1] if "! " in saludo else saludo
         self.mensajes.append({"role": "assistant", "content": limpio})
-        self.abrir_menu()
+        self.abrir_menu(tras_voz=True)
         return saludo
 
     # ── Menú de «qué hacemos» (pantalla táctil) ──────────────────────────────
@@ -379,14 +379,15 @@ class ProfesorJapones:
         repasar = next((c for c in reversed(todos) if c["estado"] == "en_progreso"), None)
         return {"nuevo": nuevo, "repasar": repasar, "unidades": unidades}
 
-    def abrir_menu(self):
+    def abrir_menu(self, tras_voz=False):
+        """`tras_voz`: la pantalla no lo enseña hasta que Kaito acabe de hablar."""
         try:
             datos = self.datos_menu()
         except Exception as e:  # noqa: BLE001 — sin menú se charla igual
             print(f"⚠️ No se pudo montar el menú del sensei: {e}")
             return
         self.menu_abierto = True
-        self.socketio.emit("sensei_menu", datos)
+        self.socketio.emit("sensei_menu", {**datos, "tras_voz": tras_voz})
 
     def cerrar_menu(self):
         if self.menu_abierto:

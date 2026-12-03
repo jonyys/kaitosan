@@ -40,6 +40,15 @@ class VoiceListener:
     # después Kaito se pone a escuchar (así la animación de escuchar y el aro salen como siempre).
     _va, _lista, _despertando = threading.Event(), threading.Event(), False
 
+    # Cada ciclo de voz toma un número. El bucle que, al quedar libre, ve que ha empezado otro, se
+    # retira: si no, un bucle viejo se ponía a escuchar tras salir del sensei (log 3-dic 20:44).
+    _turno = 0
+
+    def cortar_conversacion(self):
+        """Quien vaya a hablar o escuchar por su cuenta (el menú del sensei) retira el bucle anterior."""
+        self._turno += 1
+        self.cancelar_escucha()
+
     def __init__(self, recorder, stt, brain, tts, state, socketio):
         self.recorder = recorder
         self.stt = stt
@@ -169,6 +178,8 @@ class VoiceListener:
 
         if not timeout_inicio_seg and mantenido is None:  # primer turno por wakeword/botón, no la conversación seguida
             self._esperar_pantalla()
+        self._turno += 1
+        turno = self._turno
         ev = getattr(self.recorder, "cancelar", None)
         if ev is not None:
             ev.clear()
@@ -300,8 +311,11 @@ class VoiceListener:
         else:
             voz.start()
 
-        while self.state.get() != "idle":
+        while self.state.get() != "idle" and turno == self._turno:
             time.sleep(0.2)
+
+        if turno != self._turno:
+            return False
 
         if self.tts.callado():
             print("🤐 Le han mandado callar: no sigue escuchando")
