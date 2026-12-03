@@ -252,3 +252,16 @@ def test_cada_cando_pasos_practica_y_al_final_repasar_o_cambiar(monkeypatch):
 def test_no_se_nombra_a_si_mismo():
     assert P._sin_nombrarse("Está cerca de mí, Kaito, y lejos de ti.") == "Está cerca de mí y lejos de ti."
     assert P._sin_nombrarse("Soy Kaito. 【カイトです】") == "Soy Kaito. 【カイトです】"
+
+
+def test_charla_libre_y_cando_usan_prompts_distintos(monkeypatch):
+    p, prov = _prof(monkeypatch, None)
+    prov.completar.side_effect = lambda m, **kw: "Vale. ¿Qué tal?\nPIZARRA: -"
+    sistema = lambda: prov.completar.call_args[0][0][0]["content"]
+    p.responder_turno("hola")
+    p.responder_turno("bien")
+    assert "LLEVAR LA CLASE" in sistema() and "CÓMO HAS CERRADO" not in sistema()
+    p.saludo_inicial()
+    p.elegir_foco("cando", ["saludos_saludar"])
+    p.responder_turno("¿y eso cuándo se usa?")
+    assert "LLEVAR LA CLASE" not in sistema() and "HA DECIDIDO PRACTICAR" in sistema()

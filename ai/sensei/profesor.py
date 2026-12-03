@@ -702,14 +702,17 @@ class ProfesorJapones:
                 return fija
         self.ultima_frase_objetivo = None  # lo fija el LLM cada turno (línea PIZARRA)
         self._aplicar_resumen()
-        sistema = (cargar_prompt("sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
+        # Charla libre y can-dos van con prompts distintos (3-dic): el de can-dos funciona y no se toca.
+        libre = not self.candos
+        sistema = (cargar_prompt("sensei_libre" if libre else "sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
                    .replace("{RESUMEN}", self._resumen or "(todavía nada: acabáis de empezar)"))
-        rep = _repetidas(self.mensajes[self._resumido:])
+        # en charla, los avisos de repetición y de cierre la hacían saltar de tema y no dirigir
+        rep = [] if libre else _repetidas(self.mensajes[self._resumido:])
         if rep:
             sistema += ("\n\n== YA REPETIDO EN ESTA CLASE ==\nLlevas mucho rato con estas palabras y frases: " + ", ".join(rep)
                         + ". La gramática que estáis practicando puedes seguir usándola; lo que toca es cambiar el "
                         "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
-        sistema += self._bloque_foco() + _aviso_cierres(self.mensajes)
+        sistema += "" if libre else self._bloque_foco() + _aviso_cierres(self.mensajes)
         usuario = mensaje
         if cierra:  # sin streaming: lo que añade el código tiene que sonar detrás
             on_frase = None
