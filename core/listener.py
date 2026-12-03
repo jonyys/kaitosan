@@ -305,6 +305,9 @@ class VoiceListener:
         if self.tts.callado():
             print("🤐 Le han mandado callar: no sigue escuchando")
             return False
+        if getattr(self.brain.profesor, "menu_abierto", False) is True:
+            print("👆 Menú del sensei en pantalla: se elige tocando, no sigue escuchando")
+            return False
         if self.brain.asunto_cerrado:
             print("🏁 Asunto cerrado: no sigue escuchando")
             return False

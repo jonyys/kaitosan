@@ -150,7 +150,7 @@ def _vocab_dicho(mensajes):
 # para que se entienda sea cual sea el nivel (una frase japonesa entera aquí es
 # justo lo que el alumno principiante no pilla).
 SALUDOS = [
-    f"Modo Sensei activado! 【{s}】, Laura. ¿Qué hacemos hoy: charlar o un can-do?"
+    f"Modo Sensei activado! 【{s}】, Laura. ¿Qué hacemos hoy: charlar o un can du?"
     for s in ("こんにちは", "おはよう", "こんばんは", "やあ")
 ]
 
