@@ -25,6 +25,10 @@ import re as regex
 MAX_MENSAJES = 20
 
 
+# «Activa el modo» basta: Whisper destroza «sensei» («modo azul 6»). El sensei es el único modo que se
+# activa hablando; los demás son de pantalla y no deben abrirlo. El límite de palabra deja fuera «desactiva».
+_RE_ACTIVA_MODO = re.compile(r"\b(activa(r|me)?|act[ií]vame|pon(me)?|entra en)\s+(el\s+|en\s+|un\s+)?modo\b(?!\s+(no molestar|noche|nocturno|silencio|tamagotchi))")
+
 class Brain:
 
     def __init__(self, state_manager, socketio):
@@ -121,7 +125,7 @@ class Brain:
                             "practicar japones",
                             # cómo suele transcribir Whisper «modo sensei» dicho en español
                             "modo sencill", "modus", "modo shen", "modo sensey", "modo sensi"]
-        if any(f in _msg for f in _triggers_entrar) and not self.profesor.esta_activo():
+        if (any(f in _msg for f in _triggers_entrar) or _RE_ACTIVA_MODO.search(_msg)) and not self.profesor.esta_activo():
             self.profesor.entrar()
             return self.profesor.saludo_inicial(), False
 

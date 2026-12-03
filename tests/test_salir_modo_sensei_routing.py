@@ -55,3 +55,11 @@ if __name__ == "__main__":
     test_entrar_al_modo_sensei_saluda()
     test_modo_estudio_tambien_entra()
     print("ok")
+
+
+def test_activa_el_modo_basta_para_el_sensei():
+    from core.brain import _RE_ACTIVA_MODO
+    for t in ("activa el modo", "activa el modo azul 6.", "activar modo", "kaito, activa el modo sancel"):
+        assert _RE_ACTIVA_MODO.search(t.lower()), t
+    for t in ("desactiva el modo", "activa el modo noche", "activa el modo no molestar", "activa la alarma"):
+        assert not _RE_ACTIVA_MODO.search(t), t
