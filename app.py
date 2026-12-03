@@ -339,6 +339,40 @@ def _pantalla_lista():
     voice_listener.pantalla_lista()
 
 
+@socketio.on("sensei_elegir")
+def _sensei_elegir(datos):
+    """Laura ha tocado una opción del menú del sensei: Kaito lo confirma y se pone a escuchar."""
+    if not _solo_local() or not brain.profesor.esta_activo():
+        return
+    datos = datos or {}
+
+    def seguir():
+        # Estaba saludando o ya escuchando: se corta y se espera a que quede libre
+        if state.get() == "speaking":
+            tts.callar()
+        voice_listener.cancelar_escucha()
+        for _ in range(50):
+            if state.get() == "idle":
+                break
+            socketio.sleep(0.1)
+        frase = brain.profesor.elegir_foco(datos.get("tipo"), datos.get("ids"))
+        if not frase:
+            return
+        tts.empezar_turno()
+
+        def al_iniciar_audio():
+            socketio.emit("mensaje", {"texto": frase})
+            state.cambiar("speaking")
+            socketio.emit("estado", {"estado": "speaking"})
+
+        tts.hablar(frase, on_start=al_iniciar_audio)
+        state.cambiar("idle")
+        socketio.emit("estado", {"estado": "idle"})
+        voice_listener.on_boton()
+
+    socketio.start_background_task(seguir)
+
+
 @app.route("/kiosko/callar", methods=["POST"])
 def kiosko_callar():
     """Tocar la pantalla mientras piensa o habla lo calla, y mientras escucha deja de escuchar. La cara pasa a

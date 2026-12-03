@@ -284,6 +284,77 @@
     transform: none;
   }
 
+  /* Menú del sensei: ocupa la pantalla redonda; los botones van en el centro, donde el círculo es ancho */
+  .menu-sensei {
+    position: fixed;
+    top: calc(50vh - 240px);
+    left: calc(var(--cara-ancho) / 2 - 240px);
+    width: 480px;
+    height: 480px;
+    z-index: 8;
+    border-radius: 50%;
+    background: rgba(21, 16, 10, 0.97);
+    font-family: "M PLUS Rounded 1c", sans-serif;
+    color: var(--cara-esclera);
+    overflow: hidden;
+  }
+  .menu-sensei[hidden] { display: none; }
+  .ms-caja {
+    height: 100%;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 62px 70px 90px;
+    display: flex;
+    flex-direction: column;
+    touch-action: pan-y;
+    scrollbar-width: none;
+  }
+  .ms-caja::-webkit-scrollbar { display: none; }
+  .ms-tit {
+    margin: auto 0 14px;
+    text-align: center;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--cara-iris-claro);
+  }
+  .ms-ops { display: flex; flex-direction: column; gap: 10px; margin-bottom: auto; }
+  .ms-ops button {
+    font: inherit;
+    font-size: 18px;
+    line-height: 1.25;
+    min-height: 58px;
+    padding: 8px 18px;
+    color: var(--cara-esclera);
+    background: #2a1f11;
+    border: 2px solid var(--cara-iris-oscuro);
+    border-radius: 22px;
+    cursor: pointer;
+    flex: none;
+  }
+  .ms-ops button:active { background: var(--cara-iris-oscuro); }
+  .ms-ops button small { display: block; font-size: 13px; opacity: 0.75; }
+  .ms-ops button.ms-chico { align-self: center; width: 170px; min-height: 46px; font-size: 16px; }
+  .ms-ops button.ms-volver { align-self: center; min-height: 44px; font-size: 15px; background: none; }
+
+  .ms-ops button[aria-pressed="true"] { background: var(--cara-iris-oscuro); border-color: var(--cara-iris-claro); }
+  .menu-sensei.con-empezar .ms-caja { padding-bottom: 130px; }
+  .menu-sensei .ms-empezar {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    min-width: 210px;
+    min-height: 56px;
+    border: 0;
+    border-radius: 28px;
+    font: 700 19px "M PLUS Rounded 1c", sans-serif;
+    color: var(--cara-pupila);
+    background: var(--cara-iris-claro);
+    box-shadow: 0 0 0 10px rgba(21, 16, 10, 0.92);
+    cursor: pointer;
+  }
+  .menu-sensei .ms-empezar[hidden] { display: none; }
+
   /* Aro de escucha: una línea fina de radio ~222 px que se ondula con la voz (la dibuja _scripts.html, a unos
      20 cuadros/s y solo mientras se oye algo; en silencio es un círculo quieto). El SVG ocupa la pantalla
      de 480 y se funde con opacity. */

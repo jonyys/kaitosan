@@ -850,7 +850,7 @@
   document.addEventListener(
     "pointerdown",
     (e) => {
-      if (e.target.closest("#mascotaDrawer,#mascotaFondo,#necesidad")) return; // arrastrar comida: ni caricia ni calla a Kaito
+      if (e.target.closest("#mascotaDrawer,#mascotaFondo,#necesidad,#senseiMenu")) return; // arrastrar comida: ni caricia ni calla a Kaito
       // En el robot, tocar mientras piensa o habla lo calla (_kiosko.html): la cremallera
       // sale ya. Ese toque no cuenta como caricia ni le hace mirar al dedo.
       if ({{ 'true' if es_kiosko else 'false' }} && (estado === "speaking" || estado === "thinking") && !e.target.closest("#kioskoDrawer,#kioskoBackdrop")) {
@@ -1260,7 +1260,7 @@
   window.kaitoCambiarSensei = (activo, tipo) => {
     const cambiar = () => {
       face.classList.toggle("sensei", activo);
-      if (!activo) mostrarJaponesSensei(null);
+      if (!activo) { mostrarJaponesSensei(null); cerrarMenu(); }
     };
     if (activo) { resumenClase = null; ocultarResumen(); }
     if (face.classList.contains("sensei") === activo) return cambiar();
@@ -1276,7 +1276,101 @@
   socket.on("modo_sensei", (data) => window.kaitoCambiarSensei(!!data.activo));
   // Al decir que sale: la pizarra baja y la cara vuelve al frente, sin cambiar de cara. Kaito
   // se despide así, con la cara sensei, y solo después llega modo_sensei false (la animación)
-  socket.on("sensei_pizarra_fuera", () => mostrarJaponesSensei(null));
+  socket.on("sensei_pizarra_fuera", () => { mostrarJaponesSensei(null); cerrarMenu(); });
+
+  // ── Menú del sensei: charla o can-do (nuevo / repasar / elegir unidad y can-do) ──
+  const menuEl = document.getElementById("senseiMenu");
+  const empezarEl = menuEl.querySelector(".ms-empezar");
+  const MAX_CANDOS = 5;
+  const marcados = new Set(); // can-dos elegidos (se pueden mezclar temas)
+  let menuDatos = null, menuTimer = 0;
+  function pintaEmpezar() {
+    empezarEl.hidden = !marcados.size;
+    empezarEl.textContent = "Empezar (" + marcados.size + (marcados.size >= MAX_CANDOS ? " · máx." : "") + ")";
+    menuEl.classList.toggle("con-empezar", !!marcados.size);
+  }
+  function marcar(id, poner) {
+    if (!poner) marcados.delete(id);
+    else if (marcados.size < MAX_CANDOS) marcados.add(id);
+  }
+  empezarEl.addEventListener("click", () => elegir("cando", [...marcados]));
+  function cerrarMenu() {
+    clearTimeout(menuTimer);
+    menuEl.hidden = true;
+  }
+  function pantallaMenu(titulo, botones, volver) {
+    menuEl.querySelector(".ms-tit").textContent = titulo;
+    menuEl.querySelector(".ms-ops").replaceChildren(
+      // En las listas largas «Volver» va arriba: abajo habría que desplazar 30 temas para llegar
+      ...(!volver ? botones : botones.length > 5 ? [["Volver", "", volver, "ms-volver"], ...botones]
+        : [...botones, ["Volver", "", volver, "ms-volver"]]).map(([texto, sub, alTocar, clase]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = texto;
+        if (sub) b.append(Object.assign(document.createElement("small"), { textContent: sub }));
+        if (clase) b.className = clase;
+        b.addEventListener("click", () => alTocar(b));
+        return b;
+      }));
+    menuEl.querySelector(".ms-caja").scrollTop = 0;
+    empezarEl.hidden = true;
+    menuEl.classList.remove("con-empezar");
+    menuEl.hidden = false;
+  }
+  function elegir(tipo, ids) {
+    cerrarMenu();
+    socket.emit("sensei_elegir", { tipo, ids });
+  }
+  const corto = (c) => c.texto.replace(/^Puedo /, "").replace(/\.$/, "").replace(/^./, (l) => l.toUpperCase());
+  const menuInicio = () => pantallaMenu("¿Qué hacemos hoy?", [
+    ["Charlar", "", () => elegir("charla"), "ms-chico"],
+    ["Can-do", "", menuCando, "ms-chico"],
+  ]);
+  function menuCando() {
+    const { nuevo, repasar } = menuDatos;
+    pantallaMenu("¿Cuál?", [
+      nuevo && ["Uno nuevo", corto(nuevo), () => elegir("cando", [nuevo.id])],
+      repasar && ["Repasar", corto(repasar), () => elegir("cando", [repasar.id])],
+      ["Elegir", "ver todos", menuUnidades],
+    ].filter(Boolean), menuInicio);
+  }
+  function menuUnidades() {
+    pantallaMenu("Elige un tema", menuDatos.unidades.map((u) => {
+      const n = u.candos.filter((c) => marcados.has(c.id)).length;
+      return [
+        u.nombre,
+        n ? n + " marcados" : u.candos.filter((c) => c.estado === "dominado").length + " de " + u.candos.length + " dominados",
+        () => menuLista(u),
+      ];
+    }), menuCando);
+    pintaEmpezar();
+  }
+  function menuLista(u) {
+    const pinta = () => {
+      menuEl.querySelectorAll("[data-id]").forEach((b) => b.setAttribute("aria-pressed", marcados.has(b.dataset.id)));
+      pintaEmpezar();
+    };
+    pantallaMenu(u.nombre, [
+      ["Todo el tema", "", () => {
+        const poner = !u.candos.every((c) => marcados.has(c.id));
+        u.candos.forEach((c) => marcar(c.id, poner));
+        pinta();
+      }],
+      ...u.candos.map((c) => [c.simbolo + " " + corto(c), "", () => { marcar(c.id, !marcados.has(c.id)); pinta(); }]),
+    ], menuUnidades);
+    // los botones de can-do, en el mismo orden que la unidad (detrás de «Todo el tema»)
+    const botones = [...menuEl.querySelectorAll(".ms-ops button:not(.ms-volver)")].slice(1);
+    botones.forEach((b, i) => { b.dataset.id = u.candos[i].id; });
+    pinta();
+  }
+  socket.on("sensei_menu", (datos) => {
+    menuDatos = datos;
+    marcados.clear();
+    clearTimeout(menuTimer);
+    // Al entrar, espera a que termine la transición de la cara; a mitad de clase, enseguida
+    menuTimer = setTimeout(menuInicio, face.classList.contains("sensei") ? 300 : 2600);
+  });
+  socket.on("sensei_menu_fuera", cerrarMenu);
 
   // De dónde parte la capa de la transición, para que no se note cuándo aparece
   function poseCara(dormido) {

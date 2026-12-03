@@ -117,3 +117,45 @@ def test_nota_de_pronunciacion_solo_si_se_parece_a_la_pizarra():
     assert _se_parece("4月に行きます。", pizarra)
     assert not _se_parece("法定だよ。", pizarra)
     assert not _se_parece("一般人です。", [])
+
+
+def test_menu_elegir_cando_pone_el_foco_y_lo_marca_empezado(monkeypatch):
+    p, prov = _prof(monkeypatch, ["Vale.\nPIZARRA: -", "Hecho.\nPIZARRA: -"])
+    p.saludo_inicial()
+    assert p.menu_abierto and not p.espera_japones          # contesta en español: nada de Azure
+    menu = p.datos_menu()
+    cid = menu["nuevo"]["id"]
+    assert menu["repasar"] is None and menu["unidades"]
+    assert p.elegir_foco("cando", ["no_existe"]) is None
+    assert "practicamos" in p.elegir_foco("cando", [cid]) and not p.menu_abierto
+    assert p.jap_memory.can_dos_progreso()[cid]["estado"] == "en_progreso"
+    p.responder_turno("vale")
+    assert "HA DECIDIDO PRACTICAR" in prov.completar.call_args[0][0][0]["content"]
+    p.responder_turno("márcalo como dominado")              # a mano, sin LLM
+    assert p.jap_memory.can_dos_progreso()[cid]["estado"] == "dominado"
+    assert prov.completar.call_count == 1
+
+
+def test_menu_hablar_lo_cierra_y_quiero_cambiar_lo_reabre(monkeypatch):
+    p, prov = _prof(monkeypatch, ["Vale.\nPIZARRA: -"])
+    p.saludo_inicial()
+    p.responder_turno("quiero hablar de mis perros")
+    assert not p.menu_abierto and "HA DECIDIDO" not in prov.completar.call_args[0][0][0]["content"]
+    p.responder_turno("quiero cambiar")
+    assert p.menu_abierto and prov.completar.call_count == 1
+
+
+def test_varios_candos_van_todos_al_prompt_y_se_marcan(monkeypatch):
+    p, prov = _prof(monkeypatch, ["Vale.\nPIZARRA: -"])
+    p.saludo_inicial()
+    ids = [c["id"] for c in p.datos_menu()["unidades"][0]["candos"]][:2]
+    assert "2 cosas" in p.elegir_foco("cando", ids)
+    p.responder_turno("vale")
+    sistema = prov.completar.call_args[0][0][0]["content"]
+    assert "\n2. " in sistema and "Alterna" in sistema
+    estado = lambda: [p.jap_memory.can_dos_progreso()[i]["estado"] for i in ids]
+    assert estado() == ["en_progreso"] * 2
+    p.responder_turno("márcalo como dominado")      # ambiguo con varios: no toca nada
+    assert estado() == ["en_progreso"] * 2
+    p.responder_turno("márcalos todos como dominados")
+    assert estado() == ["dominado"] * 2 and prov.completar.call_count == 1

@@ -46,6 +46,11 @@ _RESUMEN_PROMPT = (
 _RE_PIZARRA = re.compile(r"PIZARRA\s*:", re.IGNORECASE)
 
 
+def _sin_kanji(texto):
+    """Solo los kanji pasan a kana (el español se queda igual): Laura no lee kanji."""
+    return re.sub(r"[㐀-䶿一-鿿]+", lambda m: a_kana(m.group()), texto)
+
+
 def _texto_pizarra(entradas):
     """«kana = significado; kana = significado» de una lista [{"jp","es"}] ('' si está vacía)."""
     return "; ".join(f"{e['jp']} = {e['es']}" if e.get("es") else e["jp"] for e in entradas or [])
@@ -145,12 +150,17 @@ def _vocab_dicho(mensajes):
 # para que se entienda sea cual sea el nivel (una frase japonesa entera aquí es
 # justo lo que el alumno principiante no pilla).
 SALUDOS = [
-    "Modo Sensei activado! 【こんにちは】, Laura. ¿Qué tal estás?",
-    "Modo Sensei activado! 【おはよう】, Laura. ¿Lista para practicar japonés?",
-    "Modo Sensei activado! 【こんばんは】, Laura. ¿Cómo va el día?",
-    "Modo Sensei activado! 【やあ】, Laura. ¿Empezamos?",
-    "Modo Sensei activado! 【こんにちは】, Laura. Vamos a repasar un poco de japonés.",
+    f"Modo Sensei activado! 【{s}】, Laura. ¿Qué hacemos hoy: charlar o un can-do?"
+    for s in ("こんにちは", "おはよう", "こんばんは", "やあ")
 ]
+
+# Pedir el menú otra vez / marcar a mano el can-do en curso. Estrechas a propósito: «cambiemos de
+# tema» dentro de una charla es conversación, no un cambio de foco.
+_RE_CAMBIAR = re.compile(r"quiero cambiar|cambiar de actividad|volver al men[uú]|(abre|saca|pon) el men[uú]", re.IGNORECASE)
+_RE_DOMINADO = re.compile(r"m[aá]rca(lo|la|melo|los|las|melos)?( todos| todas)? (como )?(dominad|conseguid|aprendid)[oa]s?", re.IGNORECASE)
+_RE_TODOS = re.compile(r"\b(los|las|melos|todos|todas)\b|m[aá]rca(los|las|melos)", re.IGNORECASE)
+MAX_CANDOS = 5  # más a la vez dispersa la clase y alarga el prompt
+_CANDOS = {cd["id"]: cd for u in CURRICULUM for cd in u.get("can_dos", [])}
 
 DESPEDIDAS = [
     "【またね】, Laura.",
@@ -228,6 +238,8 @@ class ProfesorJapones:
         # Lo que Laura ve ahora en la pizarra (lista [{"jp","es"}]); Kaito lo sabe en cada turno.
         self.pizarra_actual = []
         self._resumen, self._resumido, self._fut_resumen = "", 0, None
+        self.candos = []           # can-dos que Laura ha elegido practicar ([] = charla libre)
+        self.menu_abierto = False  # la pantalla enseña el menú de «qué hacemos»
 
     # ── Ciclo de vida ─────────────────────────────────────────────────────────
 
@@ -268,7 +280,8 @@ class ProfesorJapones:
     def espera_japones(self) -> bool:
         """Lo lee el STT antes de grabar: se espera japonés si Kaito acaba de dar una frase en 【】
         (se la pide); sin esto Whisper, con el audio suelto, lo oía como coreano o islandés (logs del 24-nov)."""
-        return self.activo and "【" in (self._ultimo_kaito() or "")
+        # Con el menú puesto contesta en español («charlamos»): no mandarlo a Azure japonés.
+        return self.activo and not self.menu_abierto and "【" in (self._ultimo_kaito() or "")
 
     def entrar(self):
         """Activa el modo sensei y abre una sesión en la BD."""
@@ -277,6 +290,7 @@ class ProfesorJapones:
         self._resumen, self._resumido, self._fut_resumen = "", 0, None
         self.ultima_frase_objetivo = None
         self.pizarra_actual = []
+        self.candos, self.menu_abierto = [], False
 
         now = datetime.now().isoformat(sep=" ", timespec="seconds")
         with self.jap_memory._conectar() as conn:
@@ -301,7 +315,72 @@ class ProfesorJapones:
         saludo = random.choice(SALUDOS)
         limpio = saludo.split("! ", 1)[-1] if "! " in saludo else saludo
         self.mensajes.append({"role": "assistant", "content": limpio})
+        self.abrir_menu()
         return saludo
+
+    # ── Menú de «qué hacemos» (pantalla táctil) ──────────────────────────────
+
+    def datos_menu(self) -> dict:
+        """Lo que pinta el menú: el siguiente can-do sin empezar, el último empezado para repasar
+        y todas las unidades con el estado (○ ◐ ●) de cada can-do."""
+        unidades = [{"nombre": u["nombre"], "candos": [
+            {"id": c["id"], "texto": _sin_kanji(c["texto"]), "simbolo": c["simbolo"], "estado": c["estado"]}
+            for c in u["can_dos"]]} for u in self.jap_memory.boletin()["unidades"]]
+        todos = [c for u in unidades for c in u["candos"]]
+        nuevo = next((c for c in todos if c["estado"] == "no_intentado"), None)
+        repasar = next((c for c in reversed(todos) if c["estado"] == "en_progreso"), None)
+        return {"nuevo": nuevo, "repasar": repasar, "unidades": unidades}
+
+    def abrir_menu(self):
+        try:
+            datos = self.datos_menu()
+        except Exception as e:  # noqa: BLE001 — sin menú se charla igual
+            print(f"⚠️ No se pudo montar el menú del sensei: {e}")
+            return
+        self.menu_abierto = True
+        self.socketio.emit("sensei_menu", datos)
+
+    def cerrar_menu(self):
+        if self.menu_abierto:
+            self.menu_abierto = False
+            self.socketio.emit("sensei_menu_fuera", {})
+
+    def elegir_foco(self, tipo: str, ids: list = None):
+        """Laura ha tocado una opción. Devuelve lo que dice Kaito (sin LLM) o None si no procede."""
+        ids = list(dict.fromkeys(ids or []))[:MAX_CANDOS]
+        if not self.activo or (tipo == "cando" and (not ids or any(i not in _CANDOS for i in ids))):
+            return None
+        self.cerrar_menu()
+        self.pizarra_actual = self.ultima_frase_objetivo = []
+        self.candos = ids if tipo == "cando" else []
+        for cid in self.candos:
+            self.jap_memory.set_can_do(cid, "empezado", self.session_id)
+        if len(self.candos) == 1:
+            que = _sin_kanji(_CANDOS[ids[0]]["texto"]).removeprefix("Puedo ").rstrip(".")
+            # El japonés del título, en 【】 para que lo lea la voz japonesa
+            frase = normalizar_bloques_jp(f"¡Vale! Hoy practicamos esto: {que}. ¿Empezamos?")
+        elif self.candos:
+            frase = f"¡Vale! Hoy practicamos {len(self.candos)} cosas y las vamos mezclando. ¿Empezamos?"
+        else:
+            frase = "¡Vale, charlamos! ¿De qué te apetece hablar?"
+        self.mensajes.append({"role": "assistant", "content": frase})
+        return frase
+
+    def _bloque_foco(self) -> str:
+        if not self.candos:
+            return ""
+        partes = []
+        for n, cid in enumerate(self.candos, 1):
+            cd = _CANDOS[cid]
+            partes.append(f"{n}. {cd['texto']}"
+                          + (f"\n   Qué se enseña: {cd['explicacion']}" if cd.get("explicacion") else "")
+                          + (f"\n   Una forma de practicarlo: {cd['tarea']}" if cd.get("tarea") else ""))
+        varios = ("Son varios: no agotes uno antes de pasar al siguiente. Alterna cada pocos turnos, vuelve a los "
+                  "anteriores y mézclalos en una misma situación. " if len(self.candos) > 1 else "")
+        return ("\n\n== LO QUE LAURA HA DECIDIDO PRACTICAR HOY ==\n" + "\n".join(partes)
+                + "\nCentra la clase en esto: enséñaselo poco a poco y hazle usarlo en situaciones distintas "
+                "(el reparto de temas de arriba no aplica hoy). " + varios
+                + "No le digas que ya lo domina ni que está conseguido: eso lo decide ella.")
 
     def salir(self):
         """Desactiva el modo sensei, cancela el timer y cierra la sesión.
@@ -437,6 +516,24 @@ class ProfesorJapones:
         entera, igual que sin streaming. Si el streaming falla antes de dar nada,
         se vuelve al camino normal (y `on_frase` no se llama)."""
         self._renovar_timer()
+        self.cerrar_menu()  # ha hablado en vez de tocar: charla con lo que ha dicho
+        fija = None
+        if _RE_CAMBIAR.search(mensaje):
+            self.abrir_menu()
+            fija = "Claro. Elige en la pantalla qué quieres hacer."
+        elif self.candos and _RE_DOMINADO.search(mensaje):
+            if len(self.candos) > 1 and not _RE_TODOS.search(mensaje):
+                fija = "Hoy llevamos varios: di «márcalos todos» o márcalo en el boletín."
+            else:
+                for cid in self.candos:
+                    for _ in range(2):  # toggle_can_do cicla ○ → ◐ → ●
+                        if self.jap_memory.can_dos_progreso().get(cid, {}).get("estado") == "dominado":
+                            break
+                        self.jap_memory.toggle_can_do(cid)
+                fija = "Hecho, queda marcado como dominado."
+        if fija:
+            self.mensajes += [{"role": "user", "content": mensaje}, {"role": "assistant", "content": fija}]
+            return fija
         self.ultima_frase_objetivo = None  # lo fija el LLM cada turno (línea PIZARRA)
         self._aplicar_resumen()
         sistema = (cargar_prompt("sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
@@ -446,7 +543,7 @@ class ProfesorJapones:
             sistema += ("\n\n== YA REPETIDO EN ESTA CLASE ==\nLlevas mucho rato con estas palabras y frases: " + ", ".join(rep)
                         + ". La gramática que estáis practicando puedes seguir usándola; lo que toca es cambiar el "
                         "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
-        sistema += _aviso_cierres(self.mensajes)
+        sistema += self._bloque_foco() + _aviso_cierres(self.mensajes)
         usuario = mensaje
         # Sin frase de referencia, Azure puntúa lo que él cree oír: «法定だよ» sacaba BIEN 92 (log 3-dic).
         # La nota solo vale si lo reconocido se parece a lo que está en la pizarra.
