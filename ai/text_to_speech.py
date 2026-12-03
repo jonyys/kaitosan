@@ -21,6 +21,9 @@ JP_CHAR = r'[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]'
 # el 〜 y el texto que lo acompañe viajan con él en vez de romper el
 # bloque en trozos.
 BLOQUE_JP = r'【[^【】]*' + JP_CHAR + r'[^【】]*】'
+# Palabra española corta que va sola entre dos bloques japoneses («a», «en»): sintetizada suelta sale
+# cortada («a»: 80 ms a -19 dB, medido en la Pi). Con coma y más despacio: 160 ms a -8 dB.
+CORTA_ES = r'[A-Za-zÁ-ÿ]{1,3},'
 
 
 def buscar_altavoz():
@@ -172,7 +175,8 @@ class TextToSpeech:
                             limpio = "i"
                         if re.search(r'[A-Za-zÁ-ÿ]', limpio):
                             print(f"🎙️ Segmento español: '{limpio}'")
-                            segmentos.append((limpio, self.voice_es))
+                            suelta = re.fullmatch(r"\W*([A-Za-zÁ-ÿ]{1,3})\W*", limpio)
+                            segmentos.append((suelta[1] + "," if suelta else limpio, self.voice_es))
         return segmentos
 
     @staticmethod
@@ -187,7 +191,8 @@ class TextToSpeech:
 
     async def _generar_audio_segmento(self, texto: str, voz: str, tmp_path: str):
         """Genera un mp3 para un segmento con una voz específica."""
-        tts = edge_tts.Communicate(texto, voice=voz)
+        despacio = voz == self.voice_es and re.fullmatch(CORTA_ES, texto)
+        tts = edge_tts.Communicate(texto, voice=voz, rate="-30%" if despacio else "+0%")
         await tts.save(tmp_path)
 
     def _procesar_segmento(self, seg_path: str, es_japones: bool, *,
