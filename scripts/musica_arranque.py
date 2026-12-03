@@ -62,10 +62,14 @@ dec = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "quiet", "-i", sys.ar
                         "-f", "s16le", "-ar", str(RATE), "-ac", str(CH), "-"],
                        stdout=subprocess.PIPE)
 def abrir():
-    """Arranca con el sistema, antes de que exista la tarjeta: reintenta hasta que
-    aplay se quede abierto (la tarjeta tarda unos segundos en aparecer)."""
+    """Arranca con el sistema, antes de que exista la tarjeta: espera a que aparezca
+    y reintenta hasta que aplay se quede abierto."""
     for _ in range(100):
-        p = subprocess.Popen(["aplay", "-q", "-D", DEV, "-t", "raw", "-f", "S16_LE",
+        # sin tarjeta no se lanza aplay: con la Pi cargada tarda más de 0,12 s en fallar
+        if not os.path.exists("/proc/asound/sndrpihifiberry"):
+            time.sleep(0.2)
+            continue
+        p =subprocess.Popen(["aplay", "-q", "-D", DEV, "-t", "raw", "-f", "S16_LE",
                               "-r", str(RATE), "-c", str(CH)], stdin=subprocess.PIPE)
         time.sleep(0.12)
         if p.poll() is None:
@@ -75,6 +79,7 @@ def abrir():
 
 
 out = abrir()
+caidas = 0
 try:
     while True:
         buf = dec.stdout.read(CHUNK)
@@ -92,9 +97,17 @@ try:
             if g <= 0:
                 break
         buf = (np.frombuffer(buf, np.int16) * g).astype(np.int16).tobytes()
-        out.stdin.write(buf)
-except BrokenPipeError:
-    pass
+        try:
+            out.stdin.write(buf)
+            out.stdin.flush()
+        except BrokenPipeError:  # aplay murió (tarjeta a medio crear): se reabre
+            caidas += 1
+            if caidas > 20:
+                sys.exit(1)
+            print("música: aplay se cerró, reabriendo", flush=True)
+            out.wait()
+            time.sleep(0.5)
+            out = abrir()
 finally:
     dec.kill()
     if fade_ini is not None:
