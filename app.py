@@ -188,6 +188,7 @@ def grabar():
             sensei_activo=brain.profesor.esta_activo(),
             modo_conv=brain.profesor.modo_conv,
             espera_japones=brain.profesor.espera_japones,
+            encaja=brain.profesor.encaja,
             segundos_desde_turno=time.monotonic() - brain.ultimo_turno_ts,
         )
 

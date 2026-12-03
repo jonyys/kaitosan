@@ -186,6 +186,7 @@ class VoiceListener:
             sensei_activo=self.brain.profesor.esta_activo(),
             modo_conv=self.brain.profesor.modo_conv,
             espera_japones=self.brain.profesor.espera_japones,
+            encaja=self.brain.profesor.encaja,
             segundos_desde_turno=time.monotonic() - self.brain.ultimo_turno_ts,
         )
         if not texto:

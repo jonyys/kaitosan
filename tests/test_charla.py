@@ -166,3 +166,24 @@ def test_buenas_noches_con_voz_real_no_se_descarta(monkeypatch):
     for pron, esperado in (("BIEN 92", "おやすみなさい。"), (None, "")):
         monkeypatch.setattr(stt, "_ruta_transcripcion", lambda *a, **k: ("おやすみなさい。", pron))
         assert stt.transcribir_para_turno(None, "x", sensei_activo=True, modo_conv=False)[0] == esperado
+
+
+def test_japones_corto_tomado_por_espanol_va_a_azure_solo_si_es_lo_pedido():
+    import ai.speech_to_text as stt
+    m = MagicMock()
+    m.transcribir.return_value = "Subí más en."
+    m.transcribir_con_pronunciacion.return_value = {"texto": "すみません。", "pron": "BIEN"}
+    oir = lambda encaja: stt._ruta_transcripcion(m, "x", sensei_activo=True, modo_conv=False,
+                                                 espera_japones=True, encaja=encaja)
+    assert oir(lambda t: True) == ("すみません。", "BIEN")
+    assert oir(lambda t: False) == ("Subí más en.", None)
+
+
+def test_pedir_que_repita_sigue_esperando_japones_y_vamos_a_otra_cosa_abre_menu(monkeypatch):
+    p, prov = _prof(monkeypatch, ["Di 【すみません】\nPIZARRA: すみません = perdón",
+                                  "No te he oído bien. ¿Puedes repetirlo?\nPIZARRA: -"])
+    p.responder_turno("hola")
+    p.responder_turno("Subí más en")
+    assert p.espera_japones and p.encaja("すみません。")
+    p.responder_turno("Eso ya me lo has explicado, vamos a otra cosa")
+    assert p.menu_abierto and prov.completar.call_count == 2

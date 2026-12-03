@@ -156,7 +156,10 @@ SALUDOS = [
 
 # Pedir el menú otra vez / marcar a mano el can-do en curso. Estrechas a propósito: «cambiemos de
 # tema» dentro de una charla es conversación, no un cambio de foco.
-_RE_CAMBIAR = re.compile(r"quiero cambiar|cambiar de actividad|volver al men[uú]|(abre|saca|pon) el men[uú]", re.IGNORECASE)
+_RE_CAMBIAR = re.compile(r"quiero cambiar|cambiar de actividad|volver al men[uú]|(abre|saca|pon) el men[uú]|"
+                         r"vamos a (cambiar|otra cosa)|cambiemos", re.IGNORECASE)
+# Kaito pidiendo que repita sin volver a decir la frase: sigue esperando japonés.
+_RE_REPITE = re.compile(r"repet|rep[ií]te|otra vez|no te he o[ií]do", re.IGNORECASE)
 _RE_DOMINADO = re.compile(r"m[aá]rca(lo|la|melo|los|las|melos)?( todos| todas)? (como )?(dominad|conseguid|aprendid)[oa]s?", re.IGNORECASE)
 _RE_TODOS = re.compile(r"\b(los|las|melos|todos|todas)\b|m[aá]rca(los|las|melos)", re.IGNORECASE)
 MAX_CANDOS = 5  # más a la vez dispersa la clase y alarga el prompt
@@ -240,6 +243,7 @@ class ProfesorJapones:
         self._resumen, self._resumido, self._fut_resumen = "", 0, None
         self.candos = []           # can-dos que Laura ha elegido practicar ([] = charla libre)
         self.menu_abierto = False  # la pantalla enseña el menú de «qué hacemos»
+        self.pedido = []           # la última pizarra con algo: lo que se le está pidiendo
 
     # ── Ciclo de vida ─────────────────────────────────────────────────────────
 
@@ -281,7 +285,13 @@ class ProfesorJapones:
         """Lo lee el STT antes de grabar: se espera japonés si Kaito acaba de dar una frase en 【】
         (se la pide); sin esto Whisper, con el audio suelto, lo oía como coreano o islandés (logs del 24-nov)."""
         # Con el menú puesto contesta en español («charlamos»): no mandarlo a Azure japonés.
-        return self.activo and not self.menu_abierto and "【" in (self._ultimo_kaito() or "")
+        # También si solo le pide que repita («No te he oído bien»): el 2.º intento iba sin Azure (log 3-dic).
+        ultimo = self._ultimo_kaito() or ""
+        return self.activo and not self.menu_abierto and bool("【" in ultimo or (self.pedido and _RE_REPITE.search(ultimo)))
+
+    def encaja(self, texto: str) -> bool:
+        """¿Esto es lo que se le estaba pidiendo? (lo usa el STT cuando Whisper lo tomó por español)."""
+        return _se_parece(texto, self.pedido)
 
     def entrar(self):
         """Activa el modo sensei y abre una sesión en la BD."""
@@ -290,7 +300,7 @@ class ProfesorJapones:
         self._resumen, self._resumido, self._fut_resumen = "", 0, None
         self.ultima_frase_objetivo = None
         self.pizarra_actual = []
-        self.candos, self.menu_abierto = [], False
+        self.candos, self.menu_abierto, self.pedido = [], False, []
 
         now = datetime.now().isoformat(sep=" ", timespec="seconds")
         with self.jap_memory._conectar() as conn:
@@ -584,6 +594,7 @@ class ProfesorJapones:
             pizarra = [{"jp": ultima}] if ultima else []
             print(f"⚠️ El modelo no puso la línea PIZARRA (final de su respuesta: «{respuesta[-70:]}»)")
         self.ultima_frase_objetivo = self.pizarra_actual = pizarra
+        self.pedido = pizarra or self.pedido
         print(f"🧑‍🏫 Pizarra: {pizarra}")  # para revisar en los logs si cuadra con lo pedido
         if not respuesta:
             return "Perdona, se me ha cruzado un cable. ¿Me lo repites? 【もういちど おねがいします】"
