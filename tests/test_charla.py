@@ -124,10 +124,10 @@ def test_menu_elegir_cando_pone_el_foco_y_lo_marca_empezado(monkeypatch):
     p.saludo_inicial()
     assert p.menu_abierto and not p.espera_japones          # contesta en español: nada de Azure
     menu = p.datos_menu()
-    cid = menu["nuevo"]["id"]
+    cid = menu["unidades"][1]["candos"][0]["id"]  # sin pasos escritos: lo explica el modelo
     assert menu["repasar"] is None and menu["unidades"]
     assert p.elegir_foco("cando", ["no_existe"]) is None
-    assert "practicamos" in p.elegir_foco("cando", [cid]) and not p.menu_abierto
+    assert "Vamos paso a paso" in p.elegir_foco("cando", [cid]) and not p.menu_abierto
     assert p.jap_memory.can_dos_progreso()[cid]["estado"] == "en_progreso"
     p.responder_turno("vale")
     assert "HA DECIDIDO PRACTICAR" in prov.completar.call_args[0][0][0]["content"]
@@ -148,11 +148,11 @@ def test_menu_hablar_lo_cierra_y_quiero_cambiar_lo_reabre(monkeypatch):
 def test_varios_candos_van_todos_al_prompt_y_se_marcan(monkeypatch):
     p, prov = _prof(monkeypatch, ["Vale.\nPIZARRA: -"])
     p.saludo_inicial()
-    ids = [c["id"] for c in p.datos_menu()["unidades"][0]["candos"]][:2]
-    assert "2 cosas" in p.elegir_foco("cando", ids)
+    ids = [c["id"] for c in p.datos_menu()["unidades"][1]["candos"]][:2]
+    assert p.elegir_foco("cando", ids)
     p.responder_turno("vale")
     sistema = prov.completar.call_args[0][0][0]["content"]
-    assert "\n2. " in sistema and "Alterna" in sistema
+    assert "\n1. " in sistema and "\n2. " not in sistema   # de uno en uno
     estado = lambda: [p.jap_memory.can_dos_progreso()[i]["estado"] for i in ids]
     assert estado() == ["en_progreso"] * 2
     p.responder_turno("márcalo como dominado")      # ambiguo con varios: no toca nada
@@ -187,3 +187,60 @@ def test_pedir_que_repita_sigue_esperando_japones_y_vamos_a_otra_cosa_abre_menu(
     assert p.espera_japones and p.encaja("すみません。")
     p.responder_turno("Eso ya me lo has explicado, vamos a otra cosa")
     assert p.menu_abierto and prov.completar.call_count == 2
+
+
+def test_pasos_los_lleva_el_codigo_y_lo_demas_va_al_modelo(monkeypatch):
+    p, prov = _prof(monkeypatch, ["Se usa para pedir.\nPIZARRA: -"] * 3)
+    p.saludo_inicial()
+    pasos = P._PASOS["teforma_pedir"]
+    assert pasos[0]["voz"] in p.elegir_foco("cando", ["teforma_pedir"]) and p.espera_japones
+    assert p.pizarra_actual[0]["jp"] == pasos[0]["jp"]
+    r = p.responder_turno(pasos[0]["jp"] + "。")                  # bien dicho: «¡Bien!» y el siguiente, sin LLM
+    assert pasos[1]["voz"] in r and prov.completar.call_count == 0
+    r = p.responder_turno("¿y eso cuándo se usa?")                # pregunta: el modelo, sin avanzar
+    assert prov.completar.call_count == 1 and p.pizarra_actual[0]["jp"] == pasos[1]["jp"]
+    assert pasos[1]["jp"] in prov.completar.call_args[0][0][0]["content"]
+    assert pasos[1]["voz"] in p.responder_turno("repítelo más despacio")
+    assert pasos[2]["voz"] in p.responder_turno("siguiente")
+    for _ in range(len(pasos) - 2):
+        r = p.responder_turno("siguiente")
+    assert "en situaciones" in r and not p.cola and p.fase == "practica" and prov.completar.call_count == 1
+    p.responder_turno("vamos")
+    assert "SITUACIONES" in prov.completar.call_args[0][0][0]["content"]
+
+
+def test_coincide_formas_cortas_exactas():
+    assert P._coincide("これ。", "これ") and not P._coincide("それ", "これ")
+    assert P._coincide("こんにちわ！", "こんにちは") and P._coincide("ちょっと待ってください。", "ちょっと まって ください")
+    assert not P._coincide("高校。", "ここ")
+
+
+def test_las_ordenes_sueltas_de_los_pasos_no_van_a_azure():
+    from ai.sensei.kana import tiene_espanol
+    for orden in ("Siguiente.", "Repítelo.", "Otra vez.", "Más despacio."):
+        assert tiene_espanol(orden), orden
+
+
+def test_cada_cando_pasos_practica_y_al_final_repasar_o_cambiar(monkeypatch):
+    p, prov = _prof(monkeypatch, None)
+    prov.completar.side_effect = lambda m, **kw: "Vale.\nPIZARRA: -"
+    p.saludo_inicial()
+    ids = ["saludos_saludar", "teforma_pedir"]
+    p.elegir_foco("cando", ids)
+    for cid in ids:
+        assert p.fase == "pasos" and p.pizarra_actual[0]["jp"] == P._PASOS[cid][0]["jp"]
+        for _ in P._PASOS[cid]:
+            p.responder_turno("siguiente")
+        assert p.fase == "practica"
+        p.responder_turno("vale, preparada")                  # español: no cuenta
+        for _ in range(P.PRACTICAS_POR_CANDO - 1):
+            p.responder_turno("こんにちは")
+        assert p.fase == "practica"
+        r = p.responder_turno("こんにちは")                    # la 3.ª: valora y encadena
+    assert p.fase == "fin" and "repasar o cambiamos" in r
+    p.responder_turno("repasamos")
+    sistema = prov.completar.call_args[0][0][0]["content"]
+    assert p.fase == "repaso" and "REPASO" in sistema and "\n2. " in sistema
+    p.fase = "fin"
+    p.responder_turno("cambiamos")
+    assert p.menu_abierto

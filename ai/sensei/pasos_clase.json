@@ -1,0 +1,83 @@
+{
+  "saludos_saludar": [
+    {"jp": "おはようございます", "es": "Buenos días (por la mañana)", "voz": "【おはようございます】 es buenos días. Se dice por la mañana, más o menos hasta las diez u once."},
+    {"jp": "こんにちは", "es": "Hola (durante el día)", "voz": "【こんにちは】 es hola, y se usa de media mañana hasta el atardecer. Ojo, no sirve para despedirse."},
+    {"jp": "こんばんは", "es": "Buenas noches (al encontrarse)", "voz": "【こんばんは】 es buenas noches, pero solo para saludar cuando te encuentras con alguien ya de noche. Tampoco es una despedida."},
+    {"jp": "おやすみなさい", "es": "Buenas noches (al irse a dormir)", "voz": "Cuidado, 【おやすみなさい】 también es buenas noches, pero no es un saludo. Solo se dice cuando alguien se va a dormir."},
+    {"jp": "さようなら", "es": "Adiós (por mucho tiempo)", "voz": "【さようなら】 es adiós, pero suena a despedida larga, de no vernos en un tiempo. En el día a día casi no se usa."},
+    {"jp": "じゃあ、また あした", "es": "Bueno, hasta mañana", "voz": "Para despedirte en el día a día se dice 【じゃあ、また あした】, bueno, hasta mañana. Es lo normal con amigos o compañeros."}
+  ],
+  "saludos_gracias": [
+    {"jp": "ありがとう", "es": "Gracias (con confianza)", "voz": "【ありがとう】 es gracias, en la forma de confianza, para amigos y familia."},
+    {"jp": "ありがとうございます", "es": "Gracias (con educación)", "voz": "Con desconocidos o gente mayor se alarga: 【ありがとうございます】. Es la que más vas a usar en Japón."},
+    {"jp": "どうも ありがとうございます", "es": "Muchas gracias", "voz": "Con 【どうも】 delante queda 【どうも ありがとうございます】, muchas gracias. Va bien para un regalo o un gran favor."},
+    {"jp": "すみません", "es": "Gracias (por la molestia)", "voz": "【すみません】 también da las gracias cuando alguien se ha molestado por ti, por ejemplo si te ayuda con las maletas."},
+    {"jp": "いいえ", "es": "No es nada", "voz": "Para responder a unas gracias, lo más natural es un simple 【いいえ】, no es nada, a menudo con un gesto de la mano."},
+    {"jp": "いいえ、どういたしまして", "es": "No, de nada", "voz": "【どういたしまして】 es de nada. Suena algo formal, así que suele ir tras 【いいえ】: 【いいえ、どういたしまして】."}
+  ],
+  "saludos_disculpa": [
+    {"jp": "すみません", "es": "Perdón", "voz": "【すみません】 es perdón, la disculpa de todos los días: por un empujón o una pequeña molestia."},
+    {"jp": "ごめんなさい", "es": "Perdón (con confianza)", "voz": "Con amigos y familia se dice 【ごめんなさい】. Con desconocidos es mejor 【すみません】."},
+    {"jp": "すみませんでした", "es": "Perdón (por algo ya pasado)", "voz": "【すみませんでした】 pide perdón por algo que ya ha pasado, por ejemplo al llegar tarde."},
+    {"jp": "だいじょうぶです", "es": "No pasa nada / Estoy bien", "voz": "Si alguien se disculpa contigo, le quitas importancia con 【だいじょうぶです】, no pasa nada, estoy bien."},
+    {"jp": "いいえ、だいじょうぶです", "es": "No, no pasa nada", "voz": "Queda más natural con 【いいえ】 delante: 【いいえ、だいじょうぶです】. Es la respuesta perfecta si te pisan en el tren."}
+  ],
+  "saludos_noentiendo": [
+    {"jp": "わかりません", "es": "No entiendo", "voz": "【わかりません】 es no entiendo. Te salvará en Japón cuando alguien te hable demasiado deprisa."},
+    {"jp": "すみません、わかりません", "es": "Perdón, no entiendo", "voz": "Suena más amable con 【すみません】 delante: 【すみません、わかりません】."},
+    {"jp": "もう いちど おねがいします", "es": "Otra vez, por favor", "voz": "Para pedir que lo repitan se dice 【もう いちど おねがいします】, otra vez, por favor."},
+    {"jp": "ゆっくり おねがいします", "es": "Más despacio, por favor", "voz": "【ゆっくり】 significa despacio. Con 【ゆっくり おねがいします】 pides que te hablen más despacio."},
+    {"jp": "もう いちど ゆっくり おねがいします", "es": "Otra vez, despacio, por favor", "voz": "Puedes juntar las dos cosas: 【もう いちど ゆっくり おねがいします】, otra vez y despacio, por favor."},
+    {"jp": "わかりました", "es": "Entendido", "voz": "Cuando ya lo has captado, di 【わかりました】, entendido. Fíjate en que acaba en 【ました】, no en 【ません】."}
+  ],
+  "demo_senalar": [
+    {"jp": "これ", "es": "Esto (cerca de quien habla)", "voz": "【これ】 es esto: lo que está cerca de quien habla. Cuando hablas tú, lo que tienes en la mano es 【これ】."},
+    {"jp": "それ", "es": "Eso (cerca del otro)", "voz": "【それ】 es eso: lo que está cerca de la otra persona. Cuando hablas tú, lo que tengo yo cerca es 【それ】."},
+    {"jp": "あれ", "es": "Aquello (lejos de los dos)", "voz": "【あれ】 es aquello: lo que está lejos de los dos, como un edificio al fondo de la calle."},
+    {"jp": "これは ペンです", "es": "Esto es un bolígrafo", "voz": "【これ】 va solo, sin nombre detrás, y con 【は】: 【これは ペンです】, esto es un bolígrafo."},
+    {"jp": "この ペン", "es": "Este bolígrafo", "voz": "Delante de un nombre, 【これ】 cambia a 【この】: 【この ペン】, este bolígrafo. Nunca pongas 【これ】 pegado a un nombre."},
+    {"jp": "あの くるま", "es": "Aquel coche", "voz": "Con los otros pasa igual: 【それ】 cambia a 【その】 y 【あれ】 a 【あの】. 【あの くるま】 es aquel coche, el de allí lejos."}
+  ],
+  "demo_preguntar_que": [
+    {"jp": "これは なんですか", "es": "¿Qué es esto?", "voz": "【なん】 significa qué. Para preguntar qué es algo que tienes cerca: 【これは なんですか】."},
+    {"jp": "それは なんですか", "es": "¿Qué es eso?", "voz": "Si el objeto lo tiene la otra persona, cambia a 【それ】. Si yo tengo algo raro, me preguntas 【それは なんですか】."},
+    {"jp": "それは ほんです", "es": "Eso es un libro", "voz": "Para responder se repite la frase con la respuesta. Si te preguntan por algo que tienen ellos, dices 【それは ほんです】, eso es un libro."},
+    {"jp": "だれですか", "es": "¿Quién es?", "voz": "Para personas, la palabra es 【だれ】, quién. 【だれですか】 significa quién es."},
+    {"jp": "その ひとは だれですか", "es": "¿Quién es esa persona?", "voz": "Si yo te enseño una foto, me preguntas 【その ひとは だれですか】, quién es esa persona. Fíjate en 【その】 delante de 【ひと】."},
+    {"jp": "どなたですか", "es": "¿Quién es? (cortés)", "voz": "【どなた】 es un quién más educado, para desconocidos o gente mayor. 【どなたですか】 se oye, por ejemplo, al llamar a una puerta."}
+  ],
+  "demo_lugar": [
+    {"jp": "ここ", "es": "Aquí (donde está quien habla)", "voz": "【ここ】 es aquí, el sitio donde está quien habla. Es como 【これ】, pero para lugares."},
+    {"jp": "そこ", "es": "Ahí (donde está el otro)", "voz": "【そこ】 es ahí, el sitio donde está la otra persona. Cuando hablas tú, donde estoy yo es 【そこ】."},
+    {"jp": "あそこ", "es": "Allí (lejos de los dos)", "voz": "【あそこ】 es allí, un sitio lejos de los dos. Ojo, tiene una sílaba más que 【ここ】 y 【そこ】."},
+    {"jp": "トイレは どこですか", "es": "¿Dónde está el baño?", "voz": "【どこ】 pregunta dónde. Pones el lugar, luego 【は】 y 【どこですか】: 【トイレは どこですか】, dónde está el baño."},
+    {"jp": "あそこです", "es": "Está allí", "voz": "Para responder basta el sitio y 【です】: 【あそこです】, está allí, señalando con la mano."},
+    {"jp": "こちらです", "es": "Por aquí (cortés)", "voz": "En tiendas y restaurantes oirás 【こちら】, la forma educada de aquí. 【こちらです】 significa es por aquí."}
+  ],
+  "demo_elegir": [
+    {"jp": "どれ", "es": "¿Cuál? (entre tres o más)", "voz": "【どれ】 es cuál, para elegir entre tres o más cosas. Va solo, sin nombre detrás, como 【これ】."},
+    {"jp": "どれが いいですか", "es": "¿Cuál prefieres?", "voz": "Para preguntar cuál prefiere alguien: 【どれが いいですか】. Fíjate en la partícula 【が】 después de 【どれ】."},
+    {"jp": "どの かばんですか", "es": "¿Qué bolso?", "voz": "Con un nombre detrás, 【どれ】 cambia a 【どの】, igual que 【この】: 【どの かばんですか】, qué bolso."},
+    {"jp": "どっちが いいですか", "es": "¿Cuál de los dos prefieres?", "voz": "Si solo hay dos opciones se usa 【どっち】: 【どっちが いいですか】, cuál de los dos prefieres."},
+    {"jp": "どちらが いいですか", "es": "¿Cuál de los dos? (cortés)", "voz": "Con desconocidos o en una tienda es más educado 【どちら】: 【どちらが いいですか】."},
+    {"jp": "どっちでも いいです", "es": "Cualquiera me vale", "voz": "Si te da igual, respondes 【どっちでも いいです】, cualquiera de los dos me vale."}
+  ],
+  "demo_indefinido": [
+    {"jp": "だれか", "es": "Alguien", "voz": "Si a 【だれ】 le añades 【か】, deja de ser pregunta: 【だれか】 significa alguien."},
+    {"jp": "だれか いますか", "es": "¿Hay alguien?", "voz": "Para preguntar si hay alguien se dice 【だれか いますか】. Con personas el verbo es 【います】."},
+    {"jp": "だれも いません", "es": "No hay nadie", "voz": "Con 【も】 en lugar de 【か】 significa nadie, y el verbo va en negativo: 【だれも いません】, no hay nadie."},
+    {"jp": "いいえ、だれも いません", "es": "No, no hay nadie", "voz": "Respuesta completa a 【だれか いますか】: 【いいえ、だれも いません】. Con 【だれも】 el verbo siempre va en negativo."},
+    {"jp": "なにか ありますか", "es": "¿Hay algo?", "voz": "Con cosas es igual: 【なにか】 es algo. Para cosas el verbo es 【あります】: 【なにか ありますか】."},
+    {"jp": "なにも ありません", "es": "No hay nada", "voz": "Y nada es 【なにも】, también con verbo negativo: 【なにも ありません】, no hay nada."}
+  ],
+  "teforma_pedir": [
+    {"jp": "まって ください", "es": "Espera, por favor", "voz": "Para pedir algo, el verbo cambia a forma 【て】 y añades 【ください】. 【まつ】, esperar, da 【まって】: 【まって ください】, espera, por favor."},
+    {"jp": "ちょっと まって ください", "es": "Un momento, por favor", "voz": "Con 【ちょっと】 delante suena más suave: 【ちょっと まって ください】, un momento, por favor. Lo oirás muchísimo en Japón."},
+    {"jp": "みて ください", "es": "Mira, por favor", "voz": "【みる】, mirar, solo cambia 【る】 por 【て】: 【みて ください】, mira, por favor. Sirve para enseñar algo en el móvil."},
+    {"jp": "ゆっくり はなして ください", "es": "Habla despacio, por favor", "voz": "Si el verbo acaba en 【す】, pasa a 【して】. 【はなす】, hablar, da 【はなして】: 【ゆっくり はなして ください】, habla despacio, por favor."},
+    {"jp": "もう いちど いって ください", "es": "Dilo otra vez, por favor", "voz": "【いう】, decir, da 【いって】, con una pequeña pausa antes de 【て】. 【もう いちど いって ください】 es dilo otra vez, por favor."},
+    {"jp": "しゃしんを とって ください", "es": "Haz una foto, por favor", "voz": "Ojo, 【とる】, hacer una foto, también da 【とって】, no 【とて】. Para pedirlo: 【しゃしんを とって ください】, haz una foto, por favor."},
+    {"jp": "ここに かいて ください", "es": "Escríbelo aquí, por favor", "voz": "Si acaba en 【く】, pasa a 【いて】. 【かく】, escribir, da 【かいて】: 【ここに かいて ください】, escríbelo aquí. Muy útil para precios o direcciones."},
+    {"jp": "すみません、しゃしんを とって ください", "es": "Perdón, haz una foto, por favor", "voz": "Con desconocidos, empieza con 【すみません】: 【すみません、しゃしんを とって ください】. Así suena mucho más amable."}
+  ]
+}

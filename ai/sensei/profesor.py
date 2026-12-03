@@ -22,7 +22,7 @@ from ai.prompts import cargar_prompt
 from ai.sensei.clase import cortar_frases
 from ai.sensei.curriculum import CURRICULUM
 from core import tamagotchi
-from ai.sensei.kana import a_kana, bloques_japones, normalizar_bloques_jp
+from ai.sensei.kana import a_kana, bloques_japones, normalizar_bloques_jp, tiene_espanol
 from core.config import (
     EXTRACCION_PAUSA_LLAMADAS_SEG,
     EXTRACCION_RETRASO_SEG,
@@ -162,8 +162,33 @@ _RE_CAMBIAR = re.compile(r"quiero cambiar|cambiar de actividad|volver al men[uú
 _RE_REPITE = re.compile(r"repet|rep[ií]te|otra vez|no te he o[ií]do", re.IGNORECASE)
 _RE_DOMINADO = re.compile(r"m[aá]rca(lo|la|melo|los|las|melos)?( todos| todas)? (como )?(dominad|conseguid|aprendid)[oa]s?", re.IGNORECASE)
 _RE_TODOS = re.compile(r"\b(los|las|melos|todos|todas)\b|m[aá]rca(los|las|melos)", re.IGNORECASE)
-MAX_CANDOS = 5  # más a la vez dispersa la clase y alarga el prompt
+PRACTICAS_POR_CANDO = 3  # respuestas en japonés en situaciones antes de pasar al siguiente can-do
+MAX_CANDOS = 3  # más a la vez dispersa la clase y alarga el prompt
 _CANDOS = {cd["id"]: cd for u in CURRICULUM for cd in u.get("can_dos", [])}
+
+# Explicación paso a paso escrita de antemano (pasos_clase.json: {cando: [{jp, es, voz}]}): la lleva
+# el código, sin LLM. Los can-dos sin pasos siguen explicándose con el modelo.
+with open(os.path.join(os.path.dirname(__file__), "pasos_clase.json"), encoding="utf-8") as _f:
+    _PASOS = json.load(_f)
+_RE_PASAR = re.compile(r"\bsiguiente\b|ya (me )?lo (s[eé]|has explicado)|ya me lo hab[ií]as", re.IGNORECASE)
+_RE_OTRA = re.compile(r"^\W*(rep[ií]te(lo|melo)?|otra vez|m[aá]s despacio|no (lo |te )?he (o[ií]do|entendido))[^?]{0,25}$",
+                      re.IGNORECASE)
+
+
+def _clave_paso(texto):
+    t = re.sub(r"[\s、。，．,.!?！？「」]", "", a_kana(texto or ""))
+    t = "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in t)  # katakana → hiragana
+    return t.replace("こんにちわ", "こんにちは").replace("こんばんわ", "こんばんは")
+
+
+_RE_REPASAR = re.compile(r"repas", re.IGNORECASE)
+_RE_CAMBIO_FIN = re.compile(r"cambi|otra cosa|men[uú]", re.IGNORECASE)
+
+
+def _coincide(oido, jp):
+    """¿Ha dicho la frase del paso? Las formas cortas (これ/それ/あれ) tienen que ser exactas."""
+    a, b = _clave_paso(oido), _clave_paso(jp)
+    return a == b if len(b) <= 3 else difflib.SequenceMatcher(None, a, b).ratio() >= 0.85
 
 DESPEDIDAS = [
     "【またね】, Laura.",
@@ -244,6 +269,8 @@ class ProfesorJapones:
         self.candos = []           # can-dos que Laura ha elegido practicar ([] = charla libre)
         self.menu_abierto = False  # la pantalla enseña el menú de «qué hacemos»
         self.pedido = []           # la última pizarra con algo: lo que se le está pidiendo
+        self.cola, self.explicado, self._fallos = [], [], 0  # pasos por explicar / ya explicados
+        self.fase, self._i, self._practicas = None, 0, 0     # pasos → practica → (siguiente can-do) → fin → repaso
 
     # ── Ciclo de vida ─────────────────────────────────────────────────────────
 
@@ -301,6 +328,8 @@ class ProfesorJapones:
         self.ultima_frase_objetivo = None
         self.pizarra_actual = []
         self.candos, self.menu_abierto, self.pedido = [], False, []
+        self.cola, self.explicado, self._fallos = [], [], 0
+        self.fase, self._i, self._practicas = None, 0, 0
 
         now = datetime.now().isoformat(sep=" ", timespec="seconds")
         with self.jap_memory._conectar() as conn:
@@ -363,40 +392,117 @@ class ProfesorJapones:
         self.cerrar_menu()
         self.pizarra_actual = self.ultima_frase_objetivo = []
         self.candos = ids if tipo == "cando" else []
+        self.cola, self.explicado = [], []
         for cid in self.candos:
             self.jap_memory.set_can_do(cid, "empezado", self.session_id)
-        if len(self.candos) == 1:
-            que = _sin_kanji(_CANDOS[ids[0]]["texto"]).removeprefix("Puedo ").rstrip(".")
-            # El japonés del título, en 【】 para que lo lea la voz japonesa
-            frase = normalizar_bloques_jp(f"¡Vale! Hoy practicamos esto: {que}. ¿Empezamos?")
-        elif self.candos:
-            frase = f"¡Vale! Hoy practicamos {len(self.candos)} cosas y las vamos mezclando. ¿Empezamos?"
-        else:
-            frase = "¡Vale, charlamos! ¿De qué te apetece hablar?"
+        self.fase, self._i = None, 0
+        if self.candos:
+            frase = self._empezar_cando("¡Vale! Vamos paso a paso.")
+            self.mensajes.append({"role": "assistant", "content": frase})
+            return frase
+        frase = "¡Vale, charlamos! ¿De qué te apetece hablar?"
         self.mensajes.append({"role": "assistant", "content": frase})
         return frase
+
+    # ── Explicación paso a paso (por código) ─────────────────────────────────
+
+    def _poner_pizarra(self, entradas):
+        self.ultima_frase_objetivo = self.pizarra_actual = entradas
+        self.pedido = entradas or self.pedido
+
+    def _decir_paso(self, antes):
+        paso = self.cola[0]
+        self._poner_pizarra([{"jp": paso["jp"], "es": paso["es"]}])
+        return f"{antes} {paso['voz']} {random.choice(('Dilo tú.', 'Ahora tú.', 'Te toca.', 'Prueba.'))}"
+
+    def _empezar_cando(self, antes):
+        """Arranca el can-do número `_i`: con pasos escritos los explica el código; sin ellos, el modelo."""
+        cid = self.candos[self._i]
+        self.cola, self.explicado = list(_PASOS.get(cid, [])), []
+        self._fallos = self._practicas = 0
+        if self.cola:
+            self.fase = "pasos"
+            return self._decir_paso(antes)
+        self.fase = "practica"
+        self._poner_pizarra([])
+        que = _sin_kanji(_CANDOS[cid]["texto"]).removeprefix("Puedo ").rstrip(".")
+        return normalizar_bloques_jp(f"{antes} Ahora toca {que}. ¿Empezamos?")
+
+    def _siguiente_cando(self, antes):
+        self._i += 1
+        if self._i < len(self.candos):
+            return self._empezar_cando(f"{antes} Pasamos al siguiente.")
+        self.fase, self.cola = "fin", []
+        self._poner_pizarra([])
+        hechos = "esto" if len(self.candos) == 1 else f"los {len(self.candos)}"
+        return f"{antes} Ya hemos practicado {hechos}. ¿Prefieres repasar o cambiamos?"
+
+    def _avanzar(self, antes):
+        self.explicado.append(self.cola.pop(0)["jp"])
+        self._fallos = 0
+        if self.cola:
+            return self._decir_paso(antes)
+        self.fase = "practica"
+        self._poner_pizarra([])
+        return f"{antes} Ya te lo he explicado. Ahora vamos a usarlo en situaciones. ¿Preparada?"
+
+    def _turno_pasos(self, mensaje):
+        """Lo que contesta el código en un paso, o None si es cosa del modelo (pregunta, mezcla, duda).
+        El código nunca dice que algo está mal: solo avanza cuando coincide."""
+        if _RE_PASAR.search(mensaje):
+            return self._avanzar("Vale, siguiente.")
+        if _RE_OTRA.search(mensaje):
+            return self._decir_paso("Claro.")
+        if tiene_espanol(mensaje) or "¿" in mensaje:
+            return None
+        if _coincide(mensaje, self.cola[0]["jp"]):
+            return self._avanzar(random.choice(("¡Bien!", "¡Eso es!", "¡Muy bien!", "¡Perfecto!")))
+        self._fallos += 1
+        if self._fallos >= 3:  # no se atasca: puede ser el reconocimiento
+            return self._avanzar("No pasa nada, luego la repasamos.")
+        return None
 
     def _bloque_foco(self) -> str:
         if not self.candos:
             return ""
+        ahora = self.candos[self._i:self._i + 1] if self.fase in ("pasos", "practica") else self.candos
         partes = []
-        for n, cid in enumerate(self.candos, 1):
+        for n, cid in enumerate(ahora, 1):
             cd = _CANDOS[cid]
             partes.append(f"{n}. {cd['texto']}"
                           + (f"\n   Qué se enseña: {cd['explicacion']}" if cd.get("explicacion") else "")
                           + (f"\n   Una forma de practicarlo: {cd['tarea']}" if cd.get("tarea") else ""))
         varios = ("Son varios: no agotes uno antes de pasar al siguiente. Alterna cada pocos turnos, vuelve a los "
-                  "anteriores y mézclalos en una misma situación. " if len(self.candos) > 1 else "")
+                  "anteriores y mézclalos en una misma situación. " if len(ahora) > 1 else "")
         return ("\n\n== LO QUE LAURA HA DECIDIDO PRACTICAR HOY ==\n" + "\n".join(partes)
+                + self._estado_pasos()
                 + "\nCentra la clase en esto (el reparto de temas de arriba no aplica hoy). PRIMERO EXPLICA, LUEGO "
                 "PRACTICA: da por hecho que Laura no sabe nada. En tus primeros turnos preséntale TODAS las formas, una "
                 "o dos cada vez, diciendo qué significa cada una y cuándo se usa, y que la repita; no le pongas "
                 "situaciones hasta habérselas dado todas. NUNCA le preguntes «¿qué dirías?» por algo que no le hayas "
                 "enseñado ya en esta clase. Si dice que no sabe o pide que se lo expliques, explícaselo entero y con "
                 "calma: ahí puedes usar hasta 60 palabras y más de una palabra nueva (esto manda sobre las reglas de "
-                "arriba). Cada vez que ella diga algo en japonés, empieza diciéndole claramente si está bien o qué "
+                "arriba). Cada forma se repite UNA sola vez: no vuelvas a pedirle una que ya dijo bien. Cuando la diga bien, contesta con un «¡Bien!» o parecido y pasa a lo siguiente. Si dice «siguiente» o que eso ya está explicado, salta al siguiente punto de la lista (o a la siguiente forma). Cada vez que ella diga algo en japonés, empieza diciéndole en pocas palabras si está bien o qué "
                 "falla. En la PIZARRA pon lo que estás explicando o pidiendo, con su significado. " + varios
                 + "No le digas que ya lo domina ni que está conseguido: eso lo decide ella.")
+
+    def _estado_pasos(self) -> str:
+        if self.cola:
+            return ("\n\n== AHORA MISMO (esto manda sobre todo lo demás) ==\nEl programa le está explicando paso a "
+                    f"paso y le ha pedido que diga «{self.cola[0]['jp']}». Contesta corto a lo que ha dicho o "
+                    "preguntado y vuelve a pedirle esa misma frase. No expliques ni pidas nada nuevo.")
+        if self.fase not in ("practica", "repaso", "fin") or (self.fase == "practica" and not self.explicado):
+            return ""  # can-do sin pasos escritos: vale el «primero explica» del bloque
+        txt = "\n\n== SITUACIONES (esto manda sobre «primero explica») =="
+        if self.explicado:
+            txt += "\nYa se lo has explicado paso a paso: " + "、".join(self.explicado) + ". No lo expliques desde cero."
+        if self.fase == "repaso":
+            txt += "\nEs el REPASO: situaciones que mezclen todo lo de la lista, saltando de uno a otro."
+        if self.fase == "fin":
+            return txt + "\nYa ha practicado todo. Contesta a lo que diga y pregúntale si quiere repasar o cambiar."
+        return (txt + "\nPonle UNA situación corta cada vez para que elija y use lo que toca. La respuesta tiene que ser una de las frases ya explicadas, tal cual: nunca una situación que pida una palabra o un verbo que no le has enseñado. Si no acierta, recuérdale "
+                "cómo se decía o vuelve a explicárselo en corto y pídele que lo repita. NUNCA digas la respuesta junto "
+                "con la pregunta (ni en la PIZARRA): que la piense ella.")
 
     def salir(self):
         """Desactiva el modo sensei, cancela el timer y cierra la sesión.
@@ -550,6 +656,27 @@ class ProfesorJapones:
         if fija:
             self.mensajes += [{"role": "user", "content": mensaje}, {"role": "assistant", "content": fija}]
             return fija
+        cierra = False  # última situación del can-do: el modelo la valora y el código encadena el siguiente
+        if self.fase:
+            en_japones = bool(_RE_JP_CHAR.search(mensaje)) and not tiene_espanol(mensaje) and "¿" not in mensaje
+            if self.fase == "pasos":
+                fija = self._turno_pasos(mensaje)
+            elif self.fase == "practica":
+                if _RE_PASAR.search(mensaje):
+                    fija = self._siguiente_cando("Vale.")
+                elif en_japones:
+                    self._practicas += 1
+                    # sin pasos escritos el modelo explica y practica a la vez: más margen
+                    cierra = self._practicas >= (PRACTICAS_POR_CANDO if self.explicado else 3 * PRACTICAS_POR_CANDO)
+            elif self.fase == "fin":
+                if _RE_REPASAR.search(mensaje):
+                    self.fase, self.explicado = "repaso", []
+                elif _RE_CAMBIO_FIN.search(mensaje):
+                    self.abrir_menu()
+                    fija = "Claro. Elige en la pantalla qué quieres hacer."
+            if fija:
+                self.mensajes += [{"role": "user", "content": mensaje}, {"role": "assistant", "content": fija}]
+                return fija
         self.ultima_frase_objetivo = None  # lo fija el LLM cada turno (línea PIZARRA)
         self._aplicar_resumen()
         sistema = (cargar_prompt("sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
@@ -561,6 +688,9 @@ class ProfesorJapones:
                         "tema y las palabras de los ejemplos (otras situaciones, otro vocabulario).")
         sistema += self._bloque_foco() + _aviso_cierres(self.mensajes)
         usuario = mensaje
+        if cierra:  # sin streaming: lo que añade el código tiene que sonar detrás
+            on_frase = None
+            sistema += "\n\nEsta es su última situación: dile solo si está bien (o cómo era). SIN preguntas ni peticiones."
         # Sin frase de referencia, Azure puntúa lo que él cree oír: «法定だよ» sacaba BIEN 92 (log 3-dic).
         # La nota solo vale si lo reconocido se parece a lo que está en la pizarra.
         if pron_contexto and _se_parece(mensaje, self.pizarra_actual):
@@ -593,11 +723,16 @@ class ProfesorJapones:
             ultima = _ultima_frase_jp(respuesta)
             pizarra = [{"jp": ultima}] if ultima else []
             print(f"⚠️ El modelo no puso la línea PIZARRA (final de su respuesta: «{respuesta[-70:]}»)")
+        if self.cola:  # en mitad de un paso la pizarra sigue siendo la del paso
+            pizarra = [{"jp": self.cola[0]["jp"], "es": self.cola[0]["es"]}]
         self.ultima_frase_objetivo = self.pizarra_actual = pizarra
         self.pedido = pizarra or self.pedido
         print(f"🧑‍🏫 Pizarra: {pizarra}")  # para revisar en los logs si cuadra con lo pedido
         if not respuesta:
             return "Perdona, se me ha cruzado un cable. ¿Me lo repites? 【もういちど おねがいします】"
+        if cierra:
+            respuesta = f"{respuesta} {self._siguiente_cando('')}".replace("  ", " ")
+            pizarra = self.pizarra_actual
         self.mensajes.append({"role": "user", "content": mensaje})
         self.mensajes.append({"role": "assistant",
                               "content": f"{respuesta}\nPIZARRA: {_texto_pizarra(pizarra) or '-'}"})

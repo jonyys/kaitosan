@@ -1281,7 +1281,7 @@
   // ── Menú del sensei: charla o can-do (nuevo / repasar / elegir unidad y can-do) ──
   const menuEl = document.getElementById("senseiMenu");
   const empezarEl = menuEl.querySelector(".ms-empezar");
-  const MAX_CANDOS = 5;
+  const MAX_CANDOS = 3;
   const marcados = new Set(); // can-dos elegidos (se pueden mezclar temas)
   let menuDatos = null, menuTimer = 0;
   function pintaEmpezar() {
@@ -1389,15 +1389,10 @@
       pintaEmpezar();
     };
     pantallaMenu(u.nombre, [
-      ["Todo el tema", "", () => {
-        const poner = !u.candos.every((c) => marcados.has(c.id));
-        u.candos.forEach((c) => marcar(c.id, poner));
-        pinta();
-      }],
       ...u.candos.map((c) => [c.simbolo + " " + corto(c), "", () => { marcar(c.id, !marcados.has(c.id)); pinta(); }]),
     ], menuUnidades);
-    // los botones de can-do, en el mismo orden que la unidad (detrás de «Todo el tema»)
-    const botones = [...menuEl.querySelectorAll(".ms-ops button:not(.ms-volver)")].slice(1);
+    // los botones de can-do, en el mismo orden que la unidad
+    const botones = [...menuEl.querySelectorAll(".ms-ops button:not(.ms-volver)")];
     botones.forEach((b, i) => { b.dataset.id = u.candos[i].id; });
     pinta();
   }

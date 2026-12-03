@@ -363,6 +363,7 @@ def _sensei_elegir(datos):
 
         def al_iniciar_audio():
             socketio.emit("mensaje", {"texto": frase})
+            emitir_japones_sensei(frase)  # la pizarra del primer paso
             state.cambiar("speaking")
             socketio.emit("estado", {"estado": "speaking"})
 

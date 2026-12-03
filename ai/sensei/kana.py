@@ -62,7 +62,7 @@ _PALABRAS_ES = frozenset(
     "sí sé que qué y el la los las es pero vale eso esto como cómo porque por para "
     "con una luego lo del al más bien también entonces está estoy cuando "
     "dónde donde cuál hay ahora ese esa este esta frase palabra significa quiero puedo puedes digo "
-    "dices decir explica explícame".split()
+    "dices decir explica explícame siguiente repite repítelo repetir otra vez repasar repasamos repaso cambiar cambiamos".split()
 )
 _SOLO_ES = frozenset({"no", "si", "vale", "ok", "vale vale"})
 
