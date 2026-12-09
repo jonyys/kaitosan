@@ -446,7 +446,7 @@
       cancelAnimationFrame(el._raf);
       const t0 = performance.now();
       const paso = (t) => {
-        const u = Math.min(1, (t - t0) / ms);
+        const u = Math.max(0, Math.min(1, (t - t0) / ms)); // el primer cuadro puede venir con hora anterior a t0
         el.textContent = Math.round(desde + (hasta - desde) * (1 - (1 - u) ** 3));
         if (u < 1) el._raf = requestAnimationFrame(paso);
       };
