@@ -31,12 +31,17 @@ def buscar_altavoz():
     from core.system_settings import audio_salida_preferida
     hint = audio_salida_preferida()
 
-    devs = list(enumerate(sd.query_devices()))
     hints = [hint] if hint else ["hifiberry", "G435"]
-    for h in hints:
-        for i, d in devs:
-            if d["max_output_channels"] > 0 and h.lower() in d["name"].lower():
-                return i
+    # Si algo (la cara del navegador) tiene el altavoz abierto en ese instante, PortAudio no lo lista: reintenta unos segundos
+    for intento in range(8):
+        devs = list(enumerate(sd.query_devices()))
+        for h in hints:
+            for i, d in devs:
+                if d["max_output_channels"] > 0 and h.lower() in d["name"].lower():
+                    return i
+        if intento < 7:
+            time.sleep(0.5)
+            sd._terminate(); sd._initialize()  # vuelve a enumerar las tarjetas
     # No encontrado: NO tumbes el arranque (el dispositivo elegido puede estar
     # desconectado). Usa la salida por defecto del sistema, como buscar_microfono().
     print(f"⚠️ Altavoz '{' / '.join(hints)}' no encontrado; usando la salida por defecto")
@@ -456,6 +461,7 @@ class TextToSpeech:
             if self._callado.is_set() or len(trozo) < frames:
                 raise sd.CallbackStop
 
+        self._esperar_altavoz(self.sample_rate_device)
         stream = sd.OutputStream(
             samplerate=self.sample_rate_device, device=self.device, channels=1,
             dtype="float32", callback=rellenar, finished_callback=terminado.set,
@@ -463,6 +469,16 @@ class TextToSpeech:
         stream.start()
         terminado.wait()
         stream.close()
+
+    def _esperar_altavoz(self, sr):
+        """El altavoz solo admite un abridor a la vez: si otro (la música de arranque, un sonido de la cara) lo tiene,
+        espera hasta 3 s a que lo suelte."""
+        for _ in range(30):
+            try:
+                sd.OutputStream(samplerate=sr, device=self.device, channels=1).close()
+                return
+            except sd.PortAudioError:
+                time.sleep(0.1)
 
     def callado(self) -> bool:
         """True si le han mandado callar en este turno."""
@@ -690,6 +706,7 @@ class TextToSpeech:
             if self._callado.is_set() or (sale < frames and estado["fin"] and not pendientes):
                 raise sd.CallbackStop
 
+        self._esperar_altavoz(sr)
         stream = sd.OutputStream(
             samplerate=sr, device=self.device, channels=1,
             dtype="float32", callback=rellenar, finished_callback=terminado.set,

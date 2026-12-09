@@ -11,6 +11,14 @@
   leerSistema();
   setInterval(leerSistema, 15000);
 
+  // El altavoz solo admite un abridor a la vez y la voz de Python lo abre por su cuenta: al acabar cada sonido se suspende el
+  // contexto (Chromium suelta el altavoz) y no se vuelve a abrir hasta el siguiente sonido.
+  let fin = 0, idle = 0;
+  const soltarAlAcabar = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => { if (ac) ac.suspend(); }, Math.max(0, fin - ac.currentTime) * 1000 + 400);
+  };
+
   function init() {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -32,6 +40,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, s + r);
     os.connect(g); g.connect(out);
     os.start(s); os.stop(s + r + .05);
+    fin = Math.max(fin, s + r + .05);
   }
   // Ruido filtrado (soplos, crujidos, golpes)
   function n(d, fq, { v = .5, w = 0, q = 1, tipo = "bandpass", to = fq, a = 0 } = {}) {
@@ -46,6 +55,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, s + d);
     src.connect(f); f.connect(g); g.connect(out);
     src.start(s);
+    fin = Math.max(fin, s + d);
   }
 
   const SONIDOS = {
@@ -104,7 +114,7 @@
   function play(nombre, arg) {
     if (mudo || !sis || !SONIDOS[nombre]) return;
     if (nombre !== "yen" && document.querySelector(".face.sensei")) return;
-    try { init(); SONIDOS[nombre](arg); } catch (e) { /* sin audio: la cara sigue */ }
+    try { init(); SONIDOS[nombre](arg); soltarAlAcabar(); } catch (e) { /* sin audio: la cara sigue */ }
   }
 
   window.KaitoSonido = {

@@ -198,6 +198,11 @@ if [ "$DO_KIOSK" -eq 1 ]; then
     install -m 0755 -o "$KAITO_USER" -g "$KAITO_USER" \
       "$SCRIPT_DIR/kaito-lanzador.desktop" "$DESK/kaito-lanzador.desktop"
   fi
+
+  # PipeWire suelta el DAC al instante cuando la cara no suena (la voz lo abre directo por ALSA)
+  WPD="$(getent passwd "$KAITO_USER" | cut -d: -f6)/.config/wireplumber/wireplumber.conf.d"
+  install -d -m 0755 -o "$KAITO_USER" -g "$KAITO_USER" "$WPD"
+  install -m 0644 -o "$KAITO_USER" -g "$KAITO_USER" "$SCRIPT_DIR/wireplumber/51-kaito-dac.conf" "$WPD/51-kaito-dac.conf"
 fi
 
 # --- 11. Arrancar ---------------------------------------------------------------
