@@ -81,7 +81,8 @@
     background: #e0a44d; color: #15100a; font: 800 11px/20px system-ui, sans-serif; text-align: center; box-shadow: 0 2px 5px rgba(0, 0, 0, .35); }
   #mascotaDrawer .obj .n.pop { animation: mPop .5s cubic-bezier(.3, 1.8, .5, 1); }
   @keyframes mPop { 0% { transform: scale(1); } 35% { transform: scale(1.6); background: #fff3da; } }
-  #mascotaDrawer .obj.vacio svg { opacity: .3; }
+  #mascotaDrawer .obj.vacio svg, #mascotaDrawer .obj.descansa svg { opacity: .3; }
+  #mascotaDrawer .obj.descansa .n { background: var(--border-fuerte, #5a4020); color: var(--text-soft, #b99a68); }
   #mascotaDrawer .obj.vacio .n { background: var(--border-fuerte, #5a4020); color: var(--text-soft, #b99a68); }
   /* El plato raro brilla */
   #mascotaDrawer .obj.raro { border-color: rgba(247, 215, 116, .75); box-shadow: 0 0 14px rgba(247, 215, 116, .45); }
@@ -298,10 +299,8 @@
     <path d="M27 8c2-2 4-2.5 6-2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
   </symbol>
   <symbol id="o-mirada" viewBox="0 0 64 64">
-    <circle cx="32" cy="32" r="28" fill="#fff3da" stroke="#d9c7a3" stroke-width="2"/>
-    <ellipse cx="20" cy="32" rx="10" ry="13" fill="#2b1f10"/><ellipse cx="44" cy="32" rx="10" ry="13" fill="#2b1f10"/>
-    <circle cx="24" cy="32" r="5" fill="#fff"/><circle cx="48" cy="32" r="5" fill="#fff"/>
-    <path d="M52 8l5 5M58 14l-2 7" stroke="#e0a44d" stroke-width="3" stroke-linecap="round"/>
+    <path d="M5 18 20 5v7h39v12H20v7z" fill="#f2b25c" stroke="#b9791f" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M59 46 44 33v7H5v12h39v7z" fill="#fff3da" stroke="#d9c7a3" stroke-width="2" stroke-linejoin="round"/>
   </symbol>
   <symbol id="o-origami" viewBox="0 0 64 64">
     <path d="M32 38 6 18l22 4z" fill="#f6a9c0" stroke="#e08aa6" stroke-width="1.5" stroke-linejoin="round"/>
@@ -468,12 +467,12 @@
       if (animar) { lista.scrollLeft = 0; decir(PISTA[cat]); }
       const tienda = cat === "tienda";
       catalogo.filter((o) => (tienda ? o.cat !== "juego" : o.cat === cat)).forEach((o, i) => {
-        const gasta = o.cat !== "juego", n = cuantos[o.id] || 0;
+        const gasta = o.cat !== "juego", n = cuantos[o.id] || 0, espera = tienda ? 0 : (ultimo.espera || {})[o.id] || 0;
         const d = document.createElement("div");
-        d.className = "obj" + (tienda ? " compra" + (yenes < o.precio ? " caro" : "") : gasta && n < 1 ? " vacio" : "") + (o.id === "ebigohan" ? " raro" : "");
+        d.className = "obj" + (tienda ? " compra" + (yenes < o.precio ? " caro" : "") : gasta && n < 1 ? " vacio" : "") + (o.id === "ebigohan" ? " raro" : "") + (espera ? " descansa" : "");
         d.dataset.obj = o.id;
         d.style.setProperty("--i", i);
-        d.innerHTML = `<svg viewBox="0 0 64 64"><use href="#o-${o.id}"/></svg>` + (gasta ? `<span class="n">${n}</span>` : "")
+        d.innerHTML = `<svg viewBox="0 0 64 64"><use href="#o-${o.id}"/></svg>` + (gasta ? `<span class="n">${n}</span>` : espera ? `<span class="n">${espera}'</span>` : "")
           + (tienda ? `<span class="p">${o.precio} ¥</span>` : "");
         lista.appendChild(d);
       });
@@ -781,6 +780,12 @@
       if ((ultimo.pilas ?? 4) < 1) { // sin pilas: niega con la cabeza y no juega
         devolver(el);
         texto("つかれた〜", ...arriba(), -4, 200, "grande");
+        if (estado === "idle") hacerGesto("ladeo", true);
+        return;
+      }
+      if ((ultimo.espera || {})[o.id]) { // ya jugó a este hace menos de una hora: hay que variar
+        devolver(el);
+        texto("さっきやった！", ...arriba(), -4, 200, "grande");
         if (estado === "idle") hacerGesto("ladeo", true);
         return;
       }

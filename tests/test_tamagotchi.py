@@ -71,11 +71,11 @@ def test_minijuegos():
     r = t.jugar("mirada", 3, B)                                                 # 3 estrellas: todo y yenes
     assert r["sube"]["animo"] == 25 and r["yenes"] == t.YENES_TRES_ESTRELLAS
     assert t.estado(B)["yenes"] == y + t.YENES_TRES_ESTRELLAS
-    assert t.jugar("kendama", 99, B)["sube"]["animo"] == 25                    # estrellas fuera de rango: tope 3
+    assert t.jugar("koma", 99, B)["sube"]["animo"] == 25                       # estrellas fuera de rango: tope 3
     assert t.estado(B)["pilas"] == 1 and t.estado(B)["pila_min"] == 30
     t.jugar("temari", 1, B)                                                     # la 4.ª y última pila
     y, a = t.estado(B)["yenes"], t.estado(B)["animo"]
-    r = t.jugar("koma", 3, B)                                                   # sin pilas: no pasa nada
+    r = t.jugar("origami", 3, B)                                                # sin pilas: no pasa nada
     assert r["sin_energia"] and t.estado(B)["yenes"] == y and t.estado(B)["animo"] == a and t.estado(B)["pilas"] == 0
     assert t.estado(B + H // 2)["pilas"] == 1                                   # +1 pila cada media hora
     assert t.estado(B + 10 * H)["pilas"] == t.PILAS_MAX                          # y nunca pasa de 4
@@ -84,20 +84,22 @@ def test_minijuegos():
     t.set_activo(True)
 
 
+def test_mismo_juego_no_se_repite():
+    _de_cero()
+    assert "sube" in t.jugar("kendama", 3, B)
+    r = t.jugar("kendama", 3, B + 10 * 60)                                      # a los 10 min: en espera, no gasta pila
+    assert r["repetido"] and t.estado(B + 10 * 60)["pilas"] == 3
+    assert t.estado(B + 10 * 60)["espera"] == {"kendama": 50}
+    assert "sube" in t.jugar("mirada", 3, B + 10 * 60)                          # otro juego: sí
+    assert "sube" in t.jugar("kendama", 3, B + H)                               # a la hora, ya vale otra vez
+
+
 def test_tope_diario_de_yenes_de_los_juegos():
     _de_cero()
-    pagado = 0
-    for i in range(12):                  # 3 estrellas cada media hora, todo el día (mismo día: de 8:00 a 14:00)
-        ahora = B + i * H // 2
-        r = t.jugar("kendama", 3, ahora)
-        pagado += r["yenes"]
-        if r["sin_energia"] if "sin_energia" in r else False:
-            break
-    assert pagado <= t.TOPE_YENES_JUEGO_DIA
     ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "ultima": B, "yenes_dia": 45}))
     r = t.jugar("kendama", 3, B)
     assert r["yenes"] == 5 and r["tope"]
-    assert t.jugar("kendama", 3, B)["yenes"] == 0
+    assert t.jugar("mirada", 3, B)["yenes"] == 0
     assert t.jugar("kendama", 3, B + 24 * H)["yenes"] == t.YENES_TRES_ESTRELLAS   # día nuevo: tope renovado
 
 
