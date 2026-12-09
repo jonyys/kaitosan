@@ -105,6 +105,7 @@
     koma() { t(120, 1.6, { v: .18, tipo: "sawtooth", to: 300, a: .5, r: 1.7 }); n(1.5, 400, { v: .12, q: 3, to: 900 }); },
     kendama() { t(260, .08, { v: .5, to: 120 }); t(780, .06, { v: .2, w: .01, tipo: "square" }); t(440, .1, { v: .3, w: .35, to: 200 }); },
     yen() { t(1319, .09, { v: .25, tipo: "square" }); t(1760, .45, { v: .25, w: .09, tipo: "square", r: .55 }); },
+    gasto() { t(1760, .09, { v: .25, tipo: "square" }); t(1319, .1, { v: .25, w: .09, tipo: "square" }); t(988, .4, { v: .22, w: .18, tipo: "square", to: 880, r: .5 }); }, // al comprar: el yen al revés, bajando
     // Minijuegos de la cara
     juegoInicio() { [523, 659, 784, 1047].forEach((f, i) => t(f, .16, { v: .22, w: i * .09, tipo: "triangle", r: .25 })); },
     juegoTic() { t(880, .05, { v: .2, tipo: "square", r: .08 }); }, // cuenta atrás / aviso
