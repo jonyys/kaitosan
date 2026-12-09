@@ -855,6 +855,7 @@
     "pointerdown",
     (e) => {
       if (e.target.closest("#mascotaDrawer,#mascotaFondo,#necesidad,#senseiMenu")) return; // arrastrar comida: ni caricia ni calla a Kaito
+      if (window.kaitoJugando || e.target.closest("#juegoPantalla")) return; // jugando, la cara no se toca
       // En el robot, tocar mientras piensa o habla lo calla (_kiosko.html): la cremallera
       // sale ya. Ese toque no cuenta como caricia ni le hace mirar al dedo.
       if ({{ 'true' if es_kiosko else 'false' }} && (estado === "speaking" || estado === "thinking") && !e.target.closest("#kioskoDrawer,#kioskoBackdrop")) {
