@@ -170,7 +170,9 @@
           const cae = bola.animate([
             { transform: `translate(${bx}px,${y0}px)` },
             acierto ? { transform: `translate(${cx}px,${yVaso + 10}px)` } : { transform: `translate(${bx + (bx > cx ? 26 : -26)}px,${yVaso + 70}px)` },
-          ], { duration: 330, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" });
+          ], { duration: 330, easing: "cubic-bezier(.5,0,.9,.6)" });
+          // la posición final se deja en el estilo: en la Pi, un fill:"forwards" cancelado deja la bola sin pintar
+          pos(bola, acierto ? cx : bx + (bx > cx ? 26 : -26), acierto ? yVaso + 10 : yVaso + 70);
           await vivo(cae.finished);
           if (acierto) {
             SND("kendama"); SND("juegoAcierto", racha);
@@ -178,10 +180,9 @@
               { transform: `translate(${cx}px,${yVaso + 10}px) scale(1)` }], { duration: 380, easing: "ease-out" });
           } else {
             SND("juegoFallo");
-            bola.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" });
           }
           await vivo(esp(700));
-          vaso.style.opacity = bola.style.opacity = 0; cae.cancel();
+          vaso.style.opacity = bola.style.opacity = 0;
           return acierto;
         },
       },
@@ -258,7 +259,6 @@
             requestAnimationFrame(paso);
           }).finally(() => pant.removeEventListener("pointerdown", tocar)));
           if (t.ok) { SND("juegoAcierto", 5); } else SND("juegoFallo");
-          temari.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 300, fill: "forwards" });
           await vivo(esp(900));
           temari.style.opacity = 0; mirarSuave(0, 0);
           return t.ok;
@@ -277,7 +277,7 @@
             { duration: 280, iterations: Infinity });
           gira.playbackRate = .15;
           const ini = performance.now();
-          const baja = tiempo.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: MS, easing: "linear", fill: "forwards" });
+          const baja = tiempo.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: MS, easing: "linear" });
           const abajo = (e) => { if (!e.target.closest(".salir")) { dedo = true; ang = null; } };
           const arriba = () => { dedo = false; ang = null; };
           const mueve = (e) => {
@@ -398,7 +398,6 @@
         const res = [];
         for (let r = 0; r < 3; r++) {
           marcar(res, r);
-          pant.querySelectorAll("[data-j]").forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
           if (g.prepara) { g.prepara(r); await cuenta(); }
           res.push(await g.ronda(r, res.filter(Boolean).length));
           marcar(res, r + 1);
