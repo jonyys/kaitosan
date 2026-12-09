@@ -480,6 +480,19 @@ def tamagotchi_dar():
     return jsonify({"ok": ok, **tamagotchi.estado()})
 
 
+@app.route("/tamagotchi/jugar", methods=["POST"])
+def tamagotchi_jugar():
+    """Resultado de un minijuego de la cara: juego y estrellas (0-3)."""
+    if not _solo_local():
+        abort(403)
+    try:
+        estrellas = int(request.form.get("estrellas", 0))
+    except ValueError:
+        estrellas = 0
+    r = tamagotchi.jugar(request.form.get("juego", ""), estrellas)
+    return jsonify({"ok": r is not None, "activo": tamagotchi.activo(), **(r or {}), **tamagotchi.estado()})
+
+
 @app.route("/tamagotchi/comprar", methods=["POST"])
 def tamagotchi_comprar():
     if not _solo_local():

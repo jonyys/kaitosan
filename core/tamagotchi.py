@@ -35,11 +35,18 @@ OBJETOS = {
     "ramune": {"cat": "bebida", "es": "Ramune", "jp": "ラムネ", "precio": 40, "sube": {"sed": 30, "animo": 10}},
     "matcha": {"cat": "bebida", "es": "Matcha", "jp": "まっちゃ", "precio": 60, "sube": {"sed": 30, "animo": 8}},
     # juegos
-    "temari": {"cat": "juego", "es": "Temari", "jp": "てまり", "sube": {"animo": 15, "hambre": -4, "sed": -4}},
-    "koma": {"cat": "juego", "es": "Peonza", "jp": "こま", "sube": {"animo": 15, "hambre": -4, "sed": -4}},
-    "kendama": {"cat": "juego", "es": "Kendama", "jp": "けんだま", "sube": {"animo": 20, "hambre": -5, "sed": -5}},
-    "origami": {"cat": "juego", "es": "Grulla de papel", "jp": "おりづる", "sube": {"animo": 10}},
+    "temari": {"cat": "juego", "es": "Temari", "jp": "てまり", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "koma": {"cat": "juego", "es": "Peonza", "jp": "こま", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    # "mini": se juega de verdad (minijuego en la cara); el ánimo que se ve es el máximo, con 3 estrellas
+    "kendama": {"cat": "juego", "es": "Kendama", "jp": "けんだま", "mini": True, "sube": {"animo": 25, "hambre": -5, "sed": -5}},
+    "mirada": {"cat": "juego", "es": "¿Hacia dónde?", "jp": "どっち？", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "origami": {"cat": "juego", "es": "Grulla de papel", "jp": "おりづる", "mini": True, "sube": {"animo": 25, "hambre": -3, "sed": -3}},
 }
+MINIJUEGOS = [k for k, o in OBJETOS.items() if o.get("mini")]
+ANIMO_ESTRELLAS = {0: .12, 1: .4, 2: .72, 3: 1.0}  # parte del ánimo máximo según las estrellas (participar siempre da algo)
+PARTIDAS_SIN_CANSAR = 3  # partidas por hora a pleno rendimiento; después Kaito se cansa y todo da menos
+CANSADO = .4
+YENES_TRES_ESTRELLAS = 10
 GASTABLES = [k for k, o in OBJETOS.items() if o["cat"] != "juego"]
 COMUNES = [k for k in GASTABLES if k != "ebigohan"]  # lo que sale al azar (regalo diario, clases)
 INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 500,
@@ -118,7 +125,7 @@ def estado(ahora: float = None) -> dict:
         "yenes": int(e["yenes"]),
         "objetos": {k: e["objetos"].get(k, 0) for k in GASTABLES},
         "catalogo": [{"id": k, "es": o["es"], "jp": o["jp"], "cat": o["cat"], "precio": o.get("precio", 0),
-                      "sube": o["sube"]}
+                      "sube": o["sube"], "mini": bool(o.get("mini"))}
                      for k, o in OBJETOS.items()],
     }
 
@@ -137,6 +144,29 @@ def dar(objeto: str, ahora: float = None):
         e[k] = _acotar(e[k] + n)
     _guardar(e)
     return True
+
+
+def jugar(juego: str, estrellas: int, ahora: float = None):
+    """Resultado de un minijuego (0 a 3 estrellas): el ánimo sube según cómo se ha jugado, jugar cansa un poco
+    (hambre y sed) y 3 estrellas dan unos yenes. A partir de la 4.ª partida en una hora Kaito está cansado y
+    todo vale menos. None si apagado o no es un minijuego; si no, {sube, yenes, cansado}."""
+    ahora = ahora or time.time()
+    if not activo() or juego not in MINIJUEGOS:
+        return None
+    estrellas = max(0, min(3, int(estrellas)))
+    e = _cargar(ahora)
+    recientes = [t for t in e.get("partidas", []) if ahora - t < 3600]
+    cansado = len(recientes) >= PARTIDAS_SIN_CANSAR
+    k = CANSADO if cansado else 1.0
+    sube = {}
+    for stat, n in OBJETOS[juego]["sube"].items():
+        sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas] * k) if n > 0 else n
+        e[stat] = _acotar(e[stat] + sube[stat])
+    yenes = 0 if cansado or estrellas < 3 else YENES_TRES_ESTRELLAS
+    e["yenes"] += yenes
+    e["partidas"] = recientes + [ahora]
+    _guardar(e)
+    return {"sube": sube, "yenes": yenes, "cansado": cansado}
 
 
 def ganar(motivo: str = "clase", ahora: float = None):

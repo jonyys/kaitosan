@@ -50,7 +50,7 @@ def test_comida_y_regalo():
     assert sum(t.estado(B + 101 * H)["objetos"].values()) == antes        # mismo día: sin regalo
     assert sum(t.estado(B + 130 * H)["objetos"].values()) == antes + 1    # día nuevo: 1 regalo
     por_cat = [sum(o["cat"] == c for o in t.OBJETOS.values()) for c in ("comida", "bebida", "juego")]
-    assert por_cat == [6, 5, 4], por_cat   # 5 comidas + el arroz con bogavante, 5 bebidas, 4 juegos
+    assert por_cat == [6, 5, 5], por_cat   # 5 comidas + el arroz con bogavante, 5 bebidas, 5 juegos
 
 
 def test_juegos_no_se_gastan_y_cansan():
@@ -58,6 +58,27 @@ def test_juegos_no_se_gastan_y_cansan():
     assert t.dar("kendama", B) and t.dar("kendama", B) and "kendama" not in t.estado(B)["objetos"]
     e = t.estado(B)
     assert e["animo"] == 100 and e["hambre"] == 70 and e["sed"] == 70   # 80 +20 +20 (tope 100) / 80 -5 -5
+
+
+def test_minijuegos():
+    _de_cero()
+    ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "animo": 0, "ultima": B}))
+    assert t.jugar("onigiri", 3, B) is None and t.jugar("nada", 3, B) is None   # solo los minijuegos
+    r = t.jugar("kendama", 0, B)                                                # perder da poco, nunca baja
+    assert r["sube"]["animo"] == 3 and r["yenes"] == 0 and not r["cansado"]
+    assert t.estado(B)["animo"] == 3 and t.estado(B)["hambre"] == 75
+    y = t.estado(B)["yenes"]
+    r = t.jugar("mirada", 3, B)                                                 # 3 estrellas: todo y yenes
+    assert r["sube"]["animo"] == 25 and r["yenes"] == t.YENES_TRES_ESTRELLAS
+    assert t.estado(B)["yenes"] == y + t.YENES_TRES_ESTRELLAS
+    t.jugar("kendama", 2, B)
+    r = t.jugar("kendama", 3, B)                                                # 4.ª en una hora: cansado
+    assert r["cansado"] and r["yenes"] == 0 and r["sube"]["animo"] == round(25 * t.CANSADO)
+    assert not t.jugar("kendama", 3, B + 2 * H)["cansado"]                      # una hora después, descansado
+    assert t.jugar("kendama", 99, B + 5 * H)["sube"]["animo"] == 25              # estrellas fuera de rango: tope 3
+    t.set_activo(False)
+    assert t.jugar("kendama", 3, B) is None
+    t.set_activo(True)
 
 
 def test_bogavante_raro_y_mucho_mejor():

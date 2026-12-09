@@ -105,6 +105,25 @@
     koma() { t(120, 1.6, { v: .18, tipo: "sawtooth", to: 300, a: .5, r: 1.7 }); n(1.5, 400, { v: .12, q: 3, to: 900 }); },
     kendama() { t(260, .08, { v: .5, to: 120 }); t(780, .06, { v: .2, w: .01, tipo: "square" }); t(440, .1, { v: .3, w: .35, to: 200 }); },
     yen() { t(1319, .09, { v: .25, tipo: "square" }); t(1760, .45, { v: .25, w: .09, tipo: "square", r: .55 }); },
+    // Minijuegos de la cara
+    juegoInicio() { [523, 659, 784, 1047].forEach((f, i) => t(f, .16, { v: .22, w: i * .09, tipo: "triangle", r: .25 })); },
+    juegoTic() { t(880, .05, { v: .2, tipo: "square", r: .08 }); }, // cuenta atrás / aviso
+    juegoYa() { t(1175, .22, { v: .25, tipo: "square", r: .3 }); },
+    juegoAcierto(i = 0) { // i = racha: cada acierto seguido suena un poco más agudo
+      const f = [523, 587, 659, 784, 880, 988][Math.min(i, 5)];
+      t(f, .09, { v: .28, tipo: "triangle" }); t(f * 2, .3, { v: .18, w: .08, tipo: "triangle", r: .4 });
+    },
+    juegoFallo() { t(220, .12, { v: .3, tipo: "sawtooth", to: 150 }); t(150, .3, { v: .3, w: .12, tipo: "sawtooth", to: 90, r: .35 }); },
+    juegoMira(d = 1) { const f = d < 0 ? 440 : 660; t(f, .22, { v: .25, tipo: "triangle", to: f * 1.04, r: .3 }); }, // Kaito mira a un lado: grave a la izquierda, agudo a la derecha
+    juegoBote(i = 0) { t(240 + Math.min(i, 8) * 18, .11, { v: .45, to: 90 }); n(.04, 900, { v: .15 }); }, // temari: bote, un poco más agudo con la racha
+    juegoCuerda(i = 0) { for (let k = 0; k < 4; k++) n(.025, 1900 + k * 140 + (i % 3) * 120, { v: .2, q: 4, w: k * .035 }); t(300 + (i % 6) * 40, .12, { v: .1, tipo: "triangle", to: 420 + (i % 6) * 40 }); }, // peonza: media vuelta de cuerda
+    juegoFlecha(d = 0) { const f = [523, 659, 784, 988][d % 4]; t(f, .3, { v: .26, tipo: "triangle", r: .4 }); t(f * 2, .15, { v: .08, w: .02 }); }, // grulla: una nota por dirección
+    juegoResultado(e = 0) { // e = estrellas 0..3
+      if (e === 0) { [392, 330, 262].forEach((f, k) => t(f, .3, { v: .25, w: k * .22, tipo: "triangle", r: .4 })); return; }
+      const notas = [[523, 659], [523, 659, 784], [523, 659, 784, 1047, 1319]][e - 1];
+      notas.forEach((f, k) => t(f, .22, { v: .26, w: k * .11, tipo: "triangle", r: .45 }));
+      if (e === 3) { SONIDOS.estrellitas(); t(2093, .6, { v: .1, w: .6, r: .8 }); }
+    },
   };
   // Gesto de la cara -> sonido (los demás gestos, de momento mudos)
   // (dormirse no está aquí: sus respiraciones van con los parpadeos, en los pasos del gesto)
