@@ -20,16 +20,8 @@
             <input type="checkbox" name="on" value="1" {% if sonidos_cara %}checked{% endif %}>
         </div>
         <p class="et" style="color:var(--text-soft); margin:4px 0 8px">
-            Los ruiditos de Kaito al hacer gestos, comer o jugar. Su volumen es propio: bájalo sin tocar la voz ni las alarmas.
-            Desmárcalo para silenciarlos del todo.
+            Los ruiditos de Kaito al hacer gestos, comer o jugar. Desmárcalo para silenciarlos sin quitar la voz.
         </p>
-        <div class="fila">
-            <span class="et">Volumen de los sonidos de la cara</span>
-            <span class="val" id="cara-vol-val">{{ sonidos_cara_vol }}%</span>
-        </div>
-        <input type="range" name="vol" min="0" max="100" step="5" value="{{ sonidos_cara_vol }}"
-               style="width:100%; margin-bottom:8px"
-               oninput="document.getElementById('cara-vol-val').textContent = this.value + '%'">
         <button class="btn btn-green">Guardar</button>
     </form>
 

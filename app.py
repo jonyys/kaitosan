@@ -302,14 +302,6 @@ def _kiosko_pantalla():
     }
 
 
-def _vol_cara():
-    """Volumen propio de los sonidos de la cara (0..100), aparte del de la voz y las alarmas."""
-    try:
-        return max(0, min(100, int(settings_get("sonidos_cara_vol", "100"))))
-    except (TypeError, ValueError):
-        return 100
-
-
 def _kiosko_config():
     b = system_settings.brillo_get()
     pct = round(b["valor"] / b["max"] * 100) if b.get("max") else 0
@@ -318,7 +310,6 @@ def _kiosko_config():
         "volumen": system_settings.volumen_get(),
         "tamagotchi": tamagotchi.activo(),
         "sonidos_cara": settings_get("sonidos_cara", "1") != "0",
-        "sonidos_cara_vol": _vol_cara(),
         "brillo": {"soportado": bool(b.get("soportado")), "pct": pct},
         **_kiosko_pantalla(),
     }
@@ -882,7 +873,6 @@ def ajustes():
         inactividad_min=system_settings.pantalla_inactividad_get(),
         tamagotchi_on=tamagotchi.activo(),
         sonidos_cara=settings_get("sonidos_cara", "1") != "0",
-        sonidos_cara_vol=_vol_cara(),
         noche=system_settings.noche_get(),
         salud=system_settings.salud(),
         admin_user=settings_get("admin_user"),
@@ -945,10 +935,6 @@ def ajustes_volumen():
 def ajustes_sonidos_cara():
     """Silencia solo los sonidos de la cara (gestos, comida, juegos, yenes); la voz sigue."""
     settings_set("sonidos_cara", "1" if request.form.get("on") == "1" else "0")
-    try:
-        settings_set("sonidos_cara_vol", str(max(0, min(100, int(request.form.get("vol", "100"))))))
-    except ValueError:
-        pass
     flash("✅ Sonidos de la cara " + ("activados" if request.form.get("on") == "1" else "silenciados"), "success")
     return redirect(url_for("ajustes"))
 
