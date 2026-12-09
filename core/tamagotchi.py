@@ -78,6 +78,11 @@ def set_activo(on: bool, ahora: float = None) -> None:
     settings_set("tamagotchi", "1" if on else "0")
 
 
+def ilimitado() -> bool:
+    """Trampa: jugar sin pilas ni espera entre partidas del mismo juego (el tope de yenes del día sigue)."""
+    return (settings_get("tamagotchi_ilimitado") or "0") == "1"
+
+
 def _acotar(v) -> float:
     return max(0.0, min(100.0, v))
 
@@ -133,12 +138,13 @@ def estado(ahora: float = None) -> dict:
     """Stats al día, yenes, lo que queda de cada cosa gastable y `catalogo` (lista ordenada con id, nombre,
     kana, categoría, precio y lo que sube) para dibujar el cajón."""
     e = _cargar(ahora or time.time())
+    libre = ilimitado()
     return {
         **{k: round(e[k]) for k in BAJADA_H},
         "yenes": int(e["yenes"]),
-        "pilas": int(e["pilas"]),
-        "espera": _espera(e, ahora or time.time()),
-        "pila_min": 0 if e["pilas"] >= PILAS_MAX else math.ceil((1 - e["pilas"] % 1) / PILAS_POR_HORA * 60),
+        "pilas": PILAS_MAX if libre else int(e["pilas"]),
+        "espera": {} if libre else _espera(e, ahora or time.time()),
+        "pila_min": 0 if libre or e["pilas"] >= PILAS_MAX else math.ceil((1 - e["pilas"] % 1) / PILAS_POR_HORA * 60),
         "objetos": {k: e["objetos"].get(k, 0) for k in GASTABLES},
         "catalogo": [{"id": k, "es": o["es"], "jp": o["jp"], "cat": o["cat"], "precio": o.get("precio", 0),
                       "sube": o["sube"], "mini": bool(o.get("mini"))}
@@ -172,12 +178,13 @@ def jugar(juego: str, estrellas: int, ahora: float = None):
         return None
     estrellas = max(0, min(3, int(estrellas)))
     e = _cargar(ahora)
-    if e["pilas"] < 1:
-        return {"sin_energia": True, "sube": {}, "yenes": 0}
-    if juego in _espera(e, ahora):
-        return {"repetido": True, "sube": {}, "yenes": 0}
-    e["pilas"] -= 1
-    e["ult_juego"] = {**e.get("ult_juego", {}), juego: ahora}
+    if not ilimitado():
+        if e["pilas"] < 1:
+            return {"sin_energia": True, "sube": {}, "yenes": 0}
+        if juego in _espera(e, ahora):
+            return {"repetido": True, "sube": {}, "yenes": 0}
+        e["pilas"] -= 1
+        e["ult_juego"] = {**e.get("ult_juego", {}), juego: ahora}
     sube = {}
     for stat, n in OBJETOS[juego]["sube"].items():
         sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas]) if n > 0 else n
@@ -269,9 +276,13 @@ def comprar(objeto: str, ahora: float = None) -> bool:
 # ── Trampas (Ajustes > Mascota): para probar el modo o echar una mano ─────────────────────────────
 def trampa(accion: str, ahora: float = None) -> bool:
     """llenar: todo a 100 · vaciar: todo a 5 (para ver sus caras de necesidad) · yenes: +500 ·
-    objetos: +3 de cada comida y bebida (bogavante incluido). False si está apagado o no existe."""
-    if not activo() or accion not in ("llenar", "vaciar", "yenes", "objetos"):
+    objetos: +3 de cada comida y bebida (bogavante incluido) · ilimitado: pone o quita jugar sin límites.
+    False si está apagado o no existe."""
+    if not activo() or accion not in ("llenar", "vaciar", "yenes", "objetos", "ilimitado"):
         return False
+    if accion == "ilimitado":
+        settings_set("tamagotchi_ilimitado", "0" if ilimitado() else "1")
+        return True
     e = _cargar(ahora or time.time())
     if accion in ("llenar", "vaciar"):
         for k in BAJADA_H:

@@ -884,7 +884,7 @@ def ajustes():
         volumen=system_settings.volumen_get(),
         brillo=system_settings.brillo_get(),
         inactividad_min=system_settings.pantalla_inactividad_get(),
-        tamagotchi_on=tamagotchi.activo(),
+        tamagotchi_on=tamagotchi.activo(), tama_ilimitado=tamagotchi.ilimitado(),
         sonidos_cara=settings_get("sonidos_cara", "1") != "0",
         noche=system_settings.noche_get(),
         salud=system_settings.salud(),

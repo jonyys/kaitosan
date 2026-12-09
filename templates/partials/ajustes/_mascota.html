@@ -17,5 +17,6 @@
         <button class="btn btn-yellow" name="accion" value="vaciar">Vaciar (ver sus caras)</button>
         <button class="btn btn-yellow" name="accion" value="yenes">+500 ¥</button>
         <button class="btn btn-yellow" name="accion" value="objetos">+3 de cada comida y bebida</button>
+        <button class="btn {{ 'btn-green' if tama_ilimitado else 'btn-yellow' }}" name="accion" value="ilimitado">Juegos ilimitados: {{ 'sí' if tama_ilimitado else 'no' }}</button>
     </form>
 </div>

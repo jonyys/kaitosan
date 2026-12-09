@@ -161,6 +161,17 @@ def test_apagado_se_congela():
     assert t.estado(B + 212 * H)["hambre"] < antes["hambre"]   # encendido, vuelve a bajar
 
 
+def test_juegos_ilimitados():
+    t.set_activo(True, B)
+    _de_cero()
+    assert t.trampa("ilimitado", B) and t.ilimitado()
+    for _ in range(6):  # más partidas que pilas, y el mismo juego seguido
+        assert t.jugar("kendama", 1, B)["sube"]
+    assert t.estado(B)["pilas"] == t.PILAS_MAX and t.estado(B)["espera"] == {}
+    assert t.trampa("ilimitado", B) and not t.ilimitado()
+    assert t.estado(B)["pilas"] == t.PILAS_MAX  # no gastó nada
+
+
 def test_trampas():
     _de_cero()
     assert t.trampa("vaciar", B) and t.estado(B)["hambre"] == 5
