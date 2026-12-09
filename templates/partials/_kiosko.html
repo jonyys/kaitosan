@@ -363,6 +363,7 @@
       var vol = dw.querySelector("#kioskoVol");
       vol.addEventListener("change", function () {
         post("/kiosko/volumen", { v: vol.value });
+        if (window.KaitoSonido) KaitoSonido.setSistema(vol.value); // los sonidos de la cara obedecen al mismo volumen que la voz
       });
       var bri = dw.querySelector("#kioskoBrillo");
       bri.addEventListener("input", function () {
