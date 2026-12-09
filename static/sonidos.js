@@ -52,17 +52,12 @@
       t(500, .09, { v: .4, to: 1000 }); t(1000, .12, { v: .3, w: .1, to: 600 });
       t(1568, .25, { v: .15, w: .22, r: .35, tipo: "triangle" });
     },
-    // Silbidito de dormido: sube de tono al inspirar y baja al soltar el aire, flojito y con un soplo casi inaudible.
-    // `soplo` es medio silbido (lo lanza la cara siguiendo el sube y baja de la cabeza); `respira` es el silbido entero (con los parpadeos).
-    soplo({ dir = 1, dur = 2, v = .8 } = {}) {
-      const a = dir > 0 ? [560, 760] : [760, 520];
-      t(a[0], dur, { v: .13 * v, a: dur * .45, to: a[1], r: dur });
-      t(a[0] * 2.01, dur, { v: .02 * v, a: dur * .45, to: a[1] * 2.01, r: dur });
-      n(dur, 3500, { v: .02 * v, q: .6, tipo: "highpass", a: dur * .4 });
-    },
-    respira({ ins = 1.1, exh = 1.5, v = .8 } = {}) {
-      SONIDOS.soplo({ dir: 1, dur: ins, v });
-      setTimeout(() => SONIDOS.soplo({ dir: -1, dur: exh, v }), (ins + .1) * 1000);
+    // Silbido de dibujos de quien duerme: un «uy» (sube y baja con un temblor) por cada z que sale; j = 0, 1, 2 (la última, la Z grande, más larga y grave)
+    zzz(j = 0) {
+      const f = [820, 760, 700][j], d = [.38, .42, .55][j];
+      t(f, d * .5, { v: .13, a: d * .2, to: f * 1.3, r: d * .5 });
+      t(f * 1.3, d * .5, { v: .13, a: .02, w: d * .5, to: f * .85, r: d * .5 });
+      t(f * 2.02, d, { v: .015, a: d * .2, to: f * 1.9, r: d });
     },
     guino() { t(1400, .07, { v: .3, to: 1900, tipo: "triangle" }); t(2300, .25, { v: .15, w: .09, r: .35 }); },
     rubor() { t(600, .6, { v: .2, a: .2, to: 720, r: .7, tipo: "triangle" }); t(900, .5, { v: .1, a: .2, w: .12, to: 1000, r: .6 }); },
