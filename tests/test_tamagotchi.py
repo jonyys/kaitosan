@@ -1,4 +1,5 @@
 """Modo tamagotchi: bajada con el tiempo, objetos, juegos, yenes y tienda (BD temporal)."""
+import json
 import os
 import sys
 import tempfile
@@ -42,8 +43,8 @@ def test_ritmos_de_bajada():
 
 def test_comida_y_regalo():
     _de_cero()
-    assert t.estado(B)["objetos"]["onigiri"] == 2
-    assert t.dar("onigiri", B) and t.dar("onigiri", B) and not t.dar("onigiri", B)   # solo había 2
+    assert t.estado(B)["objetos"]["onigiri"] == 3
+    assert t.dar("onigiri", B) and t.dar("onigiri", B) and t.dar("onigiri", B) and not t.dar("onigiri", B)   # solo había 3
     assert t.ganar("clase") in t.OBJETOS
     antes = sum(t.estado(B + 100 * H)["objetos"].values())
     assert sum(t.estado(B + 101 * H)["objetos"].values()) == antes        # mismo día: sin regalo
@@ -66,7 +67,7 @@ def test_bogavante_raro_y_mucho_mejor():
     ss.settings_set("tamagotchi_estado", "")
     t.estado(B)
     assert t.ganar_yenes(900, B) == 900 and t.comprar("ebigohan", B)
-    assert t.estado(B)["yenes"] == 100
+    assert t.estado(B)["yenes"] == 600
     assert t.dar("ebigohan", B)
     e = t.estado(B)
     assert e["hambre"] == 100 and e["animo"] == 100 and e["sed"] == 100   # todo sube hasta el tope
@@ -76,7 +77,9 @@ def test_bogavante_raro_y_mucho_mejor():
 
 def test_yenes_y_tienda():
     _de_cero()
-    assert t.estado(B)["yenes"] == 0 and not t.comprar("ramen", B)      # sin dinero
+    assert t.estado(B)["yenes"] == 500                                   # de inicio
+    ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "yenes": 0, "ultima": B}))   # a cero: sin dinero
+    assert not t.comprar("ramen", B)
     assert t.cobrar_practica(5, B) == 5 and t.cobrar_practica(3, B) == 3 and t.cobrar_practica(1, B) == 0
     assert t.estado(B)["yenes"] == 8
     # una clase: 20 + 60 por can-do + 30 si era nuevo + 8 por palabra (hasta 5)
@@ -84,7 +87,7 @@ def test_yenes_y_tienda():
     assert t.pago_clase(1, 0, 9) == 20 + 60 + 40
     assert t.cobrar_clase(1, 1, 2, B) == 20 + 60 + 30 + 16
     y = t.estado(B)["yenes"]
-    assert t.comprar("mizu", B) and t.estado(B)["yenes"] == y - 10 and t.estado(B)["objetos"]["mizu"] == 2
+    assert t.comprar("mizu", B) and t.estado(B)["yenes"] == y - 10 and t.estado(B)["objetos"]["mizu"] == 4
     assert not t.comprar("kendama", B)                                  # los juegos no se venden
     assert not t.comprar("nada", B)
     y = t.estado(B)["yenes"]

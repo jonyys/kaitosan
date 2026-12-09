@@ -42,8 +42,8 @@ OBJETOS = {
 }
 GASTABLES = [k for k, o in OBJETOS.items() if o["cat"] != "juego"]
 COMUNES = [k for k in GASTABLES if k != "ebigohan"]  # lo que sale al azar (regalo diario, clases)
-INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 0,
-           "objetos": {**{k: 1 for k in COMUNES}, "onigiri": 2, "ocha": 2}}
+INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 500,
+           "objetos": {k: 3 for k in COMUNES}}
 
 
 def activo() -> bool:
