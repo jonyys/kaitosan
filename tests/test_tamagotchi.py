@@ -69,9 +69,10 @@ def test_minijuegos():
     assert t.estado(B)["animo"] == 3 and t.estado(B)["hambre"] == 75
     y = t.estado(B)["yenes"]
     r = t.jugar("mirada", 3, B)                                                 # 3 estrellas: todo y yenes
-    assert r["sube"]["animo"] == 25 and r["yenes"] == t.YENES_TRES_ESTRELLAS
-    assert t.estado(B)["yenes"] == y + t.YENES_TRES_ESTRELLAS
+    assert r["sube"]["animo"] == 25 and r["yenes"] == t.YENES_ESTRELLAS[3]
+    assert t.estado(B)["yenes"] == y + t.YENES_ESTRELLAS[3]
     assert t.jugar("koma", 99, B)["sube"]["animo"] == 25                       # estrellas fuera de rango: tope 3
+    assert t.YENES_ESTRELLAS[1] == 3 and t.YENES_ESTRELLAS[0] == 0           # ganar una ronda ya paga
     assert t.estado(B)["pilas"] == 1 and t.estado(B)["pila_min"] == 30
     t.jugar("temari", 1, B)                                                     # la 4.ª y última pila
     y, a = t.estado(B)["yenes"], t.estado(B)["animo"]
@@ -100,7 +101,7 @@ def test_tope_diario_de_yenes_de_los_juegos():
     r = t.jugar("kendama", 3, B)
     assert r["yenes"] == 5 and r["tope"]
     assert t.jugar("mirada", 3, B)["yenes"] == 0
-    assert t.jugar("kendama", 3, B + 24 * H)["yenes"] == t.YENES_TRES_ESTRELLAS   # día nuevo: tope renovado
+    assert t.jugar("kendama", 3, B + 24 * H)["yenes"] == t.YENES_ESTRELLAS[3]   # día nuevo: tope renovado
 
 
 def test_bogavante_raro_y_mucho_mejor():

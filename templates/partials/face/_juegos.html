@@ -6,7 +6,7 @@
    Todo se anima con transform y opacity (la Pi lo agradece) y suena con KaitoSonido (juego*). Para añadir uno: una
    función ronda(r) → Promise<boolean> en JUEGOS y su objeto "mini" en core/tamagotchi.py. #}
 <style>
-  #juegoPantalla { position: fixed; inset: 0; z-index: 9998; opacity: 0; pointer-events: none; transition: opacity .3s ease; overflow: hidden;
+  #juegoPantalla { position: fixed; left: 0; top: 0; bottom: 0; width: var(--cara-ancho, 100vw); z-index: 9998; opacity: 0; pointer-events: none; transition: opacity .3s ease; overflow: hidden;
     font-family: "M PLUS Rounded 1c", system-ui, sans-serif; color: #fff3da; -webkit-user-select: none; user-select: none; touch-action: none; }
   #juegoPantalla.on { opacity: 1; pointer-events: auto; }
   #juegoPantalla .velo { position: absolute; inset: 0; background: rgba(21, 16, 10, .84); opacity: 0; transition: opacity .3s; }
@@ -52,7 +52,7 @@
   #juegoPantalla .tem { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px; will-change: transform; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45)); }
   #juegoPantalla .tem svg { width: 100%; height: 100%; display: block; }
   #juegoPantalla .suelo { position: absolute; left: -90px; top: 108px; width: 180px; height: 8px; border-radius: 4px; background: rgba(255, 243, 218, .35); }
-  #juegoPantalla .cuenta { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); font: 800 26px/1 "M PLUS Rounded 1c", system-ui, sans-serif; color: #ffe58f;
+  #juegoPantalla .cuenta { position: absolute; left: 50%; top: 376px; transform: translateX(-50%); font: 800 26px/1 "M PLUS Rounded 1c", system-ui, sans-serif; color: #ffe58f;
     text-shadow: 0 2px 0 #8a5a1e, 0 0 10px rgba(0, 0, 0, .8); font-variant-numeric: tabular-nums; }
 
   /* Peonza: aro de cuerda alrededor de la peonza */
@@ -143,6 +143,10 @@
     const JUEGOS = {
       kendama: {
         jp: "けんだま", es: "Suelta la bola cuando esté sobre el vaso", oscuro: true,
+        prepara(r) {
+          vaso.style.width = [128, 96, 72][r] + "px"; vaso.style.marginLeft = -[128, 96, 72][r] / 2 + "px";
+          pos(bola, 150, -80); pos(vaso, 76, 118); vaso.style.opacity = bola.style.opacity = 1;
+        },
         // Cada ronda: vaso más estrecho y bola más rápida. Un toque suelta la bola; cae al vaso o al suelo.
         async ronda(r, racha) {
           const A = 150, W = [2.7, 3.4, 4.2][r], WC = [1.0, 1.4, 1.8][r], CA = 90, ancho = [128, 96, 72][r];
@@ -150,11 +154,11 @@
           vaso.style.width = ancho + "px"; vaso.style.marginLeft = -ancho / 2 + "px";
           vaso.style.opacity = bola.style.opacity = 1;
           const t0 = performance.now();
-          let bx = 0, cx = 0, parado = false;
+          let bx = A, cx = CA * Math.sin(1), parado = false;
           const paso = (ahora) => {
             if (!corriendo || parado) return;
             const t = (ahora - t0) / 1000;
-            bx = A * Math.sin(W * t); cx = CA * Math.sin(WC * t + 1);
+            bx = A * Math.cos(W * t); cx = CA * Math.sin(WC * t + 1);
             pos(bola, bx, yBola(bx)); pos(vaso, cx, yVaso);
             requestAnimationFrame(paso);
           };
@@ -222,6 +226,7 @@
     Object.assign(JUEGOS, {
       temari: {
         jp: "てまり", es: "Toca justo cuando la pelota llega abajo", oscuro: true,
+        prepara() { pos(temari, 0, -48); temari.style.opacity = 1; marcador.textContent = ""; },
         // La pelota sube y baja sin parar; tocas al final de la caída para devolverla. Toca antes de tiempo o déjala caer y pierdes.
         // Cada ronda: más rápida y más botes. Kaito sigue la pelota con los ojos.
         async ronda(r) {
@@ -379,7 +384,9 @@
       puntos.forEach((p) => (p.style.opacity = 1));
       estrellas.forEach((s) => s.classList.remove("sale", "llena"));
       pant.querySelectorAll("[data-j]").forEach((el) => { el.style.display = el.dataset.j === id ? "" : "none"; });
-      vaso.style.opacity = bola.style.opacity = 0;
+      vaso.style.opacity = bola.style.opacity = temari.style.opacity = 0;
+      marcador.textContent = "";
+      getSelection().removeAllRanges();
       marcar([], -1);
       pant.classList.add("on");
       let e = null;
@@ -390,7 +397,7 @@
         for (let r = 0; r < 3; r++) {
           marcar(res, r);
           pant.querySelectorAll("[data-j]").forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-          if (id === "kendama" || id === "temari") await cuenta();
+          if (g.prepara) { g.prepara(r); await cuenta(); }
           res.push(await g.ronda(r, res.filter(Boolean).length));
           marcar(res, r + 1);
           await vivo(esp(250));
@@ -407,6 +414,7 @@
       alFin(e);
     }
 
+    for (const n of ["pointerdown", "dragstart", "selectstart"]) pant.addEventListener(n, (e) => e.preventDefault());
     pant.querySelector(".salir").addEventListener("click", () => { if (cortar) cortar(); });
     return { jugar, cancelar() { if (cortar) cortar(); } };
   })();

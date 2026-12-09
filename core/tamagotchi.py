@@ -50,7 +50,7 @@ ANIMO_ESTRELLAS = {0: .12, 1: .4, 2: .72, 3: 1.0}  # parte del ánimo máximo se
 PILAS_MAX = 4
 ESPERA_MISMO_JUEGO_S = 3600  # el mismo juego no se repite hasta pasada una hora: para gastar las pilas hay que variar
 PILAS_POR_HORA = 2
-YENES_TRES_ESTRELLAS = 10
+YENES_ESTRELLAS = {0: 0, 1: 3, 2: 6, 3: 10}  # cada ronda ganada paga
 TOPE_YENES_JUEGO_DIA = 50
 GASTABLES = [k for k, o in OBJETOS.items() if o["cat"] != "juego"]
 COMUNES = [k for k in GASTABLES if k != "ebigohan"]  # lo que sale al azar (regalo diario, clases)
@@ -170,7 +170,7 @@ def dar(objeto: str, ahora: float = None):
 
 def jugar(juego: str, estrellas: int, ahora: float = None):
     """Resultado de un minijuego (0 a 3 estrellas): gasta 1 pila, sube el ánimo según cómo se ha jugado, cansa un
-    poco (hambre y sed) y 3 estrellas dan yenes hasta el tope del día. None si apagado o no es un minijuego;
+    poco (hambre y sed) y cada estrella da yenes hasta el tope del día. None si apagado o no es un minijuego;
     {"sin_energia": True, ...} si no le quedan pilas y {"repetido": True, ...} si ese juego se jugó hace menos de una
     hora (no cambia nada); si no, {sube, yenes, tope}."""
     ahora = ahora or time.time()
@@ -189,13 +189,13 @@ def jugar(juego: str, estrellas: int, ahora: float = None):
     for stat, n in OBJETOS[juego]["sube"].items():
         sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas]) if n > 0 else n
         e[stat] = _acotar(e[stat] + sube[stat])
-    yenes = 0
-    if estrellas == 3:
-        yenes = max(0, min(YENES_TRES_ESTRELLAS, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))
+    premio = YENES_ESTRELLAS[estrellas]
+    yenes = max(0, min(premio, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))
+    if yenes:
         e["yenes_dia"] = e.get("yenes_dia", 0) + yenes
         e["yenes"] += yenes
     _guardar(e)
-    return {"sube": sube, "yenes": yenes, "tope": estrellas == 3 and yenes < YENES_TRES_ESTRELLAS}
+    return {"sube": sube, "yenes": yenes, "tope": yenes < premio}
 
 
 def ganar(motivo: str = "clase", ahora: float = None):
