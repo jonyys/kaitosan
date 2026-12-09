@@ -111,7 +111,7 @@ def test_bogavante_raro_y_mucho_mejor():
     ss.settings_set("tamagotchi_estado", "")
     t.estado(B)
     assert t.ganar_yenes(900, B) == 900 and t.comprar("ebigohan", B)
-    assert t.estado(B)["yenes"] == 600
+    assert t.estado(B)["yenes"] == 1250
     assert t.dar("ebigohan", B)
     e = t.estado(B)
     assert e["hambre"] == 100 and e["animo"] == 100 and e["sed"] == 100   # todo sube hasta el tope
@@ -175,8 +175,10 @@ def test_juegos_ilimitados():
     for _ in range(6):  # más partidas que pilas, y el mismo juego seguido
         assert t.jugar("kendama", 1, B)["sube"]
     assert t.estado(B)["pilas"] == t.PILAS_MAX and t.estado(B)["espera"] == {}
+    ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "ultima": B, "yenes_dia": 50}))
+    assert t.jugar("kendama", 3, B)["premio"] == t.YENES_ESTRELLAS[3]  # sin tope del día
     assert t.trampa("ilimitado", B) and not t.ilimitado()
-    assert t.estado(B)["pilas"] == t.PILAS_MAX  # no gastó nada
+    assert t.jugar("mirada", 3, B)["premio"] == 0  # con el límite puesto, el tope sigue
 
 
 def test_trampas():

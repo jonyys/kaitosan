@@ -25,9 +25,9 @@ OBJETOS = {
     "onigiri": {"cat": "comida", "es": "Onigiri", "jp": "おにぎり", "precio": 30, "sube": {"hambre": 30}},
     "dango": {"cat": "comida", "es": "Dango", "jp": "だんご", "precio": 40, "sube": {"animo": 20, "hambre": 10}},
     "tamagoyaki": {"cat": "comida", "es": "Tamagoyaki", "jp": "たまごやき", "precio": 50, "sube": {"hambre": 25, "animo": 5}},
-    "takoyaki": {"cat": "comida", "es": "Takoyaki", "jp": "たこやき", "precio": 60, "sube": {"hambre": 30}},
-    "ramen": {"cat": "comida", "es": "Ramen", "jp": "ラーメン", "precio": 90, "sube": {"hambre": 45}},
-    "ebigohan": {"cat": "comida", "es": "Arroz con bogavante", "jp": "いせえびごはん", "precio": 800,
+    "takoyaki": {"cat": "comida", "es": "Takoyaki", "jp": "たこやき", "precio": 50, "sube": {"hambre": 30}},
+    "ramen": {"cat": "comida", "es": "Ramen", "jp": "ラーメン", "precio": 50, "sube": {"hambre": 45}},
+    "ebigohan": {"cat": "comida", "es": "Arroz con bogavante", "jp": "いせえびごはん", "precio": 150,
                  "sube": {"hambre": 100, "animo": 30, "sed": 20}},
     # bebida
     "ocha": {"cat": "bebida", "es": "Té verde", "jp": "おちゃ", "precio": 20, "sube": {"sed": 40}},
@@ -79,7 +79,7 @@ def set_activo(on: bool, ahora: float = None) -> None:
 
 
 def ilimitado() -> bool:
-    """Trampa: jugar sin pilas ni espera entre partidas del mismo juego (el tope de yenes del día sigue)."""
+    """Trampa: jugar sin pilas, sin espera entre partidas del mismo juego y sin tope de yenes al día."""
     return (settings_get("tamagotchi_ilimitado") or "0") == "1"
 
 
@@ -190,10 +190,11 @@ def jugar(juego: str, estrellas: int, ahora: float = None):
         sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas]) if n > 0 else n
         e[stat] = _acotar(e[stat] + sube[stat])
     maximo = YENES_ESTRELLAS[estrellas]
-    yenes = max(0, min(maximo, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))
-    if yenes:
+    libre = ilimitado()  # sin tope y sin gastar el del día
+    yenes = maximo if libre else max(0, min(maximo, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))
+    if not libre:
         e["yenes_dia"] = e.get("yenes_dia", 0) + yenes
-        e["yenes"] += yenes
+    e["yenes"] += yenes
     _guardar(e)
     return {"sube": sube, "premio": yenes, "tope": yenes < maximo}
 
