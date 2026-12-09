@@ -3,6 +3,7 @@
   // Motor de la cara: un solo bucle con muelles. Cada estado solo cambia hacia dónde
   // tienden los valores, así nada salta: todo llega con su inercia desde donde esté.
   const socket = io();
+  socket.on("sonido_ajustes", (d) => window.KaitoSonido && KaitoSonido.ajustes(d)); // volumen o sonidos de la cara cambiados en Ajustes
   const face = document.getElementById("face");
   const $$ = (s) => [...document.querySelectorAll(s)];
   const azar = (a, b) => a + Math.random() * (b - a);

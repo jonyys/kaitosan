@@ -925,8 +925,10 @@ def ajustes_zona():
 @app.route("/admin/ajustes/volumen", methods=["POST"])
 @login_requerido
 def ajustes_volumen():
-    _flash_resultado(system_settings.volumen_set(request.form.get("volumen", "")),
-                     "Volumen actualizado")
+    r = system_settings.volumen_set(request.form.get("volumen", ""))
+    if r.get("ok"):
+        socketio.emit("sonido_ajustes", {"volumen": system_settings.volumen_get(), "sonidos_cara": settings_get("sonidos_cara", "1") != "0"})
+    _flash_resultado(r, "Volumen actualizado")
     return redirect(url_for("ajustes"))
 
 
@@ -935,6 +937,7 @@ def ajustes_volumen():
 def ajustes_sonidos_cara():
     """Silencia solo los sonidos de la cara (gestos, comida, juegos, yenes); la voz sigue."""
     settings_set("sonidos_cara", "1" if request.form.get("on") == "1" else "0")
+    socketio.emit("sonido_ajustes", {"volumen": system_settings.volumen_get(), "sonidos_cara": request.form.get("on") == "1"})  # la cara lo aplica ya, sin recargar
     flash("✅ Sonidos de la cara " + ("activados" if request.form.get("on") == "1" else "silenciados"), "success")
     return redirect(url_for("ajustes"))
 

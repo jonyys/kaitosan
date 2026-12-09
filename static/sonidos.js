@@ -122,6 +122,8 @@
   window.KaitoSonido = {
     play, init, nombres: Object.keys(SONIDOS),
     gesto(g) { if (DE_GESTO[g]) play(DE_GESTO[g]); },
+    // Lo que cambia en Ajustes llega por socket y se aplica al momento
+    ajustes(d) { if (typeof d.volumen === "number") this.setSistema(d.volumen); if (typeof d.sonidos_cara === "boolean") mudo = !d.sonidos_cara; },
     setSistema(v) { sis = Math.max(0, Math.min(100, +v || 0)); if (out) out.gain.value = ganancia(); },
   };
   // El primer toque desbloquea el audio (Chromium no deja sonar antes)
