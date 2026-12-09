@@ -370,6 +370,7 @@
       ocha: ["#8fbf6a"], mugicha: ["#b5702f"], mizu: ["#bfe6f5"], ramune: ["#7fd1e8"], matcha: ["#8fbf6a"] };
     let activo = false, catalogo = [], porId = {}, cuantos = {}, yenes = 0, cat = "comida", ultimo = {};
 
+    const SND = (n, i) => window.KaitoSonido && KaitoSonido.play(n, i);
     const azarE = (a, b) => a + Math.random() * (b - a);
     const T = (x, y, s = 1, r = 0) => `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s}) rotate(${r.toFixed(1)}deg)`;
     const ancho = () => document.body.clientWidth;
@@ -579,6 +580,7 @@
           { transform: T(tx - ox, ty - oy, .5), opacity: 0 },
         ], 820, 120 + i * 75, "cubic-bezier(.4,0,.6,1)");
         setTimeout(() => {
+          SND("yen");
           monVisto = base + Math.round(n * (i + 1) / cuantas);
           monN.textContent = monVisto;
           bota(mon.querySelector(".caja"));
@@ -635,6 +637,22 @@
     }
 
     window.kaitoMascotaRefrescar = refrescar;
+    // Panel de pruebas (_pruebas.html): lanza la animación entera de un objeto sin gastar nada ni llamar al servidor
+    window.kaitoProbarObjeto = (id, cat) => {
+      const o = porId[id] || { id, cat, sube: {}, jp: "" };
+      const el = document.createElement("div");
+      el.className = "mascota-arrastre";
+      el.dataset.cat = cat;
+      el.innerHTML = `<div class="cuerpo"><svg viewBox="0 0 64 64"><use href="#o-${id}"/></svg></div>`;
+      const [cx, cy] = centroCara();
+      el.style.transform = `translate(${cx - 42}px,${window.innerHeight - 90}px)`;
+      document.body.appendChild(el);
+      void el.offsetWidth;
+      aLaBoca(el, o);
+      hacerGesto(cat === "comida" ? "comer" : cat === "bebida" ? "beber" : "jugar", true);
+      (cat === "comida" ? comer : cat === "bebida" ? beber : jugar)(el, o);
+    };
+    window.kaitoProbarYenes = () => celebrar({ cantidad: 30, motivo: "practica" });
     refrescar();
     socket.on("modo_sensei", (d) => { if (d.activo) cerrar(); else setTimeout(refrescar, 1500); }); // la clase puede dar comida
     fondo.addEventListener("click", cerrar);
@@ -738,18 +756,20 @@
     function comer(el, o) {
       const [mx, my] = boca(), c = el.firstChild, col = MIGAS[o.id] || ["#fff7e8"];
       BOCADOS.forEach((t, i) => setTimeout(() => {
+        SND("mordisco", i);
         c.style.clipPath = mordisco((i + 1) / 5);
         c.animate([{ transform: "scale(.92)" }, { transform: "scale(.8, 1)" }, { transform: "scale(.92)" }], { duration: 220, easing: "ease-out" });
         migas(mx, my - 4, col, 7);
         if (i === 0 || i === 2) texto("もぐ", mx + (i ? 64 : -64), my - 24, i ? 10 : -10);
       }, t));
-      setTimeout(() => { el.remove(); brillos(mx, my - 10, o.id === "ebigohan" ? 12 : 6, o.id === "ebigohan" ? 110 : 60); }, 2250);
+      setTimeout(() => { SND("pufa"); el.remove(); brillos(mx, my - 10, o.id === "ebigohan" ? 12 : 6, o.id === "ebigohan" ? 110 : 60); }, 2250);
       setTimeout(() => { texto(o.id === "ebigohan" ? "さいこう！" : "おいしい！", ...arriba(), -4, 0, "grande"); fichas(o, mx, my + 64, 250); }, 2400);
       if (o.id === "ebigohan") setTimeout(() => hacerGesto("corazones", true), 3050);
     }
     function beber(el, o) {
       const [mx, my] = boca(), c = el.firstChild, col = MIGAS[o.id] || ["#9fd8ff"];
       BOCADOS.forEach((t, i) => setTimeout(() => {
+        SND("beber");
         c.style.transform = `rotate(${-55 - (i + 1) * 9}deg)`;
         migas(mx - 8, my - 2, col, 2, 0, "gotita");
         if (i % 2 === 0) texto("ごく", mx + (i === 2 ? -66 : 66), my - 30, i === 2 ? -8 : 8);
@@ -761,7 +781,7 @@
         el.style.opacity = "0";
         setTimeout(() => el.remove(), 380);
       }, 2300);
-      setTimeout(() => { texto("ぷはぁ〜", ...arriba(), -4, 0, "grande"); fichas(o, mx, my + 64, 250); }, 2450);
+      setTimeout(() => { SND("pufa"); texto("ぷはぁ〜", ...arriba(), -4, 0, "grande"); fichas(o, mx, my + 64, 250); }, 2450);
     }
     function jugar(el, o) {
       const [cx, cy] = centroCara(), x0 = cx + 78, y0 = cy + 10;
@@ -783,6 +803,7 @@
         if (performance.now() - t0 < 2200 && el.isConnected) requestAnimationFrame(sigue);
       };
       requestAnimationFrame(sigue);
+      SND(o.id);
       texto("わーい！", ...arriba(), -4, 300, "grande");
       [700, 1300, 1900].forEach((t) => setTimeout(() => {
         const r = el.getBoundingClientRect();

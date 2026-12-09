@@ -14,6 +14,7 @@
     {# La misma letra del reloj (la transición lo dibuja desde aquí antes de saltar a él) y la de tiza de la pizarra del sensei #}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Klee+One:wght@600&display=swap">
     <script src="/static/transiciones.js"></script>
+    <script src="/static/sonidos.js"></script>
     {% include 'partials/face/_estilos.html' %}
 </head>
 <body>
@@ -21,6 +22,7 @@
     {% include 'partials/face/_cara.html' %}
     {% include 'partials/face/_scripts.html' %}
     {% include 'partials/face/_mascota.html' %}
+    {% include 'partials/face/_pruebas.html' %}
     {% include 'partials/_kiosko.html' %}
     {# Venimos del reloj: primera imagen = última de la transición, que _scripts.html funde #}
     <script>if (document.documentElement.classList.contains("ojos-cerrados") && window.KaitoTransicion) KaitoTransicion.cubrirCara();</script>

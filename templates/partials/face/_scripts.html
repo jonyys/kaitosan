@@ -591,6 +591,7 @@
     gesto = { nombre, g, ini: ahora, fin: ahora + g.dur, i: 0 };
     prox.gesto = gesto.fin + entre(CADA_GESTO);
     correrGesto(); // el primer paso, ya: el cuadro siguiente puede llevar una marca de tiempo anterior
+    if (window.KaitoSonido) KaitoSonido.gesto(nombre);
     if (window.kaitoAlGesto) window.kaitoAlGesto(nombre); // la mascota pone sus adornos (ぐぅ〜, gotas…)
     return true;
   }
