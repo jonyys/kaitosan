@@ -166,18 +166,17 @@
           await vivo(toque());
           parado = true;
           const acierto = Math.abs(bx - cx) < ancho / 2 - 8;
-          const y0 = yBola(bx);
-          const cae = bola.animate([
-            { transform: `translate(${bx}px,${y0}px)` },
-            acierto ? { transform: `translate(${cx}px,${yVaso + 10}px)` } : { transform: `translate(${bx + (bx > cx ? 26 : -26)}px,${yVaso + 70}px)` },
-          ], { duration: 330, easing: "cubic-bezier(.5,0,.9,.6)" });
+          // cae en vertical desde donde estaba al tocar, entre en el vaso o no
+          const y0 = yBola(bx), y1 = acierto ? yVaso + 10 : yVaso + 70;
+          const cae = bola.animate([{ transform: `translate(${bx}px,${y0}px)` }, { transform: `translate(${bx}px,${y1}px)` }],
+            { duration: 330, easing: "cubic-bezier(.5,0,.9,.6)" });
           // la posición final se deja en el estilo: en la Pi, un fill:"forwards" cancelado deja la bola sin pintar
-          pos(bola, acierto ? cx : bx + (bx > cx ? 26 : -26), acierto ? yVaso + 10 : yVaso + 70);
+          pos(bola, bx, y1);
           await vivo(cae.finished);
           if (acierto) {
             SND("kendama"); SND("juegoAcierto", racha);
-            bola.animate([{ transform: `translate(${cx}px,${yVaso + 10}px) scale(1)` }, { transform: `translate(${cx}px,${yVaso - 18}px) scale(1.25)` },
-              { transform: `translate(${cx}px,${yVaso + 10}px) scale(1)` }], { duration: 380, easing: "ease-out" });
+            bola.animate([{ transform: `translate(${bx}px,${y1}px) scale(1)` }, { transform: `translate(${bx}px,${yVaso - 18}px) scale(1.25)` },
+              { transform: `translate(${bx}px,${y1}px) scale(1)` }], { duration: 380, easing: "ease-out" });
           } else {
             SND("juegoFallo");
           }
