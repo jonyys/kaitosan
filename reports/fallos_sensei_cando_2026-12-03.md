@@ -10,7 +10,8 @@ veredicto de Azure contra la pizarra.
 ## Estado del código
 
 - La Pi corre `189e15a`, sin nada de lo siguiente.
-- En el PC hay cambios **sin commit ni desplegar** (229 tests pasan, sin `tests/test_audio.py`):
+- **Actualización 9-dic:** los cambios de abajo ya están en `main` y desplegados en la Pi (commit `5b5faaa`), más el cambio de reconocimiento descrito en «Prueba de gpt-transcribe». Lo que sigue describe el estado del 3-dic:
+- En el PC había cambios **sin commit ni desplegar** (229 tests pasan, sin `tests/test_audio.py`):
   - `ai/speech_to_text.py`: si Azure oye exactamente la frase pedida con veredicto BIEN, vale aunque la
     completitud sea menor de 80 (fallo 1).
   - `ai/sensei/profesor.py` y `ai/prompts/sensei_charla.txt`: el can-do ya no recibe los recuerdos
@@ -56,3 +57,32 @@ acababa de decir («No hace falta repetir la frase… Te toca: がっこうに �
 - La clase no puede quedarse parada.
 - Si el programa no da por buena la frase, Kaito debe pedir exactamente esa, no otra.
 - Le preocupa que le pidan repetir lo que acaba de decir bien por un fallo de reconocimiento.
+
+## Prueba de gpt-transcribe (9-dic, clase real 18:28-18:36, 25 turnos, con voz)
+
+Cambio: lo que dice Laura en el modo sensei se transcribe con `openai/gpt-transcribe` vía OpenRouter
+(`provider.options.openai.languages = ["es","ja"]` más un contexto breve), en lugar de Whisper de Groq forzado a
+español. Si falla, vuelve a Whisper. `STT_SENSEI=groq` lo desactiva. Azure sigue en paralelo (lectura japonesa y
+pronunciación). Código: `SpeechToText.transcribir_sensei` en `ai/speech_to_text.py`.
+
+Resultado: mucho mejor, según Laura y según el log.
+
+- El japonés sale como japonés («もう一度ゆっくりお願いします», «ゆっくりお願いします», «わかりました»); el 3-dic salía
+  como español inventado.
+- El español mezclado con japonés se entiende («¿Por qué acaba en masta y no en masen?»).
+- Ningún idioma raro en los 25 turnos. Latencia de 1 a 2 s. Ningún error ni caída a Whisper.
+- Los pasos de la explicación pasaron a la primera cada vez.
+
+Observado en esa clase, aún sin arreglar:
+
+9. **Situaciones desfasadas (el fallo 7, ahora más visible).** Desde 18:33 la pizarra va vacía o con otra frase. A las
+   18:35:02 Kaito da por buena «もういちど おねがいします» con la pizarra en «わかりません».
+10. **Ruidos sueltos del reconocimiento:** «[inaudible]» dentro del texto (18:36:09) y «Ese dicho» por un «よいしょ»
+    (18:35:15). Kaito lo manejó bien.
+11. **`bien=False` aunque la frase es correcta.** Azure puntuado contra la pizarra da ACEPTABLE (73/100) o REGULAR
+    (85, por una «ん» insertada) y el programa lo marca como no dicha; la comparación de texto lo rescata. No frenó la
+    clase.
+12. **Comillas sueltas en la voz de Kaito (18:29:11):** «ordenadores» se dice 【パソコン】».
+
+Precio de referencia: `gpt-transcribe` cuesta unos 0,0045 $ por minuto de audio frente a 0,0002 $ de Whisper turbo.
+Una clase de 2 minutos de audio sale por 1 céntimo.
