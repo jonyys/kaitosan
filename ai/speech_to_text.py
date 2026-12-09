@@ -16,11 +16,18 @@ from core.config import (
     AZURE_SPEECH_REGION,
     AZURE_STT_LIMITE_SEG_MES,
     GROQ_API_KEY,
+    OPENROUTER_API_KEY,
     PREGUNTA_LIBRE_PALABRAS_MIN,
     TRIGGERS_PREGUNTA_LIBRE_SENSEI,
     TRIGGERS_SALIR_SENSEI,
 )
 from core.token_tracker import TokenTracker
+
+def _misma_frase(a: str, b: str) -> bool:
+    """¿Las mismas sílabas? Sin espacios ni signos y con los kanji en kana."""
+    from ai.sensei.kana import a_kana
+    return len({re.sub(r"[\W_]", "", a_kana(t)) for t in (a, b)}) == 1
+
 
 def _num(d: dict, clave: str):
     """Lee una puntuación esté plana en el dict o anidada en PronunciationAssessment."""
@@ -57,6 +64,47 @@ class SpeechToText:
         self.client = Groq(api_key=GROQ_API_KEY)
         self.modelo = "whisper-large-v3-turbo"
         self.tracker = TokenTracker()          # ← mismo tracker
+
+    # ── gpt-transcribe (turnos del sensei) ───────────────────────────────────
+    def transcribir_sensei(self, archivo_audio: str) -> str:
+        """Lo que dice Laura en un turno del sensei, en español o en japonés. gpt-transcribe vía
+        OpenRouter con la lista de idiomas [es, ja]: Whisper forzado a español escribía el japonés
+        como español inventado, y sin forzar se iba a coreano o ruso. Cualquier fallo → Whisper en
+        español. STT_SENSEI=groq lo desactiva."""
+        if os.getenv("STT_SENSEI", "gpt").strip().lower() == "groq" or not OPENROUTER_API_KEY:
+            return self.transcribir(archivo_audio, idioma="es")
+        tmp = None
+        try:
+            import requests
+            data, sr = sf.read(archivo_audio, dtype="float32")
+            if getattr(data, "ndim", 1) > 1:
+                data = data.mean(axis=1)
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+                tmp = f.name
+            sf.write(tmp, data, sr, subtype="PCM_16")
+            with open(tmp, "rb") as f:
+                audio = base64.b64encode(f.read()).decode("ascii")
+            print(f"🎤 Segundos de audio hoy: {self.tracker.añadir_audio(int(len(data) / sr) + 1)}/7200")
+            print("🔄 Transcribiendo con gpt-transcribe (es + ja)...")
+            r = requests.post(
+                "https://openrouter.ai/api/v1/audio/transcriptions",
+                headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}"},
+                json={"model": "openai/gpt-transcribe", "input_audio": {"data": audio, "format": "wav"},
+                      "provider": {"only": ["openai"], "options": {"openai": {
+                          "languages": ["es", "ja"],
+                          "prompt": "Clase de japonés para una española principiante: habla en español y dice "
+                                    "frases cortas en japonés (hiragana, vocabulario básico)."}}}},
+                timeout=20)
+            r.raise_for_status()
+            texto = (r.json().get("text") or "").strip()
+            print(f"✅ Transcripción: {texto}")
+            return texto
+        except Exception as e:  # noqa: BLE001
+            print(f"⚠️ gpt-transcribe falló ({type(e).__name__}: {e}) → Whisper en español")
+            return self.transcribir(archivo_audio, idioma="es")
+        finally:
+            if tmp and os.path.exists(tmp):
+                os.unlink(tmp)
 
     # ── Groq Whisper (ruta por defecto y fallback) ──────────────────────────
     def transcribir(self, archivo_audio: str, idioma: str = None) -> str:
@@ -196,7 +244,10 @@ class SpeechToText:
             print(f"✅ Transcripción (Azure): {texto}")
             print(f"🗣️  Pronunciación: {pron.replace(chr(10), '  |  ') if pron else 'sin datos de evaluación en la respuesta de Azure'}")
             comp = _num(best, "CompletenessScore")
-            bien = bool(ref and pron and pron.startswith("Veredicto: BIEN") and (comp or 0) >= 80)
+            # Si oyó exactamente la pedida, la completitud no manda (log 3-dic 22:18: «カイトさんの うちに
+            # いきます» clavada, completitud 71, y se tomó por español).
+            bien = bool(ref and pron and pron.startswith("Veredicto: BIEN")
+                        and ((comp or 0) >= 80 or _misma_frase(texto, ref)))
             return {"texto": texto, "pron": pron, "conf": best.get("Confidence"), "bien": bien}
 
         except Exception as e:
@@ -393,7 +444,7 @@ def _ruta_transcripcion(stt: SpeechToText, archivo: str, *, sensei_activo: bool,
         return stt.transcribir(archivo, idioma="es"), None
 
     with ThreadPoolExecutor(max_workers=3) as hilos:
-        f_es = hilos.submit(stt.transcribir, archivo, idioma="es")
+        f_es = hilos.submit(stt.transcribir_sensei, archivo)
         f_ja = hilos.submit(stt.transcribir_con_pronunciacion, archivo)
         f_ref = hilos.submit(stt.transcribir_con_pronunciacion, archivo, referencia) if referencia else None
         es, ja, nota = f_es.result(), f_ja.result(), f_ref.result() if f_ref else None

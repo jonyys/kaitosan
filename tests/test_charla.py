@@ -160,7 +160,7 @@ def test_buenas_noches_con_voz_real_no_se_descarta(monkeypatch):
 
 def _stt(es, ja, bien=False):
     m = MagicMock()
-    m.transcribir.return_value = es
+    m.transcribir_sensei.return_value = es
     m.transcribir_con_pronunciacion.side_effect = lambda a, ref=None: (
         {"texto": ref, "pron": "Veredicto: BIEN", "bien": bien} if ref else {"texto": ja, "pron": "libre"})
     return m
@@ -321,3 +321,17 @@ def test_en_situaciones_se_repite_hasta_acertar_y_siguiente_salta_la_frase(monke
 def test_una_frase_casi_igual_de_la_clase_no_vale():
     dos = ["これは なんですか", "それは なんですか"]
     assert P._es_la_pedida("これはなんですか。", dos[0], dos) and not P._es_la_pedida("それは何ですか。", dos[0], dos)
+
+
+def test_cando_sin_vida_de_laura(monkeypatch):
+    p, prov = _prof(monkeypatch, ["¡Bien!\nPIZARRA: -"])
+    p.memory.obtener_perfil.return_value = "trabajo: programadora"
+    p.elegir_foco("cando", ["verbos_ir_volver"])
+    p.responder_turno("no sé")
+    assert "programadora" not in prov.completar.call_args[0][0][0]["content"]
+
+
+def test_frase_exacta_vale_aunque_falte_completitud():
+    from ai.speech_to_text import _misma_frase
+    assert _misma_frase("カイトさんのうちにいきます。", "カイトさんの うちに いきます")
+    assert not _misma_frase("いきます。", "カイトさんの うちに いきます")

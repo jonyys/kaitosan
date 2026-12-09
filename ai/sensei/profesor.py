@@ -734,7 +734,7 @@ class ProfesorJapones:
         self._aplicar_resumen()
         # Charla libre y can-dos van con prompts distintos (3-dic): el de can-dos funciona y no se toca.
         libre = not self.candos
-        sistema = (cargar_prompt("sensei_libre" if libre else "sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas())
+        sistema = (cargar_prompt("sensei_libre" if libre else "sensei_charla").replace("{RECUERDAS_DE_LAURA}", self._recuerdas(personal=libre))
                    .replace("{RESUMEN}", self._resumen or "(todavía nada: acabáis de empezar)"))
         # en charla, los avisos de repetición y de cierre la hacían saltar de tema y no dirigir
         rep = [] if libre else _repetidas(self.mensajes[self._resumido:])
@@ -805,14 +805,18 @@ class ProfesorJapones:
 
     # ── Memoria de Laura ──────────────────────────────────────────────────────
 
-    def _recuerdas(self) -> str:
-        """Lo que Kaito sabe de Laura: perfil, sesiones, episodios, puntos débiles."""
+    def _recuerdas(self, personal: bool = True) -> str:
+        """Lo que Kaito sabe de Laura: perfil, sesiones, episodios, puntos débiles. Con
+        `personal=False` (can-dos) solo lo de japonés: con su vida delante, Kaito dejaba el can-do
+        para preguntarle por el trabajo o el viaje (log 3-dic)."""
         try:
-            perfil_general = self.memory.obtener_perfil()
+            perfil_general = self.memory.obtener_perfil() if personal else ""
         except Exception:
             perfil_general = ""
 
         perfil_jap = self.jap_memory.resumen_perfil()
+        if not personal:
+            perfil_jap = {k: v for k, v in perfil_jap.items() if k in ("vocab_by_status", "weak_points", "weak_grammar")}
         lineas_r = [perfil_general] if perfil_general else []
 
         if perfil_jap.get("vocab_by_status"):
