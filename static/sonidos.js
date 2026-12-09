@@ -3,7 +3,7 @@
 (function () {
   let ac, out;
   const LS = window.localStorage;
-  const S = { vol: +(LS.getItem("kaito_sonido_vol") ?? 40), mudo: LS.getItem("kaito_sonido_mudo") === "1" };
+  const S = { vol: +(LS.getItem("kaito_sonido_vol") ?? 60), mudo: LS.getItem("kaito_sonido_mudo") === "1" };
 
   function init() {
     if (!ac) {
@@ -11,7 +11,7 @@
       out = ac.createGain();
       out.connect(ac.destination);
     }
-    out.gain.value = S.vol / 100 * 0.6;
+    out.gain.value = S.vol / 100;
     if (ac.state === "suspended") ac.resume();
   }
 
@@ -81,7 +81,7 @@
     play, init, nombres: Object.keys(SONIDOS),
     gesto(g) { if (DE_GESTO[g]) play(DE_GESTO[g]); },
     get vol() { return S.vol; }, get mudo() { return S.mudo; },
-    setVol(v) { S.vol = Math.max(0, Math.min(100, Math.round(v))); LS.setItem("kaito_sonido_vol", S.vol); if (out) out.gain.value = S.vol / 100 * 0.6; },
+    setVol(v) { S.vol = Math.max(0, Math.min(100, Math.round(v))); LS.setItem("kaito_sonido_vol", S.vol); if (out) out.gain.value = S.vol / 100; },
     setMudo(m) { S.mudo = !!m; LS.setItem("kaito_sonido_mudo", S.mudo ? "1" : "0"); },
   };
   // El primer toque desbloquea el audio (Chromium no deja sonar antes)
