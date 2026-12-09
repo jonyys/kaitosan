@@ -374,6 +374,8 @@
     m.bocaO.t = 0.5;
   }
 
+  // Respiración con sonido para los pasos de un gesto (dormirse): inspira `ins` s y suelta el aire `exh` s
+  const sonidoRespira = (ins, exh, v = .8) => () => window.KaitoSonido && KaitoSonido.play("respira", { ins, exh, v });
   const KAWAII = {
     feliz: { dur: 2600, peso: 3, pasos: [
       [0, () => { m.inferior.t = 0.45; m.ceja.t = -7; m.cejaRot.t = -4; m.cejaArco.t = 0.3; m.ceja.v -= 40; m.sonrisa.t = 1; m.pupila.t = 1.12; m.cabezaY.v -= 40; }],
@@ -498,8 +500,13 @@
       // Tres parpadeos, cada uno más lento: [cuándo, cuánto más lento]
       ...[[2200, 1.4], [5800, 2.2], [9200, 3]]
         .map(([t, lento]) => [t, () => { parpadearConSueno(lento); m.ceja.v -= 18; }]), // las cejas intentan abrir los ojos
+      // Una respiración por parpadeo: inspira justo antes de cerrar y suelta el aire mientras el párpado vuelve a subir (más honda y lenta cada vez)
+      ...[[2200, 1.4], [5800, 2.2], [9200, 3]]
+        .map(([t, lento]) => [t - Math.round((.45 * lento + .1) * 1000), sonidoRespira(.45 * lento + .1, .65 * lento)]),
+      // Con los ojos ya cerrados sigue respirando hondo y lento hasta el reloj
+      ...[0, 1, 2, 3].map((k) => [CAE_MS + CIERRA_MS + k * 3600, sonidoRespira(1.3, 2, .9)]),
       [DORMIRSE_MS, () => { const ir = alDormirse; alDormirse = null; if (ir) ir(); }],
-    ], cadaCuadro(t) {
+    ].sort((a, b) => a[0] - b[0]), cadaCuadro(t) { // los pasos se corren en orden: las respiraciones se mezclan con los parpadeos
       if (face.classList.contains("despierta")) return; // lo han despertado
       const d = acotar(t / CAE_MS, 0, 1);
       const e = d * d * (3 - 2 * d); // empieza y acaba suave

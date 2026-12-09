@@ -52,10 +52,30 @@
       t(500, .09, { v: .4, to: 1000 }); t(1000, .12, { v: .3, w: .1, to: 600 });
       t(1568, .25, { v: .15, w: .22, r: .35, tipo: "triangle" });
     },
-    dormirse() { // D1: inspira y suelta el aire
-      n(1.1, 300, { v: .8, q: .8, to: 900, a: .9 });
-      n(1.5, 900, { v: .8, q: .8, to: 250, a: .1, w: 1.2 });
+    // Una respiración: inspira `ins` s y suelta el aire `exh` s. La cara la lanza con los parpadeos del sueño (ver dormirse en _scripts.html).
+    respira({ ins = 1.1, exh = 1.5, v = .8 } = {}) {
+      n(ins, 300, { v, q: .8, to: 900, a: ins * .8 });
+      n(exh, 900, { v, q: .8, to: 250, a: exh * .1, w: ins + .1 });
     },
+    guino() { t(1400, .07, { v: .3, to: 1900, tipo: "triangle" }); t(2300, .25, { v: .15, w: .09, r: .35 }); },
+    rubor() { t(600, .6, { v: .2, a: .2, to: 720, r: .7, tipo: "triangle" }); t(900, .5, { v: .1, a: .2, w: .12, to: 1000, r: .6 }); },
+    estrellitas() { [1568, 1976, 2349, 2637, 3136].forEach((f, i) => t(f, .3, { v: .14, w: i * .09, r: .4 })); t(4000, .5, { v: .05, w: .45, r: .6 }); },
+    ladeo() { t(400, .15, { v: .25, to: 480, tipo: "triangle" }); t(520, .22, { v: .25, w: .17, to: 700, tipo: "triangle" }); },
+    saltito() { t(200, .08, { v: .3, to: 150 }); t(300, .28, { v: .3, w: .18, to: 900 }); t(420, .1, { v: .2, w: .62, to: 300 }); t(300, .06, { v: .15, w: 1.05 }); },
+    musica() { [659, 784, 659, 523, 587, 659, 784].forEach((f, i) => t(f, .35, { v: .22, w: i * .6, tipo: "triangle", r: .45 })); },
+    aburrido() {
+      t(350, .7, { v: .2, a: .3, to: 520, r: .8, tipo: "triangle", w: .9 }); t(520, .7, { v: .18, to: 260, r: .8, tipo: "triangle", w: 1.5 });
+      n(.8, 700, { v: .35, q: .8, to: 250, a: .1, w: 2.2 });
+    },
+    tripa() { [.5, 1.2, 1.9].forEach((w) => { t(110, .55, { tipo: "sawtooth", v: .2, to: 60, a: .15, w }); n(.5, 250, { tipo: "lowpass", v: .4, to: 120, a: .15, w }); }); },
+    seco() { [.7, 1.5].forEach((w) => { n(.03, 2500, { v: .25, w }); t(200, .1, { v: .35, to: 140, w: w + .03 }); }); },
+    apuro() { t(500, .15, { v: .25, to: 400, tipo: "triangle" }); t(420, .2, { v: .25, w: .18, to: 330, tipo: "triangle" }); t(1800, .1, { v: .12, w: 1.1 }); },
+    cremallera() {
+      for (let i = 0; i < 14; i++) n(.02, 2200 + i * 120, { v: .35, q: 3, w: .28 + i * .05 });
+      [1.3, 1.56, 1.82].forEach((w, i) => t(i % 2 ? 220 : 250, .14, { v: .3, tipo: "triangle", w }));
+    },
+    despertando(k = 1) { n(.6 * k, 300, { v: .6, q: .8, to: 900, a: .5 * k }); t(330, .3 * k, { v: .2, w: .8 * k, to: 440, tipo: "triangle" }); [1.2, 1.6].forEach((w) => t(900, .05, { v: .1, w: w * k })); },
+    despertandoRapido() { SONIDOS.despertando(.6); },
     mordisco(i = 0) { // M3: ñam de dibujos; i = nº de bocado (sube un poco el tono)
       const k = i % 3;
       t(300 + k * 60, .07, { v: .5, to: 140, tipo: "triangle" });
@@ -69,12 +89,14 @@
     yen() { t(1319, .09, { v: .25, tipo: "square" }); t(1760, .45, { v: .25, w: .09, tipo: "square", r: .55 }); },
   };
   // Gesto de la cara -> sonido (los demás gestos, de momento mudos)
-  const DE_GESTO = { caricia: "caricia", cosquillas: "cosquillas", feliz: "feliz", sorpresa: "sorpresa", corazones: "corazones", dormirse: "dormirse" };
+  // (dormirse no está aquí: sus respiraciones van con los parpadeos, en los pasos del gesto)
+  const DE_GESTO = Object.fromEntries(["caricia", "cosquillas", "feliz", "sorpresa", "corazones", "guino", "rubor", "estrellitas", "ladeo", "saltito",
+    "musica", "aburrido", "tripa", "seco", "apuro", "cremallera", "despertando", "despertandoRapido"].map((g) => [g, g]));
 
-  function play(nombre, i) {
+  function play(nombre, arg) {
     if (S.mudo || !S.vol || !SONIDOS[nombre]) return;
     if (nombre !== "yen" && document.querySelector(".face.sensei")) return;
-    try { init(); SONIDOS[nombre](i); } catch (e) { /* sin audio: la cara sigue */ }
+    try { init(); SONIDOS[nombre](arg); } catch (e) { /* sin audio: la cara sigue */ }
   }
 
   window.KaitoSonido = {
