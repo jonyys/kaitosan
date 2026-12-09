@@ -65,11 +65,11 @@ def test_minijuegos():
     ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "animo": 0, "ultima": B}))
     assert t.jugar("onigiri", 3, B) is None and t.jugar("nada", 3, B) is None   # solo los minijuegos
     r = t.jugar("kendama", 0, B)                                                # perder da poco, nunca baja
-    assert r["sube"]["animo"] == 3 and r["yenes"] == 0
+    assert r["sube"]["animo"] == 3 and r["premio"] == 0
     assert t.estado(B)["animo"] == 3 and t.estado(B)["hambre"] == 75
     y = t.estado(B)["yenes"]
     r = t.jugar("mirada", 3, B)                                                 # 3 estrellas: todo y yenes
-    assert r["sube"]["animo"] == 25 and r["yenes"] == t.YENES_ESTRELLAS[3]
+    assert r["sube"]["animo"] == 25 and r["premio"] == t.YENES_ESTRELLAS[3]
     assert t.estado(B)["yenes"] == y + t.YENES_ESTRELLAS[3]
     assert t.jugar("koma", 99, B)["sube"]["animo"] == 25                       # estrellas fuera de rango: tope 3
     assert t.YENES_ESTRELLAS[1] == 3 and t.YENES_ESTRELLAS[0] == 0           # ganar una ronda ya paga
@@ -99,9 +99,9 @@ def test_tope_diario_de_yenes_de_los_juegos():
     _de_cero()
     ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "ultima": B, "yenes_dia": 45}))
     r = t.jugar("kendama", 3, B)
-    assert r["yenes"] == 5 and r["tope"]
-    assert t.jugar("mirada", 3, B)["yenes"] == 0
-    assert t.jugar("kendama", 3, B + 24 * H)["yenes"] == t.YENES_ESTRELLAS[3]   # día nuevo: tope renovado
+    assert r["premio"] == 5 and r["tope"]
+    assert t.jugar("mirada", 3, B)["premio"] == 0
+    assert t.jugar("kendama", 3, B + 24 * H)["premio"] == t.YENES_ESTRELLAS[3]   # día nuevo: tope renovado
 
 
 def test_bogavante_raro_y_mucho_mejor():
@@ -160,6 +160,12 @@ def test_apagado_se_congela():
     despues = t.estado(B + 200 * H)
     assert all(despues[k] == antes[k] for k in ("hambre", "sed", "animo", "yenes")), (antes, despues)
     assert t.estado(B + 212 * H)["hambre"] < antes["hambre"]   # encendido, vuelve a bajar
+
+
+def test_la_partida_no_pisa_el_saldo():
+    _de_cero()
+    r = t.jugar("kendama", 3, B)
+    assert not set(r) & set(t.estado(B))  # la ruta junta los dos diccionarios: "yenes" es el saldo
 
 
 def test_juegos_ilimitados():

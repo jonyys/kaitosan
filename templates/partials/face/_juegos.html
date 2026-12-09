@@ -230,27 +230,29 @@
         // La pelota sube y baja sin parar; tocas al final de la caída para devolverla. Toca antes de tiempo o déjala caer y pierdes.
         // Cada ronda: más rápida y más botes. Kaito sigue la pelota con los ojos.
         async ronda(r) {
-          const T = [1.15, .95, .78][r] * 1000, meta = [3, 5, 7][r], H = 190, suelo = 104, VENTANA = .8;
+          const T = [1.3, 1.15, 1][r] * 1000, meta = [3, 4, 5][r], H = 190, suelo = 104, VENTANA = .65;
+          // margen tras tocar el suelo: se pulsa cuando se VE llegar, y la pantalla y el dedo van ~100 ms por detrás
+          const FIN = 1 + 220 / T;
           let u = .2, ult = performance.now(), botes = 0, fin = null; // u: 0 = recién botada, .5 = arriba, 1 = en el suelo. Sale subiendo, ya por encima del centro
-          marcador.textContent = `0 / ${meta}`; const y = () => suelo - 4 * H * u * (1 - u) - 30;
+          marcador.textContent = `0 / ${meta}`; const y = () => suelo - 4 * H * Math.min(u, 1) * (1 - Math.min(u, 1)) - 30;
           pos(temari, 0, y()); temari.style.opacity = 1;
           const antes = pant.onpointerdown;
           const tocar = (e) => {
             if (e.target.closest(".salir") || fin) return;
             if (u >= VENTANA) { botes++; u = 0; SND("juegoBote", botes); marcador.textContent = `${botes} / ${meta}`;
               if (botes >= meta) fin = { ok: true }; }
-            else if (u > .5) fin = { ok: false }; // tocó cuando aún bajaba lejos del suelo
+            else if (u > .5) fin = { ok: false }; // tocó cuando aún estaba arriba, recién empezando a bajar
           };
           pant.addEventListener("pointerdown", tocar);
           const t = await vivo(new Promise((res) => {
             const paso = (ahora) => {
               if (!corriendo) return res({ ok: false });
               u += Math.min(ahora - ult, 50) / T; ult = ahora;
-              if (u >= 1 && !fin) fin = { ok: false };
+              if (u >= FIN && !fin) fin = { ok: false };
               if (fin) return res(fin);
               pos(temari, 0, y());
               temari.firstChild.style.transform = `rotate(${(botes * 40 + u * 120).toFixed(0)}deg)`;
-              mirarSuave(0, acotar(-8 + 17 * u, -8, 9));
+              mirarSuave(0, acotar(-8 + 17 * Math.min(u, 1), -8, 9));
               requestAnimationFrame(paso);
             };
             requestAnimationFrame(paso);

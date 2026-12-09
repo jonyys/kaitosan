@@ -172,7 +172,7 @@ def jugar(juego: str, estrellas: int, ahora: float = None):
     """Resultado de un minijuego (0 a 3 estrellas): gasta 1 pila, sube el ánimo según cómo se ha jugado, cansa un
     poco (hambre y sed) y cada estrella da yenes hasta el tope del día. None si apagado o no es un minijuego;
     {"sin_energia": True, ...} si no le quedan pilas y {"repetido": True, ...} si ese juego se jugó hace menos de una
-    hora (no cambia nada); si no, {sube, yenes, tope}."""
+    hora (no cambia nada); si no, {sube, premio, tope}. Sin claves de estado(): la ruta junta las dos cosas."""
     ahora = ahora or time.time()
     if not activo() or juego not in MINIJUEGOS:
         return None
@@ -180,22 +180,22 @@ def jugar(juego: str, estrellas: int, ahora: float = None):
     e = _cargar(ahora)
     if not ilimitado():
         if e["pilas"] < 1:
-            return {"sin_energia": True, "sube": {}, "yenes": 0}
+            return {"sin_energia": True, "sube": {}, "premio": 0}
         if juego in _espera(e, ahora):
-            return {"repetido": True, "sube": {}, "yenes": 0}
+            return {"repetido": True, "sube": {}, "premio": 0}
         e["pilas"] -= 1
         e["ult_juego"] = {**e.get("ult_juego", {}), juego: ahora}
     sube = {}
     for stat, n in OBJETOS[juego]["sube"].items():
         sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas]) if n > 0 else n
         e[stat] = _acotar(e[stat] + sube[stat])
-    premio = YENES_ESTRELLAS[estrellas]
-    yenes = max(0, min(premio, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))
+    maximo = YENES_ESTRELLAS[estrellas]
+    yenes = max(0, min(maximo, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))
     if yenes:
         e["yenes_dia"] = e.get("yenes_dia", 0) + yenes
         e["yenes"] += yenes
     _guardar(e)
-    return {"sube": sube, "yenes": yenes, "tope": yenes < premio}
+    return {"sube": sube, "premio": yenes, "tope": yenes < maximo}
 
 
 def ganar(motivo: str = "clase", ahora: float = None):

@@ -797,13 +797,13 @@
       if (e == null) { if (estado === "idle") { aplicarModo(); mirarSuave(0, 0); } return; } // salió sin acabar: sin premio
       fetch("/tamagotchi/jugar", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: `juego=${o.id}&estrellas=${e}` }).then((r) => r.json()).then((d) => {
+        if (d.premio) celebrar({ cantidad: d.premio, motivo: "juego" }); // antes de pintar: suma sobre el saldo anterior
         pinta(d);
         if (!d.ok) return;
         const [cx] = centroCara();
         fichas({ sube: d.sube }, cx, boca()[1] + 64);
         if (d.tope) texto("もうおわり", ...arriba(), -4, 0, "grande"); // hoy ya no da más yenes
-        if (d.yenes) celebrar({ cantidad: d.yenes, motivo: "juego" });
-        else hacerGesto(e === 3 ? "estrellitas" : e >= 1 ? "feliz" : "ladeo", true);
+        if (!d.premio) hacerGesto(e === 3 ? "estrellitas" : e >= 1 ? "feliz" : "ladeo", true);
       }).catch(() => {});
     }
 
