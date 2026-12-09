@@ -499,7 +499,7 @@
       ...[[2200, 1.4], [5800, 2.2], [9200, 3]]
         .map(([t, lento]) => [t, () => { parpadearConSueno(lento); m.ceja.v -= 18; }]), // las cejas intentan abrir los ojos
       // Los «uy» del silbido salen con las z: cada z nace a los 13,8 s + 0,8 s la siguiente (igual que en _estilos.html) y se repite cada 2,4 s
-      ...[0, 1, 2].flatMap((k) => [0, 1, 2].map((j) => [CAE_MS + CIERRA_MS + 300 + k * 2400 + j * 800, () => window.KaitoSonido && KaitoSonido.play("zzz", j)])),
+      ...[0, 1].flatMap((k) => [0, 1, 2].map((j) => [CAE_MS + CIERRA_MS + 300 + k * 2400 + j * 800, () => window.KaitoSonido && KaitoSonido.play("zzz", j)])),
       [DORMIRSE_MS, () => { const ir = alDormirse; alDormirse = null; if (ir) ir(); }],
     ].sort((a, b) => a[0] - b[0]), cadaCuadro(t) { // los pasos se corren en orden: las respiraciones se mezclan con los parpadeos
       if (face.classList.contains("despierta")) return; // lo han despertado
