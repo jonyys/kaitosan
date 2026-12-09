@@ -835,7 +835,7 @@
         if (!g.o || e.type === "pointercancel") return;
         const o = porId[g.o.dataset.obj];
         if (g.o.classList.contains("compra")) return comprar(g.o);
-        decir(nombre(o) + " " + (g.o.classList.contains("vacio") ? '<span class="menos">no te queda: cómpralo en la tienda</span>' : efectos(o)));
+        decir(nombre(o) + " " + efectos(o));
         return;
       }
       if (g.modo !== "objeto" || !fantasma) return;
