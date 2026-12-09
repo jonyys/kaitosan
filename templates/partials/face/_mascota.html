@@ -566,7 +566,10 @@
     // ── Yenes: lluvia de monedas hasta el monedero de arriba ─────────────────
     const MOTIVO = { clase: "¡Clase terminada!", practica: "Práctica de japonés", acierto: "¡Bien dicho!", juego: "¡Has ganado!" };
     const mon = $("monedero"), monN = $("monederoN");
-    let monFin = 0, monVisto = 0, monSuma = 0;
+    let monFin = 0, monVisto = 0, monSuma = 0, nCompra = 0;
+    // Una moneda (y un tintineo) por yen hasta 12; las cantidades grandes suman alguna más. Igual al ganar que al gastar.
+    const monedas = (n) => n <= 12 ? Math.max(3, n) : Math.min(18, 12 + Math.round((n - 12) / 12));
+    const ritmo = (cuantas) => Math.max(100, Math.min(260, 1100 / cuantas));
     function celebrar(d) {
       const n = Math.round(d.cantidad || 0);
       if (n <= 0) return;
@@ -578,8 +581,7 @@
       const sensei = face.classList.contains("sensei");
       const [ox, oy] = sensei ? [ancho() / 2, window.innerHeight * .55] : boca();
       const tx = ancho() / 2 - 28, ty = 71; // la moneda del monedero (ya en su sitio)
-      const cuantas = Math.max(3, Math.min(14, Math.round(n / 6)));
-      const paso = Math.max(100, Math.min(260, 1100 / cuantas));
+      const cuantas = monedas(n), paso = ritmo(cuantas);
       for (let i = 0; i < cuantas; i++) {
         const px = (tx - ox) * .3 + azarE(-90, 90), py = Math.min(0, ty - oy) - azarE(40, 90);
         particula(`<svg viewBox="0 0 32 32"><use href="#i-moneda"/></svg>`, "moneda", ox, oy, [
@@ -630,21 +632,33 @@
       fetch("/tamagotchi/comprar", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: "objeto=" + o.id }).then((r) => r.json()).then((d) => {
         if (!d.ok) { sacude(card); return pinta({ activo: true, ...d }); }
-        SND("gasto");
-        // tres monedas saltan del monedero al plato
+        // las monedas saltan del monedero al plato una a una, cada una con su tintineo, y la cifra va bajando
+        const antes = yenes, n = o.precio, cuantas = monedas(n), paso = ritmo(cuantas), esta = ++nCompra;
+        yenes = d.yenes; // el saldo ya es el nuevo; en pantalla baja al ritmo de las monedas
         const b = bolsa.getBoundingClientRect(), c = card.getBoundingClientRect();
         const bx = b.left + 16, by = b.top + b.height / 2, dx = c.left + c.width / 2 - bx, dy = c.top + c.height / 2 - by;
-        for (let i = 0; i < 3; i++) particula(`<svg viewBox="0 0 32 32"><use href="#i-moneda"/></svg>`, "moneda", bx, by, [
-          { transform: T(0, 0, .6), opacity: 1 },
-          { transform: T(dx * .5, Math.min(dy, 0) - 40, 1), opacity: 1, offset: .45 },
-          { transform: T(dx, dy, .5), opacity: 0 },
-        ], 520, i * 80, "cubic-bezier(.4,0,.6,1)");
+        let visto = antes;
+        for (let i = 0; i < cuantas; i++) {
+          particula(`<svg viewBox="0 0 32 32"><use href="#i-moneda"/></svg>`, "moneda", bx, by, [
+            { transform: T(0, 0, .6), opacity: 1 },
+            { transform: T(dx * .5, Math.min(dy, 0) - 40, 1), opacity: 1, offset: .45 },
+            { transform: T(dx, dy, .5), opacity: 0 },
+          ], 520, i * paso, "cubic-bezier(.4,0,.6,1)");
+          setTimeout(() => {
+            SND("gasto");
+            if (esta !== nCompra) return; // ya hay otra compra contando
+            const v = antes - Math.round(n * (i + 1) / cuantas);
+            contar(yenEl, visto, v, paso);
+            visto = v;
+            bota(bolsa);
+          }, i * paso);
+        }
         setTimeout(() => {
-          pinta({ activo: true, ...d });
+          if (esta === nCompra) pinta({ activo: true, ...d });
           const nueva = lista.querySelector(`[data-obj="${o.id}"]`);
           if (nueva) { nueva.classList.add("comprado"); const r = nueva.getBoundingClientRect(); brillos(r.left + r.width / 2, r.top + r.height / 2, 6, 40); }
           decir(`¡Comprado! <b>${o.es}</b> · tienes ${d.objetos[o.id]}`);
-        }, 520);
+        }, (cuantas - 1) * paso + 520);
       }).catch(() => {});
     }
 
