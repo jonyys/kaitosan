@@ -6,8 +6,9 @@
   // Se lee de /kiosko/config al cargar y cada 15 s (por si se cambia desde el panel); el menú avisa al instante con setSistema.
   let sis = 0; // hasta saber el volumen del sistema, en silencio
   let mudo = true; // hasta saber lo que dice Ajustes
-  const ganancia = () => (sis / 100) ** 2;
-  const leerSistema = () => fetch("/kiosko/config").then((r) => r.json()).then((c) => { if (typeof c.volumen === "number") { sis = c.volumen; if (out) out.gain.value = ganancia(); } mudo = c.sonidos_cara === false; }).catch(() => {});
+  let propio = 100; // volumen de Ajustes > Sonido solo para estos sonidos
+  const ganancia = () => (sis / 100) ** 2 * (propio / 100) ** 2;
+  const leerSistema = () => fetch("/kiosko/config").then((r) => r.json()).then((c) => { if (typeof c.volumen === "number") { sis = c.volumen; if (out) out.gain.value = ganancia(); } if (typeof c.sonidos_cara_vol === "number") { propio = c.sonidos_cara_vol; if (out) out.gain.value = ganancia(); } mudo = c.sonidos_cara === false; }).catch(() => {});
   leerSistema();
   setInterval(leerSistema, 15000);
 
