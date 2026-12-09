@@ -13,6 +13,18 @@
         <button class="btn btn-green">Guardar volumen</button>
     </form>
 
+    {# --- Sonidos de la cara: gestos, comida, juegos y yenes (la voz no se toca) --- #}
+    <form method="POST" action="/admin/ajustes/sonidos-cara" style="margin-top:20px">
+        <div class="fila">
+            <span class="et">Sonidos de la cara</span>
+            <input type="checkbox" name="on" value="1" {% if sonidos_cara %}checked{% endif %}>
+        </div>
+        <p class="et" style="color:var(--text-soft); margin:4px 0 8px">
+            Los ruiditos de Kaito al hacer gestos, comer o jugar. Desmárcalo para silenciarlos sin quitar la voz.
+        </p>
+        <button class="btn btn-green">Guardar</button>
+    </form>
+
     {# --- Dispositivo de salida (Fase 8) --- #}
     <form method="POST" action="/admin/ajustes/audio/salida" style="margin-top:20px">
         <label class="et" for="audio-salida">Altavoz (salida de audio)</label>

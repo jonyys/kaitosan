@@ -1,15 +1,13 @@
 // Sonidos de la cara: todo sintetizado con WebAudio (sin archivos). KaitoSonido.play("mordisco", i) / .gesto("feliz").
-// Volumen y silencio se guardan en localStorage de la cara. En clase (cara .sensei) no suena nada salvo los yenes.
+// Volumen = el del menú de arriba (el de la voz). Se pueden silenciar solo estos sonidos en Ajustes > Sonido. En clase (cara .sensei) no suena nada salvo los yenes.
 (function () {
   let ac, out;
-  const LS = window.localStorage;
-  const S = { vol: +(LS.getItem("kaito_sonido_vol") ?? 60), mudo: LS.getItem("kaito_sonido_mudo") === "1" };
-
   // Volumen del sistema (el del menú de arriba, el mismo que usa la voz): curva cuadrática como volumen_factor() de Python.
   // Se lee de /kiosko/config al cargar y cada 15 s (por si se cambia desde el panel); el menú avisa al instante con setSistema.
   let sis = 0; // hasta saber el volumen del sistema, en silencio
-  const ganancia = () => S.vol / 100 * (sis / 100) ** 2;
-  const leerSistema = () => fetch("/kiosko/config").then((r) => r.json()).then((c) => { if (typeof c.volumen === "number") { sis = c.volumen; if (out) out.gain.value = ganancia(); } }).catch(() => {});
+  let mudo = true; // hasta saber lo que dice Ajustes
+  const ganancia = () => (sis / 100) ** 2;
+  const leerSistema = () => fetch("/kiosko/config").then((r) => r.json()).then((c) => { if (typeof c.volumen === "number") { sis = c.volumen; if (out) out.gain.value = ganancia(); } mudo = c.sonidos_cara === false; }).catch(() => {});
   leerSistema();
   setInterval(leerSistema, 15000);
 
@@ -104,7 +102,7 @@
     "musica", "aburrido", "tripa", "seco", "apuro", "cremallera", "despertando", "despertandoRapido"].map((g) => [g, g]));
 
   function play(nombre, arg) {
-    if (S.mudo || !S.vol || !sis || !SONIDOS[nombre]) return;
+    if (mudo || !sis || !SONIDOS[nombre]) return;
     if (nombre !== "yen" && document.querySelector(".face.sensei")) return;
     try { init(); SONIDOS[nombre](arg); } catch (e) { /* sin audio: la cara sigue */ }
   }
@@ -112,10 +110,7 @@
   window.KaitoSonido = {
     play, init, nombres: Object.keys(SONIDOS),
     gesto(g) { if (DE_GESTO[g]) play(DE_GESTO[g]); },
-    get vol() { return S.vol; }, get mudo() { return S.mudo; },
-    setVol(v) { S.vol = Math.max(0, Math.min(100, Math.round(v))); LS.setItem("kaito_sonido_vol", S.vol); if (out) out.gain.value = ganancia(); },
     setSistema(v) { sis = Math.max(0, Math.min(100, +v || 0)); if (out) out.gain.value = ganancia(); },
-    setMudo(m) { S.mudo = !!m; LS.setItem("kaito_sonido_mudo", S.mudo ? "1" : "0"); },
   };
   // El primer toque desbloquea el audio (Chromium no deja sonar antes)
   window.addEventListener("pointerdown", init, { once: true, capture: true });

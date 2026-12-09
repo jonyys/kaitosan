@@ -309,6 +309,7 @@ def _kiosko_config():
         "screensaver_min": system_settings.pantalla_inactividad_get(),
         "volumen": system_settings.volumen_get(),
         "tamagotchi": tamagotchi.activo(),
+        "sonidos_cara": settings_get("sonidos_cara", "1") != "0",
         "brillo": {"soportado": bool(b.get("soportado")), "pct": pct},
         **_kiosko_pantalla(),
     }
@@ -871,6 +872,7 @@ def ajustes():
         brillo=system_settings.brillo_get(),
         inactividad_min=system_settings.pantalla_inactividad_get(),
         tamagotchi_on=tamagotchi.activo(),
+        sonidos_cara=settings_get("sonidos_cara", "1") != "0",
         noche=system_settings.noche_get(),
         salud=system_settings.salud(),
         admin_user=settings_get("admin_user"),
@@ -925,6 +927,15 @@ def ajustes_zona():
 def ajustes_volumen():
     _flash_resultado(system_settings.volumen_set(request.form.get("volumen", "")),
                      "Volumen actualizado")
+    return redirect(url_for("ajustes"))
+
+
+@app.route("/admin/ajustes/sonidos-cara", methods=["POST"])
+@login_requerido
+def ajustes_sonidos_cara():
+    """Silencia solo los sonidos de la cara (gestos, comida, juegos, yenes); la voz sigue."""
+    settings_set("sonidos_cara", "1" if request.form.get("on") == "1" else "0")
+    flash("✅ Sonidos de la cara " + ("activados" if request.form.get("on") == "1" else "silenciados"), "success")
     return redirect(url_for("ajustes"))
 
 

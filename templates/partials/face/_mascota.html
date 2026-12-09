@@ -450,7 +450,7 @@
     }
 
     // ── El cajón ────────────────────────────────────────────────────────────
-    const nombre = (o) => `<b>${o.jp}</b>${o.es}`;
+    const nombre = (o) => `<b>${o.es}</b>`;
     const efectos = (o) => Object.entries(o.sube || {}).filter(([, n]) => n)
       .map(([k, n]) => `<span class="${n > 0 ? "mas" : "menos"}">${n > 0 ? "+" : "−"}${Math.abs(n)} ${STAT[k].nombre}</span>`).join(" · ");
     function decir(html) {
@@ -594,7 +594,7 @@
     // El regalo de la clase: aparece sobre la cara y baja hacia el cajón
     function regalo(o, retraso) {
       const [cx, cy] = centroCara();
-      particula(`<svg viewBox="0 0 64 64"><use href="#o-${o.id}"/></svg><span>¡Regalo! ${o.jp}</span>`, "regalo", cx, cy, [
+      particula(`<svg viewBox="0 0 64 64"><use href="#o-${o.id}"/></svg><span>¡Regalo! ${o.es}</span>`, "regalo", cx, cy, [
         { transform: T(0, 30, .2, -20), opacity: 0 },
         { transform: T(0, -10, 1.15, 8), opacity: 1, offset: .15 },
         { transform: T(0, 0, 1, 0), opacity: 1, offset: .25 },
@@ -631,28 +631,12 @@
           pinta({ activo: true, ...d });
           const nueva = lista.querySelector(`[data-obj="${o.id}"]`);
           if (nueva) { nueva.classList.add("comprado"); const r = nueva.getBoundingClientRect(); brillos(r.left + r.width / 2, r.top + r.height / 2, 6, 40); }
-          decir(`¡Comprado! <b>${o.jp}</b> · tienes ${d.objetos[o.id]}`);
+          decir(`¡Comprado! <b>${o.es}</b> · tienes ${d.objetos[o.id]}`);
         }, 520);
       }).catch(() => {});
     }
 
     window.kaitoMascotaRefrescar = refrescar;
-    // Panel de pruebas (_pruebas.html): lanza la animación entera de un objeto sin gastar nada ni llamar al servidor
-    window.kaitoProbarObjeto = (id, cat) => {
-      const o = porId[id] || { id, cat, sube: {}, jp: "" };
-      const el = document.createElement("div");
-      el.className = "mascota-arrastre";
-      el.dataset.cat = cat;
-      el.innerHTML = `<div class="cuerpo"><svg viewBox="0 0 64 64"><use href="#o-${id}"/></svg></div>`;
-      const [cx, cy] = centroCara();
-      el.style.transform = `translate(${cx - 42}px,${window.innerHeight - 90}px)`;
-      document.body.appendChild(el);
-      void el.offsetWidth;
-      aLaBoca(el, o);
-      hacerGesto(cat === "comida" ? "comer" : cat === "bebida" ? "beber" : "jugar", true);
-      (cat === "comida" ? comer : cat === "bebida" ? beber : jugar)(el, o);
-    };
-    window.kaitoProbarYenes = () => celebrar({ cantidad: 30, motivo: "practica" });
     refrescar();
     socket.on("modo_sensei", (d) => { if (d.activo) cerrar(); else setTimeout(refrescar, 1500); }); // la clase puede dar comida
     fondo.addEventListener("click", cerrar);
