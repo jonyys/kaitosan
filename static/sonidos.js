@@ -52,15 +52,17 @@
       t(500, .09, { v: .4, to: 1000 }); t(1000, .12, { v: .3, w: .1, to: 600 });
       t(1568, .25, { v: .15, w: .22, r: .35, tipo: "triangle" });
     },
-    // Una respiración: inspira `ins` s y suelta el aire `exh` s. La cara la lanza con los parpadeos del sueño (ver dormirse en _scripts.html).
-    respira({ ins = 1.1, exh = 1.5, v = .8 } = {}) {
-      n(ins, 300, { v, q: .8, to: 900, a: ins * .8 });
-      n(exh, 900, { v, q: .8, to: 250, a: exh * .1, w: ins + .1 });
-    },
-    // Medio soplo: dir 1 = inspira (sube), -1 = suelta el aire (baja); dur en s. Los lanza la cara siguiendo el sube y baja de la cabeza.
+    // Silbidito de dormido: sube de tono al inspirar y baja al soltar el aire, flojito y con un soplo casi inaudible.
+    // `soplo` es medio silbido (lo lanza la cara siguiendo el sube y baja de la cabeza); `respira` es el silbido entero (con los parpadeos).
     soplo({ dir = 1, dur = 2, v = .8 } = {}) {
-      if (dir > 0) n(dur, 300, { v, q: .8, to: 900, a: dur * .8 });
-      else n(dur, 900, { v, q: .8, to: 250, a: dur * .1 });
+      const a = dir > 0 ? [560, 760] : [760, 520];
+      t(a[0], dur, { v: .13 * v, a: dur * .45, to: a[1], r: dur });
+      t(a[0] * 2.01, dur, { v: .02 * v, a: dur * .45, to: a[1] * 2.01, r: dur });
+      n(dur, 3500, { v: .02 * v, q: .6, tipo: "highpass", a: dur * .4 });
+    },
+    respira({ ins = 1.1, exh = 1.5, v = .8 } = {}) {
+      SONIDOS.soplo({ dir: 1, dur: ins, v });
+      setTimeout(() => SONIDOS.soplo({ dir: -1, dur: exh, v }), (ins + .1) * 1000);
     },
     guino() { t(1400, .07, { v: .3, to: 1900, tipo: "triangle" }); t(2300, .25, { v: .15, w: .09, r: .35 }); },
     rubor() { t(600, .6, { v: .2, a: .2, to: 720, r: .7, tipo: "triangle" }); t(900, .5, { v: .1, a: .2, w: .12, to: 1000, r: .6 }); },
@@ -79,7 +81,7 @@
       for (let i = 0; i < 14; i++) n(.02, 2200 + i * 120, { v: .35, q: 3, w: .28 + i * .05 });
       [1.3, 1.56, 1.82].forEach((w, i) => t(i % 2 ? 220 : 250, .14, { v: .3, tipo: "triangle", w }));
     },
-    despertando(k = 1) { n(.6 * k, 300, { v: .6, q: .8, to: 900, a: .5 * k }); t(330, .3 * k, { v: .2, w: .8 * k, to: 440, tipo: "triangle" }); },
+    despertando(k = 1) { n(.6 * k, 300, { v: .6, q: .8, to: 900, a: .5 * k }); t(330, .3 * k, { v: .2, w: .8 * k, to: 440, tipo: "triangle" }); [1.2, 1.6].forEach((w) => t(900, .05, { v: .1, w: w * k })); },
     despertandoRapido() { SONIDOS.despertando(.6); },
     mordisco(i = 0) { // M3: ñam de dibujos; i = nº de bocado (sube un poco el tono)
       const k = i % 3;
