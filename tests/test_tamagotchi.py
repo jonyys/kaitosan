@@ -65,20 +65,40 @@ def test_minijuegos():
     ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "animo": 0, "ultima": B}))
     assert t.jugar("onigiri", 3, B) is None and t.jugar("nada", 3, B) is None   # solo los minijuegos
     r = t.jugar("kendama", 0, B)                                                # perder da poco, nunca baja
-    assert r["sube"]["animo"] == 3 and r["yenes"] == 0 and not r["cansado"]
+    assert r["sube"]["animo"] == 3 and r["yenes"] == 0
     assert t.estado(B)["animo"] == 3 and t.estado(B)["hambre"] == 75
     y = t.estado(B)["yenes"]
     r = t.jugar("mirada", 3, B)                                                 # 3 estrellas: todo y yenes
     assert r["sube"]["animo"] == 25 and r["yenes"] == t.YENES_TRES_ESTRELLAS
     assert t.estado(B)["yenes"] == y + t.YENES_TRES_ESTRELLAS
-    t.jugar("kendama", 2, B)
-    r = t.jugar("kendama", 3, B)                                                # 4.ª en una hora: cansado
-    assert r["cansado"] and r["yenes"] == 0 and r["sube"]["animo"] == round(25 * t.CANSADO)
-    assert not t.jugar("kendama", 3, B + 2 * H)["cansado"]                      # una hora después, descansado
-    assert t.jugar("kendama", 99, B + 5 * H)["sube"]["animo"] == 25              # estrellas fuera de rango: tope 3
+    assert t.jugar("kendama", 99, B)["sube"]["animo"] == 25                    # estrellas fuera de rango: tope 3
+    assert t.estado(B)["pilas"] == 1 and t.estado(B)["pila_min"] == 30
+    t.jugar("temari", 1, B)                                                     # la 4.ª y última pila
+    y, a = t.estado(B)["yenes"], t.estado(B)["animo"]
+    r = t.jugar("koma", 3, B)                                                   # sin pilas: no pasa nada
+    assert r["sin_energia"] and t.estado(B)["yenes"] == y and t.estado(B)["animo"] == a and t.estado(B)["pilas"] == 0
+    assert t.estado(B + H // 2)["pilas"] == 1                                   # +1 pila cada media hora
+    assert t.estado(B + 10 * H)["pilas"] == t.PILAS_MAX                          # y nunca pasa de 4
     t.set_activo(False)
     assert t.jugar("kendama", 3, B) is None
     t.set_activo(True)
+
+
+def test_tope_diario_de_yenes_de_los_juegos():
+    _de_cero()
+    pagado = 0
+    for i in range(12):                  # 3 estrellas cada media hora, todo el día (mismo día: de 8:00 a 14:00)
+        ahora = B + i * H // 2
+        r = t.jugar("kendama", 3, ahora)
+        pagado += r["yenes"]
+        if r["sin_energia"] if "sin_energia" in r else False:
+            break
+    assert pagado <= t.TOPE_YENES_JUEGO_DIA
+    ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "ultima": B, "yenes_dia": 45}))
+    r = t.jugar("kendama", 3, B)
+    assert r["yenes"] == 5 and r["tope"]
+    assert t.jugar("kendama", 3, B)["yenes"] == 0
+    assert t.jugar("kendama", 3, B + 24 * H)["yenes"] == t.YENES_TRES_ESTRELLAS   # día nuevo: tope renovado
 
 
 def test_bogavante_raro_y_mucho_mejor():

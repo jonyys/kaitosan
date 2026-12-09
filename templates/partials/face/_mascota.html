@@ -23,6 +23,7 @@
   #mascotaDrawer.abierto > .anillos { transition-delay: .05s; }
   #mascotaDrawer.abierto > .tabs { transition-delay: .1s; }
   #mascotaDrawer.abierto > .objs { transition-delay: .15s; }
+  #mascotaDrawer.abierto > .pilas { transition-delay: .12s; }
   #mascotaDrawer.abierto > .pie { transition-delay: .2s; }
   #mascotaDrawer > .grip { position: absolute; top: 10px; left: 50%; margin-left: -22px; width: 44px; height: 5px; border-radius: 3px; background: var(--border-fuerte, #5a4020); }
   .m-redonda { font-family: "M PLUS Rounded 1c", system-ui, sans-serif; }
@@ -94,6 +95,12 @@
   #mascotaDrawer .obj.caro .p { background: var(--border-fuerte, #5a4020); color: var(--text-soft, #b99a68); }
   #mascotaDrawer .obj.comprado { animation: mCompra .55s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes mCompra { 30% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(.95) rotate(5deg); } }
+
+  /* Pilas de energía de los juegos: 4 puntos que se vacían al jugar y se recargan solos (1 cada media hora) */
+  #mascotaDrawer .pilas { display: none; align-items: center; gap: 6px; height: 14px; font: 600 11px/1 system-ui, sans-serif; color: var(--text-soft, #b99a68); }
+  #mascotaDrawer.en-juegos .pilas { display: flex; }
+  #mascotaDrawer .pilas i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #f2b25c; box-sizing: border-box; }
+  #mascotaDrawer .pilas i.on { background: #f2b25c; }
 
   /* Lo que se está tocando: el nombre arriba y lo que le sube debajo (dos líneas, para que quepa "Arroz con bogavante" y todo lo que da) */
   #mascotaDrawer .pie { height: 38px; max-width: 320px; overflow: hidden; text-align: center;
@@ -348,6 +355,7 @@
     <button data-cat="juego">Juegos</button>
     <button data-cat="tienda">Tienda</button>
   </div>
+  <div class="pilas" id="mascotaPilas"></div>
   <div class="objs" id="mascotaObjs"></div>
   <div class="pie" id="mascotaPie"></div>
 </div>
@@ -469,6 +477,10 @@
           + (tienda ? `<span class="p">${o.precio} ¥</span>` : "");
         lista.appendChild(d);
       });
+      cajon.classList.toggle("en-juegos", cat === "juego");
+      const pi = ultimo.pilas ?? 4;
+      $("mascotaPilas").innerHTML = [0, 1, 2, 3].map((k) => `<i class="${k < pi ? "on" : ""}"></i>`).join("")
+        + (pi < 4 ? `<span>${pi < 1 ? "Cansado · " : ""}+1 en ${ultimo.pila_min || 30} min</span>` : "");
       marca.style.transform = `translateX(${CATS.indexOf(cat) * 100}%)`;
       cajon.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.cat === cat));
     }
@@ -766,6 +778,12 @@
     }
     // Los juguetes "mini" se juegan de verdad (_juegos.html): lo que sube depende de las estrellas y lo decide el servidor
     function jugarMini(el, o) {
+      if ((ultimo.pilas ?? 4) < 1) { // sin pilas: niega con la cabeza y no juega
+        devolver(el);
+        texto("つかれた〜", ...arriba(), -4, 200, "grande");
+        if (estado === "idle") hacerGesto("ladeo", true);
+        return;
+      }
       el.classList.add("vuelve"); el.style.opacity = "0"; el.firstChild.style.transform = "scale(.3)";
       setTimeout(() => el.remove(), 380);
       setTimeout(() => KaitoJuegos.jugar(o.id, (e) => finJuego(o, e)), 300);
@@ -778,7 +796,7 @@
         if (!d.ok) return;
         const [cx] = centroCara();
         fichas({ sube: d.sube }, cx, boca()[1] + 64);
-        if (d.cansado) texto("つかれた〜", ...arriba(), -4, 0, "grande");
+        if (d.tope) texto("もうおわり", ...arriba(), -4, 0, "grande"); // hoy ya no da más yenes
         if (d.yenes) celebrar({ cantidad: d.yenes, motivo: "juego" });
         else hacerGesto(e === 3 ? "estrellitas" : e >= 1 ? "feliz" : "ladeo", true);
       }).catch(() => {});

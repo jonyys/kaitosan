@@ -490,7 +490,7 @@ def tamagotchi_jugar():
     except ValueError:
         estrellas = 0
     r = tamagotchi.jugar(request.form.get("juego", ""), estrellas)
-    return jsonify({"ok": r is not None, "activo": tamagotchi.activo(), **(r or {}), **tamagotchi.estado()})
+    return jsonify({"ok": bool(r) and not r.get("sin_energia"), "activo": tamagotchi.activo(), **(r or {}), **tamagotchi.estado()})
 
 
 @app.route("/tamagotchi/comprar", methods=["POST"])

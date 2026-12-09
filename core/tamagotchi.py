@@ -6,6 +6,7 @@ El estado se calcula al leerlo (`ahora - ultima`), sin hilos, y se guarda como J
 Con el ajuste apagado nada de esto hace nada.
 """
 import json
+import math
 import random
 import time
 
@@ -44,12 +45,15 @@ OBJETOS = {
 }
 MINIJUEGOS = [k for k, o in OBJETOS.items() if o.get("mini")]
 ANIMO_ESTRELLAS = {0: .12, 1: .4, 2: .72, 3: 1.0}  # parte del ánimo máximo según las estrellas (participar siempre da algo)
-PARTIDAS_SIN_CANSAR = 3  # partidas por hora a pleno rendimiento; después Kaito se cansa y todo da menos
-CANSADO = .4
+# Límite de los minijuegos: cada partida gasta 1 pila (4 como máximo, +1 cada media hora); sin pilas Kaito no juega.
+# Los yenes de los minijuegos tienen además un tope diario (el ánimo ya lo tiene: 100).
+PILAS_MAX = 4
+PILAS_POR_HORA = 2
 YENES_TRES_ESTRELLAS = 10
+TOPE_YENES_JUEGO_DIA = 50
 GASTABLES = [k for k, o in OBJETOS.items() if o["cat"] != "juego"]
 COMUNES = [k for k in GASTABLES if k != "ebigohan"]  # lo que sale al azar (regalo diario, clases)
-INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 500,
+INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 500, "pilas": PILAS_MAX,
            "objetos": {k: 3 for k in COMUNES}}
 
 
@@ -100,12 +104,14 @@ def _cargar(ahora: float) -> dict:
     for k, por_hora in BAJADA_H.items():
         e[k] = _acotar(e.get(k, 80) - por_hora * horas)
     e["ultima"] = ahora
+    e["pilas"] = min(PILAS_MAX, e.get("pilas", PILAS_MAX) + PILAS_POR_HORA * horas)
     e.setdefault("yenes", 0)
     hoy = time.strftime("%Y-%m-%d", time.localtime(ahora))
     if e.get("dia") is None:
         e["dia"] = hoy
     elif e["dia"] != hoy:  # regalo del día: nunca se queda sin nada que dar
         e["dia"] = hoy
+        e["yenes_dia"] = 0
         obj = random.choice(COMUNES)
         e["objetos"][obj] = e["objetos"].get(obj, 0) + 1
         _guardar(e)
@@ -123,6 +129,8 @@ def estado(ahora: float = None) -> dict:
     return {
         **{k: round(e[k]) for k in BAJADA_H},
         "yenes": int(e["yenes"]),
+        "pilas": int(e["pilas"]),
+        "pila_min": 0 if e["pilas"] >= PILAS_MAX else math.ceil((1 - e["pilas"] % 1) / PILAS_POR_HORA * 60),
         "objetos": {k: e["objetos"].get(k, 0) for k in GASTABLES},
         "catalogo": [{"id": k, "es": o["es"], "jp": o["jp"], "cat": o["cat"], "precio": o.get("precio", 0),
                       "sube": o["sube"], "mini": bool(o.get("mini"))}
@@ -147,26 +155,28 @@ def dar(objeto: str, ahora: float = None):
 
 
 def jugar(juego: str, estrellas: int, ahora: float = None):
-    """Resultado de un minijuego (0 a 3 estrellas): el ánimo sube según cómo se ha jugado, jugar cansa un poco
-    (hambre y sed) y 3 estrellas dan unos yenes. A partir de la 4.ª partida en una hora Kaito está cansado y
-    todo vale menos. None si apagado o no es un minijuego; si no, {sube, yenes, cansado}."""
+    """Resultado de un minijuego (0 a 3 estrellas): gasta 1 pila, sube el ánimo según cómo se ha jugado, cansa un
+    poco (hambre y sed) y 3 estrellas dan yenes hasta el tope del día. None si apagado o no es un minijuego;
+    {"sin_energia": True, ...} si no le quedan pilas (no cambia nada); si no, {sube, yenes, tope}."""
     ahora = ahora or time.time()
     if not activo() or juego not in MINIJUEGOS:
         return None
     estrellas = max(0, min(3, int(estrellas)))
     e = _cargar(ahora)
-    recientes = [t for t in e.get("partidas", []) if ahora - t < 3600]
-    cansado = len(recientes) >= PARTIDAS_SIN_CANSAR
-    k = CANSADO if cansado else 1.0
+    if e["pilas"] < 1:
+        return {"sin_energia": True, "sube": {}, "yenes": 0}
+    e["pilas"] -= 1
     sube = {}
     for stat, n in OBJETOS[juego]["sube"].items():
-        sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas] * k) if n > 0 else n
+        sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas]) if n > 0 else n
         e[stat] = _acotar(e[stat] + sube[stat])
-    yenes = 0 if cansado or estrellas < 3 else YENES_TRES_ESTRELLAS
-    e["yenes"] += yenes
-    e["partidas"] = recientes + [ahora]
+    yenes = 0
+    if estrellas == 3:
+        yenes = max(0, min(YENES_TRES_ESTRELLAS, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))
+        e["yenes_dia"] = e.get("yenes_dia", 0) + yenes
+        e["yenes"] += yenes
     _guardar(e)
-    return {"sube": sube, "yenes": yenes, "cansado": cansado}
+    return {"sube": sube, "yenes": yenes, "tope": estrellas == 3 and yenes < YENES_TRES_ESTRELLAS}
 
 
 def ganar(motivo: str = "clase", ahora: float = None):
@@ -254,6 +264,8 @@ def trampa(accion: str, ahora: float = None) -> bool:
     if accion in ("llenar", "vaciar"):
         for k in BAJADA_H:
             e[k] = 100.0 if accion == "llenar" else 5.0
+        if accion == "llenar":
+            e["pilas"] = PILAS_MAX
     elif accion == "yenes":
         e["yenes"] += 500
     else:
