@@ -285,10 +285,10 @@
     const nec = window.kaitoNecesidad;
     if (nec.nivel > 0.25) {
       prox.gesto = ahora + entre([12000, 20000]);
-      if (Math.random() < 0.4 + 0.5 * nec.nivel && hacerGesto(nec.gesto)) return;
+      if (Math.random() < 0.4 + 0.5 * nec.nivel && hacerGesto(nec.gesto, false, 0, true)) return;
     }
     // Mitad de las veces uno de los kawaii, mitad uno de los pequeños
-    if (Math.random() < 0.5 && hacerGesto(sortearKawaii())) return;
+    if (Math.random() < 0.5 && hacerGesto(sortearKawaii(), false, 0, true)) return;
     prox.finGesto = ahora + GESTOS[Math.floor(Math.random() * GESTOS.length)]();
     prox.gesto = ahora + entre(CADA_GESTO);
   }
@@ -576,8 +576,10 @@
     return "feliz";
   }
 
+  // Los gestos que hace él solo suenan 1 de cada 3, para que no canse; los demás (tocarlo, juegos, reacciones) siempre
+  let gestosSolos = 0;
   // Lanza un gesto si está en reposo. Devuelve true si lo ha hecho.
-  function hacerGesto(nombre, forzar = false, durMs = 0) {
+  function hacerGesto(nombre, forzar = false, durMs = 0, solo = false) {
     let g = KAWAII[nombre];
     if (!g || (estado !== "idle" && !forzar)) return false;
     // Duración a medida (la pide el backend): los pasos del final se adelantan lo mismo
@@ -594,7 +596,7 @@
     gesto = { nombre, g, ini: ahora, fin: ahora + g.dur, i: 0 };
     prox.gesto = gesto.fin + entre(CADA_GESTO);
     correrGesto(); // el primer paso, ya: el cuadro siguiente puede llevar una marca de tiempo anterior
-    if (window.KaitoSonido) KaitoSonido.gesto(nombre);
+    if (window.KaitoSonido && (!solo || gestosSolos++ % 3 === 0)) KaitoSonido.gesto(nombre);
     if (window.kaitoAlGesto) window.kaitoAlGesto(nombre); // la mascota pone sus adornos (ぐぅ〜, gotas…)
     return true;
   }
