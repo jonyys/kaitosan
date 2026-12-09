@@ -40,7 +40,7 @@ def buscar_altavoz():
                 if d["max_output_channels"] > 0 and h.lower() in d["name"].lower():
                     return i
         if intento < 7:
-            time.sleep(0.5)
+            tmod.sleep(0.5)
             sd._terminate(); sd._initialize()  # vuelve a enumerar las tarjetas
     # No encontrado: NO tumbes el arranque (el dispositivo elegido puede estar
     # desconectado). Usa la salida por defecto del sistema, como buscar_microfono().
@@ -478,7 +478,7 @@ class TextToSpeech:
                 sd.OutputStream(samplerate=sr, device=self.device, channels=1).close()
                 return
             except sd.PortAudioError:
-                time.sleep(0.1)
+                tmod.sleep(0.1)
 
     def callado(self) -> bool:
         """True si le han mandado callar en este turno."""
