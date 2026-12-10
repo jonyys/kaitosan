@@ -345,10 +345,10 @@ V.kingyo = ['きんぎょすくい', () => {
     <g fill="#5a9a5a"><path d="M84 300a34 34 0 1 0 20-30l12 30z"/><path d="M392 180a26 26 0 1 0 14-24l9 24z"/></g><g fill="#f4a6b8"><circle cx="112" cy="316" r="8"/><circle cx="396" cy="190" r="6"/></g>
     <g fill="#cfd8d0" opacity=".5"><ellipse cx="190" cy="400" rx="13" ry="8"/><ellipse cx="220" cy="412" rx="9" ry="6"/><ellipse cx="312" cy="396" rx="11" ry="7"/></g>`);
   cabecera('きんぎょすくい', 'juegos');
-  let cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null;
+  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null;
   const info = el('<div class="c" style="top:62px"></div>');
   const pinta = () => {
-    info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
+    info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<b style="min-width:34px;color:${seg <= 10 ? '#ff8f7a' : '#ffe58f'}">${seg}s</b><span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
     const pp = P.querySelector('.papel'); if (pp) pp.setAttribute('opacity', .25 + .75 * Math.max(0, papel) / 100);
   };
   const peces = Array.from({length: 8}, (_, i) => ({malo: i > 5, x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="pointer-events:none;margin:${i ? '2px 0 0' : '-2px 0 0 -8px'}">${i > 5 ? pez(52, '#1c1820', '#4a4252') : i ? pez(48, ['#ef7a3c', '#e0483a'][i % 2], ['#ffb070', '#ff8a70'][i % 2]) : pez(64, '#ffc94a', '#ffe39a')}</div>`)}));
@@ -373,7 +373,7 @@ V.kingyo = ['きんぎょすくい', () => {
     peces.slice().forEach(p => {
       if (Math.hypot(p.x - aro[0], p.y - aro[1]) >= 36) return;
       // algunos se escurren: se dan la vuelta justo al sacarlos (cada pez, solo una vez)
-      if (!p.malo && !p.esquivo && Math.random() < .4) { p.esquivo = true; p.a = Math.atan2(p.y - aro[1], p.x - aro[0]); p.prisa = 650; vuela('💨', p.x, p.y); mal(); return; }
+      if (!p.malo && !p.esquivo && Math.random() < .4) { p.esquivo = true; p.a = Math.atan2(p.y - aro[1], p.x - aro[0]); p.prisa = 650; vuela('💨', p.x, p.y); window.KaitoSonido?.play('esquiva'); return; }
       cogido = true; p.n.remove(); peces.splice(peces.indexOf(p), 1);
       if (p.malo) { papel -= 22; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); }
     });
@@ -381,7 +381,14 @@ V.kingyo = ['きんぎょすくい', () => {
     pinta();
     if (!peces.some(p => !p.malo) || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
-  bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; const v = p.prisa > 0 ? (p.prisa -= dt, .34) : .11; p.x += Math.cos(p.a) * dt * v; p.y += Math.sin(p.a) * dt * v; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
+  bucle(dt => {
+    queda -= dt;
+    if (queda <= 0) return fin('kingyo', Math.max(0, cogidos - 2), `¡Se acabó el tiempo! Peces: ${cogidos}`);
+    if (Math.ceil(queda / 1000) !== seg) { seg = Math.ceil(queda / 1000); pinta(); }
+    peces.forEach(p => { p.a += (Math.random() - .5) * .25;
+    // los negros van arrimándose a la red, poco a poco
+    if (p.malo) p.a += Math.max(-.035, Math.min(.035, Math.atan2(Math.sin(Math.atan2(aro[1] - p.y, aro[0] - p.x) - p.a), Math.cos(Math.atan2(aro[1] - p.y, aro[0] - p.x) - p.a)))); const v = p.prisa > 0 ? (p.prisa -= dt, .44) : .17; p.x += Math.cos(p.a) * dt * v; p.y += Math.sin(p.a) * dt * v; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; });
+  });
   pinta();
 }, 'Coge la red por el mango, llévala despacio bajo un pez y suelta para sacarlo'];
 
@@ -1781,7 +1788,7 @@ V.juegos[1] = () => {
 const IDS_NUEVOS = new Set(NUEVOS);
 // como los cinco de la cara: antes de empezar, tarjeta con el nombre y qué hay que hacer
 const COMO = {
-  kingyo: 'Arrastra la red bajo un pez, despacio, y suelta. ¡Los negros no se pescan!',
+  kingyo: 'Pesca 5 peces en 35 segundos arrastrando la red. ¡Los negros no!',
   ufo: 'Mueve la palanca para llevar la garra y pulsa el botón de la flecha',
   hanabi: 'Toca cuando el cohete pase por el óvalo. Los de humo gris, ni tocarlos',
   taiko: 'Toca el tambor del color de la bola cuando llegue al círculo. Las bombas, déjalas pasar',

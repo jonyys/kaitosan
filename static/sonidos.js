@@ -111,6 +111,7 @@
       t(220 + k * 40, .1, { v: .45, w: .09, to: 420 + k * 60, tipo: "triangle" });
     },
     beber() { t(280, .14, { v: .4, to: 520 }); t(560, .08, { v: .1, w: .03, to: 900 }); },
+    esquiva() { n(.32, 450, { v: .45, tipo: "bandpass", q: 1.4, to: 2800 }); n(.24, 2800, { v: .22, w: .2, tipo: "bandpass", q: 1.6, to: 700 }); }, // fiuuu: un pez que se escurre
     pufa() { n(.3, 1800, { v: .25, tipo: "highpass", q: .5, to: 3000 }); t(659, .14, { v: .25, w: .2, tipo: "triangle" }); t(988, .3, { v: .25, w: .32, tipo: "triangle" }); },
     temari() { [0, .38, .7, .95].forEach((w, i) => { t(220 - i * 20, .12, { v: .5 - i * .08, w, to: 90 }); n(.04, 900, { v: .2, w }); }); },
     koma() { t(120, 1.6, { v: .18, tipo: "sawtooth", to: 300, a: .5, r: 1.7 }); n(1.5, 400, { v: .12, q: 3, to: 900 }); },
