@@ -27,6 +27,7 @@
     }
     out.gain.value = ganancia();
     if (ac.state === "suspended") ac.resume();
+    soltarAlAcabar(); // si el toque que lo despierta no suena, el altavoz también se suelta
   }
 
   // Un tono: f Hz que se desliza a `to`, entra y se apaga exponencialmente. w = retraso en s.
