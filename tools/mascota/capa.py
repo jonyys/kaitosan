@@ -87,7 +87,7 @@ cambia("P.querySelector('svg').outerHTML = caraSVG('feliz'); aviso", "gesto('rub
 # coordenadas: la capa mide 480 px, sin escalar
 corta("function dedo(", "function gana(", r'''function dedo(nodo, baja, mueve, sube) {
   let abajo = false;
-  nodo.onpointerdown = e => { abajo = true; try { nodo.setPointerCapture(e.pointerId); } catch {} baja?.(...xy(e), e); };
+  nodo.onpointerdown = e => { const bt = e.target.closest('button'); if (bt && bt !== nodo) return; abajo = true; try { nodo.setPointerCapture(e.pointerId); } catch {} baja?.(...xy(e), e); };
   nodo.onpointermove = e => { if (abajo) mueve?.(...xy(e), e); };
   nodo.onpointerup = nodo.onpointercancel = e => { if (abajo) { abajo = false; sube?.(...xy(e), e); } };
 }
