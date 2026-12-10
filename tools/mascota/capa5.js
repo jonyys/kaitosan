@@ -197,8 +197,9 @@ V.gacha = ['Gachapón', () => {
     if (total % 45 < d) { son([180 + total / 3], 'square'); agita(); }
     if (total >= 360) { total = 0; suelta([tirada()]); }
   });
-  boton('×5 · 450 ¥', 'left:96px;top:420px;width:130px;background:#ffc93c;color:#3a2a10;font-weight:bold', () => { if (paga(5, 450)) suelta([...Array(5)].map(tirada)); });
-  P.querySelector('.volver').style.cssText += ';left:262px';
+  const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
+  boton('×5 · 450 ¥', `left:126px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta([...Array(5)].map(tirada)); });
+  P.querySelector('.volver').style.cssText = `left:242px;${abajo}`;
   if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800);
 }, 'Gira la manivela (100 ¥) o pulsa ×5. Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
 
