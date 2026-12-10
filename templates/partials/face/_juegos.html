@@ -144,12 +144,12 @@
       kendama: {
         jp: "けんだま", es: "Suelta la bola cuando esté sobre el vaso", oscuro: true,
         prepara(r) {
-          vaso.style.width = [128, 96, 72][r] + "px"; vaso.style.marginLeft = -[128, 96, 72][r] / 2 + "px";
+          vaso.style.width = [96, 76, 60][r] + "px"; vaso.style.marginLeft = -[96, 76, 60][r] / 2 + "px";
           pos(bola, 150, -80); pos(vaso, 76, 118); vaso.style.opacity = bola.style.opacity = 1;
         },
         // Cada ronda: vaso más estrecho y bola más rápida. Un toque suelta la bola; cae al vaso o al suelo.
         async ronda(r, racha) {
-          const A = 150, W = [2.7, 3.4, 4.2][r], WC = [1.0, 1.4, 1.8][r], CA = 90, ancho = [128, 96, 72][r];
+          const A = 150, W = [3.6, 4.4, 5.2][r], WC = [1.6, 2.1, 2.7][r], CA = 90, ancho = [96, 76, 60][r];
           const yBola = (x) => -30 - 50 * (x / A) ** 2, yVaso = 118;
           vaso.style.width = ancho + "px"; vaso.style.marginLeft = -ancho / 2 + "px";
           vaso.style.opacity = bola.style.opacity = 1;
@@ -190,11 +190,11 @@
         jp: "どっち？", es: "Fíjate hacia dónde mira Kaito y repítelo",
         // Kaito mira a un lado y a otro (2, 3 y 4 veces); tú tocas los mismos lados, en el mismo orden.
         async ronda(r, racha) {
-          const n = 2 + r, seq = Array.from({ length: n }, () => (Math.random() < .5 ? -1 : 1));
+          const n = 4 + r, seq = Array.from({ length: n }, () => (Math.random() < .5 ? -1 : 1));
           decir("みて…", "Mira bien", "abajo"); await vivo(esp(800)); callar(); await vivo(esp(300));
           for (const d of seq) {
             mirarSuave(d * 13, 0); SND("juegoMira", d);
-            await vivo(esp(620)); mirarSuave(0, 0); await vivo(esp(280));
+            await vivo(esp(440)); mirarSuave(0, 0); await vivo(esp(200));
           }
           decir("どっち？", "¡Ahora tú!", "abajo");
           lados.forEach((l) => l.classList.add("listo"));
@@ -230,7 +230,7 @@
         // La pelota sube y baja sin parar; tocas al final de la caída para devolverla. Toca antes de tiempo o déjala caer y pierdes.
         // Cada ronda: más rápida y más botes. Kaito sigue la pelota con los ojos.
         async ronda(r) {
-          const T = [1.3, 1.15, 1][r] * 1000, meta = [3, 4, 5][r], H = 190, suelo = 104, VENTANA = .65;
+          const T = [1.0, .86, .74][r] * 1000, meta = [5, 7, 9][r], H = 190, suelo = 104, VENTANA = .74;
           // margen tras tocar el suelo: se pulsa cuando se VE llegar, y la pantalla y el dedo van ~100 ms por detrás
           const FIN = 1 + 220 / T;
           let u = .2, ult = performance.now(), botes = 0, fin = null; // u: 0 = recién botada, .5 = arriba, 1 = en el suelo. Sale subiendo, ya por encima del centro
@@ -268,7 +268,7 @@
         jp: "こま", es: "Gira el dedo en círculos para dar cuerda", oscuro: true,
         // Dibuja círculos con el dedo (en cualquier sentido) para llenar el aro antes de que se acabe el tiempo.
         async ronda(r) {
-          const VUELTAS = [2, 3, 4][r], MS = [5000, 4800, 4600][r], LARGO = 754;
+          const VUELTAS = [5, 6, 7][r], MS = [4500, 4500, 4500][r], LARGO = 754;
           let acum = 0, ang = null, medias = 0, dedo = false;
           const cx = pant.clientWidth / 2, cy = pant.clientHeight / 2;
           aro.style.strokeDashoffset = LARGO; koma.style.opacity = 1;
@@ -323,14 +323,14 @@
         // Kaito enseña 3, 4 y 5 flechas (cada una con su nota); tú las repites deslizando el dedo hacia ese lado.
         async ronda(r) {
           const DIRS = [[0, -1, 0], [1, 0, 90], [0, 1, 180], [-1, 0, 270]]; // dx, dy, grados de la flecha (apunta arriba por defecto)
-          const n = 3 + r, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
+          const n = 5 + r, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
           const mostrar = (d, color) => {
             flecha.style.setProperty("--c", color);
             flecha.animate([{ opacity: 0, transform: `rotate(${DIRS[d][2]}deg) scale(.4)` }, { opacity: 1, transform: `rotate(${DIRS[d][2]}deg) scale(1.05)`, offset: .25 },
-              { opacity: 1, transform: `rotate(${DIRS[d][2]}deg) scale(1)`, offset: .75 }, { opacity: 0, transform: `rotate(${DIRS[d][2]}deg) scale(.9)` }], { duration: 560, easing: "ease-out" });
+              { opacity: 1, transform: `rotate(${DIRS[d][2]}deg) scale(1)`, offset: .75 }, { opacity: 0, transform: `rotate(${DIRS[d][2]}deg) scale(.9)` }], { duration: 430, easing: "ease-out" });
           };
           decir("みて…", "Fíjate en las flechas", "abajo"); await vivo(esp(900)); callar(); await vivo(esp(300));
-          for (const d of seq) { mostrar(d, "#ffe58f"); SND("juegoFlecha", d); await vivo(esp(760)); }
+          for (const d of seq) { mostrar(d, "#ffe58f"); SND("juegoFlecha", d); await vivo(esp(540)); }
           decir("どっち？", "¡Ahora tú!", "abajo");
           let ok = true;
           for (let i = 0; i < n && ok; i++) {

@@ -211,7 +211,7 @@ V.hanabi[1] = () => {
   const cv = el('<canvas class="a" width="240" height="240" style="left:0;top:0;width:480px;height:480px;background:linear-gradient(#050818,#1d1c44);pointer-events:none"></canvas>'); P.prepend(cv);
   const x = cv.getContext('2d'); x.scale(.5, .5); const az = Math.random, estrellas = [...Array(60)].map(() => [az() * 480, az() * 330, az() * 1.2 + .4]);
   const TIPOS = [['peonia','#ff5c7a','#ffb3c1'], ['crisantemo','#ffc24a','#fff1b8'], ['anillo','#5ad1ff','#9cff8a'], ['sauce','#ffd27a','#fff6d8']];
-  let Pt = [], tiro = 0, puntos = 0, t = 0, vuelo = false, flash = null, q = 0;
+  let Pt = [], tiro = 0, puntos = 0, t = 0, dura = 1400, vuelo = false, flash = null, q = 0;
   el('<div class="a" style="left:190px;top:110px;width:100px;height:60px;border:3px dashed #fff3da66;border-radius:30px;pointer-events:none"></div>');
   const info = el('<div class="c" style="top:64px;pointer-events:none"></div>');
   const estalla = (cx, cy) => {
@@ -224,13 +224,13 @@ V.hanabi[1] = () => {
     }
     flash = {x:cx, y:cy, c:c1, v:1};
   };
-  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.min(3, puntos), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; son([200, 400]); };
+  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; dura = 750 + az() * 550; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; son([200, 400]); };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
     if (ok) { puntos++; estalla(240, y); bien(); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
     luego(lanza, ok ? 1900 : 1000);
   };
-  dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 95 && h < 185); } });
+  dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 112 && h < 170); } });
   const circulo = (a, b, r) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
   bucle(dt => {
     q++;
@@ -238,7 +238,7 @@ V.hanabi[1] = () => {
     x.fillStyle = '#fff'; estrellas.forEach(([a, b, s]) => { x.globalAlpha = .25 + .2 * Math.sin(q / 18 + a); x.fillRect(a, b, s, s); });
     x.globalCompositeOperation = 'lighter';
     if (vuelo) {
-      t += dt / 1400; const y = 410 - t * 330;
+      t += dt / dura; const y = 410 - t * 330;
       for (let i = 0; i < 14; i++) { x.globalAlpha = (1 - i / 14) * .9; x.fillStyle = '#ffd9a0'; circulo(240 + Math.sin(i + q) * 1.4, y + i * 5, 3.4 - i * .2); }
       if (t >= 1) boom(false);
     }

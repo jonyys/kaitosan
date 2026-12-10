@@ -317,15 +317,15 @@ V.kingyo = ['きんぎょすくい', () => {
   const pinta = () => info.innerHTML = `<span class="chip">🐠 ${cogidos} · papel ${Math.max(0, papel | 0)}%</span>`;
   const peces = Array.from({length: 6}, (_, i) => ({x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="font-size:${i ? 52 : 68}px;line-height:1;pointer-events:none">${i ? EXTRA.pez : EXTRA.pezn}</div>`)}));
   const poi = el(`<div class="a" style="font-size:120px;line-height:1;pointer-events:none;left:180px;top:300px">${EXTRA.poi.replace(/rotate\(35 32 32\)/, '')}</div>`);
-  const mueve = (x, y) => { if (ultimo) vel = Math.hypot(x - ultimo[0], y - ultimo[1]); ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 60 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (vel > 9) { papel -= vel / 5; pinta(); if (papel <= 0) fin('kingyo', cogidos, `Se rompió el papel. Peces: ${cogidos}`); } };
+  const mueve = (x, y) => { if (ultimo) vel = Math.hypot(x - ultimo[0], y - ultimo[1]); ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 60 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (vel > 9) { papel -= vel / 3; pinta(); if (papel <= 0) fin('kingyo', Math.max(0, cogidos - 2), `Se rompió el papel. Peces: ${cogidos}`); } };
   dedo(P, mueve, mueve, () => {
     ultimo = null; poi.style.transform = '';
     if (!red) return;
-    peces.slice().forEach(p => { if (Math.hypot(p.x - red[0], p.y - red[1]) < 45) { cogidos++; papel -= 12; p.n.remove(); peces.splice(peces.indexOf(p), 1); vuela('✨', p.x, p.y); bien(); } });
+    peces.slice().forEach(p => { if (Math.hypot(p.x - red[0], p.y - red[1]) < 36) { cogidos++; papel -= 14; p.n.remove(); peces.splice(peces.indexOf(p), 1); vuela('✨', p.x, p.y); bien(); } });
     pinta(); red = null;
-    if (!peces.length || papel <= 0 || cogidos >= 3) fin('kingyo', Math.min(3, cogidos), `¡Has pescado ${cogidos}!`);
+    if (!peces.length || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
-  bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .06; p.y += Math.sin(p.a) * dt * .06; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
+  bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .11; p.y += Math.sin(p.a) * dt * .11; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
   pinta(); aviso('Mete la red despacio y levanta el dedo', 3500);
 }, 'Arrastra despacio (el pez queda dentro del aro, encima de tu dedo) y suelta para sacarlo. Rápido rompe el papel.'];
 
@@ -340,13 +340,17 @@ V.ufo = ['UFOキャッチャー', () => {
   const barra = el('<div class="a" style="left:90px;top:362px;width:300px;height:36px;border-radius:18px;background:#4a3518;text-align:center;line-height:36px">◀ desliza ▶</div>');
   const mover = px => { if (!usado) { x = Math.max(100, Math.min(380, px)); pon(); } };
   dedo(barra, mover, mover);
+  let q = 0, quietos = false;
+  premios.forEach(p => { p.x0 = p.x; p.f = Math.random() * 6.3; });
+  bucle(dt => { if (quietos) return; q += dt / 1000; premios.forEach(p => { p.x = p.x0 + Math.sin(q * 2.2 + p.f) * 34; p.n.style.left = p.x - 26 + 'px'; }); });
   const bajar = boton('¡Bajar!', 'left:180px;top:406px;width:120px;background:#d9583f', () => {});
   el('<span></span>', P);
   P.querySelector('.volver').style.cssText = 'left:60px;top:230px;bottom:auto;width:auto;font-size:14px';
   bajar.onclick = () => {
     if (usado) return; usado = true; garra.style.top = '240px'; son([300, 280, 260]);
     luego(() => {
-      const p = premios.find(p => Math.abs(p.x - x) < 24), cae = p && Math.random() < .2;
+      quietos = true;
+      const p = premios.find(p => Math.abs(p.x - x) < 16), cae = p && Math.random() < .2;
       garra.style.top = '80px';
       if (p) { p.n.style.transition = 'top .9s'; p.n.style.top = '130px'; }
       luego(() => {
@@ -385,11 +389,12 @@ V.taiko = ['たいこ', () => {
   let n = 0, ok = 0, nota = null;
   const info = el('<div class="c" style="top:92px;pointer-events:none"></div>');
   const sig = () => {
-    if (n === 12) return fin('taiko', ok >= 11 ? 3 : ok >= 8 ? 2 : ok >= 4 ? 1 : 0, `Golpes buenos: ${ok} de 12`);
-    n++; nota = Math.random() < .6 ? 'don' : 'ka';
+    if (n === 24) return fin('taiko', ok >= 22 ? 3 : ok >= 19 ? 2 : ok >= 14 ? 1 : 0, `Golpes buenos: ${ok} de 24`);
+    n++; nota = Math.random() < .5 ? 'don' : 'ka';
+    const ritmo = Math.max(430, 850 - n * 18); // cada vez más deprisa
     cen.innerHTML = ''; info.innerHTML = `<span class="chip" style="background:${nota === 'don' ? '#d9583f' : '#4f93a8'};font-size:28px">${nota === 'don' ? 'どん' : 'か'}</span>`;
-    const yo = n; luego(() => { if (yo === n && nota) { nota = null; cen.textContent = '💦'; } }, 900);
-    luego(sig, 1100);
+    const yo = n; luego(() => { if (yo === n && nota) { nota = null; cen.textContent = '💦'; } }, ritmo - 90);
+    luego(sig, ritmo);
   };
   dedo(P, (x, y) => {
     const d = Math.hypot(x - 240, y - 275); if (d > 145) return;
@@ -401,45 +406,59 @@ V.taiko = ['たいこ', () => {
 
 V.janken = ['じゃんけん', () => {
   cabecera('じゃんけん', 'juegos');
-  const M = ['✊','✌️','✋']; let mias = 0, suyas = 0, ocupado = false;
-  const yo = el('<div class="c" style="top:105px;font-size:100px">❔</div>');
-  const info = el('<div class="c" style="top:240px;font-size:20px">Al mejor de 5</div>');
-  M.forEach((m, i) => boton(m, `left:${100 + i * 100}px;top:${i === 1 ? 328 : 310}px;width:80px;height:80px;font-size:40px;padding:0`, () => {
-    if (ocupado) return; ocupado = true; yo.textContent = '❔';
-    ['じゃん','けん','ぽん！'].forEach((s, k) => luego(() => { info.textContent = s; son([300 + k * 150]); }, k * 350));
-    luego(() => {
-      let k = Math.random() * 3 | 0;
-      const juzga = () => (k - i + 3) % 3; // 1 gano yo, 2 gana él, 0 empate
-      yo.textContent = M[k];
-      const remata = () => {
-        const r = juzga(); if (r === 1) { mias++; bien(); } if (r === 2) { suyas++; mal(); }
-        info.innerHTML = `${['あいこ (empate)','かち！ (ganas)','まけ… (pierdes)'][r]}<br>Tú ${mias} · Kaito ${suyas}`;
-        ocupado = false;
-        if (mias === 3 || suyas === 3) { ocupado = true; luego(() => fin('janken', mias === 3 ? 3 - Math.min(2, suyas) : 0, mias === 3 ? '¡Has ganado!' : 'Gana Kaito. えへへ'), 900); }
-      };
-      if (juzga() === 1 && Math.random() < .25) luego(() => { k = (i + 2) % 3; yo.textContent = M[k]; info.textContent = 'ちょっと まって… 😏'; son([900, 500, 900]); luego(remata, 700); }, 500);
-      else remata();
-    }, 1100);
-  }));
-}, 'Piedra, tijera o papel. Cuidado: a veces Kaito cambia la mano.'];
+  const M = ['✊','✌️','✋'], ORDEN = [['あいこ', 'empata'], ['かって', 'gana'], ['まけて', 'pierde']];
+  let n = 0, ok = 0, pide = null, k = 0;
+  const orden = el('<div class="c" style="top:62px"></div>');
+  const yo = el('<div class="c" style="top:112px;font-size:100px">❔</div>');
+  const info = el('<div class="c" style="top:238px;font-size:17px">Haz lo que pida Kaito</div>');
+  const barra = el('<div class="a" style="left:140px;top:272px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
+  const responde = i => {
+    if (pide === null) return; const bien_ = i !== null && (k - i + 3) % 3 === pide; pide = null; barra.getAnimations().forEach(a => a.pause());
+    if (bien_) { ok++; bien(); } else mal();
+    info.textContent = `${bien_ ? '◎' : i === null ? 'Tarde…' : '✕'}  ${ok} de ${n}`;
+    luego(sig, 700);
+  };
+  const sig = () => {
+    if (n === 10) return fin('janken', ok >= 10 ? 3 : ok >= 9 ? 2 : ok >= 7 ? 1 : 0, `Bien: ${ok} de 10`);
+    n++; k = Math.random() * 3 | 0; pide = Math.random() * 3 | 0;
+    const ms = Math.max(950, 2100 - n * 120), yoN = n;
+    orden.innerHTML = `<span class="chip" style="font-size:24px">${ORDEN[pide][0]}！ <small>${ORDEN[pide][1]}</small></span>`;
+    yo.textContent = M[k]; son([300 + pide * 150]);
+    barra.getAnimations().forEach(a => a.cancel()); barra.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: ms, fill: 'backwards'});
+    luego(() => { if (yoN === n) responde(null); }, ms);
+  };
+  M.forEach((m, i) => boton(m, `left:${100 + i * 100}px;top:${i === 1 ? 328 : 310}px;width:80px;height:80px;font-size:40px;padding:0`, () => responde(i)));
+  luego(sig, 1500);
+}, 'Kaito saca una mano y pide: gana, pierde o empata. Responde antes de que se acabe la barra.'];
 
 V.karuta = ['かるた', () => {
   cabecera('かるた', 'juegos');
-  const W = [['いぬ','🐕'],['ねこ','🐈'],['みず','💧'],['ほん','📕'],['くるま','🚗'],['さかな','🐟'],['やま','⛰️'],['はな','🌷'],['でんしゃ','🚃'],['たまご','🥚'],['かさ','☂️'],['つき','🌙']];
-  let n = 0, ok = 0, buscada, listo = false;
-  const info = el('<div class="c" style="top:64px"></div>');
-  const cartas = el('<div class="a" style="left:100px;top:122px;width:280px;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>');
+  const W = 'いぬ perro,いし piedra,いす silla,いえ casa,いけ estanque,うし vaca,うみ mar,うま caballo,うた canción,かさ paraguas,かわ río,かお cara,かみ papel,くつ zapatos,くち boca,くま oso,くも nube,さる mono,さら plato,そら cielo,ねこ gato,にく carne,にわ jardín,はな flor,はし palillos,はこ caja,はる primavera,あき otoño,なつ verano,ふゆ invierno,あめ lluvia,あし pie,あさ mañana,よる noche,やま montaña,ゆき nieve,ゆめ sueño,みず agua,みみ oreja,みせ tienda,つき luna,つくえ escritorio,とり pájaro,とけい reloj,たまご huevo,さかな pez,くるま coche,でんわ teléfono,えき estación,まど ventana,まち ciudad,もり bosque,むし insecto,ほし estrella,ほん libro,へや habitación,くすり medicina'.split(',').map(w => w.split(' '));
+  const baraja = l => l.slice().sort(() => Math.random() - .5);
+  const turnos = baraja(W).slice(0, 10);
+  let n = 0, ok = 0, buscada = null;
+  const info = el('<div class="c" style="top:60px"></div>');
+  const barra = el('<div class="a" style="left:140px;top:112px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
+  const cartas = el('<div class="a" style="left:90px;top:140px;width:300px;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>');
+  const responde = (w, c) => {
+    if (!buscada) return; const b = buscada; buscada = null; barra.getAnimations().forEach(a => a.pause());
+    [...cartas.children].find(x => x.textContent === b[0]).style.background = '#9be08e';
+    if (w === b) { ok++; bien(); } else { mal(); if (c) c.style.background = '#d9583f'; aviso(`${b[0]} = ${b[1]}`, 1100); }
+    luego(sig, w === b ? 600 : 1400);
+  };
   const sig = () => {
-    if (n === 5) return fin('karuta', ok >= 5 ? 3 : ok >= 4 ? 2 : ok >= 2 ? 1 : 0, `Acertadas: ${ok} de 5`);
-    n++; listo = true;
-    const op = W.slice().sort(() => Math.random() - .5).slice(0, 4); buscada = azar(op);
-    info.innerHTML = '';
-    const b = el(`<button class="chip" style="font-size:24px">🔊 ${buscada[0]}</button>`, info); b.onclick = () => di(buscada[0]);
-    di(buscada[0]); cartas.innerHTML = '';
-    op.forEach(w => { const c = el(`<button style="height:110px;border-radius:14px;background:#fff3da;font-size:58px;border:5px solid #d9583f">${w[1]}</button>`, cartas); c.onclick = () => { if (!listo) return; if (w === buscada) { listo = false; ok++; bien(); c.style.background = '#9be08e'; } else { listo = false; mal(); c.style.background = '#d9583f'; aviso(`Era ${buscada[1]}`); } luego(sig, 900); }; });
+    if (n === 10) return fin('karuta', ok >= 10 ? 3 : ok >= 8 ? 2 : ok >= 6 ? 1 : 0, `Acertadas: ${ok} de 10`);
+    const b = buscada = turnos[n++], yoN = n;
+    // las trampas empiezan o acaban igual que la buena
+    const parecidas = baraja(W.filter(w => w !== b && (w[0][0] === b[0][0] || w[0].at(-1) === b[0].at(-1))));
+    const op = baraja([b, ...parecidas, ...baraja(W.filter(w => w !== b && !parecidas.includes(w)))].slice(0, 4));
+    info.innerHTML = `<span class="chip" style="font-size:24px">${b[1]}</span>`; cartas.innerHTML = '';
+    op.forEach(w => { const c = el(`<button style="height:96px;border-radius:14px;background:#fff3da;color:#2a1a0e;font-size:32px;border:5px solid #d9583f">${w[0]}</button>`, cartas); c.onclick = () => responde(w, c); });
+    barra.getAnimations().forEach(a => a.cancel()); barra.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: 4000, fill: 'backwards'});
+    luego(() => { if (yoN === n) responde(null); }, 4000);
   };
   sig();
-}, 'Kaito dice una palabra (sube el volumen): toca su carta.'];
+}, 'Sale una palabra en español: toca cómo se escribe antes de que se acabe la barra.'];
 
 /* ---------- mandos (llegan del marco) ---------- */
 addEventListener('message', ({data}) => {
@@ -669,7 +688,7 @@ V.hanabi[1] = () => {
   const cv = el('<canvas class="a" width="240" height="240" style="left:0;top:0;width:480px;height:480px;background:linear-gradient(#050818,#1d1c44);pointer-events:none"></canvas>'); P.prepend(cv);
   const x = cv.getContext('2d'); x.scale(.5, .5); const az = Math.random, estrellas = [...Array(60)].map(() => [az() * 480, az() * 330, az() * 1.2 + .4]);
   const TIPOS = [['peonia','#ff5c7a','#ffb3c1'], ['crisantemo','#ffc24a','#fff1b8'], ['anillo','#5ad1ff','#9cff8a'], ['sauce','#ffd27a','#fff6d8']];
-  let Pt = [], tiro = 0, puntos = 0, t = 0, vuelo = false, flash = null, q = 0;
+  let Pt = [], tiro = 0, puntos = 0, t = 0, dura = 1400, vuelo = false, flash = null, q = 0;
   el('<div class="a" style="left:190px;top:110px;width:100px;height:60px;border:3px dashed #fff3da66;border-radius:30px;pointer-events:none"></div>');
   const info = el('<div class="c" style="top:64px;pointer-events:none"></div>');
   const estalla = (cx, cy) => {
@@ -682,13 +701,13 @@ V.hanabi[1] = () => {
     }
     flash = {x:cx, y:cy, c:c1, v:1};
   };
-  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.min(3, puntos), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; son([200, 400]); };
+  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; dura = 750 + az() * 550; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; son([200, 400]); };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
     if (ok) { puntos++; estalla(240, y); bien(); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
     luego(lanza, ok ? 1900 : 1000);
   };
-  dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 95 && h < 185); } });
+  dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 112 && h < 170); } });
   const circulo = (a, b, r) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
   bucle(dt => {
     q++;
@@ -696,7 +715,7 @@ V.hanabi[1] = () => {
     x.fillStyle = '#fff'; estrellas.forEach(([a, b, s]) => { x.globalAlpha = .25 + .2 * Math.sin(q / 18 + a); x.fillRect(a, b, s, s); });
     x.globalCompositeOperation = 'lighter';
     if (vuelo) {
-      t += dt / 1400; const y = 410 - t * 330;
+      t += dt / dura; const y = 410 - t * 330;
       for (let i = 0; i < 14; i++) { x.globalAlpha = (1 - i / 14) * .9; x.fillStyle = '#ffd9a0'; circulo(240 + Math.sin(i + q) * 1.4, y + i * 5, 3.4 - i * .2); }
       if (t >= 1) boom(false);
     }
