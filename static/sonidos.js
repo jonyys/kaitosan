@@ -135,9 +135,12 @@
   function play(nombre, arg) {
     if (mudo || !sis || !SONIDOS[nombre]) return;
     // Mientras piensa o habla no suena nada: la voz es lo primero y el altavoz solo admite un abridor a la vez
-    if (document.querySelector(".face.speaking, .face.thinking")) return;
+    // La cremallera es la excepción: solo sale al mandarle callar, así que espera un pelín a que la voz suelte el altavoz
+    const callar = nombre === "cremallera";
+    if (!callar && document.querySelector(".face.speaking, .face.thinking")) return;
     if (nombre !== "yen" && document.querySelector(".face.sensei")) return;
-    try { init(); SONIDOS[nombre](arg); soltarAlAcabar(); } catch (e) { /* sin audio: la cara sigue */ }
+    const suena = () => { try { init(); SONIDOS[nombre](arg); soltarAlAcabar(); } catch (e) { /* sin audio: la cara sigue */ } };
+    if (callar) setTimeout(suena, 150); else suena();
   }
 
   window.KaitoSonido = {
