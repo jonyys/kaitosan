@@ -65,7 +65,7 @@ function dedo(nodo, baja, mueve, sube) {
 function gana(yen) { S.yen += yen; guardar(); } // la amistad solo la dan los cuidados (premia)
 // la amistad es de cada mascota; en el nivel 10 se acaba
 const NIVEL_MAX = 10, amistad = () => S.pet?.amistad || 0;
-const nivel = () => Math.min(NIVEL_MAX, 1 + (amistad() / 20 | 0));
+const nivel = () => Math.min(NIVEL_MAX, 1 + (amistad() / 10 | 0));
 function tarea(id) {
   if (S.hechas[id]) return;
   S.hechas[id] = 1;
@@ -1014,13 +1014,13 @@ const flor = c => `<svg width="22" height="22" viewBox="-12 -12 24 24">${[0, 72,
 const CUIDADOS = [['comida','🍙','Comer'],['bebida','🍵','Beber'],['limpio','🛁','Limpiar'],['juego','🎏','Jugar'],['truco','🎓','Truco'],['estudio','📖','Estudiar']];
 ICO.bebida = '<path d="M10 16h24l-3 24c0 3-3 4-9 4s-9-1-9-4z" fill="#fffaf0"/><path d="M12 24h20l-2 15c-1 2-3 2-8 2s-7 0-8-2z" fill="#8fbf5a"/><path d="M34 20c8 0 8 12-1 13" fill="none" stroke="#fffaf0" stroke-width="3.5"/><path d="M17 11c-3-3 3-4 0-8M27 11c-3-3 3-4 0-8" fill="none" stroke="#fffaf0" stroke-width="2.5" stroke-linecap="round"/>';
 ICO.truco = '<path d="M24 5l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd45e" stroke="#c8861a" stroke-width="2" stroke-linejoin="round"/>';
-// la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; cada 20, un nivel con premio de verdad
+// la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; y 3 más con cinco; cada 10, un nivel, y en los pares tirada dorada
 const PREMIOS = {2: 'Te saluda cuando entras a verla', 3: 'Caprichos en la tienda: bogavante y matcha', 5: 'Trucos difíciles: rueda y baila', 8: 'Elige un cuarto juego al día', 10: 'La corona, que solo se consigue así'};
 function premia(n) {
   const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
-    S.dorada++; if (L === 10) S.tengo.corona = 1;
-    setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}! Tirada dorada`, 3500); }, 4300); // después de lo que esté pasando
+    const oro = L % 2 === 0; if (oro) S.dorada++; if (L === NIVEL_MAX) S.tengo.corona = 1;
+    setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}!${oro ? ' Tirada dorada' : ''}`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
 const COMO_ESTUDIAR = 'Estudia con Kaito o practica desde el móvil';
@@ -1047,7 +1047,7 @@ function pasaDia() {
   if (!m.nace) { m.nace = true; guardar(); return 'nace'; }
   if (!S.sucio) cuida('limpio'); // sin baño pero limpia al cerrar el día, también vale
   const hechos = CUIDADOS.filter(([k]) => m.hoy[k]).length;
-  if (hechos === CUIDADOS.length) premia(4);
+  if (hechos >= CUIDADOS.length - 1) premia(hechos === CUIDADOS.length ? 4 : 3);
   m.hoy = {};
   if (m.forma !== null) return guardar(); // adulta: los cuidados y la amistad siguen cada día
   m.dias.push(hechos);
@@ -1366,9 +1366,9 @@ const RAREZA = [['ふつう', 'Común', '#4fb8e8', '★'], ['レア', 'Raro', '#
 const bola = (x, y, r, col, g = 0) => `<g transform="translate(${x} ${y}) rotate(${g})"><circle r="${r}" fill="#fff3da"/><path d="M${-r} 0a${r} ${r} 0 01${2 * r} 0z" fill="${col}"/><rect x="${-r}" y="-2" width="${2 * r}" height="4" fill="#0002"/><circle cx="${-r * .35}" cy="${-r * .5}" r="${r * .2}" fill="#fff" opacity=".8"/></g>`;
 const BOLAS = [[190,226,'#e8604a',20],[228,232,'#4fb8e8',-30],[266,228,'#ffc93c',45],[298,214,'#c07aff',10],[174,196,'#7fd08a',-50],[209,202,'#ff8fab',70],[248,200,'#4fb8e8',160],[283,188,'#e8604a',-15],[194,170,'#ffc93c',120],[232,170,'#7fd08a',30],[266,164,'#ff8fab',-70],[216,140,'#c07aff',-25],[254,136,'#ffc93c',60]];
 let conFicha = false; // la tirada en curso se paga con ficha
-function tirada() {
+function tirada(minimo = 0) {
   S.pity = (S.pity ?? 0) + 1;
-  const dorada = S.dorada > 0 || S.pity >= 10, k = Math.random(), r = dorada || k < .07 ? 2 : k < .3 ? 1 : 0;
+  const dorada = S.dorada > 0 || S.pity >= 10, k = Math.random(), r = dorada || k < .07 ? 2 : k < .3 || minimo ? 1 : 0;
   if (S.dorada > 0) S.dorada--;
   if (r === 2) S.pity = 0;
   const premio = azar(COSAS.filter(c => c.r === r && sePremia(c))), rep = !!S.tengo[premio.id];
@@ -1378,6 +1378,13 @@ function tirada() {
 }
 const confeti = (n, cols) => { for (let i = 0; i < n; i++) { const e = el(`<div class="a" style="left:236px;top:200px;width:${6 + i % 3 * 3}px;height:${10 + i % 4 * 2}px;background:${cols[i % cols.length]};z-index:970;pointer-events:none"></div>`), a = Math.random() * 6.28, d = 80 + Math.random() * 190; e.animate([{translate: '0 0', rotate: '0deg'}, {translate: `${Math.cos(a) * d}px ${Math.sin(a) * d - 60}px`, rotate: `${Math.random() * 720}deg`, offset: .6}, {translate: `${Math.cos(a) * d * 1.1}px ${Math.sin(a) * d + 140}px`, rotate: `${Math.random() * 900}deg`, opacity: 0}], {duration: 1700 + Math.random() * 600, easing: 'ease-out', fill: 'forwards'}).onfinish = () => e.remove(); } };
 const rayosDe = col => `<svg class="a" width="480" height="480" viewBox="-240 -240 480 480" style="left:0;top:0;pointer-events:none"><g>${[...Array(14)].map((_, i) => `<path d="M0 0L-34 -340H34Z" fill="${col}" opacity=".22" transform="rotate(${i * 360 / 14})"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/></g><circle r="110" fill="${col}" opacity=".25"/></svg>`;
+
+// ×5: si las cuatro primeras salen comunes, la quinta es rara como poco
+function cinco() {
+  const lista = [];
+  for (let i = 0; i < 5; i++) lista.push(tirada(i === 4 && !lista.some(p => p.r) ? 1 : 0));
+  return lista;
+}
 
 // la cápsula grande: tres golpes, y el color va delatando lo que hay dentro
 function abre(lista, i = 0) {
@@ -1500,9 +1507,9 @@ V.gacha = ['Gachapón', () => {
     if (total >= 360) { total = 0; negado = true; suelta([tirada()]); }
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
-  boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta([...Array(5)].map(tirada)); });
+  boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta(cinco()); });
   if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
-}, 'Gira la manivela (100 ¥, o gratis con una ficha de repetido) o pulsa ×5. Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
+}, 'Gira la manivela (100 ¥, o gratis con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
 
 /* ============ doce familias ============ */
 Object.assign(PIDE, {
@@ -1553,6 +1560,23 @@ function propina(n) {
 }
 // rueda y baila se aprenden con amistad nivel 5 (lo ya aprendido se queda)
 const dificil = id => ['rueda', 'baila'].includes(id) && !(id === 'baila' && S.pet.fam === 'M') && nivel() < 5 && !sabe(id);
+
+// una lección es obedecer y darle premio. Las de un truco rinden cada vez menos: 30 % al día como mucho
+// (cuatro días de práctica), y solo se aprenden dos trucos distintos al día, tres desde amistad 5
+const PASOS = [8, 7, 6, 4, 3, 2];
+const clase = () => { const dia = new Date().toDateString(); if (S.pet.clase?.dia !== dia) S.pet.clase = {dia, n: {}}; return S.pet.clase.n; };
+const trucosDia = () => nivel() >= 5 ? 3 : 2;
+// lo que subiría la siguiente lección: 0 = ya está por hoy, null = hoy ya está con otros trucos
+function ganancia(id) {
+  const n = clase();
+  if (!TAMA.libre && !(id in n) && Object.keys(n).length >= trucosDia()) return null;
+  return Math.min(TAMA.libre ? PASOS[0] : PASOS[n[id] || 0] || 0, 100 - sabe(id));
+}
+function leccion(id) {
+  const g = ganancia(id);
+  if (g) { const n = clase(); n[id] = (n[id] || 0) + 1; (S.pet.trucos ||= {})[id] = sabe(id) + g; guardar(); }
+  return g;
+}
 
 function hace(b, id) {
   const T = {
@@ -1620,11 +1644,17 @@ V.trucos = ['Enseñar trucos', () => {
     el(`<div class="c" style="top:100px;font-size:34px;pointer-events:none;animation:bote .5s 1">${jp}！</div>`).animate([{opacity: 1}, {opacity: 1, offset: .7}, {opacity: 0}], {duration: 1400, fill: 'forwards'}).onfinish = e => e.target.effect.target.remove();
     if (Math.random() > .35 + sabe(id) / 160 + (S.pet.carino || 0) / 500) return b.duda(), luego(() => ocupado = false, 1500), dice('？ Aún no lo entiende. ¡Insiste!');
     b.hace(id); bien(); alJugar(); cuida('truco'); luego(() => ocupado = false, b.dura(id));
-    S.pet.trucos ||= {}; S.pet.trucos[id] = Math.min(100, sabe(id) + 4); guardar(); dibuja();
-    const premio = boton('🍡 Premio', 'left:350px;top:200px;width:96px;z-index:60;background:#ffc6d8;color:#3a1020;font-size:13px', () => { premio.remove(); b.come(); S.pet.trucos[id] = Math.min(100, sabe(id) + 14); carino(3); gana(2, 1); dibuja(); vuela('💗', 240, 160); pop(); dice(sabe(id) >= 100 ? `★ ¡Ha dominado «${es}»!` : 'もぐもぐ… ¡Le ha encantado!'); });
+    const g = ganancia(id);
+    if (!g) return dice(sabe(id) >= 100 ? `★ «${es}» ya lo domina` : g === null ? `Hoy ya aprende otros ${trucosDia()}: mañana este` : 'Por hoy ya ha aprendido bastante de este');
+    dice('¡Muy bien! Dale su premio para que aprenda');
+    const premio = boton('🍡 Premio', 'left:350px;top:200px;width:96px;z-index:60;background:#ffc6d8;color:#3a1020;font-size:13px', () => {
+      premio.remove(); b.come(); const sube = leccion(id); if (!sube) return; carino(3); gana(2, 1); dibuja(); vuela('💗', 240, 160); pop();
+      const queda = ganancia(id);
+      dice(sabe(id) >= 100 ? `★ ¡Ha dominado «${es}»!` : `もぐもぐ… +${sube} %${queda ? '' : ' · por hoy ya está'}`);
+    });
     luego(() => premio.remove(), b.dura(id) + 2500);
   });
-}, 'Dibuja el gesto sobre la mascota. Cuando obedezca, dale un premio: así aprende antes. Al principio no siempre hace caso.'];
+}, 'Dibuja el gesto sobre la mascota. Solo aprende si al obedecer le das premio. Cada día, hasta un 30 % por truco y dos trucos distintos (tres desde amistad 5).'];
 
 const LIGAS = ['Principiante', 'Intermedio', 'Experto', 'Maestro'], PREMIO_LIGA = [40, 80, 150, 300];
 const LIGA_MIN = {trucos: [18, 22, 25, 28], pelota: [1, 2, 3, 4]}; // puntos de 30 y pelotas al vuelo de 5
@@ -2173,6 +2203,7 @@ function alDia() {
   const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 8 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
   // la amistad era una para todas: la que había se queda con la mascota de ahora
   if (S.pet && S.pet.amistad === undefined) { S.pet.amistad = S.amistad || 0; cambia = true; }
+  if (S.pet && nivel() >= NIVEL_MAX && !S.tengo.corona) { S.tengo.corona = 1; cambia = true; } // por si ya llegaba con los puntos de antes
   // los días contados sobre 4 cuidados pasan a la escala de 6
   if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
   // restos de viaje, diario y fiestas, que ya no existen
@@ -2226,8 +2257,8 @@ if (dormirse) window.kaitoDormirse = f => { if (pantalla !== 'cara') ir('cara');
 V.amistad[1] = () => {
   cabecera('なかよし');
   el(`<div class="c" style="top:60px;font-size:34px">💗 ${nivel()}</div>`);
-  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${nivel() < NIVEL_MAX ? amistad() % 20 * 5 : 100}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
-  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">${nivel() < NIVEL_MAX ? `Faltan ${20 - amistad() % 20} puntos · cada nivel, una tirada dorada` : '¡Nivel máximo!'}</div>`);
+  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${nivel() < NIVEL_MAX ? amistad() % 10 * 10 : 100}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
+  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">${nivel() < NIVEL_MAX ? `Faltan ${10 - amistad() % 10} puntos · en los niveles pares, tirada dorada` : '¡Nivel máximo!'}</div>`);
   const r = el('<div class="a" style="left:72px;top:160px;width:336px;display:flex;flex-direction:column;gap:5px"></div>');
   Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${nivel() >= n ? '✅' : '🔒'} <b>${n}</b> · ${t}</div>`, r));
 };

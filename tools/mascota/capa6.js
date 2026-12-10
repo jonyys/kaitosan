@@ -48,6 +48,23 @@ function propina(n) {
 // rueda y baila se aprenden con amistad nivel 5 (lo ya aprendido se queda)
 const dificil = id => ['rueda', 'baila'].includes(id) && !(id === 'baila' && S.pet.fam === 'M') && nivel() < 5 && !sabe(id);
 
+// una lección es obedecer y darle premio. Las de un truco rinden cada vez menos: 30 % al día como mucho
+// (cuatro días de práctica), y solo se aprenden dos trucos distintos al día, tres desde amistad 5
+const PASOS = [8, 7, 6, 4, 3, 2];
+const clase = () => { const dia = new Date().toDateString(); if (S.pet.clase?.dia !== dia) S.pet.clase = {dia, n: {}}; return S.pet.clase.n; };
+const trucosDia = () => nivel() >= 5 ? 3 : 2;
+// lo que subiría la siguiente lección: 0 = ya está por hoy, null = hoy ya está con otros trucos
+function ganancia(id) {
+  const n = clase();
+  if (!TAMA.libre && !(id in n) && Object.keys(n).length >= trucosDia()) return null;
+  return Math.min(TAMA.libre ? PASOS[0] : PASOS[n[id] || 0] || 0, 100 - sabe(id));
+}
+function leccion(id) {
+  const g = ganancia(id);
+  if (g) { const n = clase(); n[id] = (n[id] || 0) + 1; (S.pet.trucos ||= {})[id] = sabe(id) + g; guardar(); }
+  return g;
+}
+
 function hace(b, id) {
   const T = {
     sienta: [[{}, {translate: '0 26px', scale: '1.1 .76', offset: .25}, {translate: '0 26px', scale: '1.1 .76', offset: .85}, {}], 1500],
@@ -114,11 +131,17 @@ V.trucos = ['Enseñar trucos', () => {
     el(`<div class="c" style="top:100px;font-size:34px;pointer-events:none;animation:bote .5s 1">${jp}！</div>`).animate([{opacity: 1}, {opacity: 1, offset: .7}, {opacity: 0}], {duration: 1400, fill: 'forwards'}).onfinish = e => e.target.effect.target.remove();
     if (Math.random() > .35 + sabe(id) / 160 + (S.pet.carino || 0) / 500) return b.duda(), luego(() => ocupado = false, 1500), dice('？ Aún no lo entiende. ¡Insiste!');
     b.hace(id); bien(); alJugar(); cuida('truco'); luego(() => ocupado = false, b.dura(id));
-    S.pet.trucos ||= {}; S.pet.trucos[id] = Math.min(100, sabe(id) + 4); guardar(); dibuja();
-    const premio = boton('🍡 Premio', 'left:350px;top:200px;width:96px;z-index:60;background:#ffc6d8;color:#3a1020;font-size:13px', () => { premio.remove(); b.come(); S.pet.trucos[id] = Math.min(100, sabe(id) + 14); carino(3); gana(2, 1); dibuja(); vuela('💗', 240, 160); pop(); dice(sabe(id) >= 100 ? `★ ¡Ha dominado «${es}»!` : 'もぐもぐ… ¡Le ha encantado!'); });
+    const g = ganancia(id);
+    if (!g) return dice(sabe(id) >= 100 ? `★ «${es}» ya lo domina` : g === null ? `Hoy ya aprende otros ${trucosDia()}: mañana este` : 'Por hoy ya ha aprendido bastante de este');
+    dice('¡Muy bien! Dale su premio para que aprenda');
+    const premio = boton('🍡 Premio', 'left:350px;top:200px;width:96px;z-index:60;background:#ffc6d8;color:#3a1020;font-size:13px', () => {
+      premio.remove(); b.come(); const sube = leccion(id); if (!sube) return; carino(3); gana(2, 1); dibuja(); vuela('💗', 240, 160); pop();
+      const queda = ganancia(id);
+      dice(sabe(id) >= 100 ? `★ ¡Ha dominado «${es}»!` : `もぐもぐ… +${sube} %${queda ? '' : ' · por hoy ya está'}`);
+    });
     luego(() => premio.remove(), b.dura(id) + 2500);
   });
-}, 'Dibuja el gesto sobre la mascota. Cuando obedezca, dale un premio: así aprende antes. Al principio no siempre hace caso.'];
+}, 'Dibuja el gesto sobre la mascota. Solo aprende si al obedecer le das premio. Cada día, hasta un 30 % por truco y dos trucos distintos (tres desde amistad 5).'];
 
 const LIGAS = ['Principiante', 'Intermedio', 'Experto', 'Maestro'], PREMIO_LIGA = [40, 80, 150, 300];
 const LIGA_MIN = {trucos: [18, 22, 25, 28], pelota: [1, 2, 3, 4]}; // puntos de 30 y pelotas al vuelo de 5

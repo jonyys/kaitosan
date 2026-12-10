@@ -9,12 +9,12 @@ ctx.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(R), tex
 ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
-  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS}); const sePremia');
+  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe}); const sePremia');
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
 setImmediate(() => setImmediate(() => {
-  const {S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS} = ctx.__t();
+  const {S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe} = ctx.__t();
   // vida: diez días con `cuidados` cada uno; devuelve la forma de adulta
   const vida = (fam, cuidados, extra = {}) => {
     S.pet = {...NUEVA(fam), nace: true, ...extra}; S.sucio = 1;
@@ -39,6 +39,22 @@ setImmediate(() => setImmediate(() => {
   assert.strictEqual(dificil('baila'), false, 'Bumble baila desde el principio');
   assert.strictEqual(dificil('rueda'), true);
   S.pet = NUEVA('A'); assert.strictEqual(dificil('baila'), true);
+
+  // amistad: haciéndolo todo se llega al 10 el día 9; con cinco cuidados, el 12
+  const diaMaximo = n => { S.pet = {...NUEVA('E'), nace: true}; for (let d = 1; d <= 30; d++) { premia(n); if (nivel() === 10) return d; S.pet.forma = 2; CUIDADOS.slice(0, n).forEach(([k]) => S.pet.hoy[k] = 1); S.sucio = 1; pasaDia(); if (nivel() === 10) return d; } };
+  assert.strictEqual(diaMaximo(6), 9);
+  assert.strictEqual(diaMaximo(5), 12);
+
+  // trucos: 30 % al día, dos distintos al día y cuatro días hasta el 100
+  S.pet = NUEVA('A'); TAMA.libre = false;
+  while (leccion('sienta'));
+  assert.strictEqual(sabe('sienta'), 30);
+  leccion('pata'); assert.strictEqual(ganancia('salta'), null, 'solo dos al día');
+  for (let d = 2; d <= 4; d++) { S.pet.clase.dia = 'otro'; while (leccion('sienta')); }
+  assert.strictEqual(sabe('sienta'), 100);
+
+  // ×5: siempre cae algo raro
+  for (let i = 0; i < 300; i++) assert.ok(cinco().some(p => p.r >= 1));
 
   // pelota y paseo: 60 ¥ al día
   S.propina = null; TAMA.libre = false;

@@ -38,13 +38,13 @@ const flor = c => `<svg width="22" height="22" viewBox="-12 -12 24 24">${[0, 72,
 const CUIDADOS = [['comida','🍙','Comer'],['bebida','🍵','Beber'],['limpio','🛁','Limpiar'],['juego','🎏','Jugar'],['truco','🎓','Truco'],['estudio','📖','Estudiar']];
 ICO.bebida = '<path d="M10 16h24l-3 24c0 3-3 4-9 4s-9-1-9-4z" fill="#fffaf0"/><path d="M12 24h20l-2 15c-1 2-3 2-8 2s-7 0-8-2z" fill="#8fbf5a"/><path d="M34 20c8 0 8 12-1 13" fill="none" stroke="#fffaf0" stroke-width="3.5"/><path d="M17 11c-3-3 3-4 0-8M27 11c-3-3 3-4 0-8" fill="none" stroke="#fffaf0" stroke-width="2.5" stroke-linecap="round"/>';
 ICO.truco = '<path d="M24 5l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd45e" stroke="#c8861a" stroke-width="2" stroke-linejoin="round"/>';
-// la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; cada 20, un nivel con premio de verdad
+// la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; y 3 más con cinco; cada 10, un nivel, y en los pares tirada dorada
 const PREMIOS = {2: 'Te saluda cuando entras a verla', 3: 'Caprichos en la tienda: bogavante y matcha', 5: 'Trucos difíciles: rueda y baila', 8: 'Elige un cuarto juego al día', 10: 'La corona, que solo se consigue así'};
 function premia(n) {
   const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
-    S.dorada++; if (L === 10) S.tengo.corona = 1;
-    setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}! Tirada dorada`, 3500); }, 4300); // después de lo que esté pasando
+    const oro = L % 2 === 0; if (oro) S.dorada++; if (L === NIVEL_MAX) S.tengo.corona = 1;
+    setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}!${oro ? ' Tirada dorada' : ''}`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
 const COMO_ESTUDIAR = 'Estudia con Kaito o practica desde el móvil';
@@ -71,7 +71,7 @@ function pasaDia() {
   if (!m.nace) { m.nace = true; guardar(); return 'nace'; }
   if (!S.sucio) cuida('limpio'); // sin baño pero limpia al cerrar el día, también vale
   const hechos = CUIDADOS.filter(([k]) => m.hoy[k]).length;
-  if (hechos === CUIDADOS.length) premia(4);
+  if (hechos >= CUIDADOS.length - 1) premia(hechos === CUIDADOS.length ? 4 : 3);
   m.hoy = {};
   if (m.forma !== null) return guardar(); // adulta: los cuidados y la amistad siguen cada día
   m.dias.push(hechos);
