@@ -638,14 +638,14 @@ V.taiko = ['たいこ', () => {
 V.janken = ['じゃんけん', () => {
   P.style.background = '#2a0f14';
   fondoJuego(`<g fill="#8a2c36" opacity=".45">${Array.from({length: 12}, (_, i) => `<path d="M240 190L${240 + 420 * Math.cos(i * Math.PI / 6)} ${190 + 420 * Math.sin(i * Math.PI / 6)}L${240 + 420 * Math.cos(i * Math.PI / 6 + .26)} ${190 + 420 * Math.sin(i * Math.PI / 6 + .26)}z"/>`).join('')}</g>
-    <circle cx="240" cy="174" r="66" fill="#fff3da"/><circle cx="240" cy="174" r="57" fill="none" stroke="#d9583f" stroke-width="4"/>`);
+    <circle cx="240" cy="138" r="68" fill="#fff3da"/><circle cx="240" cy="138" r="59" fill="none" stroke="#d9583f" stroke-width="4"/>`);
   cabecera('じゃんけん', 'juegos');
   const M = ['✊','✌️','✋'], ORDEN = ['¡Empata!', '¡Gana!', '¡Pierde!'];
   let n = 0, ok = 0, pide = null, k = 0;
-  const orden = el('<div class="c" style="top:62px"></div>');
-  const yo = el('<div class="a" style="left:185px;top:115px;width:110px;height:110px;font-size:70px;line-height:110px;text-align:center;color:#d9583f;font-weight:800">？</div>');
-  const info = el('<div class="c" style="top:246px;font-size:15px">Haz lo que pida Kaito</div>');
-  const barra = el('<div class="a" style="left:140px;top:272px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
+  const orden = el('<div class="c" style="top:212px"></div>'); // mano arriba, debajo lo que pide, y abajo las tres
+  const yo = el('<div class="a" style="left:185px;top:83px;width:110px;height:110px;font-size:70px;line-height:110px;text-align:center;color:#d9583f;font-weight:800">？</div>');
+  const info = el('<div class="c" style="top:278px;font-size:17px;font-weight:700">Haz lo que pida Kaito</div>');
+  const barra = el('<div class="a" style="left:140px;top:266px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
   const responde = i => {
     if (pide === null) return; const bien_ = i !== null && (k - i + 3) % 3 === pide; pide = null; barra.getAnimations().forEach(a => a.pause());
     if (bien_) { ok++; bien(); } else mal();
@@ -656,7 +656,8 @@ V.janken = ['じゃんけん', () => {
     if (n === 10) return fin('janken', ok >= 10 ? 3 : ok >= 9 ? 2 : ok >= 7 ? 1 : 0, `Bien: ${ok} de 10`);
     n++; k = Math.random() * 3 | 0; pide = Math.random() * 3 | 0;
     const ms = Math.max(1600, 2900 - n * 110), yoN = n;
-    orden.innerHTML = `<span class="chip" style="font-size:24px">${ORDEN[pide]}</span>`;
+    orden.innerHTML = `<span style="display:inline-block;min-width:200px;padding:4px 22px;border-radius:99px;border:4px solid #fff3da;background:${['#c98a1e', '#3d8b3f', '#c0392b'][pide]};color:#fff;font-size:32px;font-weight:900;line-height:1.2">${ORDEN[pide]}</span>`;
+    orden.firstChild.animate([{scale: .6}, {scale: 1.08}, {scale: 1}], {duration: 220});
     yo.innerHTML = mano(k, 112); yo.animate([{scale: .5}, {scale: 1.12}, {scale: 1}], {duration: 260}); son([300 + pide * 150]);
     barra.getAnimations().forEach(a => a.cancel()); barra.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: ms, fill: 'backwards'});
     luego(() => { if (yoN === n) responde(null); }, ms);
