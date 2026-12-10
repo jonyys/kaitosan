@@ -41,15 +41,17 @@ function come(o) {
 // lo comprado) pasa al centro y las monedas caen en la caja; en el gachapón (destino = [x, y]) van a su ranura
 function gasta(precio, cifra, destino, fin) {
   const N = Math.min(precio, precio > 100 ? 14 : 8), saldo = S.yen, o = P.getBoundingClientRect(), r = cifra.getBoundingClientRect();
-  const a = [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top], tienda = !Array.isArray(destino), b = tienda ? [240, 335] : destino;
+  const a = [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top], tienda = !Array.isArray(destino), b = tienda ? [240, 368] : destino; // en la tienda acaba ya dentro de la caja
   const rebota = n => n.animate([{scale: 1}, {scale: '1.12 .86'}, {scale: '.96 1.05'}, {scale: 1}], {duration: 220});
-  let velo, plato, caja;
+  let velo, plato, caja, boca = P;
   if (tienda) {
     cifra.closest('.c').style.zIndex = 958;
     velo = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100aee;z-index:950"></div>');
     velo.animate([{opacity: 0}, {opacity: 1}], {duration: 200});
     plato = el(`<div class="a" style="left:140px;top:130px;width:200px;text-align:center;z-index:951"><svg width="100" height="100" viewBox="0 0 64 64"><use href="#o-${destino.id}"/></svg><div style="font-size:17px">${destino.jp}</div></div>`);
-    caja = el('<div class="a" style="left:140px;top:324px;width:200px;height:100px;z-index:961"><div style="position:absolute;left:0;top:0;width:200px;height:30px;border-radius:12px 12px 0 0;background:#e8604c"></div><div style="position:absolute;left:62px;top:8px;width:76px;height:12px;border-radius:6px;background:#1a0c0a"></div><div style="position:absolute;left:8px;top:30px;width:184px;height:68px;border-radius:0 0 14px 14px;background:#a83428;color:#ffe9b8;text-align:center;line-height:68px;font-size:24px">おかいけい</div></div>');
+    caja = el('<div class="a" style="left:140px;top:324px;width:200px;height:100px;z-index:961"><div style="position:absolute;left:0;top:0;width:200px;height:30px;border-radius:12px 12px 0 0;background:#e8604c"></div><div style="position:absolute;left:58px;top:7px;width:84px;height:16px;border-radius:8px;background:#1a0c0a"></div><div style="position:absolute;left:8px;top:30px;width:184px;height:68px;border-radius:0 0 14px 14px;background:#a83428;color:#ffe9b8;text-align:center;line-height:68px;font-size:24px">おかいけい</div></div>');
+    // las monedas van por encima de la caja y se cortan en la ranura: así se las traga lo negro
+    boca = el('<div class="a" style="left:0;top:0;width:480px;height:343px;overflow:hidden;pointer-events:none;z-index:962"></div>');
     caja.animate([{translate: '0 170px'}, {translate: '0 0'}], {duration: 300, easing: 'ease-out'});
   }
   const cara = z => `<svg width="48" height="48" viewBox="0 0 32 32" style="position:absolute;left:0;top:0;transform:${z}"><use href="#i-moneda"/></svg>`;
@@ -57,11 +59,11 @@ function gasta(precio, cifra, destino, fin) {
   cifra.textContent = saldo + precio;
   for (let i = 0; i < N; i++) setTimeout(() => {
     if (!cifra.isConnected) return;
-    const abre = (i % 3 - 1) * 100, m = [b[0] + abre, tienda ? 147 : b[1] - 190];
-    const c = el(`<div class="a" style="left:-24px;top:-24px;width:48px;height:48px;pointer-events:none;z-index:960"><div style="position:relative;width:48px;height:48px;transform-style:preserve-3d">${canto}${cara('translateZ(3px)')}${cara('rotateY(180deg) translateZ(3px)')}</div></div>`);
+    const abre = (i % 3 - 1) * 100, m = [b[0] + abre, tienda ? 150 : b[1] - 190], n = tienda ? [b[0], 230] : m; // en la tienda baja recta a la ranura
+    const c = el(`<div class="a" style="left:-24px;top:-24px;width:48px;height:48px;pointer-events:none;z-index:960"><div style="position:relative;width:48px;height:48px;transform-style:preserve-3d">${canto}${cara('translateZ(3px)')}${cara('rotateY(180deg) translateZ(3px)')}</div></div>`, boca);
     c.animate(Array.from({length: 25}, (_, k) => {
-      const t = k / 24, u = 1 - t, en = (p, q, s) => u * u * p + 2 * u * t * q + t * t * s;
-      return {transform: `translate(${en(a[0], m[0], b[0])}px,${en(a[1], m[1], b[1])}px) scale(${en(.6, 1.7, tienda ? 1 : .45)})`};
+      const t = k / 24, u = 1 - t, en = (p, q, r, s) => u * u * u * p + 3 * u * u * t * q + 3 * u * t * t * r + t * t * t * s;
+      return {transform: `translate(${en(a[0], m[0], n[0], b[0])}px,${en(a[1], m[1], n[1], b[1])}px) scale(${tienda ? en(.6, 2.2, 1.2, 1) : en(.6, 1.9, 1.4, .45)})`};
     }), {duration: 520, easing: 'cubic-bezier(.45,.05,.6,1)', fill: 'forwards'}).onfinish = () => {
       c.remove();
       if (!cifra.isConnected) return;
