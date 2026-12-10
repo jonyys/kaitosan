@@ -1001,14 +1001,14 @@ tarea = id => { tareaClase(id); if (id === 'estudio') premioDeClase(); };
 
 /* ============ el baño: esponja, sin burbujas ============ */
 const ESPONJA = '<svg viewBox="0 0 90 70" width="90" height="70"><rect x="6" y="16" width="78" height="46" rx="18" fill="#ffd45e" stroke="#c8901a" stroke-width="3"/><rect x="6" y="46" width="78" height="16" rx="8" fill="#7fd08a" stroke="#3a8a4a" stroke-width="3"/><circle cx="20" cy="28" r="3" fill="#e5a420"/><circle cx="68" cy="26" r="4" fill="#e5a420"/><circle cx="56" cy="22" r="2" fill="#e5a420"/><circle cx="34" cy="35" r="4" fill="#2a1a0e"/><circle cx="56" cy="35" r="4" fill="#2a1a0e"/><path d="M40 39q5 6 10 0" fill="none" stroke="#2a1a0e" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="25" cy="40" rx="6" ry="3.5" fill="#ff8fab"/><ellipse cx="65" cy="40" rx="6" ry="3.5" fill="#ff8fab"/></svg>';
-document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="pompa"><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset=".8" stop-color="#9fe8ff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></radialGradient><linearGradient id="iris-pompa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9de2"/><stop offset=".35" stop-color="#ffe98a"/><stop offset=".65" stop-color="#8affd0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>');
-function pompa(x, y, d, dentro) {
-  const b = el(`<svg class="a" width="${d}" height="${d}" viewBox="-32 -32 64 64" style="left:${x - d / 2}px;top:${y - d / 2}px;pointer-events:none;z-index:890;overflow:visible"><circle r="29" fill="url(#pompa)" stroke="url(#iris-pompa)" stroke-width="2.600"/><path d="M-21-5Q-18-20-3-22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="-21" cy="5" r="2.500" fill="#fff"/><path d="M19 8Q16 19 6 22" fill="none" stroke="#ffd6f4" stroke-width="2.500" stroke-linecap="round"/>${dentro || ''}</svg>`);
+// una sola imagen para todas las pompas y un tope: en la Pi, un SVG con degradados por pompa la ahogaba
+const POMPA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-32 -32 64 64"><circle r="29" fill="#9fe8ff" fill-opacity=".18" stroke="#cdefff" stroke-width="2.6"/><path d="M-21-5Q-18-20-3-22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>');
+let pompas = 0;
+function pompa(x, y, d) {
+  if (pompas >= 8) return; pompas++;
+  const b = el(`<img class="a" src="${POMPA}" width="${d}" height="${d}" style="left:${x - d / 2}px;top:${y - d / 2}px;pointer-events:none;z-index:890">`);
   const vx = Math.random() * 60 - 30, sube = 70 + Math.random() * 110;
-  b.animate([{translate: '0 0', scale: .2}, {translate: `${-vx / 3}px ${-sube * .4}px`, scale: 1, offset: .35}, {translate: `${vx}px ${-sube}px`, scale: 1.08}], {duration: 1100 + Math.random() * 900, easing: 'ease-out', fill: 'forwards'}).onfinish = () => {
-    b.innerHTML = [0, 60, 120, 180, 240, 300].map(a => `<path d="M0-22V-34" stroke="#e8fbff" stroke-width="3" stroke-linecap="round" transform="rotate(${a})"/>`).join('');
-    b.animate([{scale: .7, opacity: 1}, {scale: 1.3, opacity: 0}], {duration: 220}).onfinish = () => b.remove();
-  };
+  b.animate([{translate: '0 0', scale: .2, opacity: 1}, {translate: `${vx}px ${-sube}px`, scale: 1, opacity: 1, offset: .85}, {translate: `${vx}px ${-sube}px`, scale: 1.3, opacity: 0}], {duration: 1100 + Math.random() * 600, easing: 'ease-out'}).onfinish = () => { pompas--; b.remove(); };
 }
 V.bano[1] = () => {
   cabecera('おふろ');
@@ -1021,16 +1021,16 @@ V.bano[1] = () => {
   let ult = 0, fin_ = false;
   const frota = (x, y) => {
     esp.style.left = x - 45 + 'px'; esp.style.top = y - 40 + 'px'; esp.style.rotate = Math.sin(performance.now() / 60) * 18 + 'deg';
-    if (fin_ || performance.now() - ult < 70) return; ult = performance.now();
+    if (fin_ || performance.now() - ult < 200) return; ult = performance.now();
     const s = el(`<svg class="a" width="30" height="30" viewBox="-15 -15 30 30" style="left:${x - 45 + Math.random() * 60}px;top:${y - 45 + Math.random() * 60}px;pointer-events:none">${Math.random() < .5 ? estrella(0, 0, 13, '#fff6b0') : '<path d="M0-11Q8 2 7 5a7 7 0 01-14 0Q-8 2 0-11z" fill="#8fd8ff"/>'}</svg>`);
     s.animate([{translate: '0 0', opacity: 1, scale: 1}, {translate: `${Math.random() * 30 - 15}px 40px`, opacity: 0, scale: .4}], {duration: 600}).onfinish = () => s.remove();
     son([240 + Math.random() * 120], 'triangle');
-    pompa(x + Math.random() * 80 - 40, y + Math.random() * 40 - 20, 26 + Math.random() ** 2 * 56, Math.random() < .08 ? estrella(0, 0, 11, '#ffe27a') : '');
+    pompa(x + Math.random() * 80 - 40, y + Math.random() * 40 - 20, 26 + Math.random() ** 2 * 56);
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 55) { k.v--; k.n.style.opacity = k.v / 7; } });
     if (m.length && m.every(k => k.v <= 0)) {
-      for (let i = 0; i < 14; i++) setTimeout(() => pompa(80 + Math.random() * 320, 240 + Math.random() * 170, 30 + Math.random() * 60), i * 70);
+      for (let i = 0; i < 6; i++) setTimeout(() => pompa(80 + Math.random() * 320, 240 + Math.random() * 170, 30 + Math.random() * 60), i * 70);
       fin_ = true; S.sucio = 0; gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
-      for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28, e = el(`<svg class="a" width="40" height="40" viewBox="-15 -15 30 30" style="left:220px;top:205px;pointer-events:none">${estrella(0, 0, 14, i % 2 ? '#fff' : '#ffd45e')}</svg>`); e.animate([{translate: '0 0', opacity: 1}, {translate: `${Math.cos(a) * (130 + i % 3 * 35)}px ${Math.sin(a) * (130 + i % 3 * 35)}px`, opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => e.remove(); }
+      for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, e = el(`<svg class="a" width="40" height="40" viewBox="-15 -15 30 30" style="left:220px;top:205px;pointer-events:none">${estrella(0, 0, 14, i % 2 ? '#fff' : '#ffd45e')}</svg>`); e.animate([{translate: '0 0', opacity: 1}, {translate: `${Math.cos(a) * (130 + i % 3 * 35)}px ${Math.sin(a) * (130 + i % 3 * 35)}px`, opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => e.remove(); }
     }
   };
   dedo(P, frota, frota);
