@@ -1569,6 +1569,50 @@ function muneco(x, y, px) {
   };
 }
 
+/* ---------- fondos dibujados: cada uno tiñe también ojos, cejas, boca y párpados (en la cara y en sensei) ---------- */
+{
+const svgF = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">${c}</svg>`;
+const cielo = (a, b) => `<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="480" height="480" fill="url(#c)"/>`;
+const puntos = (l, color) => l.map(([x, y, r, o = 1]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" opacity="${o}"/>`).join('');
+const flor = ([x, y, e, g]) => `<g transform="translate(${x} ${y}) scale(${e}) rotate(${g})">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0C-9-5-9-15-3-15L0-12l3-3c6 0 6 10-3 15z" fill="#f4a6b8"/>`).join('')}<circle r="3.2" fill="#d9583f"/></g>`;
+const petalo = ([x, y, g, o]) => `<path transform="translate(${x} ${y}) rotate(${g})" d="M0 0C-6-3-5-11 0-12 5-11 6-3 0 0z" fill="#f4a6b8" opacity="${o}"/>`;
+
+const DIBUJOS = {
+  fuji: svgF(cielo('#070d20', '#243f6b')
+    + puntos([[96, 92, 2], [140, 46, 1.4], [196, 70, 1.8], [292, 44, 1.4], [52, 190, 1.6], [430, 205, 1.8], [38, 262, 1.2], [446, 276, 1.4], [168, 30, 1], [318, 82, 1.1]], '#fff3da')
+    + '<circle cx="318" cy="62" r="28" fill="#ffe9a8"/><circle cx="307" cy="55" r="25" fill="#0c1630"/>'
+    + '<path d="M20 480L186 382q16-12 32-12h44q16 0 32 12l166 98z" fill="#31558a"/>'
+    + '<path d="M186 382q16-12 32-12h44q16 0 32 12l26 15-24 14-18-12-20 17-22-16-24 15-20-17-26 6z" fill="#eef4fb"/>'
+    + '<path d="M0 436q90-26 190 0t290-6v50H0z" fill="#132746"/>'),
+  sakura: svgF(cielo('#2c1120', '#52263c')
+    + '<g fill="none" stroke="#6b4030" stroke-linecap="round"><path d="M-6 128C40 120 66 96 92 62s42-40 80-42" stroke-width="12"/><path d="M62 98c4-22 0-36-10-50M120 40c18 6 34 4 50-6" stroke-width="6"/><path d="M486 176c-34-4-52-22-66-46s-26-34-52-40" stroke-width="10"/><path d="M432 148c-2 18-10 30-22 40" stroke-width="5"/></g>'
+    + [[58, 62, 1.3, 10], [96, 58, 1.1, 40], [40, 112, 1.2, -20], [130, 30, 1.2, 0], [170, 22, .9, 30], [78, 96, .8, 60], [420, 130, 1.2, 15], [376, 92, 1, -30], [448, 170, 1.1, 50], [408, 188, .85, 0], [398, 112, .75, 25]].map(flor).join('')
+    + [[150, 74, 40, .9], [52, 232, -60, .7], [436, 262, 80, .75], [74, 342, 20, .8], [400, 360, -35, .9], [128, 420, 70, .8], [214, 446, -20, .65], [300, 430, 45, .85], [352, 456, 110, .6]].map(petalo).join('')),
+  mar: svgF(cielo('#08202c', '#175062')
+    + '<circle cx="170" cy="66" r="30" fill="#d9583f"/>'
+    + puntos([[330, 50, 1.6], [398, 110, 1.4], [52, 210, 1.2], [438, 214, 1.6]], '#fff3da')
+    + '<path d="M0 398q40-34 80 0t80 0 80 0 80 0 80 0 80 0v82H0z" fill="#2f7f96"/>'
+    + '<path d="M0 398q40-34 80 0t80 0 80 0 80 0 80 0 80 0" fill="none" stroke="#eaf6f8" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M34 404C20 340 70 300 112 316c30 12 34 48 8 56-20 6-34-14-20-26-30-4-38 30-18 54z" fill="#3f96ac"/>'
+    + '<path d="M34 404C20 340 70 300 112 316c30 12 34 48 8 56" fill="none" stroke="#eaf6f8" stroke-width="6" stroke-linecap="round"/>'
+    + puntos([[128, 308, 5], [142, 326, 3.5], [138, 296, 3], [104, 296, 3.5], [146, 350, 2.5]], '#eaf6f8')
+    + '<path d="M0 432q48-30 96 0t96 0 96 0 96 0 96 0v48H0z" fill="#1d5d74"/>'
+    + '<path d="M0 432q48-30 96 0t96 0 96 0 96 0 96 0" fill="none" stroke="#bfe4f2" stroke-width="4" stroke-linecap="round"/>'),
+};
+Object.entries(DIBUJOS).forEach(([k, v]) => FONDOS[k] = `url("data:image/svg+xml,${encodeURIComponent(v)}") left top / 480px 480px no-repeat ${{fuji: '#101c38', sakura: '#3c1a2c', mar: '#103a4a'}[k]}`);
+}
+const VARS_CARA = ['esclera', 'iris-claro', 'iris-oscuro', 'ceja-claro', 'ceja-oscuro', 'boca-claro', 'boca-oscuro', 'parpado', 'parpado-luz', 'parpado-piel', 'parpado-sombra', 'brillo', 'halo-color'];
+const PALETAS = {
+  fuji: ['#eef4ff', '#a9ccff', '#2f5a96', '#8fb0e6', '#4a6a9c', '#a9c8f5', '#4a6a9c', '#24385c', '#7f9fd4', '#3d567f', '#16223a', '130, 170, 240', '70, 110, 180'],
+  sakura: ['#fff1f4', '#ffbccb', '#a0405e', '#ee9ab0', '#a34c68', '#f4a6b8', '#a85070', '#5c2a3c', '#c97f95', '#7d4256', '#3a1826', '240, 150, 180', '160, 60, 100'],
+  mar: ['#effbfb', '#8fe2e4', '#1f6f80', '#8ccfd8', '#3f7d8c', '#9fe0e4', '#3a8090', '#1d4a56', '#6cb4be', '#2f6672', '#102c34', '110, 200, 215', '40, 130, 150'],
+};
+viste = (base => () => {
+  base();
+  const p = PALETAS[document.body.style.background && !S.fiesta ? S.puesto.fondo : null];
+  VARS_CARA.forEach((v, i) => p ? document.documentElement.style.setProperty('--cara-' + v, p[i]) : document.documentElement.style.removeProperty('--cara-' + v));
+})(viste);
+
 /* ============ enganche con el robot ============ */
 const pide = (ruta, datos) => fetch(ruta, {method: 'POST', body: new URLSearchParams(datos)}).then(r => r.json());
 function mueveYenes(n) { if (n) pide('/mascota/yenes', {n}).catch(() => {}); }
