@@ -22,8 +22,10 @@ svg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}
 .ola{animation:p-ola 2.4s linear infinite}
 .al-reves{animation-direction:reverse;animation-duration:3.1s}
 @keyframes p-ola{to{translate:-44px 0}}
+/* la cara de Kaito tiene su propio .fx con opacity:0 y ocultaba moscas, manchas, zZz y notas */
+.pet .fx{opacity:1}
 .pet .fx *{transform-box:fill-box;transform-origin:center}
-.pet .fx text{fill:#fff3da}
+.pet .fx text{fill:#fff3da;stroke:#6a3f28;stroke-width:4px;paint-order:stroke}
 .pet .bata{opacity:.6}
 .pet .sube{animation:p-sube 1.8s ease-out infinite;opacity:0}
 @keyframes p-sube{15%{opacity:1}100%{opacity:0;translate:0 -46px}}
