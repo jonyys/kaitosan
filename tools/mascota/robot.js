@@ -101,8 +101,11 @@ ir = (n, a) => {
   const borde = '0 0 0 4px #aa8d5f, 0 -14px 40px #000';
   if (desdeCara) P.animate([{translate: '0 100%', boxShadow: borde}, {translate: '0 0', boxShadow: borde}], {duration: 480, easing: 'cubic-bezier(.2,.8,.25,1)'});
 };
+let acabada = -1;
 fin = async (juego, puntos, texto) => {
-  vivo++; timers.forEach(clearTimeout);
+  if (acabada === vivo) return; // una partida acaba una sola vez: arrastrando, la red rota volvía a llamar aquí
+  acabada = ++vivo; timers.forEach(clearTimeout);
+  P.onpointerdown = P.onpointermove = P.onpointerup = null;
   const yo = vivo, estrellas = Math.max(0, Math.min(3, puntos));
   const d = await pide('/tamagotchi/jugar', {juego, estrellas}).catch(() => ({}));
   sincroniza(d);
