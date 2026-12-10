@@ -230,16 +230,17 @@
         // La pelota sube y baja sin parar; tocas al final de la caída para devolverla. Toca antes de tiempo o déjala caer y pierdes.
         // Cada ronda: más rápida y más botes. Kaito sigue la pelota con los ojos.
         async ronda(r) {
-          const T = [1.0, .86, .74][r] * 1000, meta = [5, 7, 9][r], H = 190, suelo = 104, VENTANA = .74;
+          const T = [1.0, .86, .74][r] * 1000, meta = [5, 7, 9][r], H = 190, suelo = 104, VENTANA = .88;
           // margen tras tocar el suelo: se pulsa cuando se VE llegar, y la pantalla y el dedo van ~100 ms por detrás
-          const FIN = 1 + 220 / T;
+          const FIN = 1 + 170 / T;
           let u = .2, ult = performance.now(), botes = 0, fin = null; // u: 0 = recién botada, .5 = arriba, 1 = en el suelo. Sale subiendo, ya por encima del centro
           marcador.textContent = `0 / ${meta}`; const y = () => suelo - 4 * H * Math.min(u, 1) * (1 - Math.min(u, 1)) - 30;
           pos(temari, 0, y()); temari.style.opacity = 1;
           const antes = pant.onpointerdown;
           const tocar = (e) => {
             if (e.target.closest(".salir") || fin) return;
-            if (u >= VENTANA) { botes++; u = 0; SND("juegoBote", botes); marcador.textContent = `${botes} / ${meta}`;
+            if (u >= VENTANA) { botes++; u = u < 1 ? 1 - u : 0; // rebota desde donde está, sin saltar al suelo
+              SND("juegoBote", botes); marcador.textContent = `${botes} / ${meta}`;
               if (botes >= meta) fin = { ok: true }; }
             else if (u > .5) fin = { ok: false }; // tocó cuando aún estaba arriba, recién empezando a bajar
           };
