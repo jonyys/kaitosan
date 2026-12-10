@@ -1381,8 +1381,10 @@ const rayosDe = col => `<svg class="a" width="480" height="480" viewBox="-240 -2
 
 // ×5: si las cuatro primeras salen comunes, la quinta es rara como poco
 function cinco() {
-  const lista = [];
+  const lista = [], doradas = S.dorada;
+  S.dorada = 0; // las doradas son vueltas gratis de la manivela: pagando no se gastan
   for (let i = 0; i < 5; i++) lista.push(tirada(i === 4 && !lista.some(p => p.r) ? 1 : 0));
+  S.dorada = doradas; guardar();
   return lista;
 }
 

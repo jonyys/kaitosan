@@ -56,6 +56,9 @@ setImmediate(() => setImmediate(() => {
   // ×5: siempre cae algo raro
   for (let i = 0; i < 300; i++) assert.ok(cinco().some(p => p.r >= 1));
 
+  S.dorada = 2; cinco();
+  assert.strictEqual(S.dorada, 2, 'el ×5 no gasta las doradas');
+
   // pelota y paseo: 60 ¥ al día
   S.propina = null; TAMA.libre = false;
   assert.strictEqual([25, 25, 25, 25].reduce((t, n) => t + propina(n), 0), 60);
