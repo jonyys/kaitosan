@@ -353,19 +353,37 @@ V.kingyo = ['きんぎょすくい', () => {
   };
   const peces = Array.from({length: 8}, (_, i) => ({malo: i > 5, x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="pointer-events:none;margin:${i ? '2px 0 0' : '-2px 0 0 -8px'}">${i > 5 ? pez(52, '#1c1820', '#4a4252') : i ? pez(48, ['#ef7a3c', '#e0483a'][i % 2], ['#ffb070', '#ff8a70'][i % 2]) : pez(64, '#ffc94a', '#ffe39a')}</div>`)}));
   const poi = el(`<div class="a" style="width:90px;height:90px;pointer-events:none;left:195px;top:300px">${sv(90, 90, '<path d="M45 86v52" stroke="#d9583f" stroke-width="13" stroke-linecap="round"/><clipPath id="aro"><circle cx="45" cy="45" r="40"/></clipPath><g class="papel" clip-path="url(#aro)" stroke="#fff8e8" stroke-width="2" fill="none"><path d="M12 0v90M23 0v90M34 0v90M45 0v90M56 0v90M67 0v90M78 0v90M0 12h90M0 23h90M0 34h90M0 45h90M0 56h90M0 67h90M0 78h90"/></g><circle cx="45" cy="45" r="42" fill="none" stroke="#e86a50" stroke-width="7"/>')}</div>`);
-  const mueve = (x, y) => { vel = ultimo ? Math.hypot(x - ultimo[0], y - ultimo[1]) : 0; ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (ultimo) { papel -= vel * .04 + (vel > 7 ? vel / 1.5 : 0); pinta(); if (papel <= 0) fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); } };
-  dedo(P, mueve, mueve, () => {
-    ultimo = null; poi.style.transform = '';
-    if (!red) return;
-    const antes = peces.length;
-    peces.slice().forEach(p => { if (Math.hypot(p.x - red[0], p.y - red[1]) < 36) { p.n.remove(); peces.splice(peces.indexOf(p), 1); if (p.malo) { papel -= 50; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); } } });
-    if (peces.length === antes) papel -= 8; // sacarla vacía también la moja
-    pinta(); red = null;
+  // la red solo se mueve cogiéndola (aro o mango) y arrastrando: tocar en otro sitio no la lleva allí
+  let aro = [240, 345], agarre = null, andado = 0;
+  const coloca = () => { poi.style.left = aro[0] - 45 + 'px'; poi.style.top = aro[1] - 45 + 'px'; }; coloca();
+  const seRompe = () => fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`);
+  dedo(P, (x, y, e) => {
+    if (e.target.closest('button') || Math.abs(x - aro[0]) > 62 || y < aro[1] - 62 || y > aro[1] + 110) return;
+    agarre = [aro[0] - x, aro[1] - y]; andado = 0; poi.style.transform = 'scale(.9)';
+  }, (x, y) => {
+    if (!agarre) return;
+    const q = [Math.max(75, Math.min(405, x + agarre[0])), Math.max(85, Math.min(415, y + agarre[1]))];
+    vel = Math.hypot(q[0] - aro[0], q[1] - aro[1]); aro = q; andado += vel; coloca();
+    papel -= vel * .04 + (vel > 7 ? vel / 1.5 : 0); pinta(); if (papel <= 0) seRompe();
+  }, () => {
+    if (!agarre) return;
+    agarre = null; poi.style.transform = '';
+    if (andado < 14) return; // sin arrastrar no se pesca
+    let cogido = false;
+    peces.slice().forEach(p => {
+      if (Math.hypot(p.x - aro[0], p.y - aro[1]) >= 36) return;
+      // algunos se escurren: se dan la vuelta justo al sacarlos (cada pez, solo una vez)
+      if (!p.malo && !p.esquivo && Math.random() < .35) { p.esquivo = true; p.a = Math.atan2(p.y - aro[1], p.x - aro[0]); p.prisa = 650; vuela('💨', p.x, p.y); mal(); return; }
+      cogido = true; p.n.remove(); peces.splice(peces.indexOf(p), 1);
+      if (p.malo) { papel -= 50; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); }
+    });
+    if (!cogido) papel -= 8; // sacarla vacía también la moja
+    pinta();
     if (!peces.some(p => !p.malo) || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
-  bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .11; p.y += Math.sin(p.a) * dt * .11; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
+  bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; const v = p.prisa > 0 ? (p.prisa -= dt, .34) : .11; p.x += Math.cos(p.a) * dt * v; p.y += Math.sin(p.a) * dt * v; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
   pinta();
-}, 'Arrastra despacio (el pez queda dentro del aro, encima de tu dedo) y suelta para sacarlo. Rápido rompe la red.'];
+}, 'Coge la red por el mango, llévala despacio bajo un pez y suelta para sacarlo'];
 
 V.ufo = ['UFOキャッチャー', () => {
   fondoJuego(`<defs><linearGradient id="vit" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#241a44"/><stop offset="1" stop-color="#4a2c5c"/></linearGradient></defs>
@@ -1763,7 +1781,7 @@ V.juegos[1] = () => {
 const IDS_NUEVOS = new Set(NUEVOS);
 // como los cinco de la cara: antes de empezar, tarjeta con el nombre y qué hay que hacer
 const COMO = {
-  kingyo: 'Saca peces con la red, despacio. ¡Los negros no se pescan!',
+  kingyo: 'Arrastra la red bajo un pez, despacio, y suelta. ¡Los negros no se pescan!',
   ufo: 'Mueve la palanca para llevar la garra y pulsa el botón de la flecha',
   hanabi: 'Toca cuando el cohete pase por el óvalo. Los de humo gris, ni tocarlos',
   taiko: 'Toca el tambor del color de la bola cuando llegue al círculo. Las bombas, déjalas pasar',

@@ -76,7 +76,7 @@ V.juegos[1] = () => {
 const IDS_NUEVOS = new Set(NUEVOS);
 // como los cinco de la cara: antes de empezar, tarjeta con el nombre y qué hay que hacer
 const COMO = {
-  kingyo: 'Saca peces con la red, despacio. ¡Los negros no se pescan!',
+  kingyo: 'Arrastra la red bajo un pez, despacio, y suelta. ¡Los negros no se pescan!',
   ufo: 'Mueve la palanca para llevar la garra y pulsa el botón de la flecha',
   hanabi: 'Toca cuando el cohete pase por el óvalo. Los de humo gris, ni tocarlos',
   taiko: 'Toca el tambor del color de la bola cuando llegue al círculo. Las bombas, déjalas pasar',
