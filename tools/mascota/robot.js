@@ -21,18 +21,23 @@ V.cara[1] = () => { if (activo) window.kaitoNecesidad = {tipo: null, nivel: 0, g
 // ── al desplegar el menú, la mascota salta al hueco de abajo y saluda ──
 V.menu[1] = (base => () => {
   base();
-  const m = S.pet, entra = (n, ms = 520) => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: ms, easing: 'ease-out'});
+  // los botones suben en cascada, fila a fila; luego entra la mascota (fill backwards: forwards falla en la Pi)
+  P.querySelectorAll('.rej button, h2, .volver').forEach(b => {
+    const i = [...(b.closest('.rej')?.children || [])].indexOf(b), espera = i < 0 ? (b.matches('h2') ? 0 : 420) : (i >> 2) * 85 + (i % 4) * 35;
+    b.animate([{translate: '0 70px', scale: .4, opacity: 0}, {translate: '0 0', scale: 1, opacity: 1}], {duration: 340, delay: espera, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards'});
+  });
+  const m = S.pet, entra = n => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: 520, delay: 450, easing: 'ease-out', fill: 'backwards'});
   const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
   if (m?.nace && (m.forma !== null || etapa(m) === 2)) {
     const b = muneco(231, 268, 180);
     entra(P.lastElementChild);
-    luego(() => b.hace('saluda'), 480);
+    luego(() => b.hace('saluda'), 930);
     return cada(() => b.hace(azar(['saluda', 'salta', 'baila'])), 6000);
   }
   // huevo o bebé: no tienen patas que mover, botan y se menean
   const n = el(`<div class="a" style="left:276px;top:322px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', m?.nace ? 1 : 0, 94)}</div>`);
   entra(n);
-  luego(() => mueve(n, 16), 520);
+  luego(() => mueve(n, 16), 970);
   cada(() => mueve(n, 12), 2600);
 })(V.menu[1]);
 
