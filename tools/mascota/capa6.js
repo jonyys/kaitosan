@@ -11,8 +11,8 @@ PIDE.F[0] = 'salir a pasear 5 veces'; PIDE.G[0] = 'acariciarle 7 veces';
 
 V.huevos[1] = () => {
   cabecera('たまご', S.pet ? 'mascota' : 'menu');
-  const r = el('<div class="a" style="left:66px;top:84px;width:348px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>');
-  Object.keys(PETS).forEach(f => el(`<button class="it" style="width:82px;height:94px;flex-direction:column;line-height:1;padding:0">${dibujo(f, 0, 68)}<span style="font-size:10px">${PETS[f].n[2].replace('Ciervo de Nara', 'Ciervo')}</span></button>`, r).onclick = () => { S.pet = NUEVA(f); guardar(); pop(); ir('mascota'); });
+  const r = el('<div class="a" style="left:65px;top:96px;width:350px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px"></div>');
+  Object.keys(PETS).forEach(f => el(`<button class="it" style="width:66px;height:86px;flex-direction:column;line-height:1;padding:0">${dibujo(f, 0, 56)}<span style="font-size:10px">${PETS[f].n[2].replace('Ciervo de Nara', 'Ciervo')}</span></button>`, r).onclick = () => { S.pet = NUEVA(f); guardar(); pop(); ir('mascota'); });
 };
 V.coleccion[1] = (pag = 0) => {
   cabecera('ずかん', 'mascota');
@@ -23,7 +23,7 @@ V.coleccion[1] = (pag = 0) => {
     const si = S.mascotas?.[f + i];
     el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 7 días perfectos y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 5 de los 7 días' : 'Normal: cuídale a ratos', 3200);
   }));
-  boton(pag ? '◀' : '▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', pag ? 0 : 1));
+  boton('▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', (pag + 1) % Math.ceil(fams.length / 6)));
 };
 
 /* ============ juntos: como en Nintendogs ============ */
@@ -279,7 +279,7 @@ V.mascota[1] = (base => () => {
   base();
   if (!S.pet?.nace) return;
   boton(ico('pata', 30), 'left:34px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('juntos'));
-  const b = P.querySelector('button.a[style*="line-height:0"]') || P.querySelector('button.a[style*="line-height: 0"]');
+  const b = $('#bicho');
   if (!b) return;
   b.style.touchAction = 'none';
   let ult = null, andado = 0;

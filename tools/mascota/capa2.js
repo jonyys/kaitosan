@@ -57,7 +57,7 @@ V.bano[1] = () => {
 MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
 V.menu[1] = () => {
   el('<h2>メニュー</h2>');
-  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['comida','Comida'],['tienda','Tienda'],['bano','Baño'],['cuarto','Cuarto'],['omikuji','Suerte'],['sellos','Sellos'],['amistad','Amistad']];
+  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['comida','Comida'],['tienda','Tienda'],['bano','Baño'],['omikuji','Suerte'],['sellos','Sellos'],['amistad','Amistad']];
   const r = el('<div class="rej" style="left:86px;top:86px;width:308px;height:242px;grid-template-columns:repeat(4,74px);gap:4px"></div>');
   op.forEach(([id, n]) => el(`<button class="it" style="width:74px;height:78px;flex-direction:column;font-size:42px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
   boton('Volver', '', () => ir('cara'), 'volver');
@@ -146,7 +146,8 @@ const TW = 190 / 6, TH = 95 / 6;
 const celdaXY = (i, j) => [240 + (i - j) * TW, 185 + (i + j + 1) * TH];
 const aCelda = (x, y) => { const a = (x - 240) / TW, b = (y - 185) / TH, c = v => Math.max(0, Math.min(5, Math.round(v))); return [c((a + b - 1) / 2), c((b - 1 - a) / 2)]; };
 const DESPL = {}; // hasta dónde se había corrido cada lista de decorar
-V.cuarto[1] = (estado) => {
+V.cuarto[1] = (estado, fondo) => {
+  if (!estado && !fondo) return ir('mascota');
   S.sala ||= SALA0();
   const sala = S.sala, edita = !!estado, tab = estado || 'muebles';
   P.style.background = '#241a10';
@@ -185,12 +186,7 @@ V.cuarto[1] = (estado) => {
     });
   };
   sala.cosas.forEach(pinta);
-  if (!edita) mascotaEnCasa();
-  if (!edita) {
-    boton('🛠 Decorar', 'left:180px;top:388px;width:120px;z-index:950;background:#f6c063;color:#3a2a10', () => ir('cuarto', 'muebles'));
-    boton('Volver', '', () => ir('menu'), 'volver'); P.querySelector('.volver').style.zIndex = 950;
-    return;
-  }
+  if (!edita) return;
   [['muebles','Muebles'],['pared','Paredes'],['suelo','Suelo'],['alfombra','Alfombra']].forEach(([t, n], i) =>
     boton(n, `left:${138 + (i % 2) * 104}px;top:${i < 2 ? 22 : 54}px;width:100px;padding:4px 0;font-size:13px;z-index:950;${t === tab ? 'background:#f6c063;color:#3a2a10' : ''}`, () => ir('cuarto', t)));
   const r = fila(388, 52); r.style.zIndex = 950;

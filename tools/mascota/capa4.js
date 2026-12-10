@@ -14,7 +14,8 @@ addEventListener('pointerup', () => tira = null, true);
 // se lo toma delante: la comida a bocados con migas, la bebida a sorbos
 const bocado = f => `polygon(${Array.from({length: 21}, (_, i) => `${i * 5}% ${(f * 114 - 8 + 10 * Math.sin(Math.PI * (i % 5) / 5)).toFixed(1)}%`).join(',')},100% 100%,0% 100%)`;
 function come(o) {
-  const yo = vivo, b = P.querySelector('button.a[style*="line-height"]'), bebe = o.cat === 'bebida';
+  const yo = vivo, b = $('#bicho'), bebe = o.cat === 'bebida';
+  b?.pet?.pon(bebe ? 'bebe' : 'come', 2500, true);
   const c = el(`<div class="a" style="left:${bebe ? 250 : 200}px;top:${bebe ? 208 : 230}px;width:80px;height:80px;pointer-events:none;z-index:30;rotate:${bebe ? -40 : 0}deg;transition:rotate .25s"><svg viewBox="0 0 64 64" width="80" height="80"><use href="#o-${o.id}"/></svg></div>`);
   const dice = (t, x, y) => el(`<div class="a" style="left:${x}px;top:${y}px;font-size:22px;font-weight:800;color:#ffe58f;pointer-events:none;z-index:31">${t}</div>`)
     .animate([{opacity: 0, translate: '0 8px'}, {opacity: 1, offset: .2}, {opacity: 0, translate: '0 -26px'}], {duration: 800, fill: 'forwards'});

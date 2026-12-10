@@ -1,5 +1,4 @@
 /* ============ el muñeco articulado: los trucos de verdad ============ */
-const RIG = %RIG%;
 const PIVOTE = {todo: [64, 96], cola: [82, 106], torso: [64, 100], pi: [50, 106], pd: [78, 106], bi: [52, 90], bd: [76, 90], cabeza: [64, 82]};
 const suave = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
@@ -16,11 +15,11 @@ const con = (base, extra) => ({...base, ...extra});
 // cada truco: duración y postura en función del avance (0 a 1)
 const sube = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const ANIMA = {
-  sienta: [2400, t => { const k = suave(sube(t, 0, .22)) - suave(sube(t, .84, 1)); const p = mezcla({}, POSTURAS.sentado, k); p.cola[2] += Math.sin(t * 60) * 22 * k; p.cabeza[2] += Math.sin(t * 18) * 5 * k; return p; }],
+  sienta: [2400, t => { const k = suave(sube(t, 0, .22)) - suave(sube(t, .84, 1)); const p = mezcla({}, POSTURAS.sentado, k); p.cola[2] += Math.sin(t * 15) * 18 * k; p.cabeza[2] += Math.sin(t * 11) * 4 * k; return p; }],
   pata: [2600, t => {
-    const s = suave(sube(t, 0, .18)) - suave(sube(t, .86, 1)), l = suave(sube(t, .2, .36)) - suave(sube(t, .78, .88)), meneo = t > .38 && t < .76 ? Math.sin((t - .38) * 50) * 7 : 0;
+    const s = suave(sube(t, 0, .18)) - suave(sube(t, .86, 1)), l = suave(sube(t, .2, .36)) - suave(sube(t, .78, .88)), meneo = t > .38 && t < .76 ? Math.sin((t - .38) * 20) * 6 : 0;
     const p = mezcla({}, POSTURAS.sentado, s);
-    p.bd = mezcla({bd: p.bd}, {bd: [4, -8 + meneo, -106, 1.45, 1.1]}, l).bd; p.cabeza[2] -= 11 * l; p.cola[2] += Math.sin(t * 55) * 18; p.huellas = l; return p;
+    p.bd = mezcla({bd: p.bd}, {bd: [4, -8 + meneo, -106, 1.45, 1.1]}, l).bd; p.cabeza[2] -= 11 * l; p.cola[2] += Math.sin(t * 16) * 15; p.huellas = l; return p;
   }],
   salta: [1900, t => {
     const agacha = suave(sube(t, 0, .18)) - suave(sube(t, .18, .28)), aire = Math.sin(Math.PI * sube(t, .2, .72)), cae = Math.sin(Math.PI * sube(t, .72, .9));
@@ -28,10 +27,10 @@ const ANIMA = {
   }],
   gira: [2200, t => {
     const a = suave(sube(t, .05, .92)) * Math.PI * 4, c = Math.cos(a), salto = Math.abs(Math.sin(a)) * 12;
-    return {todo: [Math.sin(a) * 16, -salto, 0, Math.sign(c || 1) * Math.max(.34, Math.abs(c)), 1], espalda: c < 0, cola: [0, 0, Math.sin(a * 2) * 25], bi: [0, 0, 20], bd: [0, 0, -20]};
+    return {todo: [Math.sin(a) * 16, -salto, 0, Math.sign(c || 1) * Math.max(.34, Math.abs(c)), 1], espalda: c < 0, cola: [0, 0, Math.sin(a) * 20], bi: [0, 0, 20], bd: [0, 0, -20]};
   }],
   rueda: [3200, t => {
-    const tumba = suave(sube(t, 0, .16)) - suave(sube(t, .86, 1)), giro = suave(sube(t, .16, .4)) * 180 + suave(sube(t, .68, .86)) * 180, arriba = t > .4 && t < .68, k = Math.sin(t * 70);
+    const tumba = suave(sube(t, 0, .16)) - suave(sube(t, .86, 1)), giro = suave(sube(t, .16, .4)) * 180 + suave(sube(t, .68, .86)) * 180, arriba = t > .4 && t < .68, k = Math.sin(t * 22);
     const x = -26 * suave(sube(t, .16, .4)) + 52 * suave(sube(t, .4, .68)) - 26 * suave(sube(t, .68, .86));
     const r = giro * Math.PI / 180; // gira sobre el centro del cuerpo, no sobre los pies
     return {todo: [x - 26 * Math.sin(r), 10 * tumba - 26 + 26 * Math.cos(r), giro, 1, 1], pi: [-6 * tumba, -4 * tumba, 55 * tumba + (arriba ? k * 22 : 0)], pd: [6 * tumba, -4 * tumba, -55 * tumba - (arriba ? k * 22 : 0)], bi: [0, 0, 60 * tumba + (arriba ? k * 30 : 0)], bd: [0, 0, -60 * tumba - (arriba ? k * 30 : 0)], cola: [0, 0, arriba ? k * 25 : 0], cabeza: [0, 4 * tumba, arriba ? k * 6 : 0]};
@@ -42,45 +41,79 @@ const ANIMA = {
   }],
   duda: [1500, t => { const k = suave(sube(t, 0, .3)) - suave(sube(t, .75, 1)); return {cabeza: [-3 * k, 3 * k, 19 * k], bi: [0, 0, 6 * k], cola: [0, 3 * k, 30 * k]}; }],
   saluda: [1700, t => {
-    const l = suave(sube(t, 0, .2)) - suave(sube(t, .8, 1)), meneo = Math.sin(t * 34) * 24 * l;
-    return {bd: [3 * l, -10 * l, -(128 + meneo) * l, 1 + .3 * l, 1], cabeza: [0, 0, -11 * l], cola: [0, 0, Math.sin(t * 40) * 24], todo: [0, -Math.abs(Math.sin(t * 17)) * 5 * l, 0]};
+    const l = suave(sube(t, 0, .2)) - suave(sube(t, .8, 1)), meneo = Math.sin(t * 18) * 20 * l;
+    return {bd: [3 * l, -10 * l, -(128 + meneo) * l, 1 + .3 * l, 1], cabeza: [0, 0, -11 * l], cola: [0, 0, Math.sin(t * 12) * 18], todo: [0, -Math.abs(Math.sin(t * 9)) * 5 * l, 0]};
   }],
-  come: [1400, t => { const m = Math.abs(Math.sin(t * Math.PI * 6)); return {cabeza: [0, 6 * m, 0, 1 + .05 * m, 1 - .06 * m], cola: [0, 0, Math.sin(t * 50) * 25], bi: [3, 0, -8], bd: [-3, 0, 8]}; }],
+  come: [1400, t => { const m = Math.abs(Math.sin(t * Math.PI * 3)); return {cabeza: [0, 6 * m, 0, 1 + .05 * m, 1 - .06 * m], cola: [0, 0, Math.sin(t * 10) * 18], bi: [3, 0, -8], bd: [-3, 0, 8]}; }],
 };
 
-function muneco(x, y, px) {
-  const m = S.pet, i = Math.max(2, m.forma ?? 2) - 2, r = RIG[m.fam][i];
-  const g = (id, dentro) => `<g data-p="${id}"><g transform="translate(${-PIVOTE[id][0]} ${-PIVOTE[id][1]})">${dentro}</g></g>`;
-  const halo = i ? `<circle cx="64" cy="76" r="76" fill="url(#m-a-${i === 2 ? 'oro' : 'azul'})"/>` : '';
-  const b = el(`<svg class="a" width="${px}" height="${px}" viewBox="-36 -42 200 200" style="left:${x}px;top:${y}px;overflow:visible;pointer-events:none">${halo}<ellipse data-p="sombra" cx="64" cy="121" rx="38" ry="6" fill="#0006"/>
-    <g data-p="todo"><g transform="translate(-64 -96)">${g('cola', r.cola)}${g('pi', r.pi)}${g('pd', r.pd)}${g('torso', r.torso)}${g('bi', r.bi)}${g('cabeza', `<g class="cara-m">${r.cabeza}</g><g class="nuca" style="display:none">${r.atras}</g>`)}${g('bd', r.bd)}</g></g></svg>`);
-  const q = s => b.querySelector(s), piezas = Object.fromEntries(Object.keys(PIVOTE).map(id => [id, q(`[data-p="${id}"]`)]));
-  let actual = null, t0 = 0;
-  const pinta = (po, ahora) => {
-    const quieto = !actual, resp = Math.sin(ahora / 420);
-    for (const id of Object.keys(PIVOTE)) {
-      let [tx = 0, ty = 0, rot = 0, sx = 1, sy = 1] = po[id] || CERO;
-      if (id === 'cola') rot += Math.sin(ahora / (quieto ? 170 : 90)) * (quieto ? 9 : 4);
-      if (id === 'cabeza') ty += quieto ? resp * 1.4 : 0;
-      if (id === 'torso' && quieto) sy += resp * .018;
-      piezas[id].setAttribute('transform', `translate(${PIVOTE[id][0] + tx} ${PIVOTE[id][1] + ty}) rotate(${rot}) scale(${sx} ${sy})`);
+/* estados: [ms, ojos, postura(t), adornos]. Los adornos van en coordenadas del dibujo (128x128) */
+const emo = (t, x, y, s, cls = '', d = 0) => `<text class="${cls}" x="${x}" y="${y}" font-size="${s}" text-anchor="middle" style="animation-delay:${d}s">${t}</text>`;
+const nube = c => `<g class="late"><ellipse cx="128" cy="6" rx="26" ry="21" fill="#fff3da"/><circle cx="104" cy="28" r="5" fill="#fff3da"/><circle cx="96" cy="38" r="3" fill="#fff3da"/>${emo(c, 128, 15, 26)}</g>`;
+const varios = (n, f) => [...Array(n)].map((_, i) => f(i)).join('');
+const k01 = (t, a, b) => suave(sube(t, a, b));
+const sentado = () => mezcla({}, POSTURAS.sentado, 1);
+const ESTADOS = {
+  reposo: [6000, '', t => { const mira = k01(t, .3, .38) - k01(t, .55, .63), bote = Math.sin(Math.PI * sube(t, .82, .92)); return {cabeza: [0, 0, 9 * mira], cola: [0, 0, 14 * Math.sin(t * 20) * mira], todo: [0, -7 * bote, 0, 1 - .02 * bote, 1 + .03 * bote]}; }, ''],
+  mimo: [2400, 'feliz', t => { const s = Math.sin(t * Math.PI * 6); return {cabeza: [2 * s, 2, 9 * s], todo: [0, 0, 0, 1.03 + .02 * s, .97 - .02 * s], cola: [0, 0, 18 * Math.sin(t * 16)], bi: [0, 0, 14], bd: [0, 0, -14]}; }, varios(3, i => emo('💗', [4, 124, 96][i], 30 + i * 6, 20, 'sube', i * .5))],
+  contento: [3400, 'feliz', ANIMA.baila[1], emo('🎵', 0, 40, 20, 'sube') + emo('🎶', 128, 30, 20, 'sube', .8)],
+  come: [2000, 'feliz', t => { const m = Math.abs(Math.sin(t * Math.PI * 3)); return {cabeza: [0, 7 * m, 0, 1 + .05 * m, 1 - .07 * m], bi: [8, -4, -38], bd: [-8, -4, 38], cola: [0, 0, 15 * Math.sin(t * 14)]}; }, ''],
+  bebe: [2200, 'dormido', t => { const m = .5 - .5 * Math.cos(t * Math.PI * 8); return {cabeza: [0, 8 + 4 * m, 0, 1.02, .97], torso: [0, 2, 0], cola: [0, 0, 10 * Math.sin(t * 20)]}; }, ''],
+  bano: [2600, 'feliz', t => { const s = t > .65 ? Math.sin(t * 36) * 4 : Math.sin(t * Math.PI * 3); return {todo: [t > .65 ? s : 0, 0, 0], cabeza: [0, 0, s * 1.6], bi: [0, -4, 60 + 20 * Math.sin(t * 12)], bd: [0, -4, -60 - 20 * Math.sin(t * 12)]}; }, `<path class="bata" d="M8 96h112q-2 34-30 34H38Q10 130 8 96Z" fill="#7fc8e8"/><path d="M4 96h120" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` + varios(7, i => `<circle class="late" cx="${16 + i * 16}" cy="${92 - (i % 3) * 3}" r="${7 + (i % 3) * 3}" fill="#fff" opacity=".6" style="animation-delay:${i * .17}s"/>`)],
+  sucio: [3200, 'medio', t => { const r = k01(t, .35, .45) - k01(t, .75, .85), s = Math.sin(t * 50) * r; return {cabeza: [0, 2, -13 * r + 2 * s], bd: [6 * r, -16 * r + 3 * s, -150 * r + 10 * s, 1, 1], cola: [0, 3, 20]}; }, [[40, 62, 9], [88, 92, 11], [52, 104, 7]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="#6a4a28" opacity=".75"/>`).join('') + emo('🪰', 14, 34, 16, 'zumba') + emo('🪰', 112, 20, 14, 'zumba', .7)],
+  hambre: [3600, 'medio', t => { const g = t > .6 && t < .75 ? Math.sin(t * 70) * 1.4 : 0, po = sentado(); po.cabeza = [g, 12 + 2 * Math.sin(t * Math.PI * 2), -6]; po.torso[0] += g; po.bi = [10, 6, -34]; po.bd = [-10, 6, 34]; return po; }, nube('🍙')],
+  sed: [1400, 'medio', t => { const s = Math.abs(Math.sin(t * Math.PI * 4)), po = sentado(); po.cabeza = [0, 8 + 3 * s, 4]; po.torso[3] += .03 * s; return po; }, nube('🥤') + emo('💦', 22, 36, 18, 'cae')],
+  aburrido: [5000, 'medio', t => { const a = k01(t, .1, .25) - k01(t, .4, .55), b = k01(t, .55, .7) - k01(t, .85, .98), po = sentado(); po.cabeza = [-4 * a + 4 * b, 10, -16 * a + 16 * b]; po.cola = [0, 5, 40]; return po; }, emo('…', 124, 26, 28, 'late') + emo('💨', 108, 78, 16, 'sube', 1)],
+  duerme: [4200, 'dormido', t => { const r = .5 - .5 * Math.cos(t * Math.PI * 2); return {torso: [0, 12 - r, 0, 1.18 + .02 * r, .8 + .04 * r], cabeza: [-6, 20 - 2 * r, 13], bi: [-6, 12, 52, 1, .85], bd: [6, 12, -52, 1, .85], pi: [-12, 2, 78], pd: [12, 2, -78], cola: [-4, 8, 52]}; }, emo('z', 108, 44, 15, 'sube') + emo('z', 118, 32, 20, 'sube', .6) + emo('Z', 128, 18, 26, 'sube', 1.2)],
+};
+for (const [id, ojos] of [['sienta', ''], ['pata', 'feliz'], ['salta', 'feliz'], ['gira', ''], ['rueda', 'feliz'], ['baila', 'feliz'], ['saluda', ''], ['duda', '']]) ESTADOS[id] = [ANIMA[id][0], ojos, ANIMA[id][1], id === 'duda' ? emo('❓', 122, 26, 24, 'late') : ''];
+
+// la mascota por piezas. `reposo` es lo que hace cuando no está haciendo otra cosa
+function muneco(x, y, px, reposo = 'reposo') {
+  const m = S.pet, bebe = m.forma === null && etapa(m) < 2, i = bebe ? 0 : Math.max(2, m.forma ?? 2) - 2, r = piezasDe(m.fam, bebe, i), tipo = r.tipo;
+  const g = (id, d) => `<g data-p="${id}"><g transform="translate(${-PIVOTE[id][0]} ${-PIVOTE[id][1]})">${d}</g></g>`;
+  const piel = `<ellipse data-p="sombra" cx="64" cy="121" rx="38" ry="6" fill="#0006"/><g data-p="todo"><g transform="translate(-64 -96)">${g('cola', r.cola)}${g('pi', r.pi)}${g('pd', r.pd)}${g('torso', r.torso)}${g('bi', r.bi)}${g('cabeza', `<g class="cara-m">${bebe ? cabezon(r.cabeza) : r.cabeza}</g><g class="nuca" style="display:none">${r.atras}</g>`)}${g('bd', r.bd)}</g></g>`;
+  const b = el(`<svg class="a pet" width="${px}" height="${px}" viewBox="-36 -42 200 200" style="left:${x}px;top:${y}px;overflow:visible;pointer-events:none">${halo(i)}${bebe ? pequeno(r, piel) : piel}<g class="fx"></g></svg>`);
+  const q = s => b.querySelector(s), piezas = Object.fromEntries(Object.keys(PIVOTE).map(id => [id, q(`[data-p="${id}"]`)])), adornos = q('.fx'), cara = q('.cara-m'), nuca = q('.nuca'), sombra = q('[data-p="sombra"]');
+  let actual = null, t0 = 0, dura = 0, puesto = null, callado = false, ult = 0;
+  const pinta = (po, ahora, id) => {
+    const dorm = id === 'duerme', resp = Math.sin(ahora / 420);
+    for (const parte of Object.keys(PIVOTE)) {
+      let [tx = 0, ty = 0, rot = 0, sx = 1, sy = 1] = po[parte] || CERO;
+      const brazo = parte === 'bi' || parte === 'bd';
+      if (brazo && tipo === 'pez') { rot *= .2; sx = sy = 1; rot += Math.sin(ahora / 260) * (parte === 'bi' ? 14 : -14); } // las aletas no son brazos
+      if (brazo && tipo === 'pinguino') { rot *= .3; ty *= .3; sx = sy = 1; }
+      if (parte === 'todo' && tipo === 'pez') { ty += Math.sin(ahora / 600) * 3; rot += Math.sin(ahora / 480) * 3; }
+      if (parte === 'todo' && tipo === 'volador' && !dorm && id !== 'bano') ty += -12 + Math.sin(ahora / 450) * 4; // flota
+      if (parte === 'cola') rot += Math.sin(ahora / (dorm ? 700 : 260)) * (dorm ? 3 : 8);
+      if (parte === 'cabeza') ty += resp * 1.4;
+      if (parte === 'torso') sy += resp * .02;
+      piezas[parte].setAttribute('transform', `translate(${PIVOTE[parte][0] + tx} ${PIVOTE[parte][1] + ty}) rotate(${rot}) scale(${sx} ${sy})`);
     }
-    const nuca = !!po.espalda;
-    q('.cara-m').style.display = nuca ? 'none' : ''; q('.nuca').style.display = nuca ? '' : 'none';
-    // de espaldas la cola queda por delante
-    const caja = piezas.cola.parentNode; if (nuca !== (caja.lastChild === piezas.cola)) nuca ? caja.append(piezas.cola) : caja.prepend(piezas.cola);
+    const espalda = !!po.espalda, caja = piezas.cola.parentNode;
+    cara.style.display = espalda ? 'none' : ''; nuca.style.display = espalda ? '' : 'none';
+    // de espaldas la cola queda por delante (la tabla y la ola de Kaito, siempre detrás)
+    if (tipo !== 'persona' && espalda !== (caja.lastChild === piezas.cola)) espalda ? caja.append(piezas.cola) : caja.prepend(piezas.cola);
     b.querySelectorAll('.huellas').forEach((h, n) => h.setAttribute('opacity', n === 1 ? po.huellas || 0 : 0));
-    const alto = -(po.todo?.[1] || 0); q('[data-p="sombra"]').setAttribute('rx', Math.max(16, 38 - alto * .35));
+    sombra.setAttribute('rx', Math.max(16, (tipo === 'volador' ? 28 : 38) + (po.todo?.[1] || 0) * .35));
   };
   bucle((_, ahora) => {
-    if (!b.isConnected) return;
-    if (actual) { const [dur, f] = ANIMA[actual], t = (ahora - t0) / dur; if (t >= 1) actual = null; else return pinta(f(t), ahora); }
-    pinta({}, ahora);
+    if (!b.isConnected || ahora - ult < 30) return; // a la Pi le basta con 30 por segundo
+    ult = ahora;
+    if (actual && ahora - t0 >= dura) actual = null;
+    const id = actual || reposo, [ms, ojos, f, fx] = ESTADOS[id];
+    if (id !== puesto) { puesto = id; b.classList.remove('feliz', 'medio', 'dormido'); if (ojos) b.classList.add(ojos); adornos.innerHTML = callado && actual ? '' : fx; }
+    b.classList.toggle('parpadea', (!ojos || ojos === 'medio') && ahora % 3700 < 130);
+    pinta(f(((actual ? ahora - t0 : ahora) / ms) % 1), ahora, id);
   });
-  const juega = id => { actual = id; t0 = performance.now(); };
+  const juega = (id, ms, sinAdornos) => { actual = id; t0 = performance.now(); dura = ms || ESTADOS[id][0]; callado = !!sinAdornos; puesto = null; };
   const flota = (txt, x2, y2) => { const v = el(`<div class="a" style="left:${x2}px;top:${y2}px;font-size:34px;pointer-events:none;z-index:46">${txt}</div>`); v.animate([{translate: '0 0', opacity: 0}, {opacity: 1, offset: .2}, {translate: '0 -60px', opacity: 0}], {duration: 1300}).onfinish = () => v.remove(); };
   return {
-    dura: id => ANIMA[id][0],
+    n: b,
+    dura: id => ESTADOS[id][0],
+    base(id) { reposo = id; },
+    libre: () => !actual,
+    pon: juega,
     hace(id) {
       juega(id); const cx = x + px / 2, cy = y + px * .75;
       if (id === 'pata') { const mano = el(`<div class="a" style="left:${cx + px * .16}px;top:${cy - 12}px;font-size:76px;line-height:1;pointer-events:none;z-index:47">🤚</div>`); mano.animate([{translate: '0 150px', rotate: '-30deg'}, {translate: '0 150px', offset: .14}, {translate: '0 0', rotate: '-60deg', offset: .34}, {translate: '0 -8px', offset: .5}, {translate: '0 6px', offset: .62}, {translate: '0 0', offset: .76}, {translate: '0 150px'}], {duration: ANIMA.pata[0]}).onfinish = () => mano.remove(); }

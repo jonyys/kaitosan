@@ -1,5 +1,18 @@
 /* ============ la cría ============ */
-const PETS = %PETS%;
+const PETS = %PETS%, RIG = %RIG%, BEBES = %BEBES%;
+// dos olas que se cruzan, delante del alevín
+const ola = (y, c, o, cls) => `<path class="${cls}" d="M-22 ${y}q11 -9 22 0${' t22 0'.repeat(7)}v${132 - y}h-176Z" fill="${c}" opacity="${o}"/>`;
+const AGUA = `<clipPath id="estanque"><ellipse cx="64" cy="112" rx="62" ry="22"/></clipPath><g clip-path="url(#estanque)">${ola(108, '#8fd8ff', .6, 'ola')}${ola(115, '#3a93e0', .75, 'ola al-reves')}</g>`;
+// el bebé es el adulto normal en pequeño y cabezón (salvo los que tienen el suyo)
+const piezasDe = (f, bebe, i) => (bebe && BEBES[f]) || RIG[f][bebe ? 0 : i];
+const cabezon = d => `<g transform="translate(64 86) scale(1.18) translate(-64 -86)">${d}</g>`;
+const pequeno = (r, d) => `<g transform="translate(64 120) scale(.76) translate(-64 -120)">${d}</g>${r.tipo === 'pez' ? AGUA : ''}`;
+const halo = i => i ? `<circle cx="64" cy="76" r="76" fill="url(#m-a-${i === 2 ? 'oro' : 'azul'})"/>` : '';
+Object.entries(PETS).forEach(([f, d]) => [1, 2, 3, 4].forEach(n => {
+  const bebe = n === 1, r = piezasDe(f, bebe, n - 2);
+  const cuerpo = `<ellipse cx="64" cy="121" rx="38" ry="6" fill="#0006"/>` + r.cola + r.pi + r.pd + r.torso + r.bi + (bebe ? cabezon(r.cabeza) : r.cabeza) + r.bd;
+  d.f[n] = bebe ? pequeno(r, cuerpo) : halo(n - 2) + cuerpo;
+}));
 document.body.insertAdjacentHTML('beforeend', %MDEFS%);
 MENU.mascota = `<svg viewBox="-4 6 136 118" width="1em" height="1em">${PETS.A.f[1]}</svg>`;
 // lo que pide cada familia para su forma épica, además de 7 días perfectos
@@ -10,6 +23,7 @@ const PIDE = {
   D: ['salir a pasear 3 veces', m => (m.paseos || 0) >= 3],
   E: ['sacar un omikuji', m => m.visto.omikuji],
   K: ['acariciarle 7 veces', m => m.mimos >= 7],
+  M: ['que domine el baile', m => (m.trucos?.baila || 0) >= 100],
 };
 // dibujos propios (48x48) de la pantalla de la mascota
 const ICO = {
@@ -44,13 +58,8 @@ function bichito(px, x, y, f) {
   const m = S.pet, b = el(`<button class="a" id="bicho" style="left:${x}px;top:${y}px;width:${px}px;height:${px}px;padding:0;background:none;border:0;line-height:0">${m ? dibujo(m.fam, forma(m), px) : dibujo('A', 0, px)}</button>`);
   b.onclick = f; return b;
 }
-function mascotaEnCasa() {
-  const sitio = () => celdaXY(1 + (Math.random() * 4 | 0), 1 + (Math.random() * 4 | 0));
-  const b = bichito(100, 190, 205, () => { if (!S.pet?.nace) return ir('mascota'); S.pet.mimos++; guardar(); bien(); salta(); });
-  b.style.transition = 'left 1.4s, top 1.4s';
-  const anda = () => { const [x, y] = sitio(); b.style.left = x - 50 + 'px'; b.style.top = y - 82 + 'px'; b.style.zIndex = Math.round(y); };
-  anda(); if (!noche) cada(anda, 3500);
-}
+// cómo está ahora mismo: lo que se le ve hacer cuando nadie le toca
+const comoEsta = () => noche ? 'duerme' : S.sucio ? 'sucio' : TAMA.hambre < 30 ? 'hambre' : TAMA.sed < 30 ? 'sed' : TAMA.animo < 30 ? 'aburrido' : 'reposo';
 const cuida = k => { const m = S.pet; if (!m || !m.nace || m.hoy[k]) return; m.hoy[k] = 1; if (k === 'estudio') m.estudio++; premia(1); guardar(); };
 
 function destello() { const d = el('<div class="a" style="inset:0;background:#fff;z-index:990;pointer-events:none;transition:opacity 1.2s"></div>'); requestAnimationFrame(() => requestAnimationFrame(() => d.style.opacity = 0)); setTimeout(() => d.remove(), 1400); son([523, 659, 784, 1046, 1318]); }
@@ -91,17 +100,28 @@ V.coleccion = ['Mascotas conseguidas', () => {
 V.mascota = ['Mi mascota', () => {
   const m = S.pet;
   if (!m) return ir('huevos');
-  const e = m.forma ?? [0, 1, 2][etapa(m)], tam = m.forma !== null ? 300 : [220, 220, 250][etapa(m)];
+  // su cuarto, de fondo (en una capa aparte: los muebles tienen su propio orden)
+  V.cuarto[1](null, true);
+  const sala = el('<div class="a" style="left:0;top:0;width:480px;height:480px;isolation:isolate;z-index:0"></div>');
+  sala.append(...[...P.children].filter(n => n !== sala));
   cabecera(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご');
-  const bicho = el(`<button class="a" style="left:${240 - tam / 2}px;top:${225 - tam / 2}px;width:${tam}px;height:${tam}px;padding:0;background:none;border:0;line-height:0">${dibujo(m.fam, e, tam)}</button>`);
+  const tam = m.nace ? 260 : 190, bicho = el(`<button class="a" id="bicho" style="left:${240 - tam / 2}px;top:${(m.nace ? 123 : 160)}px;width:${tam}px;height:${tam}px;padding:0;background:none;border:0;line-height:0">${m.nace ? '' : dibujo(m.fam, 0, tam)}</button>`);
+  const yo = m.nace ? muneco(0, 0, tam, comoEsta()) : null;
+  if (yo) { bicho.append(yo.n); bicho.pet = yo; }
   bicho.onclick = () => {
     if (!m.nace) {
       son([300 + ++m.toques * 120]); bicho.animate([{rotate: '0deg'}, {rotate: '-12deg'}, {rotate: '12deg'}, {rotate: '0deg'}], {duration: 450});
       if (m.toques >= 3) { m.nace = true; guardar(); setTimeout(() => { ir('mascota'); destello(); aviso('うまれた！ (¡Ha nacido!)', 2600); }, 480); }
       return;
     }
-    m.mimos++; guardar(); bien(); vuela('💗', 240, 160); bicho.animate([{translate: '0 0'}, {translate: '0 -24px'}, {translate: '0 0'}], {duration: 380});
+    m.mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
   };
+  boton('🛠', 'left:62px;top:96px;width:44px;height:44px;padding:0;font-size:20px', () => ir('cuarto', 'muebles')).setAttribute('aria-label', 'Decorar');
+  if (yo) {
+    if (nivel() >= 2) luego(() => yo.hace('saluda'), 400); // con amistad, te saluda al entrar
+    cada(() => yo.base(comoEsta()), 2000);
+    cada(() => yo.libre() && comoEsta() === 'reposo' && yo.hace(azar(['saluda', 'salta', 'mimo', 'contento'])), 9000);
+  }
   boton(ico('album', 32), 'left:400px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('coleccion'));
   if (!m.nace) return el('<div class="c" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
   if (m.forma !== null) return boton('Nuevo huevo', 'left:170px;top:362px;width:140px', () => { S.pet = null; guardar(); ir('huevos'); });
@@ -119,9 +139,7 @@ V.mascota = ['Mi mascota', () => {
   });
   // si algo le falta mucho, lo pide
   const falta = [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
-  if (falta) el(`<div class="c" style="top:322px;pointer-events:none;z-index:20"><span class="chip">${falta[1]} ${falta[2]}…</span></div>`);
-  if (falta) bicho.animate([{rotate: '0deg'}, {rotate: '-7deg', translate: '0 8px', offset: .5}, {rotate: '0deg'}], {duration: 3200, iterations: Infinity});
-  else if (nivel() >= 2) bicho.animate([{translate: '0 0'}, {translate: '0 -28px'}, {translate: '0 0'}, {translate: '0 -18px'}, {translate: '0 0'}], {duration: 800, delay: 250});
+  if (falta) el(`<div class="c" style="top:342px;pointer-events:none;z-index:20"><span class="chip">${falta[1]} ${falta[2]}…</span></div>`);
 }, 'Toca el huevo para que nazca. Cada día: comer, beber, baño, un juego, un truco y estudiar (los seis = día perfecto). El día 7 se hace adulto: normal, raro o épico.'];
 
 // las pantallas que cuentan para las épicas

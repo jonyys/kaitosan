@@ -65,7 +65,7 @@ V.bano[1] = () => {
   cabecera('おふろ');
   P.className = 'llena'; P.style.background = '#14303a';
   P.querySelector('.volver').onclick = () => ir('mascota');
-  if (S.pet?.nace) el(`<div class="a" style="left:130px;top:115px;line-height:0;pointer-events:none">${dibujo(S.pet.fam, forma(S.pet), 220)}</div>`);
+  const yo = S.pet?.nace ? muneco(110, 105, 260, S.sucio ? 'sucio' : 'mimo') : null;
   const m = S.sucio ? manchasEn([[120,160],[345,300],[270,130],[170,350],[110,260],[345,190]]).map((n, i) => ({n, v: 7, x: [120,345,270,170,110,345][i], y: [160,300,130,350,260,190][i]})) : [];
   const esp = el(`<div class="a" style="left:195px;top:350px;pointer-events:none;z-index:900;line-height:0">${ESPONJA}</div>`);
   aviso(m.length ? 'Pasa la esponja por las cacas' : '¡Ya está limpio!');
@@ -80,19 +80,13 @@ V.bano[1] = () => {
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 55) { k.v--; k.n.style.opacity = k.v / 7; } });
     if (m.length && m.every(k => k.v <= 0)) {
       for (let i = 0; i < 6; i++) setTimeout(() => pompa(80 + Math.random() * 320, 240 + Math.random() * 170, 30 + Math.random() * 60), i * 70);
-      fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
+      fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); yo?.base('mimo'); yo?.pon('bano', 3000); gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
       for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, e = el(`<svg class="a" width="40" height="40" viewBox="-15 -15 30 30" style="left:220px;top:205px;pointer-events:none">${estrella(0, 0, 14, i % 2 ? '#fff' : '#ffd45e')}</svg>`); e.animate([{translate: '0 0', opacity: 1}, {translate: `${Math.cos(a) * (130 + i % 3 * 35)}px ${Math.sin(a) * (130 + i % 3 * 35)}px`, opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => e.remove(); }
     }
   };
   dedo(P, frota, frota);
 };
 V.bano[2] = 'Arrastra la esponja por las cacas hasta que desaparezcan.';
-
-/* ============ la casa también se ensucia ============ */
-V.cuarto[1] = (antes => estado => {
-  antes(estado);
-  if (!estado && S.sucio) [[1,3],[4,1],[3,4],[5,3]].forEach(([i, j], n) => { const [x, y] = celdaXY(i, j); el(`<button class="a" style="left:${x - 22}px;top:${y - 32}px;font-size:44px;line-height:1;padding:0;border:0;background:none;z-index:${Math.round(y)}">${EXTRA.caca[n]}</button>`).onclick = () => ir('bano'); });
-})(V.cuarto[1]);
 
 /* ============ el gachapón ============ */
 const RAREZA = [['ふつう', 'Común', '#4fb8e8', '★'], ['レア', 'Raro', '#c07aff', '★★'], ['きんいろ', 'Dorado', '#ffc93c', '★★★']];
