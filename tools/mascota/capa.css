@@ -33,3 +33,6 @@ svg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}
 @keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}
 .pet .late{animation:p-late 1.2s ease-in-out infinite}
 @keyframes p-late{50%{scale:1.14}}
+/* los botones de la mascota, escondidos hasta que se desliza */
+.hud{transition:opacity .25s,visibility .25s}
+.hud:not(.on){opacity:0;visibility:hidden}

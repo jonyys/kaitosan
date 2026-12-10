@@ -102,10 +102,11 @@ V.mascota = ['Mi mascota', () => {
   if (!m) return ir('huevos');
   // su cuarto, de fondo (en una capa aparte: los muebles tienen su propio orden)
   V.cuarto[1](null, true);
-  const sala = el('<div class="a" style="left:0;top:0;width:480px;height:480px;isolation:isolate;z-index:0"></div>');
+  const sala = el('<div class="a escena" style="left:0;top:0;width:480px;height:480px;isolation:isolate;z-index:0"></div>');
   sala.append(...[...P.children].filter(n => n !== sala));
   cabecera(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご');
-  const tam = m.nace ? 260 : 190, bicho = el(`<button class="a" id="bicho" style="left:${240 - tam / 2}px;top:${(m.nace ? 123 : 160)}px;width:${tam}px;height:${tam}px;padding:0;background:none;border:0;line-height:0">${m.nace ? '' : dibujo(m.fam, 0, tam)}</button>`);
+  // la escena se pinta ampliada (capa7): aquí van los tamaños antes del zoom
+  const tam = m.nace ? 200 : 150, bicho = el(`<button class="a escena" id="bicho" style="left:${240 - tam / 2}px;top:${(m.nace ? 137 : 173)}px;width:${tam}px;height:${tam}px;padding:0;background:none;border:0;line-height:0">${m.nace ? '' : dibujo(m.fam, 0, tam)}</button>`);
   const yo = m.nace ? muneco(0, 0, tam, comoEsta()) : null;
   if (yo) { bicho.append(yo.n); bicho.pet = yo; }
   bicho.onclick = () => {
@@ -123,7 +124,7 @@ V.mascota = ['Mi mascota', () => {
     cada(() => yo.libre() && comoEsta() === 'reposo' && yo.hace(azar(['saluda', 'salta', 'mimo', 'contento'])), 9000);
   }
   boton(ico('album', 32), 'left:400px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('coleccion'));
-  if (!m.nace) return el('<div class="c" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
+  if (!m.nace) return el('<div class="c fijo" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
   if (m.forma !== null) return boton('Nuevo huevo', 'left:170px;top:362px;width:140px', () => { S.pet = null; guardar(); ir('huevos'); });
   // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
   el(`<div class="c" style="top:56px;pointer-events:none;display:flex;justify-content:center;gap:5px">${[0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join('')}</div>`);

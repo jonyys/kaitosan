@@ -169,3 +169,49 @@ viste = (base => () => {
   const p = PALETAS[document.body.style.background ? S.puesto.fondo : null];
   VARS_CARA.forEach((v, i) => p ? document.documentElement.style.setProperty('--cara-' + v, p[i]) : document.documentElement.style.removeProperty('--cara-' + v));
 })(viste);
+
+/* ---------- pantalla limpia: solo la casa y la mascota. Deslizar hacia arriba saca los botones; dos dedos acercan y alejan ---------- */
+const ZOOM0 = 1.3, ZOOMS = [1, 2.2];
+let pellizco = false; // capa6 lo mira para no confundirlo con una caricia
+V.mascota[1] = (base => () => {
+  window.zoomNormal = null;
+  base();
+  if (pantalla !== 'mascota') return;
+  const capa = (cls, css, nodos) => { const c = el(`<div class="a ${cls}" style="left:0;top:0;width:480px;height:480px;pointer-events:none;${css}"></div>`); c.append(...nodos); return c; };
+  const hijos = [...P.children];
+  const escena = capa('', 'transform-origin:0 0', hijos.filter(n => n.matches('.escena')));
+  const hud = capa('hud', 'z-index:30', hijos.filter(n => !n.matches('.escena, .fijo, #aviso')));
+  P.prepend(escena); // al fondo: los carteles quedan encima
+  let z = S.zoom || ZOOM0, quita;
+  const pinta = v => escena.style.transform = `translate(240px,240px) scale(${v}) translate(-240px,-225px)`;
+  pinta(z);
+  window.zoomNormal = () => pinta(ZOOM0);
+  const menu = si => {
+    clearTimeout(quita); hud.classList.toggle('on', si);
+    if (si) quita = luego(() => menu(false), 8000);
+  };
+  const dedos = new Map();
+  const distancia = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  let ini = null, d0 = 0, z0 = 0;
+  pellizco = false;
+  P.onpointerdown = e => {
+    dedos.set(e.pointerId, xy(e));
+    if (dedos.size === 2) { pellizco = true; ini = null; d0 = distancia(); z0 = z; return; }
+    // empezar sobre la mascota es acariciarla, salvo desde abajo
+    ini = dedos.size === 1 && (!e.target.closest('#bicho') || xy(e)[1] > 380) ? xy(e) : null;
+    if (hud.classList.contains('on')) menu(true);
+  };
+  P.onpointermove = e => {
+    if (!dedos.has(e.pointerId)) return;
+    dedos.set(e.pointerId, xy(e));
+    if (dedos.size === 2 && d0) { z = Math.max(ZOOMS[0], Math.min(ZOOMS[1], z0 * distancia() / d0)); pinta(z); return; }
+    if (!ini) return;
+    const [x, y] = xy(e), dx = x - ini[0], dy = y - ini[1];
+    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx)) { ini = null; menu(dy < 0); pop(); }
+  };
+  P.onpointerup = P.onpointercancel = e => {
+    dedos.delete(e.pointerId); ini = null;
+    if (pellizco && !dedos.size) { pellizco = false; S.zoom = Math.round(z * 100) / 100; guardar(); }
+  };
+})(V.mascota[1]);
+V.mascota[2] += ' Desliza hacia arriba para ver los botones; acerca o separa dos dedos para el zoom.';
