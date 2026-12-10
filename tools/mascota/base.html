@@ -512,7 +512,7 @@ V.ufo = ['UFOキャッチャー', () => {
   el('<span></span>', P);
   P.querySelector('.volver').style.cssText = 'left:60px;top:230px;bottom:auto;width:auto;font-size:14px';
   bajar.onclick = () => {
-    if (usado) return; usado = true; baja(238); son([300, 280, 260]);
+    if (usado) return; usado = true; baja(266); son([300, 280, 260]);
     luego(() => {
       quietos = true;
       const t = trastos.find(t => Math.abs(t.x - x) < 14);
