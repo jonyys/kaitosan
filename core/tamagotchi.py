@@ -227,6 +227,25 @@ def ganar(motivo: str = "clase", ahora: float = None):
     return obj
 
 
+# Lo que puede traer de un paseo, según el sitio (parque, playa, santuario, festival)
+HALLAZGOS = (("mugicha", "mizu", "dango", "onigiri"), ("ramune", "takoyaki", "mugicha", "onigiri"),
+             ("tamagoyaki", "ocha", "ramen", "dango"), ("takoyaki", "ramen", "ramune", "matcha", "ebigohan"))
+SED_PASEO = 20
+
+
+def paseo(sitio: int, premio: bool = True, ahora: float = None):
+    """Vuelve de pasear: con sed y, si toca premio, con algo del sitio. Devuelve su clave o None."""
+    if not activo():
+        return None
+    e = _cargar(ahora or time.time())
+    e["sed"] = max(0, e["sed"] - SED_PASEO)
+    obj = random.choice(HALLAZGOS[max(0, min(len(HALLAZGOS) - 1, int(sitio)))]) if premio else None
+    if obj:
+        e["objetos"][obj] = e["objetos"].get(obj, 0) + 1
+    _guardar(e)
+    return obj
+
+
 # ── Yenes ────────────────────────────────────────────────────────────────────
 def ganar_yenes(n: int, ahora: float = None) -> int:
     """Suma yenes (solo con el modo activo). Devuelve lo que se ha sumado."""

@@ -104,7 +104,7 @@ function tirada() {
   const dorada = S.dorada > 0 || S.pity >= 10, k = Math.random(), r = dorada || k < .07 ? 2 : k < .3 ? 1 : 0;
   if (S.dorada > 0) S.dorada--;
   if (r === 2) S.pity = 0;
-  const premio = azar(COSAS.filter(c => c.r === r && c.id !== 'corona' && (!c.f || c.f === S.fiesta))), rep = !!S.tengo[premio.id];
+  const premio = azar(COSAS.filter(c => c.r === r && !EXCLUSIVOS[c.id] && (!c.f || c.f === S.fiesta))), rep = !!S.tengo[premio.id];
   if (rep) S.rep++;
   S.tengo[premio.id] = 1; guardar();
   return {premio, r, rep, col: azar(['#e8604a', '#4fb8e8', '#7fd08a', '#ff8fab'])}; // el color no dice nada: la rareza sale al tocar

@@ -2,6 +2,7 @@
 /* ============ dibujos aprobados ============ */
 COSAS.length = 0; COSAS.push(...%COSAS%);
 const MENU = %MENU%, EXTRA = %EXTRA%;
+const EXCLUSIVOS = {corona: 'con amistad nivel 10', flor: 'paseando por el parque', sol: 'paseando por la playa', kasa: 'paseando por el santuario', gato: 'paseando por el festival', 'moqueta-estrella': 'ganando el concurso maestro de trucos', 'tapiz-arcoiris': 'ganando el concurso maestro de pelota'};
 document.body.insertAdjacentHTML('beforeend', %DEFS%);
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">');
 const art = id => cosa(id)?.ic || '';
@@ -68,7 +69,7 @@ V.album[1] = (pag = 0) => {
     const b = el(`<button class="it" style="width:68px;height:68px;font-size:52px;line-height:1;${c.r === 2 ? 'box-shadow:inset 0 0 0 3px #f6c063' : ''}"><span class="${S.tengo[c.id] ? '' : 'sombra'}">${c.ic}</span></button>`, r);
     b.onclick = () => {
       if (S.tengo[c.id]) aviso(c.jp);
-      else if (c.id === 'corona') aviso('La corona se gana con amistad nivel 10');
+      else if (EXCLUSIVOS[c.id]) aviso(`Se consigue ${EXCLUSIVOS[c.id]}`);
       else if (S.rep >= 3) { S.rep -= 3; S.tengo[c.id] = 1; guardar(); bien(); ir('album', pag); aviso(`¡${c.jp} conseguido!`); }
       else aviso(c.f ? `Solo en ${FIESTAS[c.f][1]}` : 'Sale en el gachapón');
     };

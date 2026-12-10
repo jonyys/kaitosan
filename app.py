@@ -534,6 +534,15 @@ def tamagotchi_mimo():
     return jsonify({"activo": tamagotchi.activo(), **tamagotchi.estado()})
 
 
+@app.route("/tamagotchi/paseo", methods=["POST"])
+def tamagotchi_paseo():
+    """Fin de un paseo en la pantalla de la mascota: sed y, los dos primeros del día, un hallazgo."""
+    if not _solo_local():
+        abort(403)
+    obj = tamagotchi.paseo(request.form.get("sitio", 0, type=int), request.form.get("premio") == "1")
+    return jsonify({"hallazgo": obj, "activo": tamagotchi.activo(), **tamagotchi.estado()})
+
+
 @app.route("/tamagotchi/comprar", methods=["POST"])
 def tamagotchi_comprar():
     if not _solo_local():

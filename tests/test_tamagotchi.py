@@ -183,6 +183,17 @@ def test_juegos_ilimitados():
     assert t.jugar("mirada", 3, B)["premio"] == 0  # con el límite puesto, el tope sigue
 
 
+def test_paseo():
+    _de_cero()
+    antes = t.estado(B)
+    obj = t.paseo(1, True, B)
+    e = t.estado(B)
+    assert obj in t.HALLAZGOS[1] and e["objetos"][obj] == antes["objetos"].get(obj, 0) + 1
+    assert e["sed"] == antes["sed"] - t.SED_PASEO
+    assert t.paseo(99, False, B) is None and t.estado(B)["objetos"] == e["objetos"]   # sin premio: solo sed
+    assert all(o in t.OBJETOS for sitio in t.HALLAZGOS for o in sitio)
+
+
 def test_trampas():
     _de_cero()
     assert t.trampa("vaciar", B) and t.estado(B)["hambre"] == 5
