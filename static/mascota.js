@@ -304,7 +304,7 @@ V.juegos = ['Juegos', () => {
 function fin(juego, puntos, texto) {
   const yen = puntos * 5; vivo++; timers.forEach(clearTimeout); S.stats.juego++; gana(yen, 2); tarea('juego'); apunta('いっしょに あそんだよ！', 'Hemos jugado juntos.');
   puntos ? bien() : mal();
-  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(Math.min(3, puntos)) || '💦'}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${yen} ¥</div></div>`);
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(Math.min(3, puntos)) + '☆'.repeat(3 - Math.min(3, puntos))}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${yen} ¥</div></div>`);
   el('<button class="big">Otra vez</button>', v).onclick = () => ir(juego);
   el('<button>Juegos</button>', v).onclick = () => ir('juegos');
 }
@@ -1626,7 +1626,7 @@ fin = async (juego, puntos, texto) => {
   if (d.ok) { S.stats.juego++; gana(0, 2); window.demoJugado(); apunta('いっしょに あそんだよ！', 'Hemos jugado juntos.'); }
   if (yo !== vivo) return;
   estrellas ? bien() : mal();
-  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) || '💦'}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) + '☆'.repeat(3 - estrellas)}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);
   el('<button class="big">Juegos</button>', v).onclick = () => ir('juegos');
   luego(() => ir('juegos'), 4000);
 };
