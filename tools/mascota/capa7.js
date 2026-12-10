@@ -41,6 +41,10 @@ const ANIMA = {
     return {todo: [s * 22 * k, -bote * k, s * 9 * k], cabeza: [0, 0, -s * 15 * k], bi: [0, -6 * k, (115 + 40 * s) * k], bd: [0, -6 * k, (-115 + 40 * s) * k], pi: [-4 * k, s > 0 ? -12 * s * k : 0, 25 * k * Math.max(0, s)], pd: [4 * k, s < 0 ? 12 * s * k : 0, -25 * k * Math.max(0, -s)], cola: [0, 0, s * 30]};
   }],
   duda: [1500, t => { const k = suave(sube(t, 0, .3)) - suave(sube(t, .75, 1)); return {cabeza: [-3 * k, 3 * k, 19 * k], bi: [0, 0, 6 * k], cola: [0, 3 * k, 30 * k]}; }],
+  saluda: [1700, t => {
+    const l = suave(sube(t, 0, .2)) - suave(sube(t, .8, 1)), meneo = Math.sin(t * 34) * 24 * l;
+    return {bd: [3 * l, -10 * l, -(128 + meneo) * l, 1 + .3 * l, 1], cabeza: [0, 0, -11 * l], cola: [0, 0, Math.sin(t * 40) * 24], todo: [0, -Math.abs(Math.sin(t * 17)) * 5 * l, 0]};
+  }],
   come: [1400, t => { const m = Math.abs(Math.sin(t * Math.PI * 6)); return {cabeza: [0, 6 * m, 0, 1 + .05 * m, 1 - .06 * m], cola: [0, 0, Math.sin(t * 50) * 25], bi: [3, 0, -8], bd: [-3, 0, 8]}; }],
 };
 

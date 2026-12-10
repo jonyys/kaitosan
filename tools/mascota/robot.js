@@ -18,6 +18,24 @@ document.addEventListener('kaito-tama', e => sincroniza(e.detail)); // lo lanza 
 // la cara de Kaito ya vive sola: la capa no le añade nada
 V.cara[1] = () => { if (activo) window.kaitoNecesidad = {tipo: null, nivel: 0, gesto: null}; };
 
+// ── al desplegar el menú, la mascota salta al hueco de abajo y saluda ──
+V.menu[1] = (base => () => {
+  base();
+  const m = S.pet, entra = (n, ms = 520) => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: ms, easing: 'ease-out'});
+  const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
+  if (m?.nace && (m.forma !== null || etapa(m) === 2)) {
+    const b = muneco(231, 268, 180);
+    entra(P.lastElementChild);
+    luego(() => b.hace('saluda'), 480);
+    return cada(() => b.hace(azar(['saluda', 'salta', 'baila'])), 6000);
+  }
+  // huevo o bebé: no tienen patas que mover, botan y se menean
+  const n = el(`<div class="a" style="left:276px;top:322px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', m?.nace ? 1 : 0, 94)}</div>`);
+  entra(n);
+  luego(() => mueve(n, 16), 520);
+  cada(() => mueve(n, 12), 2600);
+})(V.menu[1]);
+
 // ── juegos: los cinco de la cara y los seis nuevos, con las mismas pilas ──
 const NUEVOS = ['kingyo', 'ufo', 'hanabi', 'taiko', 'janken', 'karuta'];
 const ICONO = {kingyo: '🐠', ufo: '🕹️', hanabi: '🎆', taiko: '🥁', janken: '✊', karuta: '🎴'};

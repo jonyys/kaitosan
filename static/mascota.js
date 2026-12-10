@@ -1404,6 +1404,10 @@ const ANIMA = {
     return {todo: [s * 22 * k, -bote * k, s * 9 * k], cabeza: [0, 0, -s * 15 * k], bi: [0, -6 * k, (115 + 40 * s) * k], bd: [0, -6 * k, (-115 + 40 * s) * k], pi: [-4 * k, s > 0 ? -12 * s * k : 0, 25 * k * Math.max(0, s)], pd: [4 * k, s < 0 ? 12 * s * k : 0, -25 * k * Math.max(0, -s)], cola: [0, 0, s * 30]};
   }],
   duda: [1500, t => { const k = suave(sube(t, 0, .3)) - suave(sube(t, .75, 1)); return {cabeza: [-3 * k, 3 * k, 19 * k], bi: [0, 0, 6 * k], cola: [0, 3 * k, 30 * k]}; }],
+  saluda: [1700, t => {
+    const l = suave(sube(t, 0, .2)) - suave(sube(t, .8, 1)), meneo = Math.sin(t * 34) * 24 * l;
+    return {bd: [3 * l, -10 * l, -(128 + meneo) * l, 1 + .3 * l, 1], cabeza: [0, 0, -11 * l], cola: [0, 0, Math.sin(t * 40) * 24], todo: [0, -Math.abs(Math.sin(t * 17)) * 5 * l, 0]};
+  }],
   come: [1400, t => { const m = Math.abs(Math.sin(t * Math.PI * 6)); return {cabeza: [0, 6 * m, 0, 1 + .05 * m, 1 - .06 * m], cola: [0, 0, Math.sin(t * 50) * 25], bi: [3, 0, -8], bd: [-3, 0, 8]}; }],
 };
 
@@ -1470,6 +1474,24 @@ document.addEventListener('kaito-tama', e => sincroniza(e.detail)); // lo lanza 
 
 // la cara de Kaito ya vive sola: la capa no le añade nada
 V.cara[1] = () => { if (activo) window.kaitoNecesidad = {tipo: null, nivel: 0, gesto: null}; };
+
+// ── al desplegar el menú, la mascota salta al hueco de abajo y saluda ──
+V.menu[1] = (base => () => {
+  base();
+  const m = S.pet, entra = (n, ms = 520) => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: ms, easing: 'ease-out'});
+  const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
+  if (m?.nace && (m.forma !== null || etapa(m) === 2)) {
+    const b = muneco(231, 268, 180);
+    entra(P.lastElementChild);
+    luego(() => b.hace('saluda'), 480);
+    return cada(() => b.hace(azar(['saluda', 'salta', 'baila'])), 6000);
+  }
+  // huevo o bebé: no tienen patas que mover, botan y se menean
+  const n = el(`<div class="a" style="left:276px;top:322px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', m?.nace ? 1 : 0, 94)}</div>`);
+  entra(n);
+  luego(() => mueve(n, 16), 520);
+  cada(() => mueve(n, 12), 2600);
+})(V.menu[1]);
 
 // ── juegos: los cinco de la cara y los seis nuevos, con las mismas pilas ──
 const NUEVOS = ['kingyo', 'ufo', 'hanabi', 'taiko', 'janken', 'karuta'];
