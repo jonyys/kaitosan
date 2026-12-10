@@ -2,6 +2,9 @@
 /* ============ dibujos aprobados ============ */
 COSAS.length = 0; COSAS.push(...%COSAS%);
 const MENU = %MENU%, EXTRA = %EXTRA%;
+// lo que viene de serie no toca nunca, y lo exclusivo se gana haciendo algo
+const DE_SERIE = ['hachimaki', 'gorra', 'bonsai', 'tapiz-sakura', 'tapiz-crema', 'solado-tatami', 'solado-madera', 'moqueta-nada', 'moqueta-rosa'];
+const sePremia = c => !EXCLUSIVOS[c.id] && !DE_SERIE.includes(c.id);
 const EXCLUSIVOS = {corona: 'con amistad nivel 10', flor: 'paseando por el parque', sol: 'paseando por la playa', kasa: 'paseando por el santuario', gato: 'paseando por el festival', 'moqueta-estrella': 'ganando el concurso maestro de trucos', 'tapiz-arcoiris': 'ganando el concurso maestro de pelota'};
 document.body.insertAdjacentHTML('beforeend', %DEFS%);
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">');
@@ -100,7 +103,7 @@ const celda = (r, html, sel, f) => {
 const ROPA = [['gorro','Cabeza'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
 V.armario[1] = (tab = 'gorro', scroll = 0) => {
   viste();
-  ROPA.forEach(([t, n], i) => boton(n, `left:${i < 2 ? 151 + i * 92 : 111 + (i - 2) * 88}px;top:${i < 2 ? 26 : 58}px;width:84px;padding:4px 0;font-size:13px`, () => ir('armario', tab = t), t === tab ? 'on' : ''));
+  ROPA.forEach(([t, n], i) => boton(n, `left:${i < 2 ? 151 + i * 92 : 90 + (i - 2) * 80}px;top:${i < 2 ? 26 : 58}px;width:${i < 2 ? 84 : 76}px;padding:4px 0;font-size:13px`, () => ir('armario', tab = t), t === tab ? 'on' : ''));
   P.querySelectorAll('.on').forEach(b => { b.style.background = '#f6c063'; b.style.color = '#3a2a10'; });
   const r = fila(356, 66), lista = COSAS.filter(c => S.tengo[c.id] && c.tipo === tab);
   if (!lista.length) el('<div class="c" style="top:370px"><span class="chip">Aún no tienes: prueba el gachapón</span></div>');

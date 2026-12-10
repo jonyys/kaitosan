@@ -94,7 +94,7 @@ V.trucos = ['Enseñar trucos', () => {
   const fila = el('<div class="a" style="left:62px;top:352px;width:356px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:50"></div>');
   const dibuja = () => { fila.innerHTML = ''; Object.entries(TRUCOS).forEach(([id, [jp, es, ic, como]]) => el(`<button class="it" style="width:112px;height:34px;font-size:12px;border-radius:12px;padding:0;${sabe(id) >= 100 ? 'background:#7a5a10' : ''}">${dificil(id) ? '🔒' : ic} ${jp} ${sabe(id)}%</button>`, fila).onclick = () => { di(jp); dice(`${es}: ${como.toLowerCase()}`); }); };
   dibuja();
-  const letrero = el('<div class="c" style="top:60px;pointer-events:none;z-index:45"><span class="chip" style="font-size:14px">Haz un gesto sobre tu mascota</span></div>').firstChild;
+  const letrero = el('<div class="c" style="top:80px;pointer-events:none;z-index:45"><span class="chip" style="font-size:14px">Haz un gesto sobre tu mascota</span></div>').firstChild;
   const dice = t => letrero.textContent = t;
   let ocupado = false;
   zonaGestos(id => {
@@ -141,7 +141,7 @@ V.pelota = ['Tirar la pelota', concurso => {
   P.style.background = 'linear-gradient(#8fd0ff 0 42%,#7fc46a 42%)';
   const b = bichito(190, 145, 120, null);
   const pelota = el('<div class="a" style="left:210px;top:350px;width:60px;height:60px;line-height:0;touch-action:none;z-index:50"><svg viewBox="-30 -30 60 60" width="60" height="60"><circle r="28" fill="#e0342c" stroke="#8f1420" stroke-width="2"/><path d="M-28 0Q0-16 28 0Q0 16-28 0M0-28Q-16 0 0 28Q16 0 0-28" fill="none" stroke="#ffd45e" stroke-width="3"/><circle r="5" fill="#fff3da"/><circle cx="-11" cy="-13" r="5" fill="#fff" opacity=".6"/></svg></div>');
-  const marca = el('<div class="c" style="top:64px;pointer-events:none"><span class="chip" style="font-size:14px"></span></div>').firstChild;
+  const marca = el('<div class="c" style="top:84px;pointer-events:none"><span class="chip" style="font-size:14px"></span></div>').firstChild;
   const diana = el('<div class="a" style="top:130px;font-size:40px;pointer-events:none">🚩</div>');
   let ini, vuela_ = false, n = 0, cogidas = 0, objetivo = 0;
   const pinta = () => {

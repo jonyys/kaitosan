@@ -32,7 +32,6 @@ const muestraDe = (tipo, id, def) => tipo === 'moqueta'
   ? `<svg viewBox="-100 -60 200 120" width="1em" height="1em" style="vertical-align:middle">${def[1] || '<path d="M-60-40L60 40M60-40L-60 40" stroke="#888" stroke-width="12"/>'}</svg>`
   : `<svg viewBox="0 0 60 60" width="1em" height="1em" style="vertical-align:middle"><defs>${pat('x-' + tipo + id, def[1], def[2], def[3])}</defs><rect width="60" height="60" rx="10" fill="url(#x-${tipo + id})"/></svg>`;
 const GRUPOS = {pared: ['tapiz', PAREDES, 'Pared'], suelo: ['solado', SUELOS, 'Suelo'], alfombra: ['moqueta', ALFOMBRAS, 'Alfombra']};
-const DE_SERIE = ['tapiz-sakura', 'tapiz-crema', 'solado-tatami', 'solado-madera', 'moqueta-nada', 'moqueta-rosa'];
 const RAROS = ['galaxia', 'atardecer', 'estanque', 'cosmos', 'koi', 'momiji'], DORADOS = ['arcoiris', 'estrella'];
 Object.values(GRUPOS).forEach(([tipo, grupo, n]) => Object.entries(grupo).forEach(([id, def]) =>
   COSAS.push({id: `${tipo}-${id}`, ic: muestraDe(tipo, id, def), jp: `${n} ${def[0].toLowerCase()}`, tipo, r: DORADOS.includes(id) ? 2 : RAROS.includes(id) ? 1 : 0, f: null})));
@@ -40,7 +39,7 @@ DE_SERIE.forEach(id => S.tengo[id] = 1);
 
 // premio de clase: algo para la casa que aún no tengas
 function premioDeClase() {
-  const libres = COSAS.filter(c => ['tapiz','solado','moqueta','mueble','pared'].includes(c.tipo) && !S.tengo[c.id]);
+  const libres = COSAS.filter(c => ['tapiz','solado','moqueta','mueble','pared'].includes(c.tipo) && !S.tengo[c.id] && sePremia(c));
   if (!libres.length) return;
   const c = azar(libres); S.tengo[c.id] = 1; guardar();
   setTimeout(() => {
@@ -99,22 +98,24 @@ V.cuarto[1] = (antes => estado => {
 const RAREZA = [['ふつう', 'Común', '#4fb8e8', '★'], ['レア', 'Raro', '#c07aff', '★★'], ['きんいろ', 'Dorado', '#ffc93c', '★★★']];
 const bola = (x, y, r, col, g = 0) => `<g transform="translate(${x} ${y}) rotate(${g})"><circle r="${r}" fill="#fff3da"/><path d="M${-r} 0a${r} ${r} 0 01${2 * r} 0z" fill="${col}"/><rect x="${-r}" y="-2" width="${2 * r}" height="4" fill="#0002"/><circle cx="${-r * .35}" cy="${-r * .5}" r="${r * .2}" fill="#fff" opacity=".8"/></g>`;
 const BOLAS = [[190,226,'#e8604a',20],[228,232,'#4fb8e8',-30],[266,228,'#ffc93c',45],[298,214,'#c07aff',10],[174,196,'#7fd08a',-50],[209,202,'#ff8fab',70],[248,200,'#4fb8e8',160],[283,188,'#e8604a',-15],[194,170,'#ffc93c',120],[232,170,'#7fd08a',30],[266,164,'#ff8fab',-70],[216,140,'#c07aff',-25],[254,136,'#ffc93c',60]];
+let conFicha = false; // la tirada en curso se paga con ficha
 function tirada() {
   S.pity = (S.pity ?? 0) + 1;
   const dorada = S.dorada > 0 || S.pity >= 10, k = Math.random(), r = dorada || k < .07 ? 2 : k < .3 ? 1 : 0;
   if (S.dorada > 0) S.dorada--;
   if (r === 2) S.pity = 0;
-  const premio = azar(COSAS.filter(c => c.r === r && !EXCLUSIVOS[c.id])), rep = !!S.tengo[premio.id];
-  if (rep) S.rep++;
+  const premio = azar(COSAS.filter(c => c.r === r && sePremia(c))), rep = !!S.tengo[premio.id];
+  const ficha_ = rep && !conFicha;
+  if (ficha_) S.rep++;
   S.tengo[premio.id] = 1; guardar();
-  return {premio, r, rep, col: azar(['#e8604a', '#4fb8e8', '#7fd08a', '#ff8fab'])}; // el color no dice nada: la rareza sale al tocar
+  return {premio, r, rep, ficha: ficha_, col: azar(['#e8604a', '#4fb8e8', '#7fd08a', '#ff8fab'])}; // el color no dice nada: la rareza sale al tocar
 }
 const confeti = (n, cols) => { for (let i = 0; i < n; i++) { const e = el(`<div class="a" style="left:236px;top:200px;width:${6 + i % 3 * 3}px;height:${10 + i % 4 * 2}px;background:${cols[i % cols.length]};z-index:970;pointer-events:none"></div>`), a = Math.random() * 6.28, d = 80 + Math.random() * 190; e.animate([{translate: '0 0', rotate: '0deg'}, {translate: `${Math.cos(a) * d}px ${Math.sin(a) * d - 60}px`, rotate: `${Math.random() * 720}deg`, offset: .6}, {translate: `${Math.cos(a) * d * 1.1}px ${Math.sin(a) * d + 140}px`, rotate: `${Math.random() * 900}deg`, opacity: 0}], {duration: 1700 + Math.random() * 600, easing: 'ease-out', fill: 'forwards'}).onfinish = () => e.remove(); } };
 const rayosDe = col => `<svg class="a" width="480" height="480" viewBox="-240 -240 480 480" style="left:0;top:0;pointer-events:none"><g>${[...Array(14)].map((_, i) => `<path d="M0 0L-34 -340H34Z" fill="${col}" opacity=".22" transform="rotate(${i * 360 / 14})"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/></g><circle r="110" fill="${col}" opacity=".25"/></svg>`;
 
 // la cápsula grande: tres golpes, y el color va delatando lo que hay dentro
 function abre(lista, i = 0) {
-  const {premio, r, rep, col} = lista[i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#120c07;z-index:960;overflow:hidden"></div>');
+  const {premio, r, rep, ficha, col} = lista[i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#120c07;z-index:960;overflow:hidden"></div>');
   const luz = el('<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none"></div>', v);
   const c = el(`<button class="a" style="left:140px;top:130px;width:200px;height:200px;padding:0;border:0;background:none;line-height:0"><svg viewBox="-52 -52 104 104" width="200" height="200">${bola(0, 0, 48, col)}</svg></button>`, v);
   const pista = el('<div class="c" style="top:372px"><span class="chip">¡Tócala 3 veces!</span></div>', v);
@@ -138,7 +139,7 @@ function abre(lista, i = 0) {
       item.animate([{scale: .1, rotate: '-180deg'}, {scale: 1.25, rotate: '10deg', offset: .7}, {scale: 1, rotate: '0deg'}], {duration: 650});
       el(`<div class="c" style="top:60px;font-size:38px;color:${RAREZA[r][2]};letter-spacing:6px">${RAREZA[r][3]}</div>`, v);
       el(`<div class="c" style="top:300px;font-size:26px">${premio.jp}</div>`, v);
-      el(`<div class="c" style="top:340px"><span class="chip">${RAREZA[r][0]} · ${RAREZA[r][1]} · ${rep ? 'repetido, +1 ficha' : '¡NUEVO!'}</span></div>`, v);
+      el(`<div class="c" style="top:340px"><span class="chip">${RAREZA[r][0]} · ${RAREZA[r][1]} · ${rep ? (ficha ? 'repetido, +1 ficha' : 'repetido') : '¡NUEVO!'}</span></div>`, v);
       confeti(r === 2 ? 90 : r ? 50 : 24, r === 2 ? ['#ffd45e','#fff3da','#ffb02a'] : ['#ff8fab','#4fb8e8','#ffd45e','#7fd08a','#c07aff']);
       son(r === 2 ? [523,659,784,1046,784,1046,1318] : r ? [523,659,784,1046] : [660,880]);
       const sig = el(`<button class="big" style="position:absolute;left:130px;top:392px;width:220px;white-space:nowrap">${i + 1 < lista.length ? `Siguiente (${i + 1}/${lista.length})` : 'Seguir'}</button>`, v);
@@ -165,7 +166,7 @@ V.gacha = ['Gachapón', () => {
     <rect x="206" y="86" width="68" height="22" rx="10" fill="#ffc93c"/><path d="M130 258h220l-12 140a14 14 0 01-14 12H156a14 14 0 01-14-12z" fill="#e0342c"/><rect x="124" y="250" width="232" height="22" rx="11" fill="#ffc93c"/>
     <rect x="156" y="286" width="46" height="62" rx="8" fill="#8f1420"/><rect x="175" y="294" width="8" height="30" rx="4" fill="#1a0c18"/><text x="179" y="341" font-size="13" fill="#ffd45e" text-anchor="middle">100¥</text>
     <path d="M282 346h56v40a8 8 0 01-8 8h-40a8 8 0 01-8-8z" fill="#3a0a10"/></svg>`);
-  el(`<div class="c" style="top:56px;pointer-events:none"><span class="chip">💴 <b id="yen">${S.yen}</b> ¥ · ★★★ en ${10 - (S.pity ?? 0)}${S.dorada ? ' · 🌟 dorada' : ''}</span></div>`);
+  el(`<div class="c" style="top:56px;pointer-events:none"><span class="chip" style="font-size:13px">💴 <b id="yen">${S.yen}</b> ¥ · 🎟️ <b id="fichas">${S.rep}</b> · ★★★ ${10 - (S.pity ?? 0)}${S.dorada ? ' · 🌟 dorada' : ''}</span></div>`);
   const man = el('<div class="a" style="left:208px;top:284px;width:68px;height:68px;border-radius:50%;background:#fff3da;border:5px solid #ffc93c"><div style="position:absolute;left:22px;top:2px;width:14px;height:54px;border-radius:7px;background:#aa8d5f"></div></div>');
   const bolas = P.querySelector('#bolas');
   let ang, giro = 0, total = 0, ocupado = false;
@@ -173,8 +174,12 @@ V.gacha = ['Gachapón', () => {
   const agita = () => bolas.animate([{translate: '0 0'}, {translate: '-5px -9px'}, {translate: '6px -3px'}, {translate: '0 0'}], {duration: 220});
   function paga(n, precio) {
     if (ocupado) return false;
-    if (!(n === 1 && S.dorada) && S.yen < precio) { aviso('No te llega: ' + precio + ' ¥'); mal(); return false; }
-    ocupado = true; if (!(n === 1 && S.dorada)) S.yen -= precio; $('#yen').textContent = S.yen; if (!(n === 1 && S.dorada)) gasta(precio, $('#yen'), [179, 305]);
+    conFicha = n === 1 && !S.dorada && S.rep > 0;
+    const gratis = conFicha || (n === 1 && S.dorada > 0);
+    if (!gratis && S.yen < precio) { aviso('No te llega: ' + precio + ' ¥'); mal(); return false; }
+    ocupado = true;
+    if (conFicha) { S.rep--; guardar(); $('#fichas').textContent = S.rep; aviso('🎟️ Tirada con ficha', 1500); }
+    else if (!gratis) { S.yen -= precio; $('#yen').textContent = S.yen; gasta(precio, $('#yen'), [179, 305]); }
     const m = el('<div class="a" style="left:164px;top:230px;width:30px;height:30px;border-radius:50%;background:#ffd45e;border:3px solid #c8901a;z-index:5"></div>');
     m.animate([{translate: '0 -60px'}, {translate: '0 70px', scale: .4}], {duration: 420}).onfinish = () => m.remove(); son([1568, 2093]);
     return true;
@@ -198,8 +203,7 @@ V.gacha = ['Gachapón', () => {
     if (total >= 360) { total = 0; suelta([tirada()]); }
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
-  boton('×5 · 450 ¥', `left:126px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta([...Array(5)].map(tirada)); });
-  P.querySelector('.volver').style.cssText = `left:242px;${abajo}`;
-  if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800);
-}, 'Gira la manivela (100 ¥) o pulsa ×5. Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
+  boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta([...Array(5)].map(tirada)); });
+  if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
+}, 'Gira la manivela (100 ¥, o gratis con una ficha de repetido) o pulsa ×5. Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
 

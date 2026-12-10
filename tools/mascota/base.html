@@ -22,8 +22,8 @@ button:disabled{opacity:.4}
 .a{position:absolute}
 .c{position:absolute;left:0;width:480px;text-align:center}
 h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}
-.volver{position:absolute;bottom:14px;left:190px;width:100px;font-size:17px}
-.volver.equis{left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:25!important}
+.volver{position:absolute;left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:60!important}
+.volver::after{content:'';position:absolute;inset:-10px}
 .big{font-size:20px;padding:10px 22px}
 .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}
 .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}
@@ -103,7 +103,7 @@ function son(notas, tipo = 'sine') {
 const bien = () => son([660, 880, 1320]), mal = () => son([220, 160], 'square'), pop = () => son([520]);
 function di(texto) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = 'ja-JP'; u.pitch = 1.4; speechSynthesis.speak(u); } catch {} }
 function el(html, donde = P) { donde.insertAdjacentHTML('beforeend', html); return donde.lastElementChild; }
-function boton(texto, estilo, f, clase = '') { const b = el(`<button class="a ${clase}" style="${estilo}">${texto}</button>`); b.onclick = f; return b; }
+function boton(texto, estilo, f, clase = '') { const x = clase === 'volver', b = el(`<button class="a ${clase}" style="${estilo}">${x ? '✕' : texto}</button>`); if (x) b.setAttribute('aria-label', 'Salir'); b.onclick = f; return b; }
 let tAviso;
 function aviso(t, ms = 2200) { $('#aviso')?.remove(); el(`<div id="aviso"><span>${t}</span></div>`); clearTimeout(tAviso); tAviso = setTimeout(() => $('#aviso')?.remove(), ms); }
 function vuela(ic, x, y) { const v = el(`<div class="vuela" style="left:${x - 15}px;top:${y - 15}px">${ic}</div>`); setTimeout(() => v.remove(), 1200); }
@@ -156,7 +156,7 @@ function ir(nombre, arg) {
   marcaOpinion();
 }
 // en los juegos, la salida es una ✕ arriba a la derecha, como en los cinco de la cara
-function cabecera(t, atras = 'menu') { el(`<h2>${t}</h2>`); const x = atras === 'juegos', b = boton(x ? '✕' : 'Volver', '', () => ir(atras), x ? 'volver equis' : 'volver'); if (x) b.setAttribute('aria-label', 'Salir'); }
+function cabecera(t, atras = 'menu') { el(`<h2>${t}</h2>`); boton('', '', () => ir(atras), 'volver'); }
 const yenes = (y = 66) => el(`<div class="c" style="top:${y}px"><span class="chip">💴 <b id="yen">${S.yen}</b> ¥</span></div>`);
 
 V.cara = ['Cara de Kaito', () => {
@@ -460,7 +460,7 @@ V.ufo = ['UFOキャッチャー', () => {
     <rect x="68" y="332" width="344" height="14" fill="#aa8d5f"/><rect x="48" y="356" width="384" height="124" rx="14" fill="#8a2c42"/>
     <g fill="#ffe3a0">${Array.from({length: 9}, (_, i) => `<circle cx="${96 + i * 36}" cy="65" r="3.5"/>`).join('')}</g>`);
   cabecera('UFOキャッチャー', 'juegos');
-  const premios = [130, 215, 300].map(x => ({x: x + Math.random() * 40 - 20, c: azar(COSAS.filter(c => c.r < 2))}));
+  const premios = [130, 215, 300].map(x => ({x: x + Math.random() * 40 - 20, c: azar(COSAS.filter(c => c.r < 2 && sePremia(c)))}));
   premios.forEach((p, k) => p.n = el(`<div class="a" style="left:${p.x - 28}px;top:284px">${capsula(p.c.ic, ['#e0483a', '#3f9ac8', '#5aaa5a'][k])}</div>`));
   // trastos por delante de los premios: estorban, y si la garra cae sobre uno se lo lleva en vez del premio
   const trastos = ['calcetin', 'zapato', 'lata', 'hoja'].map((ic, k) => {
@@ -485,7 +485,6 @@ V.ufo = ['UFOキャッチャー', () => {
   const bajar = boton(sv(40, 40, '<path d="M14 6h12v14h9L20 36 5 20h9z" fill="#fff3da"/>'), 'left:268px;top:372px;width:72px;height:72px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#e0483a;box-shadow:0 6px 0 #8a2018,0 0 0 6px #3a1420', () => {});
   bajar.setAttribute('aria-label', 'Bajar');
   el('<span></span>', P);
-  P.querySelector('.volver').style.cssText = 'left:60px;top:230px;bottom:auto;width:auto;font-size:14px';
   bajar.onclick = () => {
     if (usado) return; usado = true; baja(266); son([300, 280, 260]);
     luego(() => {

@@ -91,7 +91,7 @@ function ficha(o, texto, accion) {
   el(`<div class="a" style="left:80px;top:52px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="110" height="110" viewBox="0 0 64 64"><use href="#o-${o.id}"/></svg><div style="font-size:24px;font-weight:800">${o.jp}</div><div style="font-size:13px;opacity:.7">${o.es} · tienes ${TAMA.objetos[o.id] || 0}</div>${sube}</div>`, v);
   const b = el(`<button class="a" style="left:150px;top:348px;width:180px;background:#f6c063;color:#3a2a10;font-weight:800">${texto}</button>`, v);
   b.onclick = () => { b.onclick = null; v.remove(); accion(); };
-  el('<button class="a volver" style="left:190px;top:416px;width:100px">Cerrar</button>', v).onclick = () => v.remove();
+  el('<button class="a volver" aria-label="Cerrar">✕</button>', v).onclick = () => v.remove();
 }
 const pestanas = (pantalla_, cat) => [['comida', 'ごはん'], ['bebida', 'のみもの']].forEach(([c, n], i) => boton(n, `left:${140 + i * 104}px;top:94px;width:96px;padding:4px 0;font-size:15px;${c === cat ? 'background:#f6c063;color:#3a2a10' : ''}`, () => ir(pantalla_, c)));
 
