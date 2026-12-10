@@ -160,9 +160,7 @@ V.gacha = ['Gachapón', () => {
     <rect x="156" y="286" width="46" height="62" rx="8" fill="#8f1420"/><rect x="175" y="294" width="8" height="30" rx="4" fill="#1a0c18"/><text x="179" y="341" font-size="13" fill="#ffd45e" text-anchor="middle">100¥</text>
     <path d="M282 346h56v40a8 8 0 01-8 8h-40a8 8 0 01-8-8z" fill="#3a0a10"/></svg>`);
   el(`<div class="c" style="top:56px;pointer-events:none"><span class="chip" style="font-size:13px">💴 <b id="yen">${S.yen}</b> ¥ · 🎟️ <b id="fichas">${S.rep}</b> · ★★★ ${10 - (S.pity ?? 0)}${S.dorada ? ' · 🌟 dorada' : ''}</span></div>`);
-  // la manivela, con su agarre rojo para que se vea girar, y alrededor lo que falta de vuelta
-  const aro = el('<svg class="a" width="96" height="96" viewBox="-48 -48 96 96" style="left:194px;top:270px;pointer-events:none"><circle r="44" fill="none" stroke="#0005" stroke-width="7"/><circle class="va" r="44" fill="none" stroke="#7fe08a" stroke-width="7" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="0 277"/></svg>').querySelector('.va');
-  const man = el('<div class="a" style="left:202px;top:278px;width:80px;height:80px;line-height:0"><svg width="80" height="80" viewBox="-40 -40 80 80" style="pointer-events:none"><circle r="38" fill="#fff3da" stroke="#ffc93c" stroke-width="5"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="0" cy="-30" r="2.5" fill="#c8901a" transform="rotate(${i * 45 + 22})"/>`).join('') + '<rect x="-9" y="-32" width="18" height="64" rx="9" fill="#aa8d5f" stroke="#6b4528" stroke-width="2.5"/><circle cy="-22" r="11" fill="#e0342c" stroke="#8f1420" stroke-width="2.5"/><circle cx="-4" cy="-26" r="3" fill="#fff" opacity=".7"/><circle r="6" fill="#6b4528"/></svg></div>');
+  const man = el('<div class="a" style="left:208px;top:284px;width:68px;height:68px;border-radius:50%;background:#fff3da;border:5px solid #ffc93c"><div style="position:absolute;left:22px;top:2px;width:14px;height:54px;border-radius:7px;background:#aa8d5f"></div></div>');
   // cada bola va por su cuenta: gravedad, paredes de la cúpula y choques entre ellas
   const bolas = BOLAS.map(([x, y, , g], i) => ({n: P.querySelector('#bolas').children[i], x, y, g, vx: 0, vy: 0}));
   let quieto = 0;
@@ -219,8 +217,7 @@ V.gacha = ['Gachapón', () => {
     giro += d; total += d; man.style.rotate = giro + 'deg';
     empuja(d / 9);
     // trinquete: un clac y un tope cada octavo de vuelta
-    if (total % 45 < d) { son([190 + total / 2], 'square'); navigator.vibrate?.(15); empuja(3); man.animate([{scale: 1}, {scale: 1.1}, {scale: 1}], {duration: 120}); }
-    aro.setAttribute('stroke-dasharray', `${Math.min(360, total) / 360 * 276.5} 277`);
+    if (total % 45 < d) { son([190 + total / 2], 'square'); navigator.vibrate?.(15); empuja(3); }
     if (total >= 360) { total = 0; negado = true; suelta([tirada()]); }
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
