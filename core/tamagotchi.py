@@ -7,6 +7,7 @@ Con el ajuste apagado nada de esto hace nada.
 """
 import json
 import math
+import re
 import random
 import time
 
@@ -50,6 +51,21 @@ OBJETOS = {
     "janken": {"cat": "juego", "es": "Piedra, papel, tijera", "jp": "じゃんけん", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
     "karuta": {"cat": "juego", "es": "Karuta", "jp": "かるた", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
 }
+def palabras_karuta(items) -> list:
+    """[[kana, significado]] para la karuta a partir de {jp, reading, meaning}: solo kana (nunca kanji), que
+    quepan en una carta, y sin repetir ni kana ni significado (habría dos respuestas buenas)."""
+    kanas, sentidos, out = set(), set(), []
+    for it in items:
+        kana = (it.get("reading") or it.get("jp") or "").split("/")[0].strip()
+        sentido = (it.get("meaning") or "").strip()
+        if not re.fullmatch("[ぁ-ゖァ-ヺー]{1,7}", kana) or not sentido or kana in kanas or sentido in sentidos:
+            continue
+        kanas.add(kana)
+        sentidos.add(sentido)
+        out.append([kana, sentido])
+    return out
+
+
 MINIJUEGOS = [k for k, o in OBJETOS.items() if o.get("mini")]
 ANIMO_ESTRELLAS = {0: .12, 1: .4, 2: .72, 3: 1.0}  # parte del ánimo máximo según las estrellas (participar siempre da algo)
 # Límite de los minijuegos: cada partida gasta 1 pila (4 como máximo, +1 cada media hora); sin pilas Kaito no juega.

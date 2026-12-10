@@ -488,6 +488,15 @@ def mascota_yenes():
     return jsonify({"yenes": tamagotchi.mover_yenes(request.form.get("n", 0, type=int))})
 
 
+@app.route("/mascota/palabras")
+def mascota_palabras():
+    # las mismas que la página de vocabulario: el temario más lo añadido en clase
+    temario = [it for u in CURRICULUM for it in u.get("items", []) if it.get("kind") == "vocabulario"]
+    ya = {it["jp"] for it in temario}
+    extra = [{"jp": jp, **r} for jp, r in brain.jap_memory.vocab_rows().items() if jp not in ya]
+    return jsonify(tamagotchi.palabras_karuta(temario + extra))
+
+
 @app.route("/tamagotchi/estado")
 def tamagotchi_estado():
     return jsonify({"activo": tamagotchi.activo(), **tamagotchi.estado()})

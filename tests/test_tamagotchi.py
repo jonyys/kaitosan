@@ -23,6 +23,13 @@ def _de_cero():
     t.estado(B)  # arranca el reloj
 
 
+def test_palabras_karuta():
+    items = [{"jp": "財布", "reading": "さいふ", "meaning": "cartera"}, {"jp": "七", "reading": "しち / なな", "meaning": "siete"},
+             {"jp": "～円", "reading": "～えん", "meaning": "yenes"}, {"jp": "箸", "reading": "さいふ", "meaning": "palillos"},
+             {"jp": "札入れ", "reading": "", "meaning": "billetera"}]
+    assert t.palabras_karuta(items) == [["さいふ", "cartera"], ["しち", "siete"]]
+
+
 def test_apagado_no_hace_nada():
     assert not t.activo()
     assert t.ganar("clase") is None and not t.dar("onigiri") and not t.comprar("onigiri")
