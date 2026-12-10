@@ -426,6 +426,12 @@ V.ufo = ['UFOキャッチャー', () => {
   cabecera('UFOキャッチャー', 'juegos');
   const premios = [130, 215, 300].map(x => ({x: x + Math.random() * 40 - 20, c: azar(COSAS.filter(c => c.r < 2 && !c.f))}));
   premios.forEach(p => p.n = el(`<div class="a" style="left:${p.x - 26}px;top:288px;font-size:52px;line-height:1">${p.c.ic}</div>`));
+  // trastos por delante de los premios: estorban, y si la garra cae sobre uno se lo lleva en vez del premio
+  const trastos = ['🧦', '👟', '🥫', '🍂'].map((ic, k) => {
+    const t = {ic, x: 118 + k * 82 + Math.random() * 30 - 15};
+    t.n = el(`<div class="a" style="left:${t.x - 19}px;top:306px;font-size:38px;line-height:1;z-index:2;rotate:${Math.random() * 30 - 15}deg">${ic}</div>`);
+    return t;
+  });
   el('<div class="a" style="left:80px;top:342px;width:320px;height:8px;background:#aa8d5f"></div>');
   const garra = el('<div class="a" style="left:80px;top:80px;width:60px;transition:top .9s"><div style="width:4px;height:40px;margin:auto;background:#fff3da"></div><div style="font-size:48px;line-height:.8;text-align:center">🪝</div></div>');
   let x = 110, usado = false;
@@ -443,12 +449,17 @@ V.ufo = ['UFOキャッチャー', () => {
     if (usado) return; usado = true; garra.style.top = '240px'; son([300, 280, 260]);
     luego(() => {
       quietos = true;
-      const p = premios.find(p => Math.abs(p.x - x) < 16), cae = p && Math.random() < .2;
+      const t = trastos.find(t => Math.abs(t.x - x) < 14);
+      if (t) {
+        garra.style.top = '80px'; t.n.style.transition = 'top .9s'; t.n.style.top = '148px';
+        return luego(() => fin('ufo', 0, `¡Has enganchado un trasto! ${t.ic}`), 1000);
+      }
+      const p = premios.find(p => Math.abs(p.x - x) < 16), cae = p && Math.random() < .3; // 3 de cada 10 veces se abre
       garra.style.top = '80px';
       if (p) { p.n.style.transition = 'top .9s'; p.n.style.top = '130px'; }
       luego(() => {
         if (!p) return fin('ufo', 0, 'La garra salió vacía');
-        if (cae) { p.n.style.top = '288px'; mal(); return luego(() => fin('ufo', 0, '¡Se ha escurrido!'), 900); }
+        if (cae) { p.n.style.top = '288px'; mal(); return luego(() => fin('ufo', 0, '¡El gancho se ha abierto!'), 900); }
         S.tengo[p.c.id] = 1; fin('ufo', 3, `¡${p.c.ic} ${p.c.jp} al álbum!`);
       }, 1000);
     }, 1000);
