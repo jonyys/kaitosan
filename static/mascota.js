@@ -1033,7 +1033,9 @@ function bichito(px, x, y, f) {
   b.onclick = f; return b;
 }
 // cómo está ahora mismo: lo que se le ve hacer cuando nadie le toca
-const comoEsta = () => noche ? 'duerme' : S.sucio ? 'sucio' : TAMA.hambre < 30 ? 'hambre' : TAMA.sed < 30 ? 'sed' : TAMA.animo < 30 ? 'aburrido' : 'reposo';
+// de 23:00 a 8:00 sale dormida; es solo el dibujo, se puede hacer todo igual
+const duerme = (h = new Date().getHours()) => noche || h >= 23 || h < 8;
+const comoEsta = () => duerme() ? 'duerme' : S.sucio ? 'sucio' : TAMA.hambre < 30 ? 'hambre' : TAMA.sed < 30 ? 'sed' : TAMA.animo < 30 ? 'aburrido' : 'reposo';
 const cuida = k => { const m = S.pet; if (!m || !m.nace || m.hoy[k]) return; m.hoy[k] = 1; if (k === 'estudio') m.estudio++; premia(1); guardar(); };
 
 function destello() { const d = el('<div class="a" style="inset:0;background:#fff;z-index:990;pointer-events:none;transition:opacity 1.2s"></div>'); requestAnimationFrame(() => requestAnimationFrame(() => d.style.opacity = 0)); setTimeout(() => d.remove(), 1400); son([523, 659, 784, 1046, 1318]); }
@@ -1091,7 +1093,7 @@ V.mascota = ['Mi mascota', () => {
     m.mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
   };
   if (yo) {
-    if (nivel() >= 2) luego(() => yo.hace('saluda'), 400); // con amistad, te saluda al entrar
+    if (nivel() >= 2 && !duerme()) luego(() => yo.hace('saluda'), 400); // con amistad, te saluda al entrar
     cada(() => yo.base(comoEsta()), 2000);
     cada(() => yo.libre() && comoEsta() === 'reposo' && yo.hace(azar(['saluda', 'salta', 'mimo', 'contento'])), 9000);
   }
