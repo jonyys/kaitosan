@@ -50,13 +50,20 @@
   const MODOS = {
     idle: { parpado: 0, inferior: 0, ceja: 0, dif: 0, rot: 0, abre: 1, pupila: 1, boca: 0, radio: [13, 8], cadaMirada: [1400, 4200], cadaParpadeo: [2600, 6000] },
     listening: { parpado: 0, inferior: 0, ceja: -8, dif: 2.5, rot: -2, arco: 0.2, abre: 1.05, pupila: 1.14, boca: 0.1, radio: [3, 2], cadaMirada: [2500, 5000], cadaParpadeo: [4000, 7500], inclina: 2.5 },
-    // Pensando: cabeza ladeada, mirada arriba, boquita de lado y un "?" (en _estilos.html)
-    thinking: { parpado: 0, inferior: 0, ceja: -9, dif: 6, rot: 0, arco: 0.35, abre: 1.06, pupila: 0.94, boca: 0, o: 0.45, bocaX: -6, ladea: -8, radio: [1.5, 1], centro: [6, -11], cadaMirada: [1000, 2200], cadaParpadeo: [3000, 6000] },
+    // Pensando: la primera de las caras de PENSAR (abajo)
+    thinking: { parpado: 0, inferior: 0, ceja: -9, dif: 6, rot: 0, arco: 0.35, abre: 1.06, pupila: 0.94, boca: 0, o: 0.45, bocaX: -6, ladea: -8, radio: [1.5, 1], centro: [6, -11], duda: true, cadaMirada: [1000, 2200], cadaParpadeo: [3000, 6000] },
     speaking: { parpado: 0, inferior: 0, ceja: -1, dif: 0, rot: 0, abre: 1, pupila: 1.03, boca: 0, radio: [5, 3], cadaMirada: [1200, 3000], cadaParpadeo: [2200, 5000] },
     happy: { parpado: 0, inferior: 0.42, ceja: -7, dif: 0, rot: -4, arco: 0.3, abre: 1.02, pupila: 1.1, boca: 0.2, radio: [4, 2], cadaMirada: [1500, 3000], cadaParpadeo: [2500, 5000] },
     error: { parpado: 0.16, inferior: 0, ceja: 5, dif: 0, rot: 12, arco: -0.35, abre: 0.98, pupila: 0.9, boca: 0, radio: [3, 2], cadaMirada: [800, 1800], cadaParpadeo: [2000, 4000] },
   };
   const estados = Object.keys(MODOS);
+  // Caras de pensar, se turnan: "?" ladeado (la de MODOS), "hmm" de un lado a otro y ojos dando vueltas
+  const PENSAR = [
+    MODOS.thinking,
+    { ...MODOS.thinking, duda: false, ceja: -3, dif: 0, rot: 4, arco: -0.15, abre: 1, o: 0, bocaX: 0, mini: 0.45, ladea: 0, radio: [0.5, 0.5], centro: [11, -9], alterna: true, cadaMirada: [1600, 1600] },
+    { ...MODOS.thinking, duda: false, ceja: -6, dif: 0, arco: 0.2, abre: 1, pupila: 0.92, o: 0, bocaX: 0, mini: 0.9, ladea: 0, gira: true },
+  ];
+  let turnoPensar = 0;
   let estado = "idle";
   let modo = MODOS.idle;
   let hablando = false;
@@ -194,7 +201,9 @@
     }
     if (modo.alterna) {
       ladoPensando = -ladoPensando;
-      m.cejaDif.t = -6 * ladoPensando; // sube la ceja del lado hacia el que mira
+      m.cejaDif.t = -9 * ladoPensando; // sube la ceja del lado hacia el que mira
+      m.bocaX.t = 7 * ladoPensando;
+      m.cabezaR.t = 5 * ladoPensando;
     }
     const cx = (modo.centro ? modo.centro[0] : 0) * ladoPensando;
     const cy = modo.centro ? modo.centro[1] : 0;
@@ -213,7 +222,8 @@
     m.pupila.t = modo.pupila;
     m.cabezaR.t = modo.ladea ? modo.ladea : modo.inclina ? modo.inclina * (Math.random() < 0.5 ? -1 : 1) : 0;
     // Lo que solo usan gestos y emociones vuelve a cero
-    m.sonrisa.t = m.bocaMini.t = m.aplasta.t = 0;
+    m.sonrisa.t = m.aplasta.t = 0;
+    m.bocaMini.t = modo.mini || 0;
     m.bocaO.t = modo.o || 0;
     m.cierraIzq.t = m.cierraDer.t = 0;
     m.triste.t = m.agacha.t = 0;
@@ -310,6 +320,7 @@
         prox.micro = ahora + azar(500, 1500);
       }
     }
+    if (modo.gira && !gesto) mirarSuave(Math.cos(ahora / 256) * 11, -6 + Math.sin(ahora / 256) * 7);
     if (ahora > prox.parpadeo && !gesto) {
       parpadear();
       if (Math.random() < 0.15) setTimeout(parpadear, 300); // doble ocasional
@@ -815,7 +826,8 @@
     estados.forEach((e) => face.classList.remove(e));
     face.classList.add(nuevo);
     estado = nuevo;
-    modo = MODOS[nuevo];
+    modo = nuevo === "thinking" ? PENSAR[turnoPensar++ % PENSAR.length] : MODOS[nuevo];
+    face.classList.toggle("duda", !!modo.duda);
     prox.finGesto = 0;
     prox.mirada = 0; // mira a otro sitio al cambiar, como quien cambia de idea
     prox.parpadeo = ahora + entre(modo.cadaParpadeo);
