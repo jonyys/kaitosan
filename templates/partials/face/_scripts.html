@@ -50,7 +50,8 @@
   const MODOS = {
     idle: { parpado: 0, inferior: 0, ceja: 0, dif: 0, rot: 0, abre: 1, pupila: 1, boca: 0, radio: [13, 8], cadaMirada: [1400, 4200], cadaParpadeo: [2600, 6000] },
     listening: { parpado: 0, inferior: 0, ceja: -8, dif: 2.5, rot: -2, arco: 0.2, abre: 1.05, pupila: 1.14, boca: 0.1, radio: [3, 2], cadaMirada: [2500, 5000], cadaParpadeo: [4000, 7500], inclina: 2.5 },
-    thinking: { parpado: 0, inferior: 0, ceja: -3, dif: 0, rot: 5, arco: -0.15, abre: 1, pupila: 0.94, boca: 0, radio: [3, 2], centro: [9, -8], alterna: true, cadaMirada: [1000, 2200], cadaParpadeo: [3000, 6000] },
+    // Pensando: cabeza ladeada, mirada arriba, boquita de lado y un "?" (en _estilos.html)
+    thinking: { parpado: 0, inferior: 0, ceja: -9, dif: 6, rot: 0, arco: 0.35, abre: 1.06, pupila: 0.94, boca: 0, o: 0.45, bocaX: -6, ladea: -8, radio: [1.5, 1], centro: [6, -11], cadaMirada: [1000, 2200], cadaParpadeo: [3000, 6000] },
     speaking: { parpado: 0, inferior: 0, ceja: -1, dif: 0, rot: 0, abre: 1, pupila: 1.03, boca: 0, radio: [5, 3], cadaMirada: [1200, 3000], cadaParpadeo: [2200, 5000] },
     happy: { parpado: 0, inferior: 0.42, ceja: -7, dif: 0, rot: -4, arco: 0.3, abre: 1.02, pupila: 1.1, boca: 0.2, radio: [4, 2], cadaMirada: [1500, 3000], cadaParpadeo: [2500, 5000] },
     error: { parpado: 0.16, inferior: 0, ceja: 5, dif: 0, rot: 12, arco: -0.35, abre: 0.98, pupila: 0.9, boca: 0, radio: [3, 2], cadaMirada: [800, 1800], cadaParpadeo: [2000, 4000] },
@@ -210,11 +211,13 @@
     m.cejaArco.t = modo.arco || 0;
     m.abre.t = modo.abre;
     m.pupila.t = modo.pupila;
-    m.cabezaR.t = modo.inclina ? modo.inclina * (Math.random() < 0.5 ? -1 : 1) : 0;
+    m.cabezaR.t = modo.ladea ? modo.ladea : modo.inclina ? modo.inclina * (Math.random() < 0.5 ? -1 : 1) : 0;
     // Lo que solo usan gestos y emociones vuelve a cero
-    m.sonrisa.t = m.bocaO.t = m.bocaMini.t = m.aplasta.t = 0;
+    m.sonrisa.t = m.bocaMini.t = m.aplasta.t = 0;
+    m.bocaO.t = modo.o || 0;
     m.cierraIzq.t = m.cierraDer.t = 0;
-    m.triste.t = m.agacha.t = m.bocaX.t = 0;
+    m.triste.t = m.agacha.t = 0;
+    m.bocaX.t = modo.bocaX || 0;
     if (estado === "idle" && !emocionActual) aplicarNecesidad();
   }
 

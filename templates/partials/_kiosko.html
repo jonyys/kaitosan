@@ -51,14 +51,14 @@
   }
   #kioskoNoMolestar {
     /* margin-left -21px y no -13: la tacha cae a la derecha del micro; centrado serían -18px y el usuario lo quiso 3 px más a la izquierda */
-    position: fixed; top: 22px; left: 50%; margin-left: -21px; z-index: 9000; width: 26px; height: 26px;
+    position: fixed; bottom: 40px; left: 50%; margin-left: -21px; z-index: 9000; width: 26px; height: 26px;
     color: #b98536; opacity: .75; display: none; pointer-events: none;
   }
   html.no-molestar #kioskoNoMolestar { display: block; }
   /* Sin internet: mismo tamaño, color y opacidad que el micro. Solo: centrado (-13px). Con el micro, los dos
      como pareja centrada (26 + 10 + 26 px): micro a la izquierda y wifi a la derecha. */
   #kioskoSinRed {
-    position: fixed; top: 22px; left: 50%; margin-left: -13px; z-index: 9000; width: 26px; height: 26px;
+    position: fixed; bottom: 40px; left: 50%; margin-left: -13px; z-index: 9000; width: 26px; height: 26px;
     color: #b98536; opacity: .75; display: none; pointer-events: none;
   }
   html.sin-red #kioskoSinRed { display: block; }
