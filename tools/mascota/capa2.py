@@ -32,13 +32,6 @@ EXTRA = {'caca': [ART['Caca con cara'], ART['Caca apestosa'], ART['Caca realista
          'capsula': ART['Cápsula'], 'suerte': ART['Caja de la suerte'], 'taiko': ART['Tambor taiko'], 'fiesta': ART['Fiestas']}
 
 # peces, red, garra, cápsulas y caja con dibujo en vez de emoji
-cambia("font-size:${i ? 40 : 56}px;line-height:1;pointer-events:none\">${i ? '🐟' : '🐠'}</div>", "font-size:${i ? 52 : 68}px;line-height:1;pointer-events:none\">${i ? EXTRA.pez : EXTRA.pezn}</div>")
-cambia("'<div class=\"a\" style=\"width:90px;height:90px;border-radius:50%;border:7px solid #d9583f;background:#fff3da66;pointer-events:none;left:195px;top:300px\"></div>'",
-       "`<div class=\"a\" style=\"font-size:120px;line-height:1;pointer-events:none;left:180px;top:300px\">${EXTRA.poi.replace(/rotate\\(35 32 32\\)/, '')}</div>`")
-cambia("poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px';", "poi.style.left = x - 60 + 'px'; poi.style.top = y - 90 + 'px';")
-cambia('<div style="font-size:48px;line-height:.8;text-align:center">🪝</div>', '<div style="font-size:60px;line-height:1;text-align:center;margin-top:-6px">${EXTRA.garra}</div>')
-cambia("el('<div class=\"a\" style=\"left:80px;top:80px;width:60px;transition:top .9s\">", "el(`<div class=\"a\" style=\"left:80px;top:80px;width:60px;transition:top .9s\">")
-cambia("${EXTRA.garra}</div></div>');", "${EXTRA.garra}</div></div>`);")
 cambia(";font-size:36px;padding:8px\">🔴🔵🟡🟢🟣🟠🔴🟡🔵</div>');", ";font-size:40px;line-height:1;padding:8px\">' + EXTRA.capsula.repeat(8) + '</div>');")
 cambia("boton('🥢', 'left:170px;top:120px;width:140px;height:220px;border-radius:30px;font-size:70px;background:#d9583f'", "boton(EXTRA.suerte, 'left:150px;top:140px;width:180px;height:200px;font-size:180px;line-height:1;padding:0;background:none'")
 

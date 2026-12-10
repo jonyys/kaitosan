@@ -402,15 +402,51 @@ function fin(juego, puntos, texto) {
   el('<button>Juegos</button>', v).onclick = () => ir('juegos');
 }
 
+// ── dibujos de los juegos (planos, sin contornos negros) ──
+const sv = (w, h, cuerpo, vb = `0 0 ${w} ${h}`) => `<svg width="${w}" height="${h}" viewBox="${vb}" style="display:block;overflow:visible;pointer-events:none">${cuerpo}</svg>`;
+const fondoJuego = cuerpo => el(`<svg class="a" width="480" height="480" viewBox="0 0 480 480" style="left:0;top:0;pointer-events:none">${cuerpo}</svg>`);
+const pez = (t, cuerpo, aleta) => sv(t, t * .7, `<path class="cola" d="M44 20C54 4 62 6 62 8 58 16 58 24 62 32c0 2-8 4-18-12z" fill="${aleta}"/><ellipse cx="25" cy="20" rx="22" ry="14" fill="${cuerpo}"/><path d="M22 7q10-9 16-2-4 6-10 6z" fill="${aleta}"/><path d="M22 33q10 9 16 2-4-6-10-6z" fill="${aleta}"/><ellipse cx="28" cy="16" rx="9" ry="5" fill="#fff" opacity=".45"/><circle cx="12" cy="16" r="3.6" fill="#fff"/><circle cx="11" cy="16" r="2.2" fill="#2a1a0e"/>`, '0 0 64 40');
+const TRASTOS = {
+  calcetin: '<path d="M13 4h15v20c0 3 2 4 5 6 7 5 2 13-5 10l-13-6c-3-2-2-5-2-9z" fill="#7fb2d8"/><path d="M13 4h15v7H13z" fill="#fff3da"/><path d="M13 15h15v4H13z" fill="#d9583f"/>',
+  zapato: '<path d="M4 20q8 2 12-6l8 8q4 4 12 5 6 2 5 9H5q-3-6-1-16z" fill="#8a6a9c"/><path d="M4 34h38v5H5z" fill="#fff3da"/><path d="M17 17l8 8M13 21l8 7" stroke="#fff3da" stroke-width="2" stroke-linecap="round"/>',
+  lata: '<rect x="11" y="7" width="22" height="34" rx="4" fill="#b9c2c8"/><rect x="11" y="15" width="22" height="18" fill="#d9583f"/><ellipse cx="22" cy="8" rx="11" ry="3" fill="#e8eef2"/><circle cx="22" cy="24" r="6" fill="#fff3da"/>',
+  hoja: '<path d="M6 36C8 14 24 6 40 6c0 20-12 34-34 30z" fill="#b8763a"/><path d="M7 37C18 28 28 18 38 8M18 28l-1-11M26 20l11 1" stroke="#7a4a22" stroke-width="2" fill="none" stroke-linecap="round"/>',
+};
+const capsula = (ic, color) => `<div style="position:relative;width:56px;height:56px">${sv(56, 56, `<circle cx="28" cy="28" r="27" fill="#fff" opacity=".22"/><path d="M1 28a27 27 0 0 0 54 0z" fill="${color}"/><rect x="1" y="26" width="54" height="4" fill="#fff3da" opacity=".8"/><ellipse cx="17" cy="13" rx="8" ry="4.5" fill="#fff" opacity=".6" transform="rotate(-35 17 13)"/>`)}<div style="position:absolute;inset:0;font-size:32px;line-height:56px;text-align:center">${ic}</div></div>`;
+const MANO = (() => {
+  const p = '#f6c99a', so = '#d69a68';
+  const dedo_ = (x, y, h, g = 0, a = 18) => `<rect x="${x}" y="${y}" width="${a}" height="${h}" rx="${a / 2}" transform="rotate(${g} ${x + a / 2} ${y + h})"/>`;
+  const palma = '<rect x="24" y="46" width="62" height="46" rx="22"/><rect x="36" y="70" width="38" height="24"/>';
+  const raya = d => `<path d="${d}" fill="none" stroke="${so}" stroke-width="2.6" stroke-linecap="round"/>`;
+  const una = (formas, rayas = '', encima = '') => `<g fill="${p}" stroke="${so}" stroke-width="6" stroke-linejoin="round">${formas}</g><g fill="${p}">${formas}</g>${rayas}`
+    + (encima && `<g fill="${p}" stroke="${so}" stroke-width="2.6">${encima}</g>`) + '<rect x="34" y="88" width="42" height="15" rx="4" fill="#3f86a8"/><rect x="34" y="88" width="42" height="5" fill="#fff3da"/>';
+  return [
+    // piedra: nudillos arriba y el pulgar cruzado por delante
+    una(palma + [0, 1, 2, 3].map(i => dedo_(24 + i * 15.5, 34 + (i % 3 ? 0 : 5), 34)).join(''), raya('M40 40v20M55.5 38v22M71 40v20'), '<rect x="22" y="60" width="46" height="18" rx="9"/>'),
+    // tijera: dos dedos abiertos y los otros dos doblados
+    una(palma + dedo_(32, 4, 62, -13) + dedo_(55, 4, 62, 13) + dedo_(57, 42, 26) + dedo_(70, 47, 24), raya('M71 49v14'), '<rect x="23" y="60" width="42" height="18" rx="9"/>'),
+    // papel: la mano abierta
+    una(palma + dedo_(24, 18, 52, -9, 16) + dedo_(40, 7, 62, -2, 16) + dedo_(55, 8, 62, 4, 16) + dedo_(69, 19, 52, 12, 16) + dedo_(14, 46, 38, -46), raya('M40.5 30l1 22M55.5 28v24M70 33l-2 20')),
+  ];
+})();
+const mano = (i, t) => sv(t, t, MANO[i], '0 0 108 108');
 V.kingyo = ['きんぎょすくい', () => {
-  P.style.background = 'radial-gradient(#6fb8c8,#2a6478)';
+  P.style.background = '#5a3a1c';
+  fondoJuego(`<defs><radialGradient id="agua"><stop stop-color="#7cc6d2"/><stop offset="1" stop-color="#1f5a72"/></radialGradient></defs>
+    <circle cx="240" cy="240" r="228" fill="#c98f4e"/><circle cx="240" cy="240" r="214" fill="#8a5a2c"/><circle cx="240" cy="240" r="205" fill="url(#agua)"/>
+    <g fill="none" stroke="#fff" stroke-width="3" opacity=".16"><circle cx="150" cy="170" r="30"/><circle cx="150" cy="170" r="48"/><circle cx="340" cy="320" r="40"/><circle cx="300" cy="140" r="18"/></g>
+    <g fill="#5a9a5a"><path d="M84 300a34 34 0 1 0 20-30l12 30z"/><path d="M392 180a26 26 0 1 0 14-24l9 24z"/></g><g fill="#f4a6b8"><circle cx="112" cy="316" r="8"/><circle cx="396" cy="190" r="6"/></g>
+    <g fill="#cfd8d0" opacity=".5"><ellipse cx="190" cy="400" rx="13" ry="8"/><ellipse cx="220" cy="412" rx="9" ry="6"/><ellipse cx="312" cy="396" rx="11" ry="7"/></g>`);
   cabecera('きんぎょすくい', 'juegos');
   let cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null;
   const info = el('<div class="c" style="top:62px"></div>');
-  const pinta = () => info.innerHTML = `<span class="chip">🐠 ${cogidos} · papel ${Math.max(0, papel | 0)}%</span>`;
-  const peces = Array.from({length: 6}, (_, i) => ({x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="font-size:${i ? 40 : 56}px;line-height:1;pointer-events:none">${i ? '🐟' : '🐠'}</div>`)}));
-  const poi = el('<div class="a" style="width:90px;height:90px;border-radius:50%;border:7px solid #d9583f;background:#fff3da66;pointer-events:none;left:195px;top:300px"></div>');
-  const mueve = (x, y) => { if (ultimo) vel = Math.hypot(x - ultimo[0], y - ultimo[1]); ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (vel > 9) { papel -= vel / 3; pinta(); if (papel <= 0) fin('kingyo', Math.max(0, cogidos - 2), `Se rompió el papel. Peces: ${cogidos}`); } };
+  const pinta = () => {
+    info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
+    const pp = P.querySelector('.papel'); if (pp) pp.setAttribute('opacity', .25 + .75 * Math.max(0, papel) / 100);
+  };
+  const peces = Array.from({length: 6}, (_, i) => ({x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="pointer-events:none;margin:${i ? '2px 0 0' : '-2px 0 0 -8px'}">${i ? pez(48, ['#ef7a3c', '#e0483a', '#4a3a42'][i % 3], ['#ffb070', '#ff8a70', '#7a6470'][i % 3]) : pez(64, '#ffc94a', '#ffe39a')}</div>`)}));
+  const poi = el(`<div class="a" style="width:90px;height:90px;pointer-events:none;left:195px;top:300px">${sv(90, 90, '<path d="M45 86v52" stroke="#d9583f" stroke-width="13" stroke-linecap="round"/><clipPath id="aro"><circle cx="45" cy="45" r="40"/></clipPath><g class="papel" clip-path="url(#aro)" stroke="#fff8e8" stroke-width="2" fill="none"><path d="M12 0v90M23 0v90M34 0v90M45 0v90M56 0v90M67 0v90M78 0v90M0 12h90M0 23h90M0 34h90M0 45h90M0 56h90M0 67h90M0 78h90"/></g><circle cx="45" cy="45" r="42" fill="none" stroke="#e86a50" stroke-width="7"/>')}</div>`);
+  const mueve = (x, y) => { if (ultimo) vel = Math.hypot(x - ultimo[0], y - ultimo[1]); ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (vel > 9) { papel -= vel / 3; pinta(); if (papel <= 0) fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); } };
   dedo(P, mueve, mueve, () => {
     ultimo = null; poi.style.transform = '';
     if (!red) return;
@@ -420,52 +456,61 @@ V.kingyo = ['きんぎょすくい', () => {
   });
   bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .11; p.y += Math.sin(p.a) * dt * .11; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
   pinta();
-}, 'Arrastra despacio (el pez queda dentro del aro, encima de tu dedo) y suelta para sacarlo. Rápido rompe el papel.'];
+}, 'Arrastra despacio (el pez queda dentro del aro, encima de tu dedo) y suelta para sacarlo. Rápido rompe la red.'];
 
 V.ufo = ['UFOキャッチャー', () => {
+  fondoJuego(`<defs><linearGradient id="vit" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#241a44"/><stop offset="1" stop-color="#4a2c5c"/></linearGradient></defs>
+    <rect width="480" height="480" fill="#c2415a"/><rect x="58" y="60" width="364" height="296" rx="26" fill="#ffe3a0"/><rect x="68" y="70" width="344" height="276" rx="18" fill="url(#vit)"/>
+    <path d="M96 70l-28 90v-60zM150 70L68 340v-40L126 70z" fill="#fff" opacity=".08"/><rect x="68" y="78" width="344" height="8" fill="#b9c2c8"/>
+    <rect x="68" y="332" width="344" height="14" fill="#aa8d5f"/><rect x="48" y="356" width="384" height="124" rx="14" fill="#8a2c42"/>
+    <g fill="#ffe3a0">${Array.from({length: 9}, (_, i) => `<circle cx="${96 + i * 36}" cy="65" r="3.5"/>`).join('')}</g>`);
   cabecera('UFOキャッチャー', 'juegos');
   const premios = [130, 215, 300].map(x => ({x: x + Math.random() * 40 - 20, c: azar(COSAS.filter(c => c.r < 2 && !c.f))}));
-  premios.forEach(p => p.n = el(`<div class="a" style="left:${p.x - 26}px;top:288px;font-size:52px;line-height:1">${p.c.ic}</div>`));
+  premios.forEach((p, k) => p.n = el(`<div class="a" style="left:${p.x - 28}px;top:284px">${capsula(p.c.ic, ['#e0483a', '#3f9ac8', '#5aaa5a'][k])}</div>`));
   // trastos por delante de los premios: estorban, y si la garra cae sobre uno se lo lleva en vez del premio
-  const trastos = ['🧦', '👟', '🥫', '🍂'].map((ic, k) => {
+  const trastos = ['calcetin', 'zapato', 'lata', 'hoja'].map((ic, k) => {
     const t = {ic, x: 118 + k * 82 + Math.random() * 30 - 15};
-    t.n = el(`<div class="a" style="left:${t.x - 19}px;top:306px;font-size:38px;line-height:1;z-index:2;rotate:${Math.random() * 30 - 15}deg">${ic}</div>`);
+    t.n = el(`<div class="a" style="left:${t.x - 22}px;top:296px;z-index:2;rotate:${Math.random() * 30 - 15}deg">${sv(44, 44, TRASTOS[ic])}</div>`);
     return t;
   });
-  el('<div class="a" style="left:80px;top:342px;width:320px;height:8px;background:#aa8d5f"></div>');
-  const garra = el('<div class="a" style="left:80px;top:80px;width:60px;transition:top .9s"><div style="width:4px;height:40px;margin:auto;background:#fff3da"></div><div style="font-size:48px;line-height:.8;text-align:center">🪝</div></div>');
+  const cable = el('<div class="a" style="top:82px;width:5px;height:6px;background:#cfd8de;transition:height .9s"></div>');
+  const garra = el(`<div class="a" style="left:80px;top:86px;width:60px;transition:top .9s;z-index:3">${sv(60, 56, '<rect x="18" y="0" width="24" height="15" rx="6" fill="#e8eef2"/><circle cx="30" cy="8" r="3.5" fill="#d9583f"/><g fill="none" stroke="#cfd8de" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14L8 30l8 18"/><path d="M38 14l14 16-8 18"/><path d="M30 16v22"/></g>')}</div>`);
+  const baja = y => { garra.style.top = y + 'px'; cable.style.height = y - 80 + 'px'; };
   let x = 110, usado = false;
-  const pon = () => garra.style.left = x - 30 + 'px'; pon();
-  const barra = el('<div class="a" style="left:90px;top:362px;width:300px;height:36px;border-radius:18px;background:#4a3518;text-align:center;line-height:36px">◀ desliza ▶</div>');
-  const mover = px => { if (!usado) { x = Math.max(100, Math.min(380, px)); pon(); } };
-  dedo(barra, mover, mover);
+  const pon = () => { garra.style.left = x - 30 + 'px'; cable.style.left = x - 2.5 + 'px'; }; pon();
+  const joy = el(`<div class="a" style="left:120px;top:358px;width:130px;height:92px;touch-action:none">${sv(130, 92, '<ellipse cx="65" cy="70" rx="46" ry="15" fill="#3a1420"/><ellipse cx="65" cy="66" rx="34" ry="11" fill="#5a2434"/><g class="palanca" style="transform-origin:65px 66px;transition:transform .12s"><rect x="60" y="24" width="10" height="42" rx="5" fill="#cfd8de"/><circle cx="65" cy="22" r="19" fill="#e0483a"/><circle cx="58" cy="15" r="6" fill="#fff" opacity=".6"/></g><path d="M14 66l12-9v18zM116 66l-12-9v18z" fill="#ffe3a0"/>')}</div>`);
+  const palanca = joy.querySelector('.palanca');
+  let dir = 0, cogido = null;
+  const empuja = px => { dir = usado ? 0 : Math.max(-1, Math.min(1, (px - cogido) / 28)); palanca.style.transform = `rotate(${dir * 28}deg)`; };
+  dedo(joy, px => { cogido = 185; empuja(px); }, px => { if (cogido !== null) empuja(px); }, () => { cogido = null; dir = 0; palanca.style.transform = ''; });
   let q = 0, quietos = false;
   const cosas = [...premios, ...trastos]; // cada cosa a su aire: velocidad, recorrido y arranque al azar
   cosas.forEach(p => { p.x0 = p.x; p.f = Math.random() * 6.3; p.v = 1.1 + Math.random() * 2.4; p.r = 22 + Math.random() * 24; p.w = p.n.offsetWidth / 2 || 22; });
-  bucle(dt => { if (quietos) return; q += dt / 1000; cosas.forEach(p => { p.x = Math.max(105, Math.min(375, p.x0 + Math.sin(q * p.v + p.f) * p.r)); p.n.style.left = p.x - p.w + 'px'; }); });
-  const bajar = boton('¡Bajar!', 'left:180px;top:406px;width:120px;background:#d9583f', () => {});
+  bucle(dt => { if (quietos) return; q += dt / 1000; if (dir && !usado) { x = Math.max(100, Math.min(380, x + dir * dt * .13)); pon(); } cosas.forEach(p => { p.x = Math.max(105, Math.min(375, p.x0 + Math.sin(q * p.v + p.f) * p.r)); p.n.style.left = p.x - p.w + 'px'; }); });
+  const bajar = boton(sv(40, 40, '<path d="M14 6h12v14h9L20 36 5 20h9z" fill="#fff3da"/>'), 'left:268px;top:372px;width:72px;height:72px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#e0483a;box-shadow:0 6px 0 #8a2018,0 0 0 6px #3a1420', () => {});
+  bajar.setAttribute('aria-label', 'Bajar');
   el('<span></span>', P);
   P.querySelector('.volver').style.cssText = 'left:60px;top:230px;bottom:auto;width:auto;font-size:14px';
   bajar.onclick = () => {
-    if (usado) return; usado = true; garra.style.top = '240px'; son([300, 280, 260]);
+    if (usado) return; usado = true; baja(238); son([300, 280, 260]);
     luego(() => {
       quietos = true;
       const t = trastos.find(t => Math.abs(t.x - x) < 14);
       if (t) {
-        garra.style.top = '80px'; t.n.style.transition = 'top .9s'; t.n.style.top = '148px';
-        return luego(() => fin('ufo', 0, `¡Has enganchado un trasto! ${t.ic}`), 1000);
+        baja(86); t.n.style.transition = 'top .9s'; t.n.style.top = '140px';
+        return luego(() => fin('ufo', 0, `¡Has enganchado un trasto!`), 1000);
       }
       const p = premios.find(p => Math.abs(p.x - x) < 16), cae = p && Math.random() < .3; // 3 de cada 10 veces se abre
-      garra.style.top = '80px';
+      baja(86);
       if (p) { p.n.style.transition = 'top .9s'; p.n.style.top = '130px'; }
       luego(() => {
         if (!p) return fin('ufo', 0, 'La garra salió vacía');
-        if (cae) { p.n.style.top = '288px'; mal(); return luego(() => fin('ufo', 0, '¡El gancho se ha abierto!'), 900); }
+        if (cae) { p.n.style.top = '284px'; mal(); return luego(() => fin('ufo', 0, '¡El gancho se ha abierto!'), 900); }
         S.tengo[p.c.id] = 1; fin('ufo', 3, `¡${p.c.ic} ${p.c.jp} al álbum!`);
       }, 1000);
     }, 1000);
   };
-}, 'Desliza la barra para mover la garra y pulsa ¡Bajar!'];
+}, 'Mueve la palanca para llevar la garra y pulsa el botón de la flecha'];
 
 V.hanabi = ['はなび', () => {
   P.style.background = 'linear-gradient(#0a1030,#2a2a55)';
@@ -540,12 +585,15 @@ V.taiko = ['たいこ', () => {
 }, 'Golpea cuando la nota llegue al círculo: どん en el parche, か en el borde.'];
 
 V.janken = ['じゃんけん', () => {
+  P.style.background = '#2a0f14';
+  fondoJuego(`<g fill="#8a2c36" opacity=".45">${Array.from({length: 12}, (_, i) => `<path d="M240 190L${240 + 420 * Math.cos(i * Math.PI / 6)} ${190 + 420 * Math.sin(i * Math.PI / 6)}L${240 + 420 * Math.cos(i * Math.PI / 6 + .26)} ${190 + 420 * Math.sin(i * Math.PI / 6 + .26)}z"/>`).join('')}</g>
+    <circle cx="240" cy="174" r="66" fill="#fff3da"/><circle cx="240" cy="174" r="57" fill="none" stroke="#d9583f" stroke-width="4"/>`);
   cabecera('じゃんけん', 'juegos');
   const M = ['✊','✌️','✋'], ORDEN = ['¡Empata!', '¡Gana!', '¡Pierde!'];
   let n = 0, ok = 0, pide = null, k = 0;
   const orden = el('<div class="c" style="top:62px"></div>');
-  const yo = el('<div class="c" style="top:112px;font-size:100px">❔</div>');
-  const info = el('<div class="c" style="top:238px;font-size:17px">Haz lo que pida Kaito</div>');
+  const yo = el('<div class="a" style="left:185px;top:115px;width:110px;height:110px;font-size:70px;line-height:110px;text-align:center;color:#d9583f;font-weight:800">？</div>');
+  const info = el('<div class="c" style="top:246px;font-size:15px">Haz lo que pida Kaito</div>');
   const barra = el('<div class="a" style="left:140px;top:272px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
   const responde = i => {
     if (pide === null) return; const bien_ = i !== null && (k - i + 3) % 3 === pide; pide = null; barra.getAnimations().forEach(a => a.pause());
@@ -558,17 +606,21 @@ V.janken = ['じゃんけん', () => {
     n++; k = Math.random() * 3 | 0; pide = Math.random() * 3 | 0;
     const ms = Math.max(1600, 2900 - n * 110), yoN = n;
     orden.innerHTML = `<span class="chip" style="font-size:24px">${ORDEN[pide]}</span>`;
-    yo.textContent = M[k]; son([300 + pide * 150]);
+    yo.innerHTML = mano(k, 112); yo.animate([{scale: .5}, {scale: 1.12}, {scale: 1}], {duration: 260}); son([300 + pide * 150]);
     barra.getAnimations().forEach(a => a.cancel()); barra.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: ms, fill: 'backwards'});
     luego(() => { if (yoN === n) responde(null); }, ms);
   };
-  M.forEach((m, i) => boton(m, `left:${100 + i * 100}px;top:${i === 1 ? 328 : 310}px;width:80px;height:80px;font-size:40px;padding:0`, () => responde(i)));
+  M.forEach((m, i) => boton(mano(i, 66), `left:${96 + i * 102}px;top:${i === 1 ? 316 : 300}px;width:84px;height:84px;padding:0;border-radius:50%;background:#fff3da;box-shadow:0 5px 0 #b98536;display:flex;align-items:center;justify-content:center`, () => responde(i)).setAttribute('aria-label', m));
   luego(sig, 1500);
 }, 'Kaito saca una mano y pide: gana, pierde o empata. Responde antes de que se acabe la barra.'];
 
 V.karuta = ['かるた', () => {
+  P.style.background = '#7a7a44';
+  fondoJuego(`<g stroke="#8c8c54" stroke-width="2">${Array.from({length: 60}, (_, i) => `<path d="M0 ${i * 8}H480"/>`).join('')}</g>
+    <g stroke="#3a2a1c" stroke-width="14"><path d="M62 0V480M418 0V480"/></g><g stroke="#aa8d5f" stroke-width="2" stroke-dasharray="6 8"><path d="M62 0V480M418 0V480"/></g>`);
   cabecera('かるた', 'juegos');
   let W = [], turnos = [];
+  const adorno = `<span style="position:absolute;inset:4px;border:2px solid #e3b266;border-radius:7px;pointer-events:none"></span><span style="position:absolute;right:7px;bottom:7px">${sv(16, 16, [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-5" rx="3.4" ry="5" fill="#f4a6b8" transform="translate(8 8) rotate(${a})"/>`).join('') + '<circle cx="8" cy="8" r="2" fill="#d9583f"/>')}</span>`;
   const baraja = l => l.slice().sort(() => Math.random() - .5);
   let n = 0, ok = 0, buscada = null;
   const info = el('<div class="c" style="top:60px"></div>');
@@ -587,7 +639,7 @@ V.karuta = ['かるた', () => {
     const parecidas = baraja(W.filter(w => w !== b && (w[0][0] === b[0][0] || w[0].at(-1) === b[0].at(-1))));
     const op = baraja([b, ...parecidas, ...baraja(W.filter(w => w !== b && !parecidas.includes(w)))].slice(0, 4));
     info.innerHTML = `<span class="chip" style="display:inline-block;max-width:330px;font-size:${b[1].length > 18 ? 17 : 24}px;line-height:1.15">${b[1]}</span>`; cartas.innerHTML = '';
-    op.forEach(w => { const c = el(`<button style="height:96px;padding:0;border-radius:14px;background:#fff3da;color:#2a1a0e;white-space:nowrap;font-size:${Math.min(32, 126 / w[0].length)}px;border:5px solid #d9583f">${w[0]}</button>`, cartas); c.onclick = () => responde(w, c); });
+    op.forEach(w => { const c = el(`<button style="position:relative;box-shadow:0 6px 0 #0005;height:96px;padding:0;border-radius:12px;background:#fff3da;color:#2a1a0e;white-space:nowrap;font-size:${Math.min(32, 126 / w[0].length)}px;border:5px solid #b8372c">${w[0]}${adorno}</button>`, cartas); c.onclick = () => responde(w, c); });
     barra.getAnimations().forEach(a => a.cancel()); barra.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: 4000, fill: 'backwards'});
     luego(() => { if (yoN === n) responde(null); }, 4000);
   };
