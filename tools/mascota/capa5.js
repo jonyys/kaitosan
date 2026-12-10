@@ -163,9 +163,10 @@ V.gacha = ['Gachapón', () => {
   const man = el('<div class="a" style="left:208px;top:284px;width:68px;height:68px;border-radius:50%;background:#fff3da;border:5px solid #ffc93c"><div style="position:absolute;left:22px;top:2px;width:14px;height:54px;border-radius:7px;background:#aa8d5f"></div></div>');
   // cada bola va por su cuenta: gravedad, paredes de la cúpula y choques entre ellas
   const bolas = BOLAS.map(([x, y, , g], i) => ({n: P.querySelector('#bolas').children[i], x, y, g, vx: 0, vy: 0}));
-  let quieto = 0;
-  const empuja = f => { quieto = 0; bolas.forEach(b => { const abajoDelTodo = b.y > 205 ? 1 : .35; b.vx += (Math.random() - .5) * f * 2 * abajoDelTodo; b.vy -= Math.random() * f * 1.6 * abajoDelTodo; }); };
-  const paso = () => {
+  let quieto = 0, edad = 0;
+  const empuja = f => { quieto = edad = 0; bolas.forEach(b => { const abajoDelTodo = b.y > 205 ? 1 : .35; b.vx += (Math.random() - .5) * f * 2 * abajoDelTodo; b.vy -= Math.random() * f * 1.6 * abajoDelTodo; }); };
+  const paso = (pinta = true) => {
+    edad++;
     for (const b of bolas) { b.vy += .55; b.vx *= .98; b.vy *= .98; b.x += b.vx; b.y += b.vy; }
     for (let i = 0; i < bolas.length; i++) for (let j = i + 1; j < bolas.length; j++) {
       const p = bolas[i], q = bolas[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
@@ -181,11 +182,16 @@ V.gacha = ['Gachapón', () => {
       const dx = b.x - 240, dy = b.y - 190, d = Math.hypot(dx, dy);
       if (dy < 0 && d > 69) { const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny; b.x = 240 + nx * 69; b.y = 190 + ny * 69; if (vn > 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; } }
       b.g += b.vx * 2.8; rapida = Math.max(rapida, Math.abs(b.vx) + Math.abs(b.vy));
-      b.n.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.g.toFixed(0)})`);
+      if (pinta) b.n.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.g.toFixed(0)})`);
     }
     quieto = rapida < 1.2 ? quieto + 1 : 0;
   };
-  bucle(dt => { for (let i = Math.min(3, Math.round(dt / 16.7) || 1); i && quieto < 25; i--) paso(); }); // dormidas no gastan
+  // antes de enseñarlas ya están asentadas: no se mueven hasta que se toca la manivela
+  for (let i = 0; i < 240; i++) paso(false);
+  quieto = 99;
+  bolas.forEach(b => { b.vx = b.vy = 0; b.n.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.g.toFixed(0)})`); });
+  // dormidas no gastan; el tope de edad evita que se queden temblando
+  bucle(dt => { for (let i = Math.min(3, Math.round(dt / 16.7) || 1); i && quieto < 25 && edad < 130; i--) paso(); });
   let ang, giro = 0, total = 0, ocupado = false, negado = false;
   const a = (x, y) => Math.atan2(y - 318, x - 242) * 180 / Math.PI;
   function paga(n, precio) {
