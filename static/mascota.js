@@ -351,15 +351,15 @@ V.kingyo = ['きんぎょすくい', () => {
     info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
     const pp = P.querySelector('.papel'); if (pp) pp.setAttribute('opacity', .25 + .75 * Math.max(0, papel) / 100);
   };
-  const peces = Array.from({length: 6}, (_, i) => ({x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="pointer-events:none;margin:${i ? '2px 0 0' : '-2px 0 0 -8px'}">${i ? pez(48, ['#ef7a3c', '#e0483a', '#4a3a42'][i % 3], ['#ffb070', '#ff8a70', '#7a6470'][i % 3]) : pez(64, '#ffc94a', '#ffe39a')}</div>`)}));
+  const peces = Array.from({length: 8}, (_, i) => ({malo: i > 5, x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="pointer-events:none;margin:${i ? '2px 0 0' : '-2px 0 0 -8px'}">${i > 5 ? pez(52, '#1c1820', '#4a4252') : i ? pez(48, ['#ef7a3c', '#e0483a'][i % 2], ['#ffb070', '#ff8a70'][i % 2]) : pez(64, '#ffc94a', '#ffe39a')}</div>`)}));
   const poi = el(`<div class="a" style="width:90px;height:90px;pointer-events:none;left:195px;top:300px">${sv(90, 90, '<path d="M45 86v52" stroke="#d9583f" stroke-width="13" stroke-linecap="round"/><clipPath id="aro"><circle cx="45" cy="45" r="40"/></clipPath><g class="papel" clip-path="url(#aro)" stroke="#fff8e8" stroke-width="2" fill="none"><path d="M12 0v90M23 0v90M34 0v90M45 0v90M56 0v90M67 0v90M78 0v90M0 12h90M0 23h90M0 34h90M0 45h90M0 56h90M0 67h90M0 78h90"/></g><circle cx="45" cy="45" r="42" fill="none" stroke="#e86a50" stroke-width="7"/>')}</div>`);
   const mueve = (x, y) => { if (ultimo) vel = Math.hypot(x - ultimo[0], y - ultimo[1]); ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (vel > 9) { papel -= vel / 3; pinta(); if (papel <= 0) fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); } };
   dedo(P, mueve, mueve, () => {
     ultimo = null; poi.style.transform = '';
     if (!red) return;
-    peces.slice().forEach(p => { if (Math.hypot(p.x - red[0], p.y - red[1]) < 36) { cogidos++; papel -= 14; p.n.remove(); peces.splice(peces.indexOf(p), 1); vuela('✨', p.x, p.y); bien(); } });
+    peces.slice().forEach(p => { if (Math.hypot(p.x - red[0], p.y - red[1]) < 36) { p.n.remove(); peces.splice(peces.indexOf(p), 1); if (p.malo) { papel -= 50; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); } } });
     pinta(); red = null;
-    if (!peces.length || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
+    if (!peces.some(p => !p.malo) || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
   bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .11; p.y += Math.sin(p.a) * dt * .11; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
   pinta();
@@ -463,20 +463,21 @@ V.taiko = ['たいこ', () => {
   const TOTAL = 24, VIAJE = 1500, RITMO = [[1, 1, 1, 1], [1, 1, .6, 1.4], [.6, .6, .8, 1]];
   let n = 0, ok = 0, hechas = 0, notas = [];
   const juzga = (nota, bien_) => {
-    nota.listo = true; hechas++; if (bien_) { ok++; nota.n.remove(); }
+    nota.listo = true; hechas++; if (bien_) { ok++; if (nota.tipo !== 'bomba') nota.n.remove(); }
     marca.innerHTML = bien_ ? '<span style="color:#9be08e">◎</span>' : '<span style="color:#ff8f7a">✕</span>';
     marca.animate([{scale: 1.6, opacity: 1}, {scale: 1, opacity: 1}], {duration: 160});
     if (hechas === TOTAL) luego(() => fin('taiko', ok >= 22 ? 3 : ok >= 19 ? 2 : ok >= 14 ? 1 : 0, `${ok} / ${TOTAL}`), 600);
   };
   const lanza = () => {
     if (n === TOTAL) return;
-    const don = Math.random() < .55, nota = {tipo: don ? 'don' : 'ka', llega: performance.now() + VIAJE};
+    const bomba = n > 3 && Math.random() < .18, don = Math.random() < .55, nota = {tipo: bomba ? 'bomba' : don ? 'don' : 'ka', llega: performance.now() + VIAJE};
     nota.n = el(`<div class="a" style="left:480px;top:84px;width:54px;height:54px;border-radius:50%;background:${don ? '#d9583f' : '#2f7ba8'};border:4px solid #fff3da;display:flex;align-items:center;justify-content:center;font-size:${don ? 20 : 26}px;pointer-events:none">${don ? 'どん' : 'か'}</div>`);
+    if (bomba) { nota.n.style.background = '#14101a'; nota.n.innerHTML = '<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="21" cy="26" r="14" fill="#4a4252"/><circle cx="16" cy="21" r="4" fill="#fff" opacity=".5"/><path d="M28 14q4-10 12-8" stroke="#c98f4e" stroke-width="3" fill="none"/><circle cx="40" cy="6" r="5" fill="#ffc94a"/><circle cx="40" cy="6" r="2.4" fill="#e0483a"/></svg>'; }
     // de x=480 a la diana (x=119) en VIAJE ms, y un poco más hasta salir
     nota.n.animate([{translate: '0 0'}, {translate: '-461px 0'}], {duration: VIAJE * 461 / 361}).onfinish = () => nota.n.remove();
     notas.push(nota);
     luego(() => window.KaitoSonido?.play('tic'), VIAJE);
-    luego(() => { if (!nota.listo) juzga(nota, false); }, VIAJE + 230);
+    luego(() => { if (!nota.listo) juzga(nota, nota.tipo === 'bomba'); }, VIAJE + 230); // dejar pasar la bomba es acertar
     const hueco = RITMO[(n / 4 | 0) % 3][n % 4] * (n < 12 ? 700 : 580); n++;
     luego(lanza, hueco);
   };
@@ -535,6 +536,7 @@ V.karuta = ['かるた', () => {
   const cartas = el('<div class="a" style="left:90px;top:140px;width:300px;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>');
   const responde = (w, c) => {
     if (!buscada) return; const b = buscada; buscada = null; barra.getAnimations().forEach(a => a.pause());
+    [...cartas.children].forEach(x => { x.style.background = '#fff3da'; x.style.color = '#2a1a0e'; });
     [...cartas.children].find(x => x.textContent === b[0]).style.background = '#9be08e';
     if (w === b) { ok++; bien(); } else { mal(); if (c) c.style.background = '#d9583f'; aviso(`${b[0]} = ${b[1]}`, 1100); }
     luego(sig, w === b ? 600 : 1400);
@@ -547,6 +549,7 @@ V.karuta = ['かるた', () => {
     const op = baraja([b, ...parecidas, ...baraja(W.filter(w => w !== b && !parecidas.includes(w)))].slice(0, 4));
     info.innerHTML = `<span class="chip" style="display:inline-block;max-width:330px;font-size:${b[1].length > 18 ? 17 : 24}px;line-height:1.15">${b[1]}</span>`; cartas.innerHTML = '';
     op.forEach(w => { const c = el(`<button style="position:relative;box-shadow:0 6px 0 #0005;height:96px;padding:0;border-radius:12px;background:#fff3da;color:#2a1a0e;white-space:nowrap;font-size:${Math.min(32, 126 / w[0].length)}px;border:5px solid #b8372c">${w[0]}${adorno}</button>`, cartas); c.onclick = () => responde(w, c); });
+    luego(() => { if (yoN === n && buscada) [...cartas.children].forEach(c => { c.style.background = '#b8372c'; c.style.color = 'transparent'; }); }, 1700); // se dan la vuelta
     barra.getAnimations().forEach(a => a.cancel()); barra.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: 4000, fill: 'backwards'});
     luego(() => { if (yoN === n) responde(null); }, 4000);
   };
@@ -791,8 +794,24 @@ V.cuarto[2] = 'Pulsa Decorar: toca un mueble de la fila y luego el sitio donde l
 V.hanabi[1] = () => {
   cabecera('はなび', 'juegos');
   const cv = el('<canvas class="a" width="240" height="240" style="left:0;top:0;width:480px;height:480px;background:linear-gradient(#050818,#1d1c44);pointer-events:none"></canvas>'); P.prepend(cv);
+  const casa = (x, y, w, h) => `<path d="M${x - 8} ${y}l${w / 2 + 8} -16 ${w / 2 + 8} 16z" fill="#161233"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0d0b22"/>`
+    + [...Array(Math.floor(w / 18))].map((_, i) => `<rect x="${x + 6 + i * 18}" y="${y + 8}" width="9" height="11" rx="1" fill="#ffcf6a" opacity="${i % 2 ? .55 : .9}"/>`).join('');
+  const piso = (y, w) => `<path d="M${112 - w} ${y}q${w} -14 ${w * 2} 0l-8 5H${120 - w}z" fill="#161233"/><rect x="${112 - w * .55}" y="${y + 4}" width="${w * 1.1}" height="18" fill="#0d0b22"/><rect x="108" y="${y + 9}" width="8" height="8" fill="#ffcf6a" opacity=".8"/>`;
+  const farol = (x, y) => `<path d="M${x} ${y - 12}v6" stroke="#8a6a3e" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="8" ry="9" fill="#e0483a"/><ellipse cx="${x}" cy="${y}" rx="3" ry="7" fill="#ffb070" opacity=".7"/><path d="M${x - 5} ${y - 8}h10M${x - 5} ${y + 8}h10" stroke="#3a1420" stroke-width="3"/>`;
+  cv.after(el(`<svg class="a" width="480" height="480" viewBox="0 0 480 480" style="left:0;top:0;pointer-events:none">
+    <circle cx="106" cy="128" r="22" fill="#ffe9a8"/><circle cx="97" cy="122" r="19" fill="#0c0e24"/><g transform="translate(0 -34)">
+    <path d="M0 404q70-44 150-12t150 4 180-20v104H0z" fill="#141138"/>
+    ${piso(330, 28)}${piso(356, 36)}${piso(382, 44)}<path d="M112 330v-20" stroke="#161233" stroke-width="4"/>
+    ${casa(160, 404, 56, 34)}${casa(262, 410, 42, 30)}${casa(316, 398, 72, 42)}${casa(46, 412, 50, 30)}
+    <g stroke="#a8362c" stroke-width="7" stroke-linecap="round" fill="none"><path d="M398 438v-52M434 438v-52M386 384q30 8 60 0M394 398h44"/></g>
+    <rect y="438" width="480" height="80" fill="#0a0f2a"/>
+    <g stroke="#ffcf6a" stroke-width="3" stroke-linecap="round" opacity=".35"><path d="M176 448h22M184 458h10M330 446h30M340 458h16M276 450h14M104 452h18M410 448h14"/></g>
+    <path d="M30 372q90 26 175 20M300 390q80 8 150-26" stroke="#8a6a3e" stroke-width="1.5" fill="none" opacity=".7"/>
+    ${farol(58, 391)}${farol(104, 401)}${farol(160, 404)}${farol(352, 402)}${farol(402, 390)}</g>
+  </svg>`));
   const x = cv.getContext('2d'); x.scale(.5, .5); const az = Math.random, estrellas = [...Array(60)].map(() => [az() * 480, az() * 330, az() * 1.2 + .4]);
   const TIPOS = [['peonia','#ff5c7a','#ffb3c1'], ['crisantemo','#ffc24a','#fff1b8'], ['anillo','#5ad1ff','#9cff8a'], ['sauce','#ffd27a','#fff6d8']];
+  let humo = false; const humos = [1, 2, 3, 4, 5, 6].sort(() => az() - .5).slice(0, 2);
   let Pt = [], tiro = 0, puntos = 0, t = 0, dura = 1400, vuelo = false, flash = null, q = 0;
   el('<div class="a" style="left:190px;top:110px;width:100px;height:60px;border:3px dashed #fff3da66;border-radius:30px;pointer-events:none"></div>');
   const info = el('<div class="c" style="top:64px;pointer-events:none"></div>');
@@ -806,13 +825,14 @@ V.hanabi[1] = () => {
     }
     flash = {x:cx, y:cy, c:c1, v:1};
   };
-  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; window.KaitoSonido?.play('cohete', dura / 1000); };
+  const lanza = () => { if (tiro === 7) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); humo = humos.includes(tiro); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/7</span>`; window.KaitoSonido?.play('cohete', dura / 1000); };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
-    if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
-    luego(lanza, ok ? 1900 : 1000);
+    if (humo) { if (ok !== null) { puntos = Math.max(0, puntos - 1); mal(); aviso('¡Ese era de humo! −1', 1000); } }
+    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
+    luego(lanza, ok && !humo ? 1900 : 1000);
   };
-  dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 112 && h < 170); } });
+  dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(humo ? true : h > 112 && h < 170); } });
   const circulo = (a, b, r) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
   bucle(dt => {
     q++;
@@ -821,8 +841,8 @@ V.hanabi[1] = () => {
     x.globalCompositeOperation = 'lighter';
     if (vuelo) {
       t += dt / dura; const y = 410 - t * 330;
-      for (let i = 0; i < 14; i++) { x.globalAlpha = (1 - i / 14) * .9; x.fillStyle = '#ffd9a0'; circulo(240 + Math.sin(i + q) * 1.4, y + i * 5, 3.4 - i * .2); }
-      if (t >= 1) boom(false);
+      for (let i = 0; i < 14; i++) { x.globalAlpha = (1 - i / 14) * .9; x.fillStyle = humo ? '#6f7078' : '#ffd9a0'; circulo(240 + Math.sin(i + q) * (humo ? 6 : 1.4), y + i * 5, humo ? 8 - i * .3 : 3.4 - i * .2); }
+      if (t >= 1) boom(humo ? null : false);
     }
     if (flash && flash.v > 0) { const g = x.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, 190); g.addColorStop(0, flash.c); g.addColorStop(1, 'transparent'); x.globalAlpha = flash.v * .45; x.fillStyle = g; x.fillRect(flash.x - 190, flash.y - 190, 380, 380); flash.v -= .05; }
     const f = Math.min(2, dt / 16.7); // a 60 fps cada paso es uno
@@ -836,9 +856,7 @@ V.hanabi[1] = () => {
       if (p.l > 0 && chispa) { x.globalAlpha = Math.min(1, p.l * 1.3) * .18; x.fillStyle = p.c; circulo(p.x, p.y, 7); x.globalAlpha = Math.min(1, p.l * 1.4); x.fillStyle = '#fff'; circulo(p.x, p.y, 1.5 * chispa); }
     });
     Pt = Pt.filter(p => p.l > 0);
-    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = '#02030a'; x.beginPath(); x.moveTo(0, 480);
-    for (let i = 0; i <= 480; i += 20) x.lineTo(i, 440 - (i % 60 ? 10 : 26) - (i > 180 && i < 300 ? 14 : 0));
-    x.lineTo(480, 480); x.fill();
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; 
   });
   luego(lanza, 700);
 };
@@ -1743,12 +1761,12 @@ V.juegos[1] = () => {
 const IDS_NUEVOS = new Set(NUEVOS);
 // como los cinco de la cara: antes de empezar, tarjeta con el nombre y qué hay que hacer
 const COMO = {
-  kingyo: 'Arrastra la red despacio y levanta el dedo para sacar el pez. Si vas rápido, se rompe',
+  kingyo: 'Saca peces con la red, despacio. ¡Los negros no se pescan!',
   ufo: 'Mueve la palanca para llevar la garra y pulsa el botón de la flecha',
-  hanabi: 'Toca cuando el cohete pase por el óvalo',
-  taiko: 'Cuando la bola llegue al círculo, toca el tambor en su mismo color',
+  hanabi: 'Toca cuando el cohete pase por el óvalo. Los de humo gris, ni tocarlos',
+  taiko: 'Toca el tambor del color de la bola cuando llegue al círculo. Las bombas, déjalas pasar',
   janken: 'Kaito saca una mano y pide gana, pierde o empata. ¡Responde rápido!',
-  karuta: 'Sale una palabra en español: toca cómo se escribe en japonés',
+  karuta: 'Busca la palabra en japonés y recuerda dónde está: las cartas se dan la vuelta',
 };
 NUEVOS.forEach(id => {
   const juego = V[id][1];

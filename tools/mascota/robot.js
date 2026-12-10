@@ -76,12 +76,12 @@ V.juegos[1] = () => {
 const IDS_NUEVOS = new Set(NUEVOS);
 // como los cinco de la cara: antes de empezar, tarjeta con el nombre y qué hay que hacer
 const COMO = {
-  kingyo: 'Arrastra la red despacio y levanta el dedo para sacar el pez. Si vas rápido, se rompe',
+  kingyo: 'Saca peces con la red, despacio. ¡Los negros no se pescan!',
   ufo: 'Mueve la palanca para llevar la garra y pulsa el botón de la flecha',
-  hanabi: 'Toca cuando el cohete pase por el óvalo',
-  taiko: 'Cuando la bola llegue al círculo, toca el tambor en su mismo color',
+  hanabi: 'Toca cuando el cohete pase por el óvalo. Los de humo gris, ni tocarlos',
+  taiko: 'Toca el tambor del color de la bola cuando llegue al círculo. Las bombas, déjalas pasar',
   janken: 'Kaito saca una mano y pide gana, pierde o empata. ¡Responde rápido!',
-  karuta: 'Sale una palabra en español: toca cómo se escribe en japonés',
+  karuta: 'Busca la palabra en japonés y recuerda dónde está: las cartas se dan la vuelta',
 };
 NUEVOS.forEach(id => {
   const juego = V[id][1];

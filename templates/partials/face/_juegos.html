@@ -30,11 +30,16 @@
 
   /* Kendama */
   #juegoPantalla .vaso { position: absolute; left: 0; top: 0; height: 56px; margin-left: -64px; will-change: transform;
-    background: linear-gradient(180deg, #e3b266, #b98536); border: 3px solid #8a5a1e; border-top: 0; border-radius: 0 0 36px 36px; box-sizing: border-box; }
-  #juegoPantalla .vaso::before { content: ""; position: absolute; left: -3px; right: -3px; top: -7px; height: 12px; border-radius: 8px; background: #8a5a1e; }
+    background: repeating-linear-gradient(90deg, rgba(122, 74, 24, 0) 0 9px, rgba(122, 74, 24, .22) 9px 11px), linear-gradient(90deg, #c98f4e, #f0c47c 35%, #b98536); border-radius: 0 0 36px 36px; box-sizing: border-box; }
+  #juegoPantalla .vaso::after { content: ""; position: absolute; left: 50%; top: 54px; width: 20px; height: 74px; margin-left: -10px; border-radius: 4px 4px 10px 10px;
+    background: linear-gradient(180deg, #d9583f 0 10px, transparent 10px), linear-gradient(90deg, #a87438, #e3b266 45%, #8a5a1e); }
+  #juegoPantalla .vaso::before { content: ""; position: absolute; left: -3px; right: -3px; top: -7px; height: 12px; border-radius: 8px; background: linear-gradient(180deg, #e86a50, #a82c22); }
   #juegoPantalla .bola { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; will-change: transform;
     background: radial-gradient(circle at 35% 30%, #ff9b8a, #e0483a 55%, #a82c22); box-shadow: 0 6px 10px rgba(0, 0, 0, .45); }
   #juegoPantalla .bola::after { content: ""; position: absolute; left: 14px; top: 28px; width: 14px; height: 9px; border-radius: 50%; background: rgba(122, 24, 16, .55); }
+
+  #juegoPantalla .viento { position: absolute; left: 50%; top: 100px; transform: translateX(-50%); white-space: nowrap; padding: 4px 14px; border-radius: 99px; background: rgba(21, 16, 10, .65);
+    font: 800 20px/1.2 "M PLUS Rounded 1c", system-ui, sans-serif; color: #bfe4f2; }
 
   /* Mirada: dos botones grandes en las esquinas de abajo (la cara se ve entera, los ojos son el juego) */
   #juegoPantalla .lado { position: absolute; bottom: 70px; width: 96px; height: 96px; border-radius: 50%; border: 2px solid rgba(255, 243, 218, .55); overflow: hidden;
@@ -51,17 +56,21 @@
   /* Temari */
   #juegoPantalla .tem { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px; will-change: transform; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45)); }
   #juegoPantalla .tem svg { width: 100%; height: 100%; display: block; }
-  #juegoPantalla .suelo { position: absolute; left: -90px; top: 108px; width: 180px; height: 8px; border-radius: 4px; background: rgba(255, 243, 218, .35); }
+  #juegoPantalla .suelo { position: absolute; left: -90px; top: 108px; width: 180px; height: 8px; border-radius: 4px; background: transparent; }
   #juegoPantalla .cuenta { position: absolute; left: 50%; top: 376px; transform: translateX(-50%); font: 800 26px/1 "M PLUS Rounded 1c", system-ui, sans-serif; color: #ffe58f;
     text-shadow: 0 2px 0 #8a5a1e, 0 0 10px rgba(0, 0, 0, .8); font-variant-numeric: tabular-nums; }
 
+  #juegoPantalla .nube { position: absolute; left: 50%; top: 50%; width: 220px; height: 110px; margin: 6px 0 0 -110px; opacity: 0; pointer-events: none; will-change: transform; }
+  #juegoPantalla .nube.pasa { opacity: 1; animation: jNube 3.4s linear infinite; }
+  @keyframes jNube { from { transform: translateX(-380px); } to { transform: translateX(380px); } }
+
   /* Peonza: aro de cuerda alrededor de la peonza */
-  #juegoPantalla .koma { position: absolute; left: 0; top: 0; width: 110px; height: 110px; margin: -55px 0 0 -55px; will-change: transform; }
+  #juegoPantalla .koma { position: absolute; left: 0; top: 0; width: 140px; height: 140px; margin: -70px 0 0 -70px; will-change: transform; }
   #juegoPantalla .koma svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45)); }
   #juegoPantalla .aro { position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; transform: rotate(-90deg); }
   #juegoPantalla .aro circle { fill: none; stroke-width: 9; stroke-linecap: round; }
-  #juegoPantalla .aro .pista { stroke: rgba(255, 243, 218, .16); }
-  #juegoPantalla .aro .valor { stroke: #ffd45e; stroke-dasharray: 754; stroke-dashoffset: 754; }
+  #juegoPantalla .aro .pista { stroke: rgba(58, 36, 20, .55); stroke-width: 13; }
+  #juegoPantalla .aro .valor { stroke: #fff3da; stroke-dasharray: 754; stroke-dashoffset: 754; }
   #juegoPantalla .tiempo { position: absolute; left: -150px; top: 140px; width: 300px; height: 6px; border-radius: 3px; background: rgba(255, 243, 218, .16); overflow: hidden; }
   #juegoPantalla .tiempo i { display: block; height: 100%; background: #f58fae; transform-origin: 0 50%; }
 
@@ -69,6 +78,9 @@
   #juegoPantalla .flecha { position: absolute; left: 0; top: 0; width: 150px; height: 150px; margin: -75px 0 0 -75px; opacity: 0; will-change: transform, opacity; }
   #juegoPantalla .flecha svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
   #juegoPantalla .flecha path { fill: var(--c, #ffe58f); }
+  #juegoPantalla .flecha path.pliegue { fill: #3a2410; opacity: .22; }
+  #juegoPantalla .deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .3s; }
+  #juegoPantalla.res .deco { opacity: .2; }
 
   /* Resultado */
   #juegoPantalla .estrellas { position: absolute; left: 50%; top: 50%; display: flex; gap: 8px; transform: translate(-50%, -105px); }
@@ -81,6 +93,10 @@
 </style>
 <div id="juegoPantalla" data-no-tap>
   <div class="velo"></div>
+  <svg class="deco" data-j="kendama" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid slice"><rect width="480" height="480" fill="#3a2a1c"/><rect x="60" y="40" width="360" height="330" fill="#f2e6c8" opacity=".16"/><g stroke="#8a5a2c" stroke-width="6" fill="none"><path d="M60 40h360v330H60zM150 40v330M240 40v330M330 40v330M60 150h360M60 260h360"/></g><rect y="392" width="480" height="88" fill="#6e6a38"/><path d="M0 392h480M0 420h480M0 450h480" stroke="#8c8a52" stroke-width="2"/><path d="M0 392h480" stroke="#3a2a1c" stroke-width="8"/></svg>
+  <svg class="deco" data-j="temari" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid slice"><rect width="480" height="480" fill="#2c1a2c"/><circle cx="240" cy="190" r="150" fill="#1a2348"/><circle cx="240" cy="190" r="150" fill="none" stroke="#8a5a2c" stroke-width="10"/><circle cx="292" cy="150" r="24" fill="#ffe9a8"/><g stroke="#6b4030" stroke-width="7" fill="none" stroke-linecap="round"><path d="M100 120q50 6 78 44M132 130q4-20 20-30"/></g><g fill="#f4a6b8"><circle cx="150" cy="100" r="10"/><circle cx="178" cy="162" r="9"/><circle cx="118" cy="122" r="8"/><circle cx="160" cy="140" r="7"/></g><rect y="372" width="480" height="108" fill="#6e6a38"/><path d="M0 372h480" stroke="#3a2a1c" stroke-width="8"/><path d="M132 346q108-16 216 0 18 14 0 30-108 16-216 0-18-16 0-30z" fill="#b8372c"/><path d="M150 354q90-10 180 0" stroke="#e86a50" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#f6c063"><circle cx="132" cy="347" r="7"/><circle cx="348" cy="347" r="7"/><circle cx="132" cy="376" r="7"/><circle cx="348" cy="376" r="7"/></g></svg>
+  <svg class="deco" data-j="koma" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid slice"><rect width="480" height="480" fill="#24180f"/><circle cx="240" cy="240" r="190" fill="#8a5a2c"/><circle cx="240" cy="240" r="176" fill="#c98f4e"/><g fill="none" stroke="#b27a3c" stroke-width="3"><circle cx="240" cy="240" r="150"/><circle cx="240" cy="240" r="92"/><circle cx="240" cy="240" r="40"/></g><circle cx="240" cy="240" r="176" fill="none" stroke="#fff3da" stroke-width="2" opacity=".35"/></svg>
+  <svg class="deco" data-j="origami" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid slice"><rect width="480" height="480" fill="#24344a"/><g fill="#fff3da" opacity=".05"><circle cx="40" cy="40" r="46"/><circle cx="40" cy="136" r="46"/><circle cx="40" cy="232" r="46"/><circle cx="40" cy="328" r="46"/><circle cx="40" cy="424" r="46"/><circle cx="136" cy="40" r="46"/><circle cx="136" cy="136" r="46"/><circle cx="136" cy="232" r="46"/><circle cx="136" cy="328" r="46"/><circle cx="136" cy="424" r="46"/><circle cx="232" cy="40" r="46"/><circle cx="232" cy="136" r="46"/><circle cx="232" cy="232" r="46"/><circle cx="232" cy="328" r="46"/><circle cx="232" cy="424" r="46"/><circle cx="328" cy="40" r="46"/><circle cx="328" cy="136" r="46"/><circle cx="328" cy="232" r="46"/><circle cx="328" cy="328" r="46"/><circle cx="328" cy="424" r="46"/><circle cx="424" cy="40" r="46"/><circle cx="424" cy="136" r="46"/><circle cx="424" cy="232" r="46"/><circle cx="424" cy="328" r="46"/><circle cx="424" cy="424" r="46"/></g><g transform="translate(104 150) scale(1.3) rotate(-12)" fill="#e86a50"><path d="M0 0l-34-20 22 26z"/><path d="M0 0l34-26-18 32z" opacity=".8"/><path d="M-12 6h28L2 18z" opacity=".9"/><path d="M16 6l16-18 6 5-8 2z"/></g><g transform="translate(398 188) scale(1) rotate(14)" fill="#f6c063"><path d="M0 0l-34-20 22 26z"/><path d="M0 0l34-26-18 32z" opacity=".8"/><path d="M-12 6h28L2 18z" opacity=".9"/><path d="M16 6l16-18 6 5-8 2z"/></g><g transform="translate(392 340) scale(1.2) rotate(-8)" fill="#8fd1c8"><path d="M0 0l-34-20 22 26z"/><path d="M0 0l34-26-18 32z" opacity=".8"/><path d="M-12 6h28L2 18z" opacity=".9"/><path d="M16 6l16-18 6 5-8 2z"/></g><g transform="translate(96 350) scale(0.9) rotate(10)" fill="#f4a6b8"><path d="M0 0l-34-20 22 26z"/><path d="M0 0l34-26-18 32z" opacity=".8"/><path d="M-12 6h28L2 18z" opacity=".9"/><path d="M16 6l16-18 6 5-8 2z"/></g><g transform="translate(250 420) scale(0.7) rotate(0)" fill="#fff3da"><path d="M0 0l-34-20 22 26z"/><path d="M0 0l34-26-18 32z" opacity=".8"/><path d="M-12 6h28L2 18z" opacity=".9"/><path d="M16 6l16-18 6 5-8 2z"/></g></svg>
   <div class="puntos"><i></i><i></i><i></i></div>
   <button class="salir" aria-label="Salir">✕</button>
   <div class="centro">
@@ -89,11 +105,27 @@
     <div class="suelo" data-j="temari"></div>
     <div class="tem" id="juegoTem" data-j="temari"><svg viewBox="0 0 64 64"><use href="#o-temari"/></svg></div>
     <svg class="aro" data-j="koma" viewBox="0 0 260 260"><circle class="pista" cx="130" cy="130" r="120"/><circle class="valor" id="juegoAro" cx="130" cy="130" r="120"/></svg>
-    <div class="koma" id="juegoKoma" data-j="koma"><svg viewBox="0 0 64 64"><use href="#o-koma"/></svg></div>
+    <div class="koma" id="juegoKoma" data-j="koma"><svg viewBox="0 0 64 64">
+      <path d="M4 26C6 40 22 50 30 55h4c8-5 24-15 26-29z" fill="#b8372c"/>
+      <path d="M7 33c8 8 42 8 50 0l-3 6c-9 7-35 7-44 0z" fill="#fff3da"/>
+      <path d="M14 43c7 5 29 5 36 0l-5 5c-6 3-20 3-26 0z" fill="#2f5a96"/>
+      <path d="M30 55h4l-1 8h-2z" fill="#cfd8de"/>
+      <ellipse cx="32" cy="26" rx="28" ry="12" fill="#7a1f18"/>
+      <ellipse cx="32" cy="24" rx="28" ry="12" fill="#e0483a"/>
+      <ellipse cx="32" cy="24" rx="22" ry="9.2" fill="#fff3da"/>
+      <ellipse cx="32" cy="24" rx="17" ry="7" fill="#2f8a6a"/>
+      <ellipse cx="32" cy="24" rx="11.5" ry="4.6" fill="#f6c063"/>
+      <ellipse cx="32" cy="23" rx="6" ry="2.4" fill="#8a5a2c"/>
+      <path d="M29 8h6v15q-3 2-6 0z" fill="#c98f4e"/><path d="M33 8h2v15l-2 1z" fill="#8a5a2c"/>
+      <ellipse cx="32" cy="8" rx="5" ry="3" fill="#e3b266"/>
+      <path d="M9 21q6-6 17-8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
+    </svg></div>
     <div class="tiempo" data-j="koma"><i id="juegoTiempo"></i></div>
-    <div class="flecha" id="juegoFlecha" data-j="origami"><svg viewBox="0 0 64 64"><path d="M32 6 56 34H40v24H24V34H8z"/></svg></div>
+    <div class="flecha" id="juegoFlecha" data-j="origami"><svg viewBox="0 0 64 64"><path d="M32 6 56 34H40v24H24V34H8z"/><path class="pliegue" d="M32 6 56 34H40v24H32z"/><path class="pliegue" d="M8 34h16l8-28z" style="opacity:.12"/></svg></div>
   </div>
+  <div class="viento" id="juegoViento" data-j="kendama"></div>
   <div class="cuenta" id="juegoCuenta" data-j="temari"></div>
+  <svg class="nube" data-j="temari" id="juegoNube" viewBox="0 0 220 110"><g fill="#e8e2f0"><circle cx="52" cy="66" r="40"/><circle cx="104" cy="46" r="46"/><circle cx="160" cy="62" r="42"/><rect x="40" y="60" width="140" height="46" rx="23"/></g></svg>
   <div class="cartel" id="juegoCartel"><b></b><span></span></div>
   <button class="lado izq" data-j="mirada" data-d="-1" aria-label="Izquierda"><svg viewBox="0 0 64 64"><path d="M43 10 21 32l22 22" fill="none" stroke="#fff3da" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="lado der" data-j="mirada" data-d="1" aria-label="Derecha"><svg viewBox="0 0 64 64"><path d="M21 10l22 22-22 22" fill="none" stroke="#fff3da" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -142,7 +174,7 @@
 
     const JUEGOS = {
       kendama: {
-        jp: "けんだま", es: "Suelta la bola cuando esté sobre el vaso", oscuro: true,
+        jp: "けんだま", es: "Suelta la bola sobre el vaso, contando con el viento", oscuro: true,
         prepara(r) {
           vaso.style.width = [96, 76, 60][r] + "px"; vaso.style.marginLeft = -[96, 76, 60][r] / 2 + "px";
           pos(bola, 150, -80); pos(vaso, 76, 118); vaso.style.opacity = bola.style.opacity = 1;
@@ -151,6 +183,8 @@
         async ronda(r, racha) {
           const A = 150, W = [3.6, 4.4, 5.2][r], WC = [1.6, 2.1, 2.7][r], CA = 90, ancho = [96, 76, 60][r];
           const yBola = (x) => -30 - 50 * (x / A) ** 2, yVaso = 118;
+          const viento = (Math.random() < .5 ? -1 : 1) * [28, 40, 52][r], aire = document.getElementById("juegoViento");
+          aire.textContent = viento < 0 ? "⇐ ".repeat(r + 1) + "かぜ" : "かぜ " + "⇒ ".repeat(r + 1);
           vaso.style.width = ancho + "px"; vaso.style.marginLeft = -ancho / 2 + "px";
           vaso.style.opacity = bola.style.opacity = 1;
           const t0 = performance.now();
@@ -165,18 +199,19 @@
           requestAnimationFrame(paso);
           await vivo(toque());
           parado = true;
-          const acierto = Math.abs(bx - cx) < ancho / 2 - 8;
+          const xf = bx + viento; // el viento la empuja mientras cae
+          const acierto = Math.abs(xf - cx) < ancho / 2 - 8;
           // cae en vertical desde donde estaba al tocar, entre en el vaso o no
           const y0 = yBola(bx), y1 = acierto ? yVaso + 10 : yVaso + 70;
-          const cae = bola.animate([{ transform: `translate(${bx}px,${y0}px)` }, { transform: `translate(${bx}px,${y1}px)` }],
+          const cae = bola.animate([{ transform: `translate(${bx}px,${y0}px)` }, { transform: `translate(${xf}px,${y1}px)` }],
             { duration: 330, easing: "cubic-bezier(.5,0,.9,.6)" });
           // la posición final se deja en el estilo: en la Pi, un fill:"forwards" cancelado deja la bola sin pintar
-          pos(bola, bx, y1);
+          pos(bola, xf, y1);
           await vivo(cae.finished);
           if (acierto) {
             SND("kendama"); SND("juegoAcierto", racha);
-            bola.animate([{ transform: `translate(${bx}px,${y1}px) scale(1)` }, { transform: `translate(${bx}px,${yVaso - 18}px) scale(1.25)` },
-              { transform: `translate(${bx}px,${y1}px) scale(1)` }], { duration: 380, easing: "ease-out" });
+            bola.animate([{ transform: `translate(${xf}px,${y1}px) scale(1)` }, { transform: `translate(${xf}px,${yVaso - 18}px) scale(1.25)` },
+              { transform: `translate(${xf}px,${y1}px) scale(1)` }], { duration: 380, easing: "ease-out" });
           } else {
             SND("juegoFallo");
           }
@@ -187,14 +222,16 @@
       },
 
       mirada: {
-        jp: "どっち？", es: "Fíjate hacia dónde mira Kaito y repítelo",
+        jp: "どっち？", es: "Repite hacia dónde mira Kaito. Si guiña un ojo, pulsa el lado contrario",
         // Kaito mira a un lado y a otro (2, 3 y 4 veces); tú tocas los mismos lados, en el mismo orden.
         async ronda(r, racha) {
           const n = 4 + r, seq = Array.from({ length: n }, () => (Math.random() < .5 ? -1 : 1));
+          const guinos = seq.map(() => Math.random() < .3); guinos[1 + Math.floor(Math.random() * (n - 1))] = true;
           decir("みて…", "Mira bien", "abajo"); await vivo(esp(800)); callar(); await vivo(esp(300));
-          for (const d of seq) {
+          for (const [i, d] of seq.entries()) {
             mirarSuave(d * 13, 0); SND("juegoMira", d);
-            await vivo(esp(440)); mirarSuave(0, 0); await vivo(esp(200));
+            if (guinos[i]) hacerGesto("guino", true);
+            await vivo(esp(guinos[i] ? 900 : 440)); if (guinos[i]) terminarGesto(); mirarSuave(0, 0); await vivo(esp(guinos[i] ? 300 : 200));
           }
           decir("どっち？", "¡Ahora tú!", "abajo");
           lados.forEach((l) => l.classList.add("listo"));
@@ -204,7 +241,7 @@
               const f = (e) => { const b = e.target.closest(".lado"); if (!b) return; pant.removeEventListener("pointerdown", f); res([+b.dataset.d, b]); };
               pant.addEventListener("pointerdown", f);
             }));
-            ok = d[0] === seq[i];
+            ok = d[0] === (guinos[i] ? -seq[i] : seq[i]);
             d[1].style.setProperty("--f", ok ? "#8fd17a" : "#ef6b5b");
             d[1].classList.remove("flash"); void d[1].offsetWidth; d[1].classList.add("flash");
             mirarSuave(d[0] * 13, 0);
@@ -225,7 +262,7 @@
     const flecha = document.getElementById("juegoFlecha");
     Object.assign(JUEGOS, {
       temari: {
-        jp: "てまり", es: "Toca justo cuando la pelota llega abajo", oscuro: true,
+        jp: "てまり", es: "Toca justo cuando la pelota llega abajo, aunque la tape una nube", oscuro: true,
         prepara() { pos(temari, 0, -48); temari.style.opacity = 1; marcador.textContent = ""; },
         // La pelota sube y baja sin parar; tocas al final de la caída para devolverla. Toca antes de tiempo o déjala caer y pierdes.
         // Cada ronda: más rápida y más botes. Kaito sigue la pelota con los ojos.
@@ -236,6 +273,7 @@
           let u = .2, ult = performance.now(), botes = 0, fin = null; // u: 0 = recién botada, .5 = arriba, 1 = en el suelo. Sale subiendo, ya por encima del centro
           marcador.textContent = `0 / ${meta}`; const y = () => suelo - 4 * H * Math.min(u, 1) * (1 - Math.min(u, 1)) - 30;
           pos(temari, 0, y()); temari.style.opacity = 1;
+          document.getElementById("juegoNube").classList.toggle("pasa", r > 0);
           const antes = pant.onpointerdown;
           const tocar = (e) => {
             if (e.target.closest(".salir") || fin) return;
@@ -260,17 +298,17 @@
           }).finally(() => pant.removeEventListener("pointerdown", tocar)));
           if (t.ok) { SND("juegoAcierto", 5); } else SND("juegoFallo");
           await vivo(esp(900));
-          temari.style.opacity = 0; mirarSuave(0, 0);
+          temari.style.opacity = 0; mirarSuave(0, 0); document.getElementById("juegoNube").classList.remove("pasa");
           return t.ok;
         },
       },
 
       koma: {
-        jp: "こま", es: "Gira el dedo en círculos para dar cuerda", oscuro: true,
+        jp: "こま", es: "Gira el dedo en círculos. Si Kaito dice «al revés», cambia de sentido", oscuro: true,
         // Dibuja círculos con el dedo (en cualquier sentido) para llenar el aro antes de que se acabe el tiempo.
         async ronda(r) {
-          const VUELTAS = [5, 6, 7][r], MS = [4500, 4500, 4500][r], LARGO = 754;
-          let acum = 0, ang = null, medias = 0, dedo = false;
+          const VUELTAS = [5, 6, 7][r], MS = [4500, 6000, 6500][r], LARGO = 754;
+          let sentido = 0, alReves = r === 0, tope = 0, acum = 0, ang = null, medias = 0, dedo = false;
           const cx = pant.clientWidth / 2, cy = pant.clientHeight / 2;
           aro.style.strokeDashoffset = LARGO; koma.style.opacity = 1;
           const gira = koma.firstChild.animate([{ transform: "rotate(-6deg) scaleX(1)" }, { transform: "rotate(0) scaleX(.55)" }, { transform: "rotate(6deg) scaleX(1)" }, { transform: "rotate(0) scaleX(.55)" }, { transform: "rotate(-6deg) scaleX(1)" }],
@@ -287,11 +325,13 @@
             const a = Math.atan2(dy, dx);
             if (ang !== null) {
               let d = a - ang; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-              acum += Math.abs(d);
+              if (!sentido) sentido = Math.sign(d); // el primer giro marca el sentido
+              acum = Math.max(0, acum + d * sentido); // en sentido contrario se desenrolla
               const p = Math.min(1, acum / (2 * Math.PI * VUELTAS));
+              if (!alReves && p >= .5) { alReves = true; sentido = -sentido; SND("juegoYa"); decir("ぎゃく！", "¡Al revés!", "abajo", 1100).catch(() => {}); }
               aro.style.strokeDashoffset = (LARGO * (1 - p)).toFixed(1);
               gira.playbackRate = .15 + 5 * p;
-              if (Math.floor(acum / Math.PI) > medias) { medias++; SND("juegoCuerda", medias); }
+              if (Math.floor(acum / Math.PI) > medias) { medias = Math.floor(acum / Math.PI); SND("juegoCuerda", medias); }
             }
             ang = a;
           };
@@ -320,18 +360,19 @@
       },
 
       origami: {
-        jp: "おりづる", es: "Desliza el dedo en las direcciones que enseña Kaito", oscuro: true,
+        jp: "おりづる", es: "Desliza como enseñan las flechas. Las rojas, ¡al revés!", oscuro: true,
         // Kaito enseña 3, 4 y 5 flechas (cada una con su nota); tú las repites deslizando el dedo hacia ese lado.
         async ronda(r) {
           const DIRS = [[0, -1, 0], [1, 0, 90], [0, 1, 180], [-1, 0, 270]]; // dx, dy, grados de la flecha (apunta arriba por defecto)
           const n = 5 + r, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
+          const rojas = seq.map(() => Math.random() < .3); rojas[Math.floor(Math.random() * n)] = true;
           const mostrar = (d, color) => {
             flecha.style.setProperty("--c", color);
             flecha.animate([{ opacity: 0, transform: `rotate(${DIRS[d][2]}deg) scale(.4)` }, { opacity: 1, transform: `rotate(${DIRS[d][2]}deg) scale(1.05)`, offset: .25 },
               { opacity: 1, transform: `rotate(${DIRS[d][2]}deg) scale(1)`, offset: .75 }, { opacity: 0, transform: `rotate(${DIRS[d][2]}deg) scale(.9)` }], { duration: 430, easing: "ease-out" });
           };
           decir("みて…", "Fíjate en las flechas", "abajo"); await vivo(esp(900)); callar(); await vivo(esp(300));
-          for (const d of seq) { mostrar(d, "#ffe58f"); SND("juegoFlecha", d); await vivo(esp(540)); }
+          for (const [i, d] of seq.entries()) { mostrar(d, rojas[i] ? "#ff4a3a" : "#ffe58f"); SND("juegoFlecha", d); await vivo(esp(rojas[i] ? 700 : 540)); }
           decir("どっち？", "¡Ahora tú!", "abajo");
           let ok = true;
           for (let i = 0; i < n && ok; i++) {
@@ -347,7 +388,7 @@
               };
               pant.addEventListener("pointerdown", abajo); pant.addEventListener("pointerup", arriba);
             }));
-            ok = d === seq[i];
+            ok = d === (rojas[i] ? (seq[i] + 2) % 4 : seq[i]);
             mostrar(d, ok ? "#8fd17a" : "#ef6b5b");
             SND(ok ? "juegoFlecha" : "juegoFallo", d);
             await vivo(esp(ok ? 420 : 600));
