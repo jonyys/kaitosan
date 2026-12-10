@@ -57,7 +57,7 @@ V.bano[1] = () => {
 MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
 V.menu[1] = () => {
   el('<h2>メニュー</h2>');
-  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['tienda','Tienda'],['omikuji','Suerte'],['sellos','Sellos'],['amistad','Amistad']];
+  const op = [['mascota','Mascota'],['juegos','Juegos'],['amistad','Amistad'],['tienda','Tienda'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['omikuji','Suerte'],['sellos','Sellos']];
   const r = el('<div class="rej" style="left:123px;top:86px;width:234px;height:242px;grid-template-columns:repeat(3,74px);gap:6px"></div>');
   op.forEach(([id, n]) => el(`<button class="it" style="width:74px;height:78px;flex-direction:column;font-size:42px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
   boton('Volver', '', () => ir('cara'), 'volver');
