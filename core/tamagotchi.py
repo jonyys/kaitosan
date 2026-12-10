@@ -13,9 +13,9 @@ import time
 
 from core.settings_store import settings_get, settings_set
 
-# Lo que baja cada hora (puntos de 0 a 100): hambre llega a 0 en 4 días, sed en 3 y ánimo en 7.
+# Lo que baja cada hora (puntos de 0 a 100): hambre llega a 0 en un día, sed en 16 horas y ánimo en 2 días.
 # Nunca se muere, solo se pone mustio.
-BAJADA_H = {"hambre": 100 / 96, "animo": 100 / 168, "sed": 100 / 72}
+BAJADA_H = {"hambre": 100 / 24, "animo": 100 / 48, "sed": 100 / 16}
 ANIMO_POR_CHARLA = 3  # cada vez que se le habla
 PROB_BOGAVANTE_CLASE = 0.03  # el plato raro: casi solo se compra
 
@@ -68,16 +68,14 @@ def palabras_karuta(items) -> list:
 
 MINIJUEGOS = [k for k, o in OBJETOS.items() if o.get("mini")]
 ANIMO_ESTRELLAS = {0: .12, 1: .4, 2: .72, 3: 1.0}  # parte del ánimo máximo según las estrellas (participar siempre da algo)
-# Límite de los minijuegos: cada partida gasta 1 pila (4 como máximo, +1 cada media hora); sin pilas Kaito no juega.
-# Los yenes de los minijuegos tienen además un tope diario (el ánimo ya lo tiene: 100).
-PILAS_MAX = 4
-ESPERA_MISMO_JUEGO_S = 3600  # el mismo juego no se repite hasta pasada una hora: para gastar las pilas hay que variar
-PILAS_POR_HORA = 2
+# Límite de los minijuegos: el mismo no se repite hasta pasada una hora (cuáles se ofrecen cada día lo decide la
+# pantalla de la mascota). Sus yenes tienen además un tope diario (el ánimo ya lo tiene: 100).
+ESPERA_MISMO_JUEGO_S = 3600
 YENES_ESTRELLAS = {0: 0, 1: 3, 2: 6, 3: 10}  # cada ronda ganada paga
 TOPE_YENES_JUEGO_DIA = 50
 GASTABLES = [k for k, o in OBJETOS.items() if o["cat"] != "juego"]
 COMUNES = [k for k in GASTABLES if k != "ebigohan"]  # lo que sale al azar (regalo diario, clases)
-INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 500, "pilas": PILAS_MAX,
+INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 500,
            "objetos": {k: 3 for k in COMUNES}}
 
 
@@ -102,7 +100,7 @@ def set_activo(on: bool, ahora: float = None) -> None:
 
 
 def ilimitado() -> bool:
-    """Trampa: jugar sin pilas, sin espera entre partidas del mismo juego y sin tope de yenes al día."""
+    """Trampa: salen todos los juegos, sin espera entre partidas del mismo juego y sin tope de yenes al día."""
     return (settings_get("tamagotchi_ilimitado") or "0") == "1"
 
 
@@ -133,7 +131,6 @@ def _cargar(ahora: float) -> dict:
     for k, por_hora in BAJADA_H.items():
         e[k] = _acotar(e.get(k, 80) - por_hora * horas)
     e["ultima"] = ahora
-    e["pilas"] = min(PILAS_MAX, e.get("pilas", PILAS_MAX) + PILAS_POR_HORA * horas)
     e.setdefault("yenes", 0)
     hoy = time.strftime("%Y-%m-%d", time.localtime(ahora))
     if e.get("dia") is None:
@@ -165,9 +162,8 @@ def estado(ahora: float = None) -> dict:
     return {
         **{k: round(e[k]) for k in BAJADA_H},
         "yenes": int(e["yenes"]),
-        "pilas": PILAS_MAX if libre else int(e["pilas"]),
+        "libre": libre,
         "espera": {} if libre else _espera(e, ahora or time.time()),
-        "pila_min": 0 if libre or e["pilas"] >= PILAS_MAX else math.ceil((1 - e["pilas"] % 1) / PILAS_POR_HORA * 60),
         "objetos": {k: e["objetos"].get(k, 0) for k in GASTABLES},
         "catalogo": [{"id": k, "es": o["es"], "jp": o["jp"], "cat": o["cat"], "precio": o.get("precio", 0),
                       "sube": o["sube"], "mini": bool(o.get("mini"))}
@@ -192,9 +188,9 @@ def dar(objeto: str, ahora: float = None):
 
 
 def jugar(juego: str, estrellas: int, ahora: float = None):
-    """Resultado de un minijuego (0 a 3 estrellas): gasta 1 pila, sube el ánimo según cómo se ha jugado, cansa un
+    """Resultado de un minijuego (0 a 3 estrellas): sube el ánimo según cómo se ha jugado, cansa un
     poco (hambre y sed) y cada estrella da yenes hasta el tope del día. None si apagado o no es un minijuego;
-    {"sin_energia": True, ...} si no le quedan pilas y {"repetido": True, ...} si ese juego se jugó hace menos de una
+    {"repetido": True, ...} si ese juego se jugó hace menos de una
     hora (no cambia nada); si no, {sube, premio, tope}. Sin claves de estado(): la ruta junta las dos cosas."""
     ahora = ahora or time.time()
     if not activo() or juego not in MINIJUEGOS:
@@ -202,11 +198,8 @@ def jugar(juego: str, estrellas: int, ahora: float = None):
     estrellas = max(0, min(3, int(estrellas)))
     e = _cargar(ahora)
     if not ilimitado():
-        if e["pilas"] < 1:
-            return {"sin_energia": True, "sube": {}, "premio": 0}
         if juego in _espera(e, ahora):
             return {"repetido": True, "sube": {}, "premio": 0}
-        e["pilas"] -= 1
         e["ult_juego"] = {**e.get("ult_juego", {}), juego: ahora}
     sube = {}
     for stat, n in OBJETOS[juego]["sube"].items():
@@ -320,8 +313,6 @@ def trampa(accion: str, ahora: float = None) -> bool:
     if accion in ("llenar", "vaciar"):
         for k in BAJADA_H:
             e[k] = 100.0 if accion == "llenar" else 5.0
-        if accion == "llenar":
-            e["pilas"] = PILAS_MAX
     elif accion == "yenes":
         e["yenes"] += 500
     else:

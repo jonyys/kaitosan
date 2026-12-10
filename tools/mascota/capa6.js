@@ -35,7 +35,9 @@ const TRUCOS = {
 const carino = n => { S.pet.carino = Math.min(100, (S.pet.carino || 0) + n); guardar(); };
 const sabe = id => S.pet.trucos?.[id] || 0;
 const nacido = () => { if (S.pet?.nace) return true; ir('mascota'); if (S.pet) aviso('Primero tiene que nacer'); return false; };
-const alJugar = () => { cuida('juego'); carino(4); };
+const alJugar = () => { carino(4); mimo(); };
+// rueda y baila se aprenden con amistad nivel 5 (lo ya aprendido se queda)
+const dificil = id => ['rueda', 'baila'].includes(id) && nivel() < 5 && !sabe(id);
 
 function hace(b, id) {
   const T = {
@@ -89,17 +91,19 @@ V.trucos = ['Enseñar trucos', () => {
   cabecera('げい', 'juntos');
   const b = muneco(90, 78, 300);
   const fila = el('<div class="a" style="left:62px;top:352px;width:356px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:50"></div>');
-  const dibuja = () => { fila.innerHTML = ''; Object.entries(TRUCOS).forEach(([id, [jp, es, ic, como]]) => el(`<button class="it" style="width:112px;height:34px;font-size:12px;border-radius:12px;padding:0;${sabe(id) >= 100 ? 'background:#7a5a10' : ''}">${ic} ${jp} ${sabe(id)}%</button>`, fila).onclick = () => { di(jp); dice(`${es}: ${como.toLowerCase()}`); }); };
+  const dibuja = () => { fila.innerHTML = ''; Object.entries(TRUCOS).forEach(([id, [jp, es, ic, como]]) => el(`<button class="it" style="width:112px;height:34px;font-size:12px;border-radius:12px;padding:0;${sabe(id) >= 100 ? 'background:#7a5a10' : ''}">${dificil(id) ? '🔒' : ic} ${jp} ${sabe(id)}%</button>`, fila).onclick = () => { di(jp); dice(`${es}: ${como.toLowerCase()}`); }); };
   dibuja();
   const letrero = el('<div class="c" style="top:60px;pointer-events:none;z-index:45"><span class="chip" style="font-size:14px">Haz un gesto sobre tu mascota</span></div>').firstChild;
   const dice = t => letrero.textContent = t;
   let ocupado = false;
   zonaGestos(id => {
-    if (ocupado) return; ocupado = true;
+    if (ocupado) return;
+    if (dificil(id)) return dice('🔒 Truco difícil: amistad nivel 5');
+    ocupado = true;
     const [jp, es] = TRUCOS[id]; di(jp);
     el(`<div class="c" style="top:100px;font-size:34px;pointer-events:none;animation:bote .5s 1">${jp}！</div>`).animate([{opacity: 1}, {opacity: 1, offset: .7}, {opacity: 0}], {duration: 1400, fill: 'forwards'}).onfinish = e => e.target.effect.target.remove();
     if (Math.random() > .35 + sabe(id) / 160 + (S.pet.carino || 0) / 500) return b.duda(), luego(() => ocupado = false, 1500), dice('？ Aún no lo entiende. ¡Insiste!');
-    b.hace(id); bien(); alJugar(); luego(() => ocupado = false, b.dura(id));
+    b.hace(id); bien(); alJugar(); cuida('truco'); luego(() => ocupado = false, b.dura(id));
     S.pet.trucos ||= {}; S.pet.trucos[id] = Math.min(100, sabe(id) + 4); guardar(); dibuja();
     const premio = boton('🍡 Premio', 'left:350px;top:200px;width:96px;z-index:60;background:#ffc6d8;color:#3a1020;font-size:13px', () => { premio.remove(); b.come(); S.pet.trucos[id] = Math.min(100, sabe(id) + 14); carino(3); gana(2, 1); dibuja(); vuela('💗', 240, 160); pop(); dice(sabe(id) >= 100 ? `★ ¡Ha dominado «${es}»!` : 'もぐもぐ… ¡Le ha encantado!'); });
     luego(() => premio.remove(), b.dura(id) + 2500);
@@ -205,6 +209,6 @@ V.mascota[1] = (base => () => {
   b.addEventListener('pointerup', () => ult = null);
   b.addEventListener('pointermove', e => {
     if (!ult) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
-    if (andado > 70) { andado = 0; S.pet.mimos++; carino(2); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
+    if (andado > 70) { andado = 0; S.pet.mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
   });
 })(V.mascota[1]);

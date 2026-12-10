@@ -35,6 +35,6 @@ Demo para abrir y tocar: `docs/mascota-demo.html`
 ## Lo que ya funciona hoy (en el robot)
 
 - 5 minijuegos al soltar el juguete sobre Kaito: kendama, ¿Hacia dónde?, temari, peonza y grulla. De 0 a 3 estrellas, con sonidos.
-- 4 pilas de juego (+1 cada media hora), el mismo juego no se repite hasta pasada 1 hora y yenes por ronda ganada (3, 6 o 10) hasta 50 al día.
+- La mascota elige 3 juegos al día (4 con amistad nivel 8), el mismo no se repite hasta pasada 1 hora y yenes por ronda ganada (3, 6 o 10) hasta 50 al día.
 - Código: `core/tamagotchi.py`, `templates/partials/face/_juegos.html`, `_mascota.html`, `static/sonidos.js`.
 - Sin probar con el dedo en la pantalla: tiempos del kendama y del temari, y el dibujo del anillo de la peonza.

@@ -117,7 +117,7 @@ function dedo(nodo, baja, mueve, sube) {
   nodo.onpointermove = e => { if (abajo) mueve?.(...xy(e), e); };
   nodo.onpointerup = nodo.onpointercancel = e => { if (abajo) { abajo = false; sube?.(...xy(e), e); } };
 }
-function gana(yen, amistad = 1) { S.yen += yen; const antes = nivel(); S.amistad += amistad; if (nivel() > antes) { bien(); aviso(`💗 ¡Amistad nivel ${nivel()}!`); } guardar(); }
+function gana(yen) { S.yen += yen; guardar(); } // la amistad solo la dan los cuidados (premia)
 const nivel = () => 1 + (S.amistad / 20 | 0);
 function tarea(id) {
   if (S.hechas[id]) return;

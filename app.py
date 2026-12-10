@@ -522,7 +522,16 @@ def tamagotchi_jugar():
     except ValueError:
         estrellas = 0
     r = tamagotchi.jugar(request.form.get("juego", ""), estrellas)
-    return jsonify({"ok": bool(r) and not r.get("sin_energia") and not r.get("repetido"), "activo": tamagotchi.activo(), **(r or {}), **tamagotchi.estado()})
+    return jsonify({"ok": bool(r) and not r.get("repetido"), "activo": tamagotchi.activo(), **(r or {}), **tamagotchi.estado()})
+
+
+@app.route("/tamagotchi/mimo", methods=["POST"])
+def tamagotchi_mimo():
+    """Una caricia, un truco o un paseo en la pantalla de la mascota: le suben el ánimo."""
+    if not _solo_local():
+        abort(403)
+    tamagotchi.animar()
+    return jsonify({"activo": tamagotchi.activo(), **tamagotchi.estado()})
 
 
 @app.route("/tamagotchi/comprar", methods=["POST"])

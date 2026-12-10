@@ -38,13 +38,13 @@ def test_apagado_no_hace_nada():
 
 
 def test_ritmos_de_bajada():
-    # de 100 a 0: hambre en 4 días, sed en 3 y ánimo en 7
-    assert round(100 / t.BAJADA_H["hambre"]) == 96
-    assert round(100 / t.BAJADA_H["sed"]) == 72
-    assert round(100 / t.BAJADA_H["animo"]) == 168
+    # de 100 a 0: hambre en un día, sed en 16 horas y ánimo en 2 días
+    assert round(100 / t.BAJADA_H["hambre"]) == 24
+    assert round(100 / t.BAJADA_H["sed"]) == 16
+    assert round(100 / t.BAJADA_H["animo"]) == 48
     _de_cero()
-    e = t.estado(B + 12 * H)
-    assert e["hambre"] == round(80 - 12 * 100 / 96) and e["sed"] == round(80 - 12 * 100 / 72)
+    e = t.estado(B + 6 * H)
+    assert e["hambre"] == round(80 - 6 * 100 / 24) and e["sed"] == round(80 - 6 * 100 / 16)
     assert all(t.estado(B + 500 * H)[k] == 0 for k in ("hambre", "sed", "animo"))   # nunca baja de 0
 
 
@@ -82,13 +82,6 @@ def test_minijuegos():
     assert t.estado(B)["yenes"] == y + t.YENES_ESTRELLAS[3]
     assert t.jugar("koma", 99, B)["sube"]["animo"] == 25                       # estrellas fuera de rango: tope 3
     assert t.YENES_ESTRELLAS[1] == 3 and t.YENES_ESTRELLAS[0] == 0           # ganar una ronda ya paga
-    assert t.estado(B)["pilas"] == 1 and t.estado(B)["pila_min"] == 30
-    t.jugar("temari", 1, B)                                                     # la 4.ª y última pila
-    y, a = t.estado(B)["yenes"], t.estado(B)["animo"]
-    r = t.jugar("origami", 3, B)                                                # sin pilas: no pasa nada
-    assert r["sin_energia"] and t.estado(B)["yenes"] == y and t.estado(B)["animo"] == a and t.estado(B)["pilas"] == 0
-    assert t.estado(B + H // 2)["pilas"] == 1                                   # +1 pila cada media hora
-    assert t.estado(B + 10 * H)["pilas"] == t.PILAS_MAX                          # y nunca pasa de 4
     t.set_activo(False)
     assert t.jugar("kendama", 3, B) is None
     t.set_activo(True)
@@ -97,8 +90,8 @@ def test_minijuegos():
 def test_mismo_juego_no_se_repite():
     _de_cero()
     assert "sube" in t.jugar("kendama", 3, B)
-    r = t.jugar("kendama", 3, B + 10 * 60)                                      # a los 10 min: en espera, no gasta pila
-    assert r["repetido"] and t.estado(B + 10 * 60)["pilas"] == 3
+    r = t.jugar("kendama", 3, B + 10 * 60)                                      # a los 10 min: en espera, no cambia nada
+    assert r["repetido"]
     assert t.estado(B + 10 * 60)["espera"] == {"kendama": 50}
     assert "sube" in t.jugar("mirada", 3, B + 10 * 60)                          # otro juego: sí
     assert "sube" in t.jugar("kendama", 3, B + H)                               # a la hora, ya vale otra vez
@@ -181,9 +174,9 @@ def test_juegos_ilimitados():
     t.set_activo(True, B)
     _de_cero()
     assert t.trampa("ilimitado", B) and t.ilimitado()
-    for _ in range(6):  # más partidas que pilas, y el mismo juego seguido
+    for _ in range(6):  # el mismo juego seguido
         assert t.jugar("kendama", 1, B)["sube"]
-    assert t.estado(B)["pilas"] == t.PILAS_MAX and t.estado(B)["espera"] == {}
+    assert t.estado(B)["libre"] and t.estado(B)["espera"] == {}
     ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "ultima": B, "yenes_dia": 50}))
     assert t.jugar("kendama", 3, B)["premio"] == t.YENES_ESTRELLAS[3]  # sin tope del día
     assert t.trampa("ilimitado", B) and not t.ilimitado()

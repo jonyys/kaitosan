@@ -5,13 +5,23 @@ function mueveYenes(n) { if (n) pide('/mascota/yenes', {n}).catch(() => {}); }
 function sincroniza(e) {
   if (e.objetos) TAMA.objetos = e.objetos;
   if (e.yenes !== undefined) TAMA.yen = e.yenes;
-  if (e.pilas !== undefined) { TAMA.pilas = e.pilas; TAMA.espera = e.espera || {}; }
+  if (e.espera) TAMA.espera = e.espera;
+  for (const k of ['hambre', 'sed', 'animo', 'libre']) if (e[k] !== undefined) TAMA[k] = e[k];
   if (e.activo !== undefined && !!e.activo !== activo) { activo = !!e.activo; enciende(); }
 }
 function enciende() {
   document.documentElement.classList.toggle('mascota-on', activo);
   P.style.display = activo ? '' : 'none';
   ir('cara');
+}
+// caricias, trucos y paseos le suben el ánimo (como mucho una vez cada pocos segundos)
+let ultMimo = 0;
+function mimo() { if (Date.now() - ultMimo < 4000) return; ultMimo = Date.now(); pide('/tamagotchi/mimo', {}).then(sincroniza).catch(() => {}); }
+// cada día la mascota elige a qué quiere jugar: 3 juegos (4 desde amistad nivel 8)
+function juegosHoy() {
+  const hoy = new Date().toDateString(), todos = CAT.filter(o => o.mini).map(o => o.id);
+  if (S.juegos?.dia !== hoy) { S.juegos = {dia: hoy, ids: todos.sort(() => Math.random() - .5)}; guardar(); }
+  return S.juegos.ids.slice(0, nivel() >= 8 ? 4 : 3);
 }
 document.addEventListener('kaito-tama', e => sincroniza(e.detail)); // lo lanza _mascota.html al leer el estado
 
@@ -61,15 +71,15 @@ kendama: '<path d="M44 12C30 10 22 20 22 32" stroke="#fff3da" stroke-width="2" f
 koma: '<rect x="29" y="4" width="6" height="14" rx="3" fill="#b97f3e"/><path d="M8 26c0-6 11-10 24-10s24 4 24 10c0 10-14 18-22 30q-2 3-4 0C22 44 8 36 8 26z" fill="#c0392b"/><ellipse cx="32" cy="26" rx="24" ry="9" fill="#f2c14e"/><ellipse cx="32" cy="25" rx="16" ry="6" fill="#2f4a3a"/><ellipse cx="32" cy="24" rx="8" ry="3" fill="#fff3da"/><path d="M14 37q18 10 36 0" stroke="#fff3da" stroke-width="3" fill="none"/>',
 };
 function descansa(id) {
-  if ((TAMA.pilas ?? 4) < 1) return aviso('つかれた〜 (sin pilas)'), true;
   if (TAMA.espera?.[id]) return aviso(`さっきやった！ (en ${TAMA.espera[id]} min)`), true;
   return false;
 }
 V.juegos[1] = () => {
   cabecera('あそぶ');
-  el(`<div class="c" style="top:60px;font-size:14px">${'●'.repeat(TAMA.pilas ?? 4)}${'○'.repeat(4 - (TAMA.pilas ?? 4))}</div>`);
-  const r = el('<div class="a" style="left:52px;top:86px;width:376px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
-  CAT.filter(o => o.mini).forEach(o => {
+  const hoy = TAMA.libre ? null : juegosHoy();
+  if (hoy) el(`<div class="c" style="top:60px;font-size:14px">Hoy quiere jugar a ${hoy.length === 4 ? 'estos cuatro' : 'estos tres'}</div>`);
+  const r = el(`<div class="a" style="left:52px;top:${hoy ? 170 : 86}px;width:376px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>`);
+  CAT.filter(o => o.mini && (!hoy || hoy.includes(o.id))).forEach(o => {
     const nuevo = NUEVOS.includes(o.id);
     const ic = o.id === 'janken' ? `<span style="line-height:0">${mano(1, 46)}</span>` : DIBUJO[o.id] ? `<svg viewBox="0 0 64 64" width="46" height="46">${DIBUJO[o.id]}</svg>` : nuevo ? `<span style="font-size:32px;line-height:1">${ICONO[o.id]}</span>` : `<svg viewBox="0 0 64 64" width="38" height="38"><use href="#o-${o.id}"/></svg>`;
     el(`<button class="it" style="width:88px;height:90px;flex-direction:column;gap:2px;padding:2px;line-height:1.1;${TAMA.espera?.[o.id] ? 'opacity:.4' : ''}">${ic}<span style="font-size:10px">${o.jp}</span></button>`, r).onclick = () => {
@@ -131,6 +141,8 @@ fin = async (juego, puntos, texto) => {
 function alDia() {
   const hoy = new Date().toDateString();
   let cambia = false;
+  // los días contados sobre 4 cuidados pasan a la escala de 6
+  if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
   if (S.fecha !== hoy) {
     if (S.fecha) {
       S.dia++; S.hechas = {}; S.omikuji = null;
@@ -165,5 +177,14 @@ P.addEventListener('pointerdown', () => document.dispatchEvent(new Event('keydow
 const dormirse = window.kaitoDormirse;
 if (dormirse) window.kaitoDormirse = f => { if (pantalla !== 'cara') ir('cara'); dormirse(f); };
 
+// ── la amistad, con lo que de verdad da ──
+V.amistad[1] = () => {
+  cabecera('なかよし');
+  el(`<div class="c" style="top:60px;font-size:34px">💗 ${nivel()}</div>`);
+  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${S.amistad % 20 * 5}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
+  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">Faltan ${20 - S.amistad % 20} puntos · cada nivel, una tirada dorada</div>`);
+  const r = el('<div class="a" style="left:72px;top:160px;width:336px;display:flex;flex-direction:column;gap:5px"></div>');
+  Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${nivel() >= n ? '✅' : '🔒'} <b>${n}</b> · ${t}</div>`, r));
+};
 alDia();
 enciende();
