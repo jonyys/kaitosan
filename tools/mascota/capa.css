@@ -8,5 +8,8 @@
 .acc{position:absolute;pointer-events:none;z-index:4;line-height:0}
 /* con algo puesto, los puntitos de pensar van por delante */
 .face:has(.acc) .thinking-dots{z-index:6;background:#15100ae6;border-radius:99px;padding:10px 18px;bottom:calc(100% + 14px)}
+/* con algo puesto, los avisos de micro y sin internet se apartan del gorro (sin mover la cara) */
+html:has(.face .acc) #kioskoNoMolestar{top:34px;margin-left:78px!important}
+html:has(.face .acc) #kioskoSinRed{top:34px;margin-left:-104px!important}
 .acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}
 .acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}

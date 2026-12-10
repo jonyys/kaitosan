@@ -20,13 +20,12 @@ function viste() {
   const pon = (donde, estilo, svg) => svg && face.querySelector(donde)?.insertAdjacentHTML('beforeend', `<div class="acc" style="${estilo}">${svg}</div>`);
   const g = S.puesto.gorro, o = S.puesto.gafas;
   if (g === 'auric') pon('.eyes', 'left:50%;top:50%;transform:translate(-50%,-58%);font-size:450px', art(g));
-  else pon('.eyebrows', 'left:50%;bottom:calc(100% - 42px);margin-left:-85px;font-size:170px', art(g));
+  else pon('.eyebrows', 'left:50%;bottom:calc(100% - 46px);margin-left:-65px;font-size:130px', art(g));
   pon('.eyes', 'left:50%;top:50%;transform:translate(-50%,-50%);width:370px', GAFAS[o]);
   face.style.position = 'relative';
   const extra = (estilo, svg) => svg && face.insertAdjacentHTML('beforeend', `<div class="acc" style="${estilo}">${svg}</div>`);
   extra('left:50%;bottom:18px;margin-left:-55px;font-size:110px', art(S.puesto.boca));
-  extra('left:50%;top:calc(100% - 12px);margin-left:-55px;font-size:110px', art(S.puesto.cuello));
-  face.style.translate = g && g !== 'auric' ? '0 36px' : S.puesto.cuello ? '0 -20px' : '';
+  extra('left:50%;top:calc(100% - 34px);margin-left:-50px;font-size:100px', art(S.puesto.cuello));
   const f = S.fiesta ? FIESTAS[S.fiesta][3] : FONDOS[S.puesto.fondo];
   document.documentElement.style.setProperty('--cara-fondo', f || '#15100a');
   document.body.style.background = f || '';
