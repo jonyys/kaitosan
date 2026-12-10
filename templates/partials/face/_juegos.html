@@ -23,7 +23,7 @@
   #juegoPantalla .puntos i.ahora { transform: scale(1.35); border-color: #fff3da; }
   #juegoPantalla .puntos i.si { background: #8fd17a; border-color: #8fd17a; }
   #juegoPantalla .puntos i.no { background: #ef6b5b; border-color: #ef6b5b; }
-  #juegoPantalla .salir { position: absolute; right: 112px; top: 92px; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255, 243, 218, .45);
+  #juegoPantalla .salir { position: absolute; right: 106px; top: 38px; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255, 243, 218, .45);
     background: rgba(21, 16, 10, .55); color: #fff3da; font: 700 17px/1 system-ui, sans-serif; display: grid; place-items: center; }
   #juegoPantalla .cartel { position: absolute; left: 50%; top: 50%; width: 320px; margin-left: -160px; text-align: center; opacity: 0; transform: translateY(14px) scale(.9);
     transition: opacity .25s, transform .4s cubic-bezier(.3, 1.5, .5, 1); pointer-events: none; }
@@ -372,8 +372,10 @@
         // Kaito enseña 3, 4 y 5 flechas (cada una con su nota); tú las repites deslizando el dedo hacia ese lado.
         async ronda(r) {
           const DIRS = [[0, -1, 0], [1, 0, 90], [0, 1, 180], [-1, 0, 270]]; // dx, dy, grados de la flecha (apunta arriba por defecto)
-          const n = 5 + r, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
-          const rojas = seq.map(() => Math.random() < .3); rojas[Math.floor(Math.random() * n)] = true;
+          const n = 4 + r, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
+          // al revés: ninguna en la primera, una o dos en la segunda y tres en la última
+          const cuantas = [0, 1 + Math.floor(Math.random() * 2), 3][r], rojas = seq.map(() => false);
+          while (rojas.filter(Boolean).length < cuantas) rojas[Math.floor(Math.random() * n)] = true;
           const mostrar = (d, color) => {
             flecha.style.setProperty("--c", color);
             flecha.animate([{ opacity: 0, transform: `rotate(${DIRS[d][2]}deg) scale(.4)` }, { opacity: 1, transform: `rotate(${DIRS[d][2]}deg) scale(1.05)`, offset: .25 },

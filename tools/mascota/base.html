@@ -23,6 +23,7 @@ button:disabled{opacity:.4}
 .c{position:absolute;left:0;width:480px;text-align:center}
 h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}
 .volver{position:absolute;bottom:14px;left:190px;width:100px;font-size:17px}
+.volver.equis{left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:25!important}
 .big{font-size:20px;padding:10px 22px}
 .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}
 .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}
@@ -158,7 +159,8 @@ function ir(nombre, arg) {
   $('#pista').textContent = `${V[nombre][0]}: ${V[nombre][2]}`;
   marcaOpinion();
 }
-function cabecera(t, atras = 'menu') { el(`<h2>${t}</h2>`); boton('Volver', '', () => ir(atras), 'volver'); }
+// en los juegos, la salida es una ✕ arriba a la derecha, como en los cinco de la cara
+function cabecera(t, atras = 'menu') { el(`<h2>${t}</h2>`); const x = atras === 'juegos', b = boton(x ? '✕' : 'Volver', '', () => ir(atras), x ? 'volver equis' : 'volver'); if (x) b.setAttribute('aria-label', 'Salir'); }
 const yenes = (y = 66) => el(`<div class="c" style="top:${y}px"><span class="chip">💴 <b id="yen">${S.yen}</b> ¥</span></div>`);
 
 V.cara = ['Cara de Kaito', () => {
@@ -692,7 +694,7 @@ V.karuta = ['かるた', () => {
     // las trampas empiezan o acaban igual que la buena
     const parecidas = baraja(W.filter(w => w !== b && (w[0][0] === b[0][0] || w[0].at(-1) === b[0].at(-1))));
     const op = baraja([b, ...parecidas, ...baraja(W.filter(w => w !== b && !parecidas.includes(w)))].slice(0, 4));
-    info.innerHTML = `<span class="chip" style="display:inline-block;max-width:330px;font-size:${b[1].length > 18 ? 17 : 24}px;line-height:1.15">${b[1]}</span>`; cartas.innerHTML = '';
+    info.innerHTML = `<span class="chip" style="display:inline-block;max-width:170px;font-size:${b[1].length > 11 ? 17 : 24}px;line-height:1.15">${b[1]}</span>`; cartas.innerHTML = '';
     op.forEach(w => { const c = el(`<button style="position:relative;box-shadow:0 6px 0 #0005;height:96px;padding:0;border-radius:12px;background:#fff3da;color:#2a1a0e;white-space:nowrap;font-size:${Math.min(32, 126 / w[0].length)}px;border:5px solid #b8372c">${w[0]}${adorno}</button>`, cartas); c.onclick = () => responde(w, c); });
     luego(() => { if (yoN === n && buscada) [...cartas.children].forEach(c => { c.style.background = '#b8372c'; c.style.color = 'transparent'; }); }, 1700); // se dan la vuelta
     barra.getAnimations().forEach(a => a.cancel()); barra.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: 4000, fill: 'backwards'});
