@@ -30,7 +30,7 @@ function viste() {
   const g = ACC[S.puesto.gorro], o = ACC[S.puesto.gafas];
   if (g) document.querySelector('#face .eyebrows').insertAdjacentHTML('beforeend', `<div class="acc acc-g">${g}</div>`);
   if (o) document.querySelector('#face .eyes').insertAdjacentHTML('beforeend', `<div class="acc acc-o">${o}</div>`);
-  const f = S.fiesta ? FIESTAS[S.fiesta][3] : FONDOS[S.puesto.fondo];
+  const f = FONDOS[S.puesto.fondo];
   document.documentElement.style.setProperty('--cara-fondo', f || '#15100a');
   document.body.style.background = f || '';
 }
@@ -72,9 +72,9 @@ corta("V.comida = ", "V.bano = ", r'''V.comida = ['Comida', () => { ir('cara'); 
 window.demoDado = (o) => {
   S.stats.comida++; if (o.id === 'ocha') tarea('te');
   if (S.antojo === o.id) { S.antojo = null; setTimeout(() => { gana(50, 6); gesto('corazones'); aviso('それ！ だいすき！ +50 ¥'); if (pantalla === 'cara') ir('cara'); }, 3200); } else gana(0, 2);
-  apunta(`${o.jp}を たべたよ。`, 'He comido algo rico.');
+
 };
-window.demoJugado = () => { S.stats.juego++; gana(0, 2); tarea('juego'); apunta('いっしょに あそんだよ！', 'Hemos jugado juntos.'); };
+window.demoJugado = () => { S.stats.juego++; gana(0, 2); tarea('juego'); };
 
 ''')
 

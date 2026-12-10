@@ -27,7 +27,7 @@ function viste() {
   const extra = (estilo, svg) => svg && face.insertAdjacentHTML('beforeend', `<div class="acc" style="${estilo}">${svg}</div>`);
   extra('left:50%;bottom:18px;margin-left:-55px;font-size:110px', art(S.puesto.boca));
   extra('left:50%;top:calc(100% - 34px);margin-left:-50px;font-size:100px', art(S.puesto.cuello));
-  const f = S.fiesta ? FIESTAS[S.fiesta][3] : FONDOS[S.puesto.fondo];
+  const f = FONDOS[S.puesto.fondo];
   document.documentElement.style.setProperty('--cara-fondo', f || '#15100a');
   document.body.style.background = f || '';
 }
@@ -54,9 +54,9 @@ V.bano[1] = () => {
 MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
 V.menu[1] = () => {
   el('<h2>メニュー</h2>');
-  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['comida','Comida'],['tienda','Tienda'],['bano','Baño'],['cuarto','Cuarto'],['viaje','Viaje'],['diario','Diario'],['omikuji','Suerte'],['sellos','Sellos'],['fiestas','Fiestas'],['amistad','Amistad']];
-  const r = el('<div class="rej" style="left:62px;top:86px;width:356px;height:242px;grid-template-columns:repeat(5,68px);gap:4px"></div>');
-  op.forEach(([id, n]) => el(`<button class="it" style="width:68px;height:78px;flex-direction:column;font-size:42px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
+  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['comida','Comida'],['tienda','Tienda'],['bano','Baño'],['cuarto','Cuarto'],['omikuji','Suerte'],['sellos','Sellos'],['amistad','Amistad']];
+  const r = el('<div class="rej" style="left:86px;top:86px;width:308px;height:242px;grid-template-columns:repeat(4,74px);gap:4px"></div>');
+  op.forEach(([id, n]) => el(`<button class="it" style="width:74px;height:78px;flex-direction:column;font-size:42px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
   boton('Volver', '', () => ir('cara'), 'volver');
 };
 
@@ -71,7 +71,7 @@ V.album[1] = (pag = 0) => {
       if (S.tengo[c.id]) aviso(c.jp);
       else if (EXCLUSIVOS[c.id]) aviso(`Se consigue ${EXCLUSIVOS[c.id]}`);
       else if (S.rep >= 3) { S.rep -= 3; S.tengo[c.id] = 1; guardar(); bien(); ir('album', pag); aviso(`¡${c.jp} conseguido!`); }
-      else aviso(c.f ? `Solo en ${FIESTAS[c.f][1]}` : 'Sale en el gachapón');
+      else aviso('Sale en el gachapón');
     };
   });
   boton('◀', 'left:100px;top:394px', () => ir('album', (pag + paginas - 1) % paginas));
@@ -341,8 +341,8 @@ V.sellos[1] = (arg) => {
   }
   if (arg === 'encargos') {
     cabecera('きょうの おねがい', 'sellos');
-    [['te','Darle un té','comida'],['juego','Jugar a algo','juegos'],['estudio','Estudiar 5 palabras','viaje']].forEach(([id, t, dest], i) =>
-      boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${130 + i * 64}px;width:280px;text-align:left`, () => ir(dest)));
+    [['te','Darle un té','comida'],['juego','Jugar a algo','juegos'],['estudio','Estudiar japonés','']].forEach(([id, t, dest], i) =>
+      boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${130 + i * 64}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso(COMO_ESTUDIAR, 3500)));
     return el('<div class="c" style="top:336px;font-size:14px">Los tres = un sello nuevo</div>');
   }
   const nuevo = typeof arg === 'object', i = nuevo ? arg.n : arg;

@@ -133,6 +133,6 @@ const PALETAS = {
 };
 viste = (base => () => {
   base();
-  const p = PALETAS[document.body.style.background && !S.fiesta ? S.puesto.fondo : null];
+  const p = PALETAS[document.body.style.background ? S.puesto.fondo : null];
   VARS_CARA.forEach((v, i) => p ? document.documentElement.style.setProperty('--cara-' + v, p[i]) : document.documentElement.style.removeProperty('--cara-' + v));
 })(viste);

@@ -148,6 +148,12 @@ function alDia() {
   const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 8 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
   // los días contados sobre 4 cuidados pasan a la escala de 6
   if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
+  // restos de viaje, diario y fiestas, que ya no existen
+  if ('km' in S || 'diario' in S || 'fiesta' in S) {
+    delete S.km; delete S.diario; delete S.fiesta;
+    for (const id of ['kadomatsu', 'tana', 'hina', 'hanami']) { delete S.tengo[id]; delete S.muebles[id]; Object.keys(S.puesto).forEach(k => { if (S.puesto[k] === id) S.puesto[k] = null; }); }
+    cambia = true;
+  }
   if (S.fecha !== hoy) {
     if (S.fecha && activo) {
       // ponytail: como mucho una semana atrasada, que ya es una cría entera
@@ -179,7 +185,7 @@ gana = (yen, amistad) => { if (yen > 0) window.KaitoSonido?.play('yen'); ganaAnt
 socket.on('yenes', d => { // clase terminada o práctica: la mascota ha estudiado
   TAMA.yen += d.cantidad || 0;
   if (!activo) return;
-  if (d.motivo === 'clase') { S.km = Math.min(10, S.km + 1); S.stats.estudio++; tarea('estudio'); apunta('にほんごを べんきょうしたよ。', 'Hemos estudiado japonés.'); guardar(); } else if (d.motivo === 'practica') cuida('estudio');
+  if (d.motivo === 'clase') { S.stats.estudio++; tarea('estudio'); guardar(); } else if (d.motivo === 'practica') cuida('estudio');
 });
 // si Kaito escucha, habla o da clase, se vuelve a la cara
 socket.on('estado', d => { if (d.estado !== 'idle' && pantalla !== 'cara') ir('cara'); });

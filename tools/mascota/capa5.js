@@ -40,7 +40,7 @@ DE_SERIE.forEach(id => S.tengo[id] = 1);
 
 // premio de clase: algo para la casa que aún no tengas
 function premioDeClase() {
-  const libres = COSAS.filter(c => ['tapiz','solado','moqueta','mueble','pared'].includes(c.tipo) && !S.tengo[c.id] && !c.f);
+  const libres = COSAS.filter(c => ['tapiz','solado','moqueta','mueble','pared'].includes(c.tipo) && !S.tengo[c.id]);
   if (!libres.length) return;
   const c = azar(libres); S.tengo[c.id] = 1; guardar();
   setTimeout(() => {
@@ -104,7 +104,7 @@ function tirada() {
   const dorada = S.dorada > 0 || S.pity >= 10, k = Math.random(), r = dorada || k < .07 ? 2 : k < .3 ? 1 : 0;
   if (S.dorada > 0) S.dorada--;
   if (r === 2) S.pity = 0;
-  const premio = azar(COSAS.filter(c => c.r === r && !EXCLUSIVOS[c.id] && (!c.f || c.f === S.fiesta))), rep = !!S.tengo[premio.id];
+  const premio = azar(COSAS.filter(c => c.r === r && !EXCLUSIVOS[c.id])), rep = !!S.tengo[premio.id];
   if (rep) S.rep++;
   S.tengo[premio.id] = 1; guardar();
   return {premio, r, rep, col: azar(['#e8604a', '#4fb8e8', '#7fd08a', '#ff8fab'])}; // el color no dice nada: la rareza sale al tocar
@@ -184,7 +184,7 @@ V.gacha = ['Gachapón', () => {
     luego(() => {
       const c = el(`<svg class="a" width="50" height="50" viewBox="-22 -22 44 44" style="left:285px;top:345px;z-index:6">${bola(0, 0, 20, lista[0].col)}</svg>`);
       c.animate([{translate: '0 -40px'}, {translate: '0 14px'}, {translate: '0 0'}, {translate: '0 8px'}], {duration: 500, fill: 'forwards'}); pop();
-      apunta('ガチャガチャを したよ！', 'Hemos jugado al gachapón.');
+
       luego(() => abre(lista), 800);
     }, 1100);
   }

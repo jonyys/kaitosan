@@ -7,7 +7,7 @@ const PIDE = {
   A: ['el sello de Fushimi Inari (7 páginas)', () => (S.libro ?? 2) >= 7],
   B: ['estudiar los 7 días sin fallar', m => m.estudio >= 7],
   C: ['ver los fuegos artificiales', m => m.visto.hanabi],
-  D: ['salir de viaje por Japón', m => m.visto.viaje],
+  D: ['salir a pasear 3 veces', m => (m.paseos || 0) >= 3],
   E: ['sacar un omikuji', m => m.visto.omikuji],
   K: ['acariciarle 7 veces', m => m.mimos >= 7],
 };
@@ -33,6 +33,7 @@ function premia(n) {
     setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}! Tirada dorada`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
+const COMO_ESTUDIAR = 'Estudia con Kaito o practica desde el móvil';
 const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null});
 const etapa = m => !m.nace ? 0 : m.dias.length < 2 ? 1 : 2;
 const dibujo = (fam, i, px) => `<svg viewBox="-18 -18 164 164" width="${px}" height="${px}" style="overflow:hidden;border-radius:50%">${PETS[fam].f[i]}</svg>`;
@@ -106,14 +107,15 @@ V.mascota = ['Mi mascota', () => {
   if (m.forma !== null) return boton('Nuevo huevo', 'left:170px;top:362px;width:140px', () => { S.pet = null; guardar(); ir('huevos'); });
   // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
   el(`<div class="c" style="top:56px;pointer-events:none;display:flex;justify-content:center;gap:5px">${[0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join('')}</div>`);
-  const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: ['viaje']};
+  const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
+  const toca = c => c === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[c]);
   const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'};
   // botones siguiendo el borde, con hueco abajo para Volver; hecho hoy = verde y el anillo es cuánto le queda
   CUIDADOS.forEach(([c, , txt], n) => {
     const si = m.hoy[c] || (c === 'limpio' && !S.sucio), a = [180, 148, 118, 62, 32, 0][n] * Math.PI / 180;
     const x = 240 + 190 * Math.cos(a) - 30, y = 240 + 178 * Math.sin(a) - 30, v = BARRA[c] ? TAMA[BARRA[c]] : null;
     const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#e0654b' : v < 60 ? '#f6c063' : '#9fd08a'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
-    boton(ico(c, 40) + anillo, `left:${x}px;top:${y}px;width:60px;height:60px;border-radius:50%;padding:0;line-height:0;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, () => ir(...IR[c])).setAttribute('aria-label', txt + (si ? ' (hecho)' : ''));
+    boton(ico(c, 40) + anillo, `left:${x}px;top:${y}px;width:60px;height:60px;border-radius:50%;padding:0;line-height:0;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, () => toca(c)).setAttribute('aria-label', txt + (si ? ' (hecho)' : ''));
   });
   // si algo le falta mucho, lo pide
   const falta = [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
@@ -124,7 +126,7 @@ V.mascota = ['Mi mascota', () => {
 
 // las pantallas que cuentan para las épicas
 const irAntes = ir;
-ir = (n, a) => { if (S.pet && ['hanabi','viaje','omikuji'].includes(n)) S.pet.visto[n] = 1; irAntes(n, a); };
+ir = (n, a) => { if (S.pet && ['hanabi','omikuji'].includes(n)) S.pet.visto[n] = 1; irAntes(n, a); };
 const dado = window.demoDado, jugado = window.demoJugado;
 window.demoDado = o => { cuida(o.cat === 'juego' ? 'juego' : 'comida'); dado?.(o); setTimeout(salta, 600); };
 window.demoJugado = () => { cuida('juego'); jugado?.(); };
@@ -137,7 +139,7 @@ addEventListener('message', ({data}) => {
   if (!S.pet) return ir('huevos');
   if (c === 'perfecto' && S.pet.nace && S.pet.forma === null) {
     CUIDADOS.forEach(([k]) => cuida(k)); S.sucio = 0;
-    const v = S.pet.visto; v.hanabi = v.viaje = v.omikuji = 1; S.pet.mimos = Math.max(S.pet.mimos, 7); if (S.pet.fam === 'A') S.libro = Math.max(S.libro ?? 2, 7);
+    const v = S.pet.visto; v.hanabi = v.omikuji = 1; S.pet.paseos = Math.max(S.pet.paseos || 0, 3); S.pet.mimos = Math.max(S.pet.mimos, 7); if (S.pet.fam === 'A') S.libro = Math.max(S.libro ?? 2, 7);
   }
   const paso = pasaDia(); ir('mascota');
   if (paso) { destello(); aviso({nace: 'うまれた！ (¡Ha nacido!)', crece: '¡Ha crecido!', adulto: S.pet.forma === 4 ? '★ ¡FORMA ÉPICA! ★' : S.pet.forma === 3 ? '¡Forma rara!' : '¡Ya es adulto!'}[paso], 3200); }

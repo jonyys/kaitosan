@@ -134,7 +134,7 @@ window.demoDado = o => {
   if (TAMA[o.cat === 'bebida' ? 'sed' : 'hambre'] >= 80) cuida(o.cat);
   S.stats.comida++; if (o.id === 'ocha') tarea('te');
   if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('それ！ だいすき！ +50 ¥'), 900); } else gana(0, 2);
-  apunta(`${o.jp}を たべたよ。`, 'Le he dado algo rico.');
+
 };
 
 V.mascota[1] = (base => () => {

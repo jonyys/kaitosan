@@ -41,8 +41,6 @@ cambia("set: v => { TAMA.yen = v; }", "set: v => { mueveYenes(v - TAMA.yen); TAM
 # se empieza de cero, sin lo que la demo traía de ejemplo
 cambia("sellos:2,", "sellos:0,")
 cambia("amistad:12,", "amistad:0,")
-cambia("diario:[['きのう、べんきょうしたよ。','Ayer estudiamos.']],", "diario:[],")
-cambia("S.diario[0][0] !== jp", "S.diario[0]?.[0] !== jp")
 js = js.replace("S.libro ?? 2", "S.libro ?? 0").replace("S.libro ??= 2", "S.libro ??= 0").replace("?? 2) >= 7", "?? 0) >= 7")
 cambia("Mañana hay otra (usa «Pasar un día»)", "Mañana hay otra")
 # la cara se queda como esté puesta (claro/oscuro) si no hay fondo ganado
@@ -58,10 +56,6 @@ cambia("if (pantalla !== 'cara' || e.clientY < innerHeight - 110) return;",
        "if (!activo || pantalla !== 'cara' || e.clientY < innerHeight - 110 || window.kaitoJugando || face.classList.contains('sensei')) return;")
 # comida: el servidor es el de verdad
 cambia("if (!res.ok) return aviso('Te faltan yenes');", "sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');")
-# estudiar es dar una clase de verdad, no un botón
-i, j = js.index("boton('Estudiar 5 palabras (simulado)'"), js.index("}, 'Cada dos tandas de estudio")
-js = js[:i] + """el('<div class="c" style="top:384px;font-size:14px">Cada clase con Kaito te acerca</div>');\n""" + js[j:]
-js = js.replace('Estudiar 5 palabras', 'Dar una clase')
 i = js.rindex("ir('cara');")
 js = js[:i] + R(S + '/robot.js')
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kaito mascota, demo táctil</title>
-<meta name="claude:search" content="Demo táctil de una mascota virtual estilo Tamagotchi en una pantalla redonda. Incluye gachapón, álbum, armario, habitación, mapa de Japón, diario, baño, seis minijuegos japoneses y sellos diarios. Colores ámbar, pensada para el móvil.">
+<meta name="claude:search" content="Demo táctil de una mascota virtual estilo Tamagotchi en una pantalla redonda. Incluye gachapón, álbum, armario, habitación, baño, seis minijuegos japoneses y sellos diarios. Colores ámbar, pensada para el móvil.">
 <style>
 /* Ámbar sobre carcasa arena. Una pantalla redonda de 480x480 escalada al móvil y, debajo, los mandos de la demo. */
 :root{--carcasa:#aa8d5f;--noche:#15100a;--crema:#fff3da;--miel:#f6c063;--tinta:#3a2a10;--rojo:#d9583f;--agua:#4f93a8;color-scheme:dark}
@@ -71,7 +71,7 @@ const $ = s => document.querySelector(s), P = $('#p');
 const azar = a => a[Math.random() * a.length | 0];
 
 /* ---------- datos ---------- */
-const COSAS = [ // id, icono, nombre, tipo, rareza (0 común, 1 raro, 2 dorado), fiesta
+const COSAS = [ // id, icono, nombre, tipo, rareza (0 común, 1 raro, 2 dorado)
   ['hachimaki','🎌','はちまき','gorro',0],['gorra','🧢','ぼうし','gorro',0],['flor','🌸','はな','gorro',0],['lazo','🎀','りぼん','gorro',0],
   ['gato','🐱','ねこみみ','gorro',1],['kasa','👒','かさ','gorro',1],['corona','👑','おうかん','gorro',2],
   ['gafas','👓','めがね','gafas',0],['sol','🕶️','サングラス','gafas',1],
@@ -79,14 +79,11 @@ const COSAS = [ // id, icono, nombre, tipo, rareza (0 común, 1 raro, 2 dorado),
   ['bonsai','🪴','ぼんさい','mueble',0],['daruma','🎎','にんぎょう','mueble',0],['farol','🏮','ちょうちん','mueble',0],['abanico','🪭','せんす','mueble',0],['neko','🐈','まねきねこ','mueble',2],
   ['fig1','🦊','きつね','figura',0],['fig2','🐼','パンダ','figura',0],['fig3','🐧','ペンギン','figura',1],['fig4','🐉','りゅう','figura',2],
   ['mochi','🍡','だんご','comida',0],['sushi','🍣','すし','comida',1],
-  ['kadomatsu','🎍','かどまつ','mueble',1,'oshogatsu'],['hina','🎎','ひなにんぎょう','figura',1,'hina'],['hanami','🍱','べんとう','comida',1,'hanami'],['tana','🎋','ささのは','mueble',1,'tanabata'],
 ].map(([id,ic,jp,tipo,r,f]) => ({id,ic,jp,tipo,r,f}));
 const cosa = id => COSAS.find(c => c.id === id);
 const COMIDAS = [['🍙','おにぎり'],['🍜','ラーメン'],['🍡','だんご'],['🐙','たこやき'],['🍵','おちゃ'],['🍣','すし']];
-const FIESTAS = {oshogatsu:['🎍','おしょうがつ','1 de enero','#5a2018'],hina:['🎎','ひなまつり','3 de marzo','#5a2440'],hanami:['🌸','はなみ','principios de abril','#4a2a33'],tanabata:['🎋','たなばた','7 de julio','#142048']};
-const CIUDADES = [['とうきょう','🗼','もんじゃやき','えき','estación'],['はこね','♨️','くろたまご','おんせん','aguas termales'],['なごや','🏯','みそカツ','しろ','castillo'],['きょうと','⛩️','まっちゃパフェ','てら','templo'],['なら','🦌','かきのは ずし','しか','ciervo'],['おおさか','🐙','たこやき','はし','puente']];
 
-const NUEVO = () => ({yen:600,tengo:{hachimaki:1,gorra:1,bonsai:1},rep:0,puesto:{},muebles:{bonsai:[110,300]},dia:1,sellos:2,dorada:0,omikuji:null,km:0,amistad:12,stats:{comida:0,juego:0,estudio:0},hechas:{},sucio:0,antojo:null,diario:[['きのう、べんきょうしたよ。','Ayer estudiamos.']],opinion:{},fiesta:null});
+const NUEVO = () => ({yen:600,tengo:{hachimaki:1,gorra:1,bonsai:1},rep:0,puesto:{},muebles:{bonsai:[110,300]},dia:1,sellos:2,dorada:0,omikuji:null,amistad:12,stats:{comida:0,juego:0,estudio:0},hechas:{},sucio:0,antojo:null,opinion:{}});
 let S = NUEVO();
 try { S = {...S, ...JSON.parse(localStorage.getItem('kaitoDemo2') || '{}')}; } catch {}
 const guardar = () => { try { localStorage.setItem('kaitoDemo2', JSON.stringify(S)); } catch {} };
@@ -125,13 +122,12 @@ function tarea(id) {
   if (['te','juego','estudio'].every(k => S.hechas[k])) { S.sellos++; if (S.sellos >= 7) { S.sellos = 0; S.dorada++; aviso('🌟 ¡7 sellos! Tirada dorada', 3000); } else aviso('💮 ¡Sello de hoy conseguido!', 3000); bien(); }
   guardar();
 }
-function apunta(jp, es) { if (S.diario[0][0] !== jp) S.diario.unshift([jp, es]); S.diario.length = Math.min(S.diario.length, 6); guardar(); }
 
 /* ---------- la cara ---------- */
 const OJO = 'M99.4 61C97.4 96.2 99.9 96 56.8 105.9S-6.3 84.4 1.7 48S28 1.1 51.7 0S101.4 25.7 99.4 61Z';
 function caraSVG(modo) {
   const g = cosa(S.puesto.gorro), gf = cosa(S.puesto.gafas), f = cosa(S.puesto.fondo);
-  const fondo = S.fiesta ? FIESTAS[S.fiesta][3] : '#15100a';
+  const fondo = '#15100a';
   const ojo = (x, esp) => modo === 'dormido'
     ? `<path d="M${x - 45} 215q45 34 90 0" fill="none" stroke="#b98536" stroke-width="11" stroke-linecap="round"/>`
     : modo === 'feliz'
@@ -200,7 +196,7 @@ V.cara = ['Cara de Kaito', () => {
 
 V.menu = ['Menú', () => {
   el('<h2>メニュー</h2>');
-  const op = [['gacha','🎰','Gachapón'],['album','📖','Álbum'],['armario','👒','Armario'],['juegos','🎮','Juegos'],['comida','🍙','Comida'],['bano','🛁','Baño'],['cuarto','🏠','Cuarto'],['viaje','🗾','Viaje'],['diario','📔','Diario'],['omikuji','🎋','Suerte'],['sellos','💮','Sellos'],['fiestas','🎆','Fiestas'],['amistad','💗','Amistad']];
+  const op = [['gacha','🎰','Gachapón'],['album','📖','Álbum'],['armario','👒','Armario'],['juegos','🎮','Juegos'],['comida','🍙','Comida'],['bano','🛁','Baño'],['cuarto','🏠','Cuarto'],['omikuji','🎋','Suerte'],['sellos','💮','Sellos'],['amistad','💗','Amistad']];
   const r = el('<div class="rej" style="left:60px;top:74px;width:360px;height:330px;grid-template-columns:repeat(4,76px)"></div>');
   op.forEach(([id, ic, n]) => el(`<button class="it" style="width:76px;height:76px;flex-direction:column;font-size:30px">${ic}<span style="font-size:13px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
   boton('Volver', '', () => ir('cara'), 'volver');
@@ -229,7 +225,7 @@ V.gacha = ['Gachapón', () => {
     if (dorada) S.dorada--; else S.yen -= 100;
     $('#yen').textContent = S.yen;
     const k = Math.random(), r = dorada ? 2 : k < .07 ? 2 : k < .3 ? 1 : 0;
-    const premio = azar(COSAS.filter(c => c.r === r && (!c.f || c.f === S.fiesta)));
+    const premio = azar(COSAS.filter(c => c.r === r));
     const col = ['#4f93a8', '#c9567a', '#f6c063'][r];
     const cap = el(`<button class="a" style="left:195px;top:150px;width:90px;height:90px;border-radius:50%;background:linear-gradient(${col} 50%,#fff3da 50%);transition:top .6s cubic-bezier(.3,1.8,.5,1);z-index:5"></button>`);
     requestAnimationFrame(() => requestAnimationFrame(() => cap.style.top = '300px'));
@@ -239,7 +235,7 @@ V.gacha = ['Gachapón', () => {
       const rep = !!S.tengo[premio.id];
       if (rep) S.rep++;
       S.tengo[premio.id] = 1; gana(0, 2);
-      apunta('ガチャガチャを したよ！', 'Hemos jugado al gachapón.');
+
       const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:${r === 2 ? '#7a5a10' : '#15100a'}f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20"><div style="font-size:120px;animation:bote .6s 3">${premio.ic}</div><div style="font-size:30px">${premio.jp}</div><div class="chip">${['ふつう · común','レア · raro','★ きんいろ · dorado'][r]}${rep ? ' · repetido, +1 ficha' : ' · ¡nuevo!'}</div></div>`);
       const x = el('<button class="big">Seguir</button>', v); x.onclick = () => ir('gacha');
     };
@@ -256,7 +252,7 @@ V.album = ['Álbum', (pag = 0) => {
     b.onclick = () => {
       if (S.tengo[c.id]) { aviso(`${c.ic} ${c.jp}`); di(c.jp); }
       else if (S.rep >= 3) { S.rep -= 3; S.tengo[c.id] = 1; guardar(); bien(); ir('album', pag); aviso(`¡${c.jp} conseguido!`); }
-      else aviso(c.f ? `Solo en ${FIESTAS[c.f][1]}` : '??? Sale en el gachapón');
+      else aviso('??? Sale en el gachapón');
     };
   });
   boton('Más ▶', 'left:295px;top:396px', () => ir('album', (pag + 1) % 2));
@@ -288,7 +284,7 @@ V.comida = ['Comida', () => {
       let k = 0; const t = setInterval(() => { fc(k % 2 ? 'come' : 'normal'); son([200 + k * 10], 'square'); if (++k > 5) { clearInterval(t); fc('feliz'); bien(); vuela('💗', 240, 260); } }, 220); timers.push(t);
       if (premio) { S.antojo = null; gana(50, 6); aviso('それ！ だいすき！ +50 ¥ (¡Justo eso!)', 3000); } else { gana(0, 2); aviso('おいしい！'); }
       if (jp === 'おちゃ') tarea('te');
-      apunta(`${jp}を たべたよ。`, 'He comido algo rico.');
+
     });
   });
 }, 'Arrastra la comida hasta la cara. Si aciertas el antojo, premio.'];
@@ -329,30 +325,6 @@ V.cuarto = ['Habitación', () => {
   boton('+ Poner', 'left:300px;top:392px', () => { const c = mios.find(c => !S.muebles[c.id]); if (!c) return aviso('Consigue más en el gachapón'); S.muebles[c.id] = [90 + (i++ % 4) * 40, 320]; guardar(); pon(c); pop(); });
 }, 'Arrastra los muebles. Bájalos del todo para guardarlos. La ventana sigue la hora y la estación.'];
 
-V.viaje = ['Viaje por Japón', () => {
-  cabecera('にほんの たび');
-  const pts = [[370,150],[300,200],[250,150],[180,215],[170,300],[95,290]];
-  P.style.background = '#1d4552';
-  el(`<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><path d="M${pts.join('L')}" fill="none" stroke="#6e9a5a" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="#fff3da" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/></svg>`);
-  const i = Math.min(5, S.km / 2 | 0);
-  const postal = j => { const [n, ic, comida, pal, es] = CIUDADES[j]; const v = el(`<div class="a" style="left:90px;top:100px;width:300px;height:290px;background:#fff3da;color:#3a2a10;border-radius:16px;transform:rotate(-3deg);text-align:center;padding:14px;z-index:20"><div style="font-size:80px">${ic}</div><b style="font-size:26px">${n}</b><div>Comida: ${comida}</div><div>Palabra: <b>${pal}</b> · ${es}</div></div>`); el('<button style="margin-top:10px">Cerrar</button>', v).onclick = () => v.remove(); di(`${n}。${pal}`); };
-  pts.forEach(([x, y], j) => boton(j <= i ? CIUDADES[j][1] : '？', `left:${x - 24}px;top:${y - 24}px;width:48px;height:48px;padding:0;font-size:24px`, () => j <= i ? postal(j) : aviso('Estudia para llegar')));
-  el(`<div class="a" style="left:${pts[i][0] - 18}px;top:${pts[i][1] - 66}px;font-size:36px;animation:bote 1s infinite;pointer-events:none">🧒</div>`);
-  const dias = Math.max(0, Math.ceil((Date.parse('2027-04-01') - Date.now()) / 864e5));
-  el(`<div class="c" style="top:340px;pointer-events:none"><span class="chip">✈️ Faltan ${dias} días para abril</span></div>`);
-  boton('Estudiar 5 palabras (simulado)', 'left:110px;top:376px;width:260px;font-size:15px', () => {
-    const antes = Math.min(5, S.km / 2 | 0); S.km = Math.min(10, S.km + 1); S.stats.estudio++; gana(25, 3); tarea('estudio'); apunta('にほんごを べんきょうしたよ。', 'Hemos estudiado japonés.'); bien();
-    const ahora = Math.min(5, S.km / 2 | 0); ir('viaje'); if (ahora > antes) postal(ahora); else aviso('+25 ¥ · medio camino hecho');
-  });
-}, 'Cada dos tandas de estudio llegas a una ciudad nueva. Toca una para ver su postal.'];
-
-V.diario = ['Diario de Kaito', () => {
-  cabecera('にっき');
-  const r = el('<div class="a" style="left:70px;top:75px;width:340px;height:305px;background:#fff3da;color:#3a2a10;border-radius:18px;padding:12px 18px;overflow-y:auto;touch-action:pan-y"></div>');
-  r.style.touchAction = 'pan-y';
-  S.diario.forEach(([jp, es], i) => { const d = el(`<div style="border-bottom:2px dashed #aa8d5f66;padding:8px 0;touch-action:pan-y"><small>${i ? 'Día ' + Math.max(1, S.dia - i) : 'Hoy'}</small><div style="font-size:19px">${jp}</div><div style="opacity:.65">${es}</div></div>`, r); d.onclick = () => di(jp); });
-}, 'Se escribe solo según lo que hagas. Toca una frase para oírla.'];
-
 V.omikuji = ['Omikuji', () => {
   cabecera('おみくじ');
   const r = [['だいきち','Suerte enorme','Hoy los yenes de la práctica valen doble'],['きち','Buena suerte','Un regalo de comida'],['しょうきち','Suerte pequeña','Kaito está más cariñoso'],['きょう','Mala suerte','Átalo y mañana irá mejor 🎀']];
@@ -370,15 +342,9 @@ V.sellos = ['Sellos y encargos', () => {
   const r = el('<div class="rej" style="left:60px;top:70px;width:360px;height:130px;grid-template-columns:repeat(4,60px)"></div>');
   for (let i = 0; i < 7; i++) el(`<div class="it" style="width:60px;height:60px;border-radius:50%;${i < S.sellos ? 'background:#fff3da' : ''}">${i < S.sellos ? '💮' : i === 6 ? '🌟' : i + 1}</div>`, r);
   el('<div class="c" style="top:208px">Encargos de hoy</div>');
-  [['te','🍵 Darle un té','comida'],['juego','🎮 Jugar a algo','juegos'],['estudio','📚 Estudiar 5 palabras','viaje']].forEach(([id, t, dest], i) =>
-    boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${240 + i * 52}px;width:280px;text-align:left`, () => ir(dest)));
+  [['te','🍵 Darle un té','comida'],['juego','🎮 Jugar a algo','juegos'],['estudio','📚 Estudiar japonés','']].forEach(([id, t, dest], i) =>
+    boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${240 + i * 52}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso('Estudia con Kaito o practica desde el móvil', 3500)));
 }, 'Haz los tres encargos y cae un sello. 7 sellos dan una tirada dorada. Los sellos no se pierden.'];
-
-V.fiestas = ['Fiestas', () => {
-  cabecera('おまつり');
-  Object.entries(FIESTAS).forEach(([id, [ic, jp, cuando]], i) => boton(`${ic} ${jp}<br><small>${cuando}</small>`, `left:100px;top:${72 + i * 70}px;width:280px;height:62px;padding:4px;${S.fiesta === id ? 'background:#f6c063;color:#3a2a10' : ''}`, () => { S.fiesta = S.fiesta === id ? null : id; guardar(); bien(); di(jp); ir('fiestas'); }));
-  el('<div class="c" style="top:360px;font-size:14px">Activa una: cambia el fondo y el gachapón</div>');
-}, 'En el robot se activan solas por la fecha. Aquí las eliges para probar.'];
 
 V.amistad = ['Amistad y carácter', () => {
   cabecera('なかよし');
@@ -397,7 +363,7 @@ V.juegos = ['Juegos', () => {
 }, 'Seis juegos nuevos. En el robot gastarían pilas como los actuales.'];
 
 function fin(juego, puntos, texto) {
-  const yen = puntos * 5; vivo++; timers.forEach(clearTimeout); S.stats.juego++; gana(yen, 2); tarea('juego'); apunta('いっしょに あそんだよ！', 'Hemos jugado juntos.');
+  const yen = puntos * 5; vivo++; timers.forEach(clearTimeout); S.stats.juego++; gana(yen, 2); tarea('juego');
   puntos ? bien() : mal();
   const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(Math.min(3, puntos)) + '☆'.repeat(3 - Math.min(3, puntos))}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${yen} ¥</div></div>`);
   el('<button class="big">Otra vez</button>', v).onclick = () => ir(juego);
@@ -494,7 +460,7 @@ V.ufo = ['UFOキャッチャー', () => {
     <rect x="68" y="332" width="344" height="14" fill="#aa8d5f"/><rect x="48" y="356" width="384" height="124" rx="14" fill="#8a2c42"/>
     <g fill="#ffe3a0">${Array.from({length: 9}, (_, i) => `<circle cx="${96 + i * 36}" cy="65" r="3.5"/>`).join('')}</g>`);
   cabecera('UFOキャッチャー', 'juegos');
-  const premios = [130, 215, 300].map(x => ({x: x + Math.random() * 40 - 20, c: azar(COSAS.filter(c => c.r < 2 && !c.f))}));
+  const premios = [130, 215, 300].map(x => ({x: x + Math.random() * 40 - 20, c: azar(COSAS.filter(c => c.r < 2))}));
   premios.forEach((p, k) => p.n = el(`<div class="a" style="left:${p.x - 28}px;top:284px">${capsula(p.c.ic, ['#e0483a', '#3f9ac8', '#5aaa5a'][k])}</div>`));
   // trastos por delante de los premios: estorban, y si la garra cae sobre uno se lo lleva en vez del premio
   const trastos = ['calcetin', 'zapato', 'lata', 'hoja'].map((ic, k) => {
