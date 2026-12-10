@@ -386,20 +386,21 @@ const TAIKO = (() => {
   return `<svg width="480" height="480" viewBox="0 0 480 480">
 <defs><linearGradient id="tk-m" x1="0" x2="1"><stop offset="0" stop-color="#4a1c10"/><stop offset=".3" stop-color="#a8452a"/><stop offset=".55" stop-color="#c05a34"/><stop offset="1" stop-color="#3e170d"/></linearGradient>
 <radialGradient id="tk-p" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#dfc593"/></radialGradient></defs>
-<path d="M44 292C36 354 70 398 112 414Q240 466 368 414C410 398 444 354 436 292Z" fill="url(#tk-m)"/>
-<path d="M48 344Q240 478 432 344" fill="none" stroke="#2a0f08" stroke-opacity=".5" stroke-width="3"/>
-<ellipse cx="240" cy="280" rx="198" ry="126" fill="#2f7ba8" stroke="#15405c" stroke-width="4"/>
-<ellipse cx="240" cy="277" rx="118" ry="74" fill="url(#tk-p)" stroke="#7a5a2c" stroke-width="3"/>
-<ellipse cx="240" cy="277" rx="80" ry="49" fill="none" stroke="#d9583f" stroke-width="5"/>
-<g transform="translate(240 277) scale(1.05 .65)" fill="#d9583f">${[0, 120, 240].map(a => `<path transform="rotate(${a})" d="M-3-4C-20-8-24-30-9-39 6-48 30-40 36-18 38-8 36 0 32 6 33-12 22-22 9-20 12-10 7-4-3-4Z"/>`).join('')}</g>
-${clavos(297, 190, 120)}
+<path d="M50 255C26 318 54 376 100 404Q240 470 380 404C426 376 454 318 430 255Z" fill="url(#tk-m)" stroke="#2a0f08" stroke-width="3"/>
+<path d="M42 318Q240 452 438 318M82 389Q240 470 398 389" fill="none" stroke="#2a0f08" stroke-opacity=".55" stroke-width="4"/>
+${Array.from({length: 9}, (_, i) => { const t = .1 + i * .1, x = 100 + 280 * t, y = 404 + 132 * t * (1 - t) - 14; return `<circle cx="${x}" cy="${y}" r="5" fill="#f6d27a" stroke="#6b4a12" stroke-width="1.5"/>`; }).join('')}
+<ellipse cx="240" cy="253" rx="192" ry="100" fill="#2f7ba8" stroke="#15405c" stroke-width="4"/>
+<ellipse cx="240" cy="250" rx="116" ry="60" fill="url(#tk-p)" stroke="#7a5a2c" stroke-width="3"/>
+<ellipse cx="240" cy="250" rx="78" ry="40" fill="none" stroke="#d9583f" stroke-width="5"/>
+<g transform="translate(240 250) scale(.9 .48)" fill="#d9583f">${[0, 120, 240].map(a => `<path transform="rotate(${a})" d="M-3-4C-20-8-24-30-9-39 6-48 30-40 36-18 38-8 36 0 32 6 33-12 22-22 9-20 12-10 7-4-3-4Z"/>`).join('')}</g>
+${clavos(268, 184, 96)}
 </svg>`;
 })();
 V.taiko = ['たいこ', () => {
   cabecera('たいこ', 'juegos');
   el('<div class="a" style="left:0;top:78px;width:480px;height:66px;background:#2b2016;border-block:3px solid #aa8d5f;pointer-events:none"></div>');
   el('<div class="a" style="left:116px;top:81px;width:60px;height:60px;border-radius:50%;border:5px solid #fff3da;pointer-events:none"></div>');
-  const tambor = el(`<div class="a" style="left:0;top:0;line-height:0;pointer-events:none;transform-origin:240px 330px">${TAIKO}</div>`);
+  const tambor = el(`<div class="a" style="left:0;top:0;line-height:0;pointer-events:none;transform-origin:240px 400px">${TAIKO}</div>`);
   const marca = el('<div class="c" style="top:146px;font-size:30px;pointer-events:none"></div>');
   const TOTAL = 24, VIAJE = 1500, RITMO = [[1, 1, 1, 1], [1, 1, .6, 1.4], [.6, .6, .8, 1]];
   let n = 0, ok = 0, hechas = 0, notas = [];
@@ -422,7 +423,7 @@ V.taiko = ['たいこ', () => {
     luego(lanza, hueco);
   };
   dedo(P, (x, y) => {
-    const d = Math.hypot((x - 240) / 198, (y - 280) / 126); if (y < 148 || y > 430) return;
+    const d = Math.hypot((x - 240) / 192, (y - 253) / 100); if (y < 148 || y > 430) return;
     const g = d < .6 ? 'don' : 'ka';
     window.KaitoSonido?.play(g);
     tambor.animate([{scale: '1 1'}, {scale: g === 'don' ? '1.03 .95' : '1.015 .99'}, {scale: '1 1'}], {duration: 130});
