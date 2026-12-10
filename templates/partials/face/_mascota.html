@@ -541,7 +541,7 @@
       `<span class="nec-fx nec-gu">ぐぅ〜</span>`);
     function necesidad(e) {
       let tipo = null, nivel = 0;
-      if (document.documentElement.classList.contains("mascota-on")) e = { ...e, activo: false }; // los cuidados son de la mascota
+      if ({{ 'true' if es_kiosko else 'false' }} || document.documentElement.classList.contains("mascota-on")) e = { ...e, activo: false }; // en el robot los cuidados son de la mascota (que carga más tarde)
       if (e.activo) for (const k of ["sed", "hambre", "animo"]) {
         const n = Math.max(0, Math.min(1, (50 - (e[k] ?? 100)) / 50));
         if (n > nivel) { nivel = n; tipo = k; }
