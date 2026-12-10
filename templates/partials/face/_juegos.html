@@ -233,7 +233,7 @@
         jp: "どっち？", es: "Repite hacia dónde mira Kaito. Si guiña un ojo, pulsa el lado contrario",
         // Kaito mira a un lado y a otro (2, 3 y 4 veces); tú tocas los mismos lados, en el mismo orden.
         async ronda(r, racha) {
-          const n = 5 + r, seq = Array.from({ length: n }, () => (Math.random() < .5 ? -1 : 1));
+          const n = 4 + r, seq = Array.from({ length: n }, () => (Math.random() < .5 ? -1 : 1));
           const guinos = seq.map(() => Math.random() < .3); guinos[1 + Math.floor(Math.random() * (n - 1))] = true;
           decir("みて…", "Mira bien", "abajo"); await vivo(esp(800)); callar(); await vivo(esp(300));
           for (const [i, d] of seq.entries()) {
@@ -372,7 +372,7 @@
         // Kaito enseña 3, 4 y 5 flechas (cada una con su nota); tú las repites deslizando el dedo hacia ese lado.
         async ronda(r) {
           const DIRS = [[0, -1, 0], [1, 0, 90], [0, 1, 180], [-1, 0, 270]]; // dx, dy, grados de la flecha (apunta arriba por defecto)
-          const n = 4 + r, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
+          const n = 5 + r, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
           // al revés: una en la primera, dos en la segunda y tres en la última
           const cuantas = r + 1, rojas = seq.map(() => false);
           while (rojas.filter(Boolean).length < cuantas) rojas[Math.floor(Math.random() * n)] = true;
