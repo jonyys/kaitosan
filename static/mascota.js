@@ -1450,11 +1450,36 @@ V.gacha = ['Gachapón', () => {
     <rect x="156" y="286" width="46" height="62" rx="8" fill="#8f1420"/><rect x="175" y="294" width="8" height="30" rx="4" fill="#1a0c18"/><text x="179" y="341" font-size="13" fill="#ffd45e" text-anchor="middle">100¥</text>
     <path d="M282 346h56v40a8 8 0 01-8 8h-40a8 8 0 01-8-8z" fill="#3a0a10"/></svg>`);
   el(`<div class="c" style="top:56px;pointer-events:none"><span class="chip" style="font-size:13px"><svg width="22" height="22" viewBox="0 0 32 32" style="vertical-align:-5px"><use href="#i-moneda"/></svg> <b id="yen">${S.yen}</b> ¥ · 🎟️ <b id="fichas">${S.rep}</b> · ★★★ ${10 - (S.pity ?? 0)}${S.dorada ? ' · 🌟 dorada' : ''}</span></div>`);
-  const man = el('<div class="a" style="left:208px;top:284px;width:68px;height:68px;border-radius:50%;background:#fff3da;border:5px solid #ffc93c"><div style="position:absolute;left:22px;top:2px;width:14px;height:54px;border-radius:7px;background:#aa8d5f"></div></div>');
-  const bolas = P.querySelector('#bolas');
-  let ang, giro = 0, total = 0, ocupado = false;
+  // la manivela, con su agarre rojo para que se vea girar, y alrededor lo que falta de vuelta
+  const aro = el('<svg class="a" width="96" height="96" viewBox="-48 -48 96 96" style="left:194px;top:270px;pointer-events:none"><circle r="44" fill="none" stroke="#0005" stroke-width="7"/><circle class="va" r="44" fill="none" stroke="#7fe08a" stroke-width="7" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="0 277"/></svg>').querySelector('.va');
+  const man = el('<div class="a" style="left:202px;top:278px;width:80px;height:80px;line-height:0"><svg width="80" height="80" viewBox="-40 -40 80 80" style="pointer-events:none"><circle r="38" fill="#fff3da" stroke="#ffc93c" stroke-width="5"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="0" cy="-30" r="2.5" fill="#c8901a" transform="rotate(${i * 45 + 22})"/>`).join('') + '<rect x="-9" y="-32" width="18" height="64" rx="9" fill="#aa8d5f" stroke="#6b4528" stroke-width="2.5"/><circle cy="-22" r="11" fill="#e0342c" stroke="#8f1420" stroke-width="2.5"/><circle cx="-4" cy="-26" r="3" fill="#fff" opacity=".7"/><circle r="6" fill="#6b4528"/></svg></div>');
+  // cada bola va por su cuenta: gravedad, paredes de la cúpula y choques entre ellas
+  const bolas = BOLAS.map(([x, y, , g], i) => ({n: P.querySelector('#bolas').children[i], x, y, g, vx: 0, vy: 0}));
+  let quieto = 0;
+  const empuja = f => { quieto = 0; bolas.forEach(b => { const abajoDelTodo = b.y > 205 ? 1 : .35; b.vx += (Math.random() - .5) * f * 2 * abajoDelTodo; b.vy -= Math.random() * f * 1.6 * abajoDelTodo; }); };
+  const paso = () => {
+    for (const b of bolas) { b.vy += .55; b.vx *= .98; b.vy *= .98; b.x += b.vx; b.y += b.vy; }
+    for (let i = 0; i < bolas.length; i++) for (let j = i + 1; j < bolas.length; j++) {
+      const p = bolas[i], q = bolas[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+      if (d >= 37) continue;
+      const nx = dx / d, ny = dy / d, s = (37 - d) / 2, vn = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+      p.x -= nx * s; p.y -= ny * s; q.x += nx * s; q.y += ny * s;
+      if (vn < 0) { const k = vn * .7; p.vx += nx * k; p.vy += ny * k; q.vx -= nx * k; q.vy -= ny * k; }
+    }
+    let rapida = 0;
+    for (const b of bolas) {
+      if (b.y > 230) { b.y = 230; b.vy *= -.35; b.vx *= .9; }
+      if (b.x < 171 || b.x > 309) { b.x = Math.max(171, Math.min(309, b.x)); b.vx *= -.5; }
+      const dx = b.x - 240, dy = b.y - 190, d = Math.hypot(dx, dy);
+      if (dy < 0 && d > 69) { const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny; b.x = 240 + nx * 69; b.y = 190 + ny * 69; if (vn > 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; } }
+      b.g += b.vx * 2.8; rapida = Math.max(rapida, Math.abs(b.vx) + Math.abs(b.vy));
+      b.n.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.g.toFixed(0)})`);
+    }
+    quieto = rapida < 1.2 ? quieto + 1 : 0;
+  };
+  bucle(dt => { for (let i = Math.min(3, Math.round(dt / 16.7) || 1); i && quieto < 25; i--) paso(); }); // dormidas no gastan
+  let ang, giro = 0, total = 0, ocupado = false, negado = false;
   const a = (x, y) => Math.atan2(y - 318, x - 242) * 180 / Math.PI;
-  const agita = () => bolas.animate([{translate: '0 0'}, {translate: '-5px -9px'}, {translate: '6px -3px'}, {translate: '0 0'}], {duration: 220});
   function paga(n, precio) {
     if (ocupado) return false;
     conFicha = n === 1 && !S.dorada && S.rep > 0;
@@ -1468,7 +1493,7 @@ V.gacha = ['Gachapón', () => {
     return true;
   }
   function suelta(lista) {
-    for (let i = 0; i < 8; i++) setTimeout(() => { agita(); son([160 + i * 25], 'square'); }, i * 130);
+    for (let i = 0; i < 8; i++) setTimeout(() => { empuja(7); son([160 + i * 25], 'square'); }, i * 130);
     luego(() => {
       const c = el(`<svg class="a" width="50" height="50" viewBox="-22 -22 44 44" style="left:285px;top:345px;z-index:6">${bola(0, 0, 20, lista[0].col)}</svg>`);
       c.animate([{translate: '0 -40px'}, {translate: '0 14px'}, {translate: '0 0'}, {translate: '0 8px'}], {duration: 500, fill: 'forwards'}); pop();
@@ -1476,14 +1501,17 @@ V.gacha = ['Gachapón', () => {
       luego(() => abre(lista), 800);
     }, 1100);
   }
-  dedo(man, (x, y) => ang = a(x, y), (x, y) => {
-    if (ocupado && total === 0) return;
+  dedo(man, (x, y) => { ang = a(x, y); negado = false; }, (x, y) => {
+    if (negado || (ocupado && total === 0)) return; // sin monedas se avisa una vez por intento
     let n = a(x, y), d = ((n - ang + 540) % 360) - 180; ang = n;
     if (d <= 0) return;
-    if (total === 0 && !paga(1, 100)) return;
+    if (total === 0 && !paga(1, 100)) { negado = true; return; }
     giro += d; total += d; man.style.rotate = giro + 'deg';
-    if (total % 45 < d) { son([180 + total / 3], 'square'); agita(); }
-    if (total >= 360) { total = 0; suelta([tirada()]); }
+    empuja(d / 9);
+    // trinquete: un clac y un tope cada octavo de vuelta
+    if (total % 45 < d) { son([190 + total / 2], 'square'); navigator.vibrate?.(15); empuja(3); man.animate([{scale: 1}, {scale: 1.1}, {scale: 1}], {duration: 120}); }
+    aro.setAttribute('stroke-dasharray', `${Math.min(360, total) / 360 * 276.5} 277`);
+    if (total >= 360) { total = 0; negado = true; suelta([tirada()]); }
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
   boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta([...Array(5)].map(tirada)); });
