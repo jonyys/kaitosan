@@ -419,7 +419,7 @@ V.kingyo = ['きんぎょすくい', () => {
     if (!peces.length || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
   bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .11; p.y += Math.sin(p.a) * dt * .11; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
-  pinta(); aviso('Mete la red despacio y levanta el dedo', 3500);
+  pinta();
 }, 'Arrastra despacio (el pez queda dentro del aro, encima de tu dedo) y suelta para sacarlo. Rápido rompe el papel.'];
 
 V.ufo = ['UFOキャッチャー', () => {
@@ -524,8 +524,7 @@ V.taiko = ['たいこ', () => {
     const t = performance.now(), nota = notas.find(q => !q.listo && t - q.llega > -170 && t - q.llega < 230);
     if (nota) juzga(nota, nota.tipo === g);
   });
-  aviso('Cuando la bola llegue al círculo, toca el tambor en su mismo color', 4000);
-  luego(lanza, 3800);
+  luego(lanza, 900);
 }, 'Golpea cuando la nota llegue al círculo: どん en el parche, か en el borde.'];
 
 V.janken = ['じゃんけん', () => {

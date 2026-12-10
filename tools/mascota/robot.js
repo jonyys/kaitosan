@@ -74,6 +74,23 @@ V.juegos[1] = () => {
   });
 };
 const IDS_NUEVOS = new Set(NUEVOS);
+// como los cinco de la cara: antes de empezar, tarjeta con el nombre y qué hay que hacer
+const COMO = {
+  kingyo: 'Arrastra la red despacio y levanta el dedo para sacar el pez. Si vas rápido, se rompe',
+  ufo: 'Desliza la barra para mover la garra y pulsa ¡Bajar!',
+  hanabi: 'Toca cuando el cohete pase por el óvalo',
+  taiko: 'Cuando la bola llegue al círculo, toca el tambor en su mismo color',
+  janken: 'Kaito saca una mano y pide gana, pierde o empata. ¡Responde rápido!',
+  karuta: 'Sale una palabra en español: toca cómo se escribe en japonés',
+};
+NUEVOS.forEach(id => {
+  const juego = V[id][1];
+  V[id][1] = arg => {
+    cabecera('', 'juegos');
+    el(`<div class="a" style="left:80px;top:150px;width:320px;text-align:center"><div style="font-size:38px;font-weight:800;line-height:1.1;color:#ffe58f">${V[id][0]}</div><div style="margin-top:14px;font-size:18px;line-height:1.35">${COMO[id]}</div></div>`);
+    luego(() => { P.innerHTML = ''; juego(arg); }, 3200);
+  };
+});
 const irJuego = ir;
 ir = (n, a) => {
   if (IDS_NUEVOS.has(n) && descansa(n)) n = 'juegos';

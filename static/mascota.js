@@ -326,7 +326,7 @@ V.kingyo = ['きんぎょすくい', () => {
     if (!peces.length || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
   bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .11; p.y += Math.sin(p.a) * dt * .11; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
-  pinta(); aviso('Mete la red despacio y levanta el dedo', 3500);
+  pinta();
 }, 'Arrastra despacio (el pez queda dentro del aro, encima de tu dedo) y suelta para sacarlo. Rápido rompe el papel.'];
 
 V.ufo = ['UFOキャッチャー', () => {
@@ -431,8 +431,7 @@ V.taiko = ['たいこ', () => {
     const t = performance.now(), nota = notas.find(q => !q.listo && t - q.llega > -170 && t - q.llega < 230);
     if (nota) juzga(nota, nota.tipo === g);
   });
-  aviso('Cuando la bola llegue al círculo, toca el tambor en su mismo color', 4000);
-  luego(lanza, 3800);
+  luego(lanza, 900);
 }, 'Golpea cuando la nota llegue al círculo: どん en el parche, か en el borde.'];
 
 V.janken = ['じゃんけん', () => {
@@ -1581,6 +1580,23 @@ V.juegos[1] = () => {
   });
 };
 const IDS_NUEVOS = new Set(NUEVOS);
+// como los cinco de la cara: antes de empezar, tarjeta con el nombre y qué hay que hacer
+const COMO = {
+  kingyo: 'Arrastra la red despacio y levanta el dedo para sacar el pez. Si vas rápido, se rompe',
+  ufo: 'Desliza la barra para mover la garra y pulsa ¡Bajar!',
+  hanabi: 'Toca cuando el cohete pase por el óvalo',
+  taiko: 'Cuando la bola llegue al círculo, toca el tambor en su mismo color',
+  janken: 'Kaito saca una mano y pide gana, pierde o empata. ¡Responde rápido!',
+  karuta: 'Sale una palabra en español: toca cómo se escribe en japonés',
+};
+NUEVOS.forEach(id => {
+  const juego = V[id][1];
+  V[id][1] = arg => {
+    cabecera('', 'juegos');
+    el(`<div class="a" style="left:80px;top:150px;width:320px;text-align:center"><div style="font-size:38px;font-weight:800;line-height:1.1;color:#ffe58f">${V[id][0]}</div><div style="margin-top:14px;font-size:18px;line-height:1.35">${COMO[id]}</div></div>`);
+    luego(() => { P.innerHTML = ''; juego(arg); }, 3200);
+  };
+});
 const irJuego = ir;
 ir = (n, a) => {
   if (IDS_NUEVOS.has(n) && descansa(n)) n = 'juegos';
