@@ -398,6 +398,7 @@ ${clavos(268, 184, 96)}
 })();
 V.taiko = ['たいこ', () => {
   cabecera('たいこ', 'juegos');
+  P.querySelector('.volver').style.zIndex = 5; // el tambor llega hasta abajo y lo tapaba
   el('<div class="a" style="left:0;top:78px;width:480px;height:66px;background:#2b2016;border-block:3px solid #aa8d5f;pointer-events:none"></div>');
   el('<div class="a" style="left:116px;top:81px;width:60px;height:60px;border-radius:50%;border:5px solid #fff3da;pointer-events:none"></div>');
   const tambor = el(`<div class="a" style="left:0;top:0;line-height:0;pointer-events:none;transform-origin:240px 400px">${TAIKO}</div>`);
