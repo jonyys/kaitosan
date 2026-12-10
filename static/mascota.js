@@ -871,6 +871,16 @@ const PIDE = {
   E: ['sacar un omikuji', m => m.visto.omikuji],
   K: ['acariciarle 7 veces', m => m.mimos >= 7],
 };
+// dibujos propios (48x48) de la pantalla de la mascota
+const ICO = {
+comida:'<path d="M24 5c3 0 5 2 7 5l12 21c3 6 0 11-7 11H12c-7 0-10-5-7-11L17 10c2-3 4-5 7-5z" fill="#fffaf0"/><rect x="16" y="28" width="16" height="14" rx="2" fill="#2f4a3a"/><circle cx="18" cy="22" r="2" fill="#4a2c1a"/><circle cx="30" cy="22" r="2" fill="#4a2c1a"/><path d="M21 24q3 3 6 0" stroke="#4a2c1a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="14" cy="25" r="2.4" fill="#f4a6a0"/><circle cx="34" cy="25" r="2.4" fill="#f4a6a0"/>',
+limpio:'<circle cx="15" cy="12" r="6" fill="#bfe4f2"/><circle cx="27" cy="9" r="4" fill="#bfe4f2"/><circle cx="31" cy="18" r="7" fill="#d8f0fa"/><circle cx="13" cy="10" r="2" fill="#fff"/><rect x="4" y="22" width="40" height="6" rx="3" fill="#e3b266"/><path d="M7 28h34l-3 11c-1 3-3 4-6 4H16c-3 0-5-1-6-4z" fill="#b98536"/><path d="M17 28v15M31 28v15" stroke="#8a5a1e" stroke-width="2"/>',
+juego:'<circle cx="24" cy="25" r="18" fill="#fffaf0"/><path d="M24 7c-9 5-12 12-12 18s3 13 12 18c-6-6-7-12-7-18s1-12 7-18z" fill="#d9583f"/><path d="M24 7c9 5 12 12 12 18s-3 13-12 18c6-6 7-12 7-18s-1-12-7-18z" fill="#3f86a8"/><path d="M24 7c-3 6-3 30 0 36 3-6 3-30 0-36z" fill="#f2c24e"/><circle cx="24" cy="8" r="3.5" fill="#aa8d5f"/>',
+estudio:'<path d="M5 11c7-3 13-2 19 2 6-4 12-5 19-2v28c-7-3-13-2-19 2-6-4-12-5-19-2z" fill="#d9583f"/><path d="M8 13c6-2 11-1 15 2v22c-5-3-10-3-15-2zM40 13c-6-2-11-1-15 2v22c5-3 10-3 15-2z" fill="#fffaf0"/><path d="M12 19l7 1M12 24l7 1M29 20l7-1M29 25l7-1" stroke="#aa8d5f" stroke-width="2" stroke-linecap="round"/>',
+album:'<rect x="9" y="6" width="30" height="36" rx="4" fill="#aa8d5f"/><rect x="14" y="6" width="3" height="36" fill="#8a6a3e"/><g fill="#fff3da"><circle cx="28" cy="19" r="4"/><circle cx="23" cy="23" r="4"/><circle cx="33" cy="23" r="4"/><circle cx="25" cy="29" r="4"/><circle cx="31" cy="29" r="4"/></g><circle cx="28" cy="25" r="3" fill="#d9583f"/>',
+pata:'<g fill="#fff3da"><ellipse cx="11" cy="20" rx="5" ry="7"/><ellipse cx="19" cy="11" rx="5" ry="7"/><ellipse cx="30" cy="11" rx="5" ry="7"/><ellipse cx="38" cy="20" rx="5" ry="7"/><path d="M24 22c8 0 14 10 13 16-1 5-7 3-13 3s-12 2-13-3c-1-6 5-16 13-16z"/></g>'};
+const ico = (k, t) => `<svg width="${t}" height="${t}" viewBox="0 0 48 48" style="pointer-events:none">${ICO[k]}</svg>`;
+const flor = c => `<svg width="22" height="22" viewBox="-12 -12 24 24">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0C-7-4-6-11-2-11L0-9l2-2c4 0 5 7-2 11z" fill="${c}"/>`).join('')}<circle r="2.4" fill="#d9583f"/></svg>`;
 const CUIDADOS = [['comida','🍙','Comer'],['limpio','🛁','Limpiar'],['juego','🎏','Jugar'],['estudio','📖','Estudiar']];
 const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null});
 const etapa = m => !m.nace ? 0 : m.dias.length < 2 ? 1 : 2;
@@ -937,12 +947,18 @@ V.mascota = ['Mi mascota', () => {
     }
     m.mimos++; guardar(); bien(); vuela('💗', 240, 160); bicho.animate([{translate: '0 0'}, {translate: '0 -24px'}, {translate: '0 0'}], {duration: 380});
   };
-  boton('📖', 'left:400px;top:150px;width:46px;height:46px;font-size:22px;padding:0', () => ir('coleccion'));
+  boton(ico('album', 32), 'left:400px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('coleccion'));
   if (!m.nace) return el('<div class="c" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
   if (m.forma !== null) return boton('Nuevo huevo', 'left:170px;top:362px;width:140px', () => { S.pet = null; guardar(); ir('huevos'); });
-  el(`<div class="c" style="top:62px;pointer-events:none"><span class="chip">Día ${m.dias.length + 1} de 7 · ${m.dias.filter(n => n === 4).length} perfectos</span></div>`);
+  // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
+  el(`<div class="c" style="top:56px;pointer-events:none;display:flex;justify-content:center;gap:5px">${[0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 4 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join('')}</div>`);
   const IR = {comida: 'comida', limpio: 'bano', juego: 'juntos', estudio: 'viaje'};
-  CUIDADOS.forEach(([k, ic, txt], i) => { const si = k === 'limpio' ? !S.sucio : m.hoy[k]; boton(`<span style="font-size:24px">${ic}</span><br><span style="font-size:11px">${txt}${si ? ' ✓' : ''}</span>`, `left:${110 + i * 66}px;top:340px;width:60px;height:56px;padding:0;${si ? 'background:#5a8a4a' : ''}`, () => ir(IR[k])); });
+  // fichas siguiendo el borde, con hueco abajo para Volver; hecho = verde
+  CUIDADOS.forEach(([k, , txt], i) => {
+    const si = k === 'limpio' ? !S.sucio : m.hoy[k], a = [152, 120, 60, 28][i] * Math.PI / 180;
+    const x = 240 + 190 * Math.cos(a) - 34, y = 240 + 178 * Math.sin(a) - 34;
+    boton(ico(k, 46), `left:${x}px;top:${y}px;width:68px;height:68px;border-radius:50%;padding:0;line-height:0;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, () => ir(IR[k])).setAttribute('aria-label', txt + (si ? ' (hecho)' : ''));
+  });
 }, 'Toca el huevo para que nazca. Dale de comer, báñale, juega y estudia (los cuatro = día perfecto). El día 7 se hace adulto: normal, raro o épico.'];
 
 // las pantallas que cuentan para las épicas
@@ -1411,7 +1427,7 @@ V.concurso = ['Concurso de trucos', () => {
 V.mascota[1] = (base => () => {
   base();
   if (!S.pet?.nace) return;
-  boton('🐾', 'left:34px;top:150px;width:46px;height:46px;font-size:22px;padding:0', () => ir('juntos'));
+  boton(ico('pata', 30), 'left:34px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('juntos'));
   const b = P.querySelector('button.a[style*="line-height:0"]') || P.querySelector('button.a[style*="line-height: 0"]');
   if (!b) return;
   b.style.touchAction = 'none';

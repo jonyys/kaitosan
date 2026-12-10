@@ -196,7 +196,7 @@ V.concurso = ['Concurso de trucos', () => {
 V.mascota[1] = (base => () => {
   base();
   if (!S.pet?.nace) return;
-  boton('🐾', 'left:34px;top:150px;width:46px;height:46px;font-size:22px;padding:0', () => ir('juntos'));
+  boton(ico('pata', 30), 'left:34px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('juntos'));
   const b = P.querySelector('button.a[style*="line-height:0"]') || P.querySelector('button.a[style*="line-height: 0"]');
   if (!b) return;
   b.style.touchAction = 'none';
