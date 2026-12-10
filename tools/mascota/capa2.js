@@ -236,11 +236,13 @@ V.hanabi[1] = () => {
   </svg>`));
   const x = cv.getContext('2d'); x.scale(.5, .5); const az = Math.random, estrellas = [...Array(60)].map(() => [az() * 480, az() * 330, az() * 1.2 + .4]);
   const TIPOS = [['peonia','#ff5c7a','#ffb3c1'], ['crisantemo','#ffc24a','#fff1b8'], ['anillo','#5ad1ff','#9cff8a'], ['sauce','#ffd27a','#fff6d8']];
-  let humo = false; const humos = [1, 2, 3, 4, 5, 6].sort(() => az() - .5).slice(0, 2);
+  // entre 7 y 10 fuegos buenos, más 2 o 3 de humo (el primero nunca lo es)
+  const buenos = 7 + (az() * 4 | 0), total = buenos + 2 + (az() * 2 | 0);
+  let humo = false; const humos = Array.from({length: total - 1}, (_, i) => i + 1).sort(() => az() - .5).slice(0, total - buenos);
   let Pt = [], tiro = 0, puntos = 0, t = 0, dura = 1400, vuelo = false, flash = null, q = 0;
   el('<div class="a" style="left:190px;top:110px;width:100px;height:60px;border:3px dashed #fff3da66;border-radius:30px;pointer-events:none"></div>');
   const info = el('<div class="c" style="top:64px;pointer-events:none"></div>');
-  const marca = () => info.innerHTML = `<span class="chip">Fuegos ${puntos} / 5</span>`;
+  const marca = () => info.innerHTML = `<span class="chip">Fuegos ${puntos} / ${buenos}</span>`;
   const estalla = (cx, cy) => {
     const [tp, c1, c2] = TIPOS[(tiro - 1) % 4], sauce = tp === 'sauce', N = {peonia:48, crisantemo:54, anillo:48, sauce:40}[tp];
     for (let i = 0; i < N; i++) {
@@ -251,7 +253,7 @@ V.hanabi[1] = () => {
     }
     flash = {x:cx, y:cy, c:c1, v:1};
   };
-  const lanza = () => { if (tiro === 7) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); humo = humos.includes(tiro); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; marca(); window.KaitoSonido?.play('cohete', dura / 1000); };
+  const lanza = () => { if (tiro === total) return fin('hanabi', Math.max(0, puntos - (buenos - 3)), `Fuegos perfectos: ${puntos} de ${buenos}`); humo = humos.includes(tiro); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; marca(); window.KaitoSonido?.play('cohete', dura / 1000); };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
     if (humo) { if (ok === null) aviso('¡Bien! Era humo', 900); else { puntos = Math.max(0, puntos - 1); mal(); aviso('¡Ese era de humo! −1', 1000); } }
