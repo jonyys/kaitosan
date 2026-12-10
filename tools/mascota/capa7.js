@@ -227,3 +227,7 @@ V.mascota[1] = (base => () => {
   };
 })(V.mascota[1]);
 V.mascota[2] += ' Desliza desde abajo para abrir el cajón con sus cosas.';
+
+// arrastrar con el dedo no selecciona texto ni «coge» dibujos (el táctil de la Pi llega como un ratón)
+P.addEventListener('pointerdown', e => e.preventDefault());
+['selectstart', 'dragstart'].forEach(t => P.addEventListener(t, e => e.preventDefault()));
