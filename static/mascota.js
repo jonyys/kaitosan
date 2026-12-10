@@ -364,7 +364,7 @@ V.kingyo = ['きんぎょすくい', () => {
     if (!agarre) return;
     const q = [Math.max(75, Math.min(405, x + agarre[0])), Math.max(85, Math.min(415, y + agarre[1]))];
     vel = Math.hypot(q[0] - aro[0], q[1] - aro[1]); aro = q; andado += vel; coloca();
-    papel -= vel * .04 + (vel > 7 ? vel / 1.5 : 0); pinta(); if (papel <= 0) seRompe();
+    papel -= vel * .028 + (vel > 8 ? vel / 2.2 : 0); pinta(); if (papel <= 0) seRompe();
   }, () => {
     if (!agarre) return;
     agarre = null; poi.style.transform = '';
@@ -377,7 +377,7 @@ V.kingyo = ['きんぎょすくい', () => {
       cogido = true; p.n.remove(); peces.splice(peces.indexOf(p), 1);
       if (p.malo) { papel -= 50; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); }
     });
-    if (!cogido) papel -= 8; // sacarla vacía también la moja
+    if (!cogido) papel -= 6; // sacarla vacía también la moja
     pinta();
     if (!peces.some(p => !p.malo) || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
