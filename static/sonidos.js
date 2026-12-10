@@ -96,6 +96,16 @@
       for (let i = 0; i < 28; i++) n(.025, 2000 + Math.random() * 5000, { v: .3 * (1 - i / 34), q: 4, w: .15 + Math.random() * .9 });
     },
     // Taiko: parche grave y seco, borde de madera, y el tic que marca el compás
+    // Canción de festival para el juego del tambor: k = número de corchea (puede ser negativo: la entrada)
+    fiesta(k = 0) {
+      const p = ((k % 8) + 8) % 8;
+      if ("x.xxx.xx"[p] === "x") { const v = p % 4 ? .05 : .09; t(2093, .09, { v, tipo: "square" }); t(2960, .06, { v: v * .6, tipo: "square" }); } // campana: chan-chiki
+      if (p % 2 === 0) t(p % 4 ? 130 : 100, .16, { v: p % 4 ? .16 : .28, to: 55 }); // pulso grave
+      if (p % 2) n(.04, 6000, { v: .08, q: 1, tipo: "highpass" });
+      const f = [587, 0, 659, 784, 880, 0, 784, 0, 880, 988, 880, 784, 659, 0, 587, 0, 784, 0, 880, 988, 1175, 0, 988, 880, 784, 880, 659, 784, 587, 0, 0, 0][((k % 32) + 32) % 32];
+      if (k >= 0 && f) { t(f, .25, { v: .17, a: .02, r: .3, tipo: "triangle" }); t(f * 2, .2, { v: .025, a: .03 }); } // flauta
+    },
+    bum() { n(.6, 700, { v: .9, tipo: "lowpass", q: .6, to: 60 }); t(180, .5, { v: .8, to: 30, tipo: "square" }); n(.12, 3000, { v: .5, q: .5 }); },
     don() { t(150, .45, { v: .95, to: 52 }); t(95, .35, { v: .6, to: 45 }); n(.07, 500, { tipo: "lowpass", v: .8, to: 120 }); },
     ka() { n(.035, 2300, { v: .7, q: 5 }); t(820, .06, { v: .3, to: 620, tipo: "triangle" }); n(.02, 5200, { v: .25, q: 8 }); },
     tic() { t(1250, .04, { v: .07, tipo: "triangle" }); },

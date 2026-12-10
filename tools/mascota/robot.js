@@ -109,7 +109,7 @@ fin = async (juego, puntos, texto) => {
   const yo = vivo, estrellas = Math.max(0, Math.min(3, puntos));
   const d = await pide('/tamagotchi/jugar', {juego, estrellas}).catch(() => ({}));
   sincroniza(d);
-  if (d.ok) { S.stats.juego++; gana(0, 2); window.demoJugado(); apunta('いっしょに あそんだよ！', 'Hemos jugado juntos.'); }
+  if (d.ok) window.demoJugado(); // ya suma la amistad y lo apunta: aquí se sumaba otra vez
   if (yo !== vivo) return;
   estrellas ? bien() : mal();
   const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) + '☆'.repeat(3 - estrellas)}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);

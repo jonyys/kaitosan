@@ -487,36 +487,59 @@ V.taiko = ['たいこ', () => {
   el('<div class="a" style="left:116px;top:81px;width:60px;height:60px;border-radius:50%;border:5px solid #fff3da;pointer-events:none"></div>');
   const tambor = el(`<div class="a" style="left:0;top:0;line-height:0;pointer-events:none;transform-origin:240px 400px">${TAIKO}</div>`);
   const marca = el('<div class="c" style="top:146px;font-size:30px;pointer-events:none"></div>');
-  const TOTAL = 24, VIAJE = 1500, RITMO = [[1, 1, 1, 1], [1, 1, .6, 1.4], [.6, .6, .8, 1]];
-  let n = 0, ok = 0, hechas = 0, notas = [];
+  // la canción: cada letra es una corchea (D = どん, k = か); las notas caen justo en el compás de la música
+  const CANCION = 'D...D... D...k... D.D.k... D.D.k.k. DDk.D.k. D.kkD... DDk.DDk. D.D.DDD.'.replace(/ /g, '');
+  const PASO = 272, VIAJE = 1500, TOTAL = [...CANCION].filter(c => c !== '.').length;
+  let ok = 0, hechas = 0, n = 0, racha = 0, notas = [];
+  const combo = el('<div class="c" style="top:216px;font-size:22px;color:#ffe58f;pointer-events:none;z-index:2"></div>');
+  const diana = P.querySelectorAll(':scope > .a')[1];
+  const cuenta = el(`<div class="c" style="top:176px;pointer-events:none;z-index:2"><span class="chip" style="font-size:22px">◎ 0 / ${TOTAL}</span></div>`);
+  // la bomba tocada estalla: fogonazo, trozos, sacudida y ¡ドカン!
+  const explota = nota => {
+    const r = nota.n.getBoundingClientRect(), base = P.getBoundingClientRect(), x = r.x - base.x + r.width / 2, y = r.y - base.y + r.height / 2;
+    nota.n.remove(); window.KaitoSonido?.play('bum');
+    const fogon = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:radial-gradient(circle at 25% 23%,#fff7c8,#ff8a30 35%,#e0483a66 70%,transparent);pointer-events:none;z-index:6"></div>');
+    fogon.animate([{opacity: 1}, {opacity: 0}], {duration: 520}).onfinish = () => fogon.remove();
+    for (let i = 0; i < 12; i++) {
+      const g = i / 12 * 6.283, t = el(`<div class="a" style="left:${x - 9}px;top:${y - 9}px;width:18px;height:18px;border-radius:50%;background:${['#ffc94a', '#e0483a', '#4a4252'][i % 3]};pointer-events:none;z-index:7"></div>`);
+      t.animate([{translate: '0 0', scale: 1}, {translate: `${Math.cos(g) * 150}px ${Math.sin(g) * 150}px`, scale: .3, opacity: 0}], {duration: 520, easing: 'ease-out'}).onfinish = () => t.remove();
+    }
+    const pum = el('<div class="c" style="top:180px;font-size:56px;font-weight:900;color:#fff;text-shadow:0 0 12px #e0483a,0 4px 0 #8a2a1a;pointer-events:none;z-index:8">ドカン！</div>');
+    pum.animate([{scale: .4}, {scale: 1.25}, {scale: 1}], {duration: 260}); luego(() => pum.remove(), 600);
+    P.animate([{translate: '0 0'}, {translate: '-14px 6px'}, {translate: '12px -8px'}, {translate: '-8px 4px'}, {translate: '0 0'}], {duration: 360});
+  };
   const juzga = (nota, bien_) => {
     nota.listo = true; hechas++; if (bien_) { ok++; if (nota.tipo !== 'bomba') nota.n.remove(); }
+    cuenta.firstChild.textContent = `◎ ${ok} / ${TOTAL}`;
+    racha = bien_ ? racha + 1 : 0; combo.textContent = racha > 2 ? `${racha} れんぞく！` : '';
     marca.innerHTML = bien_ ? '<span style="color:#9be08e">◎</span>' : '<span style="color:#ff8f7a">✕</span>';
     marca.animate([{scale: 1.6, opacity: 1}, {scale: 1, opacity: 1}], {duration: 160});
-    if (hechas === TOTAL) luego(() => fin('taiko', ok >= 22 ? 3 : ok >= 19 ? 2 : ok >= 14 ? 1 : 0, `${ok} / ${TOTAL}`), 600);
+    if (hechas === TOTAL) luego(() => fin('taiko', ok >= TOTAL * .9 ? 3 : ok >= TOTAL * .78 ? 2 : ok >= TOTAL * .58 ? 1 : 0, `${ok} / ${TOTAL}`), 900);
   };
-  const lanza = () => {
-    if (n === TOTAL) return;
-    const bomba = n > 3 && Math.random() < .18, don = Math.random() < .55, nota = {tipo: bomba ? 'bomba' : don ? 'don' : 'ka', llega: performance.now() + VIAJE};
+  const lanza = (c) => {
+    const bomba = n++ > 7 && Math.random() < .12, don = c === 'D', nota = {tipo: bomba ? 'bomba' : don ? 'don' : 'ka', llega: performance.now() + VIAJE};
     nota.n = el(`<div class="a" style="left:480px;top:84px;width:54px;height:54px;border-radius:50%;background:${don ? '#d9583f' : '#2f7ba8'};border:4px solid #fff3da;display:flex;align-items:center;justify-content:center;font-size:${don ? 20 : 26}px;pointer-events:none">${don ? 'どん' : 'か'}</div>`);
     if (bomba) { nota.n.style.background = '#14101a'; nota.n.innerHTML = '<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="21" cy="26" r="14" fill="#4a4252"/><circle cx="16" cy="21" r="4" fill="#fff" opacity=".5"/><path d="M28 14q4-10 12-8" stroke="#c98f4e" stroke-width="3" fill="none"/><circle cx="40" cy="6" r="5" fill="#ffc94a"/><circle cx="40" cy="6" r="2.4" fill="#e0483a"/></svg>'; }
     // de x=480 a la diana (x=119) en VIAJE ms, y un poco más hasta salir
     nota.n.animate([{translate: '0 0'}, {translate: '-461px 0'}], {duration: VIAJE * 461 / 361}).onfinish = () => nota.n.remove();
     notas.push(nota);
-    luego(() => window.KaitoSonido?.play('tic'), VIAJE);
     luego(() => { if (!nota.listo) juzga(nota, nota.tipo === 'bomba'); }, VIAJE + 230); // dejar pasar la bomba es acertar
-    const hueco = RITMO[(n / 4 | 0) % 3][n % 4] * (n < 12 ? 700 : 580); n++;
-    luego(lanza, hueco);
   };
   dedo(P, (x, y) => {
     const d = Math.hypot((x - 240) / 192, (y - 253) / 100); if (y < 148 || y > 430) return;
     const g = d < .6 ? 'don' : 'ka';
     window.KaitoSonido?.play(g);
     tambor.animate([{scale: '1 1'}, {scale: g === 'don' ? '1.03 .95' : '1.015 .99'}, {scale: '1 1'}], {duration: 130});
-    const t = performance.now(), nota = notas.find(q => !q.listo && t - q.llega > -170 && t - q.llega < 230);
-    if (nota) juzga(nota, nota.tipo === g);
+    const t = performance.now(), nota = notas.filter(q => !q.listo && t - q.llega > -170 && t - q.llega < 230).sort((a, b) => Math.abs(t - a.llega) - Math.abs(t - b.llega))[0];
+    if (nota) { if (nota.tipo === 'bomba') explota(nota); juzga(nota, nota.tipo === g); }
   });
-  luego(lanza, 900);
+  // un solo reloj para música y notas: así no se desacompasan
+  const t0 = performance.now() + 500 + 8 * PASO, a = (t, f) => luego(f, t - performance.now());
+  for (let k = -8; k < CANCION.length + 2; k++) a(t0 + k * PASO, () => {
+    window.KaitoSonido?.play('fiesta', k);
+    if (k % 2 === 0) { diana.animate([{scale: 1.18}, {scale: 1}], {duration: 180}); }
+  });
+  [...CANCION].forEach((c, k) => { if (c !== '.') a(t0 + k * PASO - VIAJE, () => lanza(c)); });
 }, 'Golpea cuando la nota llegue al círculo: どん en el parche, か en el borde.'];
 
 V.janken = ['じゃんけん', () => {
@@ -1821,7 +1844,7 @@ fin = async (juego, puntos, texto) => {
   const yo = vivo, estrellas = Math.max(0, Math.min(3, puntos));
   const d = await pide('/tamagotchi/jugar', {juego, estrellas}).catch(() => ({}));
   sincroniza(d);
-  if (d.ok) { S.stats.juego++; gana(0, 2); window.demoJugado(); apunta('いっしょに あそんだよ！', 'Hemos jugado juntos.'); }
+  if (d.ok) window.demoJugado(); // ya suma la amistad y lo apunta: aquí se sumaba otra vez
   if (yo !== vivo) return;
   estrellas ? bien() : mal();
   const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) + '☆'.repeat(3 - estrellas)}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);

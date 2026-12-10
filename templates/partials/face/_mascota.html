@@ -665,7 +665,7 @@
     }
 
     window.kaitoMascotaRefrescar = refrescar;
-    window.kaitoFinJuego = (o, e, hecho) => { finJuego(o, e); if (e != null) hecho(); }; // juegos lanzados desde la capa
+    window.kaitoFinJuego = finJuego; // juegos lanzados desde la capa
     refrescar();
     socket.on("modo_sensei", (d) => { if (d.activo) { cerrar(); KaitoJuegos.cancelar(); } else setTimeout(refrescar, 1500); }); // la clase puede dar comida
     fondo.addEventListener("click", cerrar);
@@ -813,13 +813,14 @@
       setTimeout(() => el.remove(), 380);
       setTimeout(() => KaitoJuegos.jugar(o.id, (e) => finJuego(o, e)), 300);
     }
-    function finJuego(o, e) {
+    function finJuego(o, e, hecho) {
       if (e == null) { if (estado === "idle") { aplicarModo(); mirarSuave(0, 0); } return; } // salió sin acabar: sin premio
       fetch("/tamagotchi/jugar", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: `juego=${o.id}&estrellas=${e}` }).then((r) => r.json()).then((d) => {
         if (d.premio) celebrar({ cantidad: d.premio, motivo: "juego" }); // antes de pintar: suma sobre el saldo anterior
         pinta(d);
         if (!d.ok) return;
+        hecho?.(); // la mascota solo cuenta las partidas que cuenta el robot
         const [cx] = centroCara();
         fichas({ sube: d.sube }, cx, boca()[1] + 64);
         if (d.tope) texto("もうおわり", ...arriba(), -4, 0, "grande"); // hoy ya no da más yenes
