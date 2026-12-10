@@ -36,6 +36,18 @@ V.menu[1] = (base => () => {
   cada(() => mueve(n, 12), 2600);
 })(V.menu[1]);
 
+// ── el altavoz solo admite un abridor y la voz es de Python: tras cada sonido se suelta, y mientras Kaito escucha o habla no suena nada
+let calla, hablando = false;
+son = (notas, tipo = 'sine') => {
+  if (hablando) return;
+  try {
+    ac ||= new AudioContext(); ac.resume();
+    notas.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .09; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .2); });
+    clearTimeout(calla); calla = setTimeout(() => ac.suspend(), notas.length * 90 + 500);
+  } catch {}
+};
+socket.on('estado', d => { hablando = d.estado !== 'idle'; if (hablando) ac?.suspend(); });
+
 // ── juegos: los cinco de la cara y los seis nuevos, con las mismas pilas ──
 const NUEVOS = ['kingyo', 'ufo', 'hanabi', 'taiko', 'janken', 'karuta'];
 const ICONO = {kingyo: '🐠', ufo: '🕹️', hanabi: '🎆', taiko: '🥁', janken: '✊', karuta: '🎴'};
