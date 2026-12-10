@@ -303,7 +303,7 @@ V.bano = ['Baño', () => {
     if (fin || performance.now() - ult < 60) return; ult = performance.now();
     const b = el(`<div class="a" style="left:${x - 18}px;top:${y - 18}px;font-size:36px;pointer-events:none">🫧</div>`); luego(() => b.remove(), 900); son([900 + Math.random() * 600]);
     manchas.forEach(m => { if (m.v > 0 && Math.hypot(x - m.x, y - m.y) < 50) { m.v--; m.n.style.opacity = m.v / 8; } });
-    if (manchas.every(m => m.v <= 0)) { fin = true; S.sucio = 0; gana(10, 4); bien(); P.querySelector('svg').outerHTML = caraSVG('feliz'); aviso('さっぱりした！ (¡Qué limpio!) ✨', 3000); }
+    if (manchas.every(m => m.v <= 0)) { fin = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); P.querySelector('svg').outerHTML = caraSVG('feliz'); aviso('さっぱりした！ (¡Qué limpio!) ✨', 3000); }
   };
   dedo(P, frota, frota);
 }, 'Frota con el dedo hasta quitar las manchas.'];

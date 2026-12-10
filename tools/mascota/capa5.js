@@ -81,7 +81,7 @@ V.bano[1] = () => {
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 55) { k.v--; k.n.style.opacity = k.v / 7; } });
     if (m.length && m.every(k => k.v <= 0)) {
       for (let i = 0; i < 6; i++) setTimeout(() => pompa(80 + Math.random() * 320, 240 + Math.random() * 170, 30 + Math.random() * 60), i * 70);
-      fin_ = true; S.sucio = 0; gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
+      fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
       for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, e = el(`<svg class="a" width="40" height="40" viewBox="-15 -15 30 30" style="left:220px;top:205px;pointer-events:none">${estrella(0, 0, 14, i % 2 ? '#fff' : '#ffd45e')}</svg>`); e.animate([{translate: '0 0', opacity: 1}, {translate: `${Math.cos(a) * (130 + i % 3 * 35)}px ${Math.sin(a) * (130 + i % 3 * 35)}px`, opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => e.remove(); }
     }
   };

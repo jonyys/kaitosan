@@ -163,6 +163,7 @@ def estado(ahora: float = None) -> dict:
         **{k: round(e[k]) for k in BAJADA_H},
         "yenes": int(e["yenes"]),
         "libre": libre,
+        "estudios": e.get("estudios", []),
         "espera": {} if libre else _espera(e, ahora or time.time()),
         "objetos": {k: e["objetos"].get(k, 0) for k in GASTABLES},
         "catalogo": [{"id": k, "es": o["es"], "jp": o["jp"], "cat": o["cat"], "precio": o.get("precio", 0),
@@ -271,8 +272,22 @@ def mover_yenes(n: int, ahora: float = None) -> int:
 YENES_PRACTICA = {5: 5, 4: 4, 3: 3, 2: 1}
 
 
+def anotar_estudio(ahora: float = None) -> None:
+    """Apunta que hoy se ha estudiado: la pantalla de la mascota puede no estar delante (reloj) y lo lee luego."""
+    if not activo():
+        return
+    ahora = ahora or time.time()
+    e = _cargar(ahora)
+    hoy = time.strftime("%Y-%m-%d", time.localtime(ahora))
+    if hoy not in e.get("estudios", []):
+        e["estudios"] = (e.get("estudios", []) + [hoy])[-8:]
+        _guardar(e)
+
+
 def cobrar_practica(calidad, ahora: float = None) -> int:
     try:
+        if YENES_PRACTICA.get(int(calidad), 0):
+            anotar_estudio(ahora)
         return ganar_yenes(YENES_PRACTICA.get(int(calidad), 0), ahora)
     except Exception as ex:  # noqa: BLE001 — la práctica nunca puede fallar por esto
         print(f"⚠️ tamagotchi: no se pudo cobrar la práctica: {ex}")
@@ -298,6 +313,7 @@ def pago_clase(logros: int, nuevos: int, palabras: int) -> int:
 
 def cobrar_clase(logros: int, nuevos: int, palabras: int, ahora: float = None) -> int:
     try:
+        anotar_estudio(ahora)
         return ganar_yenes(pago_clase(logros, nuevos, palabras), ahora)
     except Exception as ex:  # noqa: BLE001
         print(f"⚠️ tamagotchi: no se pudo cobrar la clase: {ex}")

@@ -194,6 +194,17 @@ def test_paseo():
     assert all(o in t.OBJETOS for sitio in t.HALLAZGOS for o in sitio)
 
 
+def test_estudio_queda_apuntado():
+    _de_cero()
+    assert t.estado(B)["estudios"] == []
+    t.cobrar_practica(1, B)                          # tarjeta fallada: no cuenta
+    assert t.estado(B)["estudios"] == []
+    t.cobrar_practica(5, B)
+    t.cobrar_clase(0, 0, 3, B)                       # el mismo día solo se apunta una vez
+    t.cobrar_practica(5, B + 24 * H)
+    assert len(t.estado(B + 24 * H)["estudios"]) == 2
+
+
 def test_trampas():
     _de_cero()
     assert t.trampa("vaciar", B) and t.estado(B)["hambre"] == 5

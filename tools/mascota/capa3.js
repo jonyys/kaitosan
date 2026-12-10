@@ -57,11 +57,12 @@ function destello() { const d = el('<div class="a" style="inset:0;background:#ff
 function pasaDia() {
   const m = S.pet; if (!m) return;
   if (!m.nace) { m.nace = true; guardar(); return 'nace'; }
-  if (m.forma !== null) return;
-  if (S.sucio) delete m.hoy.limpio; else cuida('limpio');
+  if (!S.sucio) cuida('limpio'); // sin baño pero limpia al cerrar el día, también vale
   const hechos = CUIDADOS.filter(([k]) => m.hoy[k]).length;
   if (hechos === CUIDADOS.length) premia(4);
-  m.dias.push(hechos); m.hoy = {};
+  m.hoy = {};
+  if (m.forma !== null) return guardar(); // adulta: los cuidados y la amistad siguen cada día
+  m.dias.push(hechos);
   let paso = m.dias.length === 2 ? 'crece' : null;
   if (m.dias.length >= 7) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
@@ -109,7 +110,7 @@ V.mascota = ['Mi mascota', () => {
   const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'};
   // botones siguiendo el borde, con hueco abajo para Volver; hecho hoy = verde y el anillo es cuánto le queda
   CUIDADOS.forEach(([c, , txt], n) => {
-    const si = c === 'limpio' ? !S.sucio : m.hoy[c], a = [180, 148, 118, 62, 32, 0][n] * Math.PI / 180;
+    const si = m.hoy[c] || (c === 'limpio' && !S.sucio), a = [180, 148, 118, 62, 32, 0][n] * Math.PI / 180;
     const x = 240 + 190 * Math.cos(a) - 30, y = 240 + 178 * Math.sin(a) - 30, v = BARRA[c] ? TAMA[BARRA[c]] : null;
     const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#e0654b' : v < 60 ? '#f6c063' : '#9fd08a'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
     boton(ico(c, 40) + anillo, `left:${x}px;top:${y}px;width:60px;height:60px;border-radius:50%;padding:0;line-height:0;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, () => ir(...IR[c])).setAttribute('aria-label', txt + (si ? ' (hecho)' : ''));

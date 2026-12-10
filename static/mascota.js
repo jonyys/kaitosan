@@ -7,7 +7,7 @@ try { [GUARDADO, INICIO] = await Promise.all([lee('/mascota/guardado').then(r =>
 catch (e) { return console.warn('mascota: sin servidor', e); } // sin lo guardado no se arranca: se pisaría
 document.head.insertAdjacentHTML('beforeend', '<style>' + "#demo button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}\n#demo button:active{transform:scale(.95)}\n#demo button:focus-visible{outline:2px solid var(--miel)}\n#demo button.on{background:var(--miel);color:var(--tinta)}\n#demo button:disabled{opacity:.4}\n#demo .a{position:absolute}\n#demo .c{position:absolute;left:0;width:480px;text-align:center}\n#demo h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}\n#demo .volver{position:absolute;bottom:14px;left:190px;width:100px;font-size:17px}\n#demo .volver.equis{left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:25!important}\n#demo .big{font-size:20px;padding:10px 22px}\n#demo .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}\n#demo .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}\n#demo .it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}\n#demo .it small{position:absolute;bottom:1px;right:6px;font-size:13px}\n#demo .sombra{filter:brightness(0) invert(.25)}\n#demo #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}\n#demo #aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}\n#demo .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}\n@keyframes sube{to{transform:translateY(-90px);opacity:0}}\n@keyframes bote{50%{transform:translateY(-10px)}}\n@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}\n#demo .fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}\n#demo textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}\n#demo{position:fixed;left:0;top:0;width:480px;height:480px;border-radius:50%;overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 \"M PLUS Rounded 1c\",system-ui,sans-serif;touch-action:none}\n#demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}\n#demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}\n#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}\n#demo.sobre{pointer-events:auto}\n#demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}\n.acc{position:absolute;pointer-events:none;z-index:4;line-height:0}\n.acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}\n.acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}\n" + '</style>');
 document.body.insertAdjacentHTML('beforeend', '<div id="demo" aria-hidden="true"></div>');
-const CAT = INICIO.catalogo, TAMA = {objetos: INICIO.objetos, yen: INICIO.yenes, espera: INICIO.espera, hambre: INICIO.hambre, sed: INICIO.sed, animo: INICIO.animo, libre: INICIO.libre};
+const CAT = INICIO.catalogo, TAMA = {objetos: INICIO.objetos, yen: INICIO.yenes, espera: INICIO.espera, hambre: INICIO.hambre, sed: INICIO.sed, animo: INICIO.animo, libre: INICIO.libre, estudios: INICIO.estudios};
 let activo = !!INICIO.activo, tGuarda;
 
 const $ = s => document.querySelector(s), P = $('#demo');
@@ -211,7 +211,7 @@ V.bano = ['Baño', () => {
     if (fin || performance.now() - ult < 60) return; ult = performance.now();
     const b = el(`<div class="a" style="left:${x - 18}px;top:${y - 18}px;font-size:36px;pointer-events:none">🫧</div>`); luego(() => b.remove(), 900); son([900 + Math.random() * 600]);
     manchas.forEach(m => { if (m.v > 0 && Math.hypot(x - m.x, y - m.y) < 50) { m.v--; m.n.style.opacity = m.v / 8; } });
-    if (manchas.every(m => m.v <= 0)) { fin = true; S.sucio = 0; gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ (¡Qué limpio!) ✨', 3000); }
+    if (manchas.every(m => m.v <= 0)) { fin = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ (¡Qué limpio!) ✨', 3000); }
   };
   dedo(P, frota, frota);
 }, 'Frota con el dedo hasta quitar las manchas.'];
@@ -673,7 +673,7 @@ V.bano[1] = () => {
     const s = 22 + Math.random() * 30, b = el(`<div class="a" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfe6f588 55%,#8fd3ee55);border:1px solid #fff8;pointer-events:none;transition:transform .9s,opacity .9s"></div>`);
     b.getBoundingClientRect(); b.style.transform = 'translateY(-40px) scale(1.3)'; b.style.opacity = 0; luego(() => b.remove(), 900); son([900 + Math.random() * 600]);
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 50) { k.v--; k.n.style.opacity = k.v / 8; } });
-    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ ✨', 3000); }
+    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ ✨', 3000); }
   };
   dedo(P, frota, frota);
 };
@@ -1056,11 +1056,12 @@ function destello() { const d = el('<div class="a" style="inset:0;background:#ff
 function pasaDia() {
   const m = S.pet; if (!m) return;
   if (!m.nace) { m.nace = true; guardar(); return 'nace'; }
-  if (m.forma !== null) return;
-  if (S.sucio) delete m.hoy.limpio; else cuida('limpio');
+  if (!S.sucio) cuida('limpio'); // sin baño pero limpia al cerrar el día, también vale
   const hechos = CUIDADOS.filter(([k]) => m.hoy[k]).length;
   if (hechos === CUIDADOS.length) premia(4);
-  m.dias.push(hechos); m.hoy = {};
+  m.hoy = {};
+  if (m.forma !== null) return guardar(); // adulta: los cuidados y la amistad siguen cada día
+  m.dias.push(hechos);
   let paso = m.dias.length === 2 ? 'crece' : null;
   if (m.dias.length >= 7) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
@@ -1108,7 +1109,7 @@ V.mascota = ['Mi mascota', () => {
   const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'};
   // botones siguiendo el borde, con hueco abajo para Volver; hecho hoy = verde y el anillo es cuánto le queda
   CUIDADOS.forEach(([c, , txt], n) => {
-    const si = c === 'limpio' ? !S.sucio : m.hoy[c], a = [180, 148, 118, 62, 32, 0][n] * Math.PI / 180;
+    const si = m.hoy[c] || (c === 'limpio' && !S.sucio), a = [180, 148, 118, 62, 32, 0][n] * Math.PI / 180;
     const x = 240 + 190 * Math.cos(a) - 30, y = 240 + 178 * Math.sin(a) - 30, v = BARRA[c] ? TAMA[BARRA[c]] : null;
     const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#e0654b' : v < 60 ? '#f6c063' : '#9fd08a'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
     boton(ico(c, 40) + anillo, `left:${x}px;top:${y}px;width:60px;height:60px;border-radius:50%;padding:0;line-height:0;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, () => ir(...IR[c])).setAttribute('aria-label', txt + (si ? ' (hecho)' : ''));
@@ -1372,7 +1373,7 @@ V.bano[1] = () => {
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 55) { k.v--; k.n.style.opacity = k.v / 7; } });
     if (m.length && m.every(k => k.v <= 0)) {
       for (let i = 0; i < 6; i++) setTimeout(() => pompa(80 + Math.random() * 320, 240 + Math.random() * 170, 30 + Math.random() * 60), i * 70);
-      fin_ = true; S.sucio = 0; gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
+      fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
       for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, e = el(`<svg class="a" width="40" height="40" viewBox="-15 -15 30 30" style="left:220px;top:205px;pointer-events:none">${estrella(0, 0, 14, i % 2 ? '#fff' : '#ffd45e')}</svg>`); e.animate([{translate: '0 0', opacity: 1}, {translate: `${Math.cos(a) * (130 + i % 3 * 35)}px ${Math.sin(a) * (130 + i % 3 * 35)}px`, opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => e.remove(); }
     }
   };
@@ -1932,7 +1933,7 @@ function sincroniza(e) {
   if (e.objetos) TAMA.objetos = e.objetos;
   if (e.yenes !== undefined) TAMA.yen = e.yenes;
   if (e.espera) TAMA.espera = e.espera;
-  for (const k of ['hambre', 'sed', 'animo', 'libre']) if (e[k] !== undefined) TAMA[k] = e[k];
+  for (const k of ['hambre', 'sed', 'animo', 'libre', 'estudios']) if (e[k] !== undefined) TAMA[k] = e[k];
   if (e.activo !== undefined && !!e.activo !== activo) { activo = !!e.activo; enciende(); }
 }
 function enciende() {
@@ -2064,27 +2065,39 @@ fin = async (juego, puntos, texto) => {
 };
 
 // ── el paso de los días: un día nuevo hace crecer a la mascota; a las 8 h sin baño hay caca ──
+// El reloj de la mascota va por la hora, esté la cara delante o no (en el reloj esta pantalla no está
+// cargada): al volver se calcula todo lo que ha pasado, día por día.
 function alDia() {
-  const hoy = new Date().toDateString();
+  const ahora = Date.now(), hoy = new Date().toDateString();
+  const estudiado = f => { if ((TAMA.estudios || []).includes(new Date(f).toLocaleDateString('sv'))) cuida('estudio'); };
   let cambia = false;
+  // se ensucia 8 h después de quedar limpia
+  const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 8 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
   // los días contados sobre 4 cuidados pasan a la escala de 6
   if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
   if (S.fecha !== hoy) {
-    if (S.fecha) {
+    if (S.fecha && activo) {
+      // ponytail: como mucho una semana atrasada, que ya es una cría entera
+      for (let d = new Date(S.fecha), i = 0; i < 7 && d < new Date(hoy); i++) {
+        estudiado(d);
+        d.setDate(d.getDate() + 1); // d: la medianoche en la que se cierra el día
+        ensucia(d.getTime());
+        if (S.pet?.nace) pasaDia();
+      }
       S.dia++; S.hechas = {}; S.omikuji = null;
       S.antojo = azar(['ramen', 'onigiri', 'dango', 'takoyaki', 'ocha', 'ramune']);
-      if (S.pet?.nace) pasaDia();
     }
     S.fecha = hoy; cambia = true;
   }
-  if (S.pet?.nace) {
-    if (S.sucio) S.limpio = 0;
-    else if (!S.limpio) { S.limpio = Date.now(); cambia = true; }
-    else if (Date.now() - S.limpio > 8 * 3600e3) { S.sucio = 1; S.limpio = 0; cambia = true; }
+  if (!activo) S.limpio = 0; // apagada, no corre el tiempo
+  else if (S.pet?.nace) {
+    estudiado(ahora);
+    ensucia(ahora);
+    if (!S.sucio && !S.limpio) { S.limpio = ahora; cambia = true; }
   }
   if (cambia) guardar();
 }
-setInterval(alDia, 60000);
+setInterval(() => fetch('/tamagotchi/estado').then(r => r.json()).then(sincroniza).catch(() => {}).finally(alDia), 60000);
 
 const ganaAntes = gana;
 gana = (yen, amistad) => { if (yen > 0) window.KaitoSonido?.play('yen'); ganaAntes(yen, amistad); };

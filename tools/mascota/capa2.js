@@ -45,7 +45,7 @@ V.bano[1] = () => {
     const s = 22 + Math.random() * 30, b = el(`<div class="a" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfe6f588 55%,#8fd3ee55);border:1px solid #fff8;pointer-events:none;transition:transform .9s,opacity .9s"></div>`);
     b.getBoundingClientRect(); b.style.transform = 'translateY(-40px) scale(1.3)'; b.style.opacity = 0; luego(() => b.remove(), 900); son([900 + Math.random() * 600]);
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 50) { k.v--; k.n.style.opacity = k.v / 8; } });
-    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ ✨', 3000); }
+    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ ✨', 3000); }
   };
   dedo(P, frota, frota);
 };

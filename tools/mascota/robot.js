@@ -6,7 +6,7 @@ function sincroniza(e) {
   if (e.objetos) TAMA.objetos = e.objetos;
   if (e.yenes !== undefined) TAMA.yen = e.yenes;
   if (e.espera) TAMA.espera = e.espera;
-  for (const k of ['hambre', 'sed', 'animo', 'libre']) if (e[k] !== undefined) TAMA[k] = e[k];
+  for (const k of ['hambre', 'sed', 'animo', 'libre', 'estudios']) if (e[k] !== undefined) TAMA[k] = e[k];
   if (e.activo !== undefined && !!e.activo !== activo) { activo = !!e.activo; enciende(); }
 }
 function enciende() {
@@ -138,27 +138,39 @@ fin = async (juego, puntos, texto) => {
 };
 
 // ── el paso de los días: un día nuevo hace crecer a la mascota; a las 8 h sin baño hay caca ──
+// El reloj de la mascota va por la hora, esté la cara delante o no (en el reloj esta pantalla no está
+// cargada): al volver se calcula todo lo que ha pasado, día por día.
 function alDia() {
-  const hoy = new Date().toDateString();
+  const ahora = Date.now(), hoy = new Date().toDateString();
+  const estudiado = f => { if ((TAMA.estudios || []).includes(new Date(f).toLocaleDateString('sv'))) cuida('estudio'); };
   let cambia = false;
+  // se ensucia 8 h después de quedar limpia
+  const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 8 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
   // los días contados sobre 4 cuidados pasan a la escala de 6
   if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
   if (S.fecha !== hoy) {
-    if (S.fecha) {
+    if (S.fecha && activo) {
+      // ponytail: como mucho una semana atrasada, que ya es una cría entera
+      for (let d = new Date(S.fecha), i = 0; i < 7 && d < new Date(hoy); i++) {
+        estudiado(d);
+        d.setDate(d.getDate() + 1); // d: la medianoche en la que se cierra el día
+        ensucia(d.getTime());
+        if (S.pet?.nace) pasaDia();
+      }
       S.dia++; S.hechas = {}; S.omikuji = null;
       S.antojo = azar(['ramen', 'onigiri', 'dango', 'takoyaki', 'ocha', 'ramune']);
-      if (S.pet?.nace) pasaDia();
     }
     S.fecha = hoy; cambia = true;
   }
-  if (S.pet?.nace) {
-    if (S.sucio) S.limpio = 0;
-    else if (!S.limpio) { S.limpio = Date.now(); cambia = true; }
-    else if (Date.now() - S.limpio > 8 * 3600e3) { S.sucio = 1; S.limpio = 0; cambia = true; }
+  if (!activo) S.limpio = 0; // apagada, no corre el tiempo
+  else if (S.pet?.nace) {
+    estudiado(ahora);
+    ensucia(ahora);
+    if (!S.sucio && !S.limpio) { S.limpio = ahora; cambia = true; }
   }
   if (cambia) guardar();
 }
-setInterval(alDia, 60000);
+setInterval(() => fetch('/tamagotchi/estado').then(r => r.json()).then(sincroniza).catch(() => {}).finally(alDia), 60000);
 
 const ganaAntes = gana;
 gana = (yen, amistad) => { if (yen > 0) window.KaitoSonido?.play('yen'); ganaAntes(yen, amistad); };
