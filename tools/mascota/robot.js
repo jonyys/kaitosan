@@ -34,13 +34,13 @@ V.menu[1] = (base => () => {
   const m = S.pet, entra = n => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: 520, delay: 450, easing: 'ease-out', fill: 'backwards'});
   const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
   if (m?.nace) {
-    const b = muneco(160, 300, 160);
+    const b = muneco(296, 268, 150);
     entra(P.lastElementChild);
     luego(() => b.hace('saluda'), 930);
     return cada(() => b.hace(azar(['saluda', 'salta', 'baila'])), 6000);
   }
   // el huevo no tiene piezas: bota y se menea
-  const n = el(`<div class="a" style="left:193px;top:344px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', 0, 94)}</div>`);
+  const n = el(`<div class="a" style="left:354px;top:300px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', 0, 94)}</div>`);
   entra(n);
   luego(() => mueve(n, 16), 970);
   cada(() => mueve(n, 12), 2600);

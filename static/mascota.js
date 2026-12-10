@@ -651,11 +651,35 @@ V.bano[1] = () => {
 
 /* ---------- menú, álbum y armario ---------- */
 MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
+// tres opciones a la vista, se pasa deslizando de arriba abajo. p = la del centro (de la 2.ª a la penúltima: siempre hay tres)
+let menuEn = 1;
 V.menu[1] = () => {
   el('<h2>メニュー</h2>');
-  const op = [['mascota','Mascota'],['juegos','Juegos'],['amistad','Amistad'],['tienda','Tienda'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['omikuji','Suerte'],['sellos','Sellos']];
-  const r = el('<div class="rej" style="left:123px;top:86px;width:234px;height:242px;grid-template-columns:repeat(3,74px);gap:6px"></div>');
-  op.forEach(([id, n]) => el(`<button class="it" style="width:74px;height:78px;flex-direction:column;font-size:42px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
+  const op = [['mascota','Mascota'],['juegos','Juegos'],['amistad','Amistad'],['tienda','Tienda'],['gacha','Gachapón'],['omikuji','Suerte'],['album','Álbum'],['armario','Armario'],['sellos','Sellos']];
+  let p = menuEn, y0 = null, p0 = 0, arrastra = false;
+  const filas = op.map(([id, n]) => {
+    const b = el(`<button class="it" style="position:absolute;left:78px;top:200px;width:246px;height:80px;border-radius:40px;justify-content:flex-start;gap:16px;padding:0 22px;font-size:52px;line-height:1;transition:translate .25s,scale .25s,opacity .25s">${MENU[id]}<span style="font-size:20px;font-weight:700">${n}</span></button>`);
+    b.onclick = () => { if (!arrastra) { pop(); ir(id); } };
+    return b;
+  });
+  const pinta = () => filas.forEach((b, k) => {
+    const d = k - p, a = Math.abs(d);
+    b.style.translate = `0 ${d * 92}px`; b.style.scale = a < .5 ? 1.08 : .9;
+    b.style.opacity = a < .5 ? 1 : a < 1.5 ? .65 : 0; b.style.visibility = a < 1.7 ? '' : 'hidden';
+  });
+  const va = q => { p = menuEn = Math.max(1, Math.min(op.length - 2, Math.round(q))); filas.forEach(b => b.style.transition = 'translate .25s,scale .25s,opacity .25s'); pinta(); };
+  P.onpointerdown = e => { y0 = xy(e)[1]; p0 = p; arrastra = false; };
+  P.onpointermove = e => {
+    if (y0 === null) return;
+    const dy = xy(e)[1] - y0;
+    if (!arrastra && Math.abs(dy) > 10) { arrastra = true; try { P.setPointerCapture(e.pointerId); } catch {} filas.forEach(b => b.style.transition = 'none'); }
+    if (arrastra) { p = Math.max(.7, Math.min(op.length - 1.7, p0 - dy / 80)); pinta(); }
+  };
+  P.onpointerup = () => {
+    if (arrastra) va(Math.round(p) === p0 && Math.abs(p - p0) > .2 ? p0 + Math.sign(p - p0) : p);
+    y0 = null;
+  };
+  pinta();
   boton('Volver', '', () => ir('cara'), 'volver');
 };
 
@@ -2029,13 +2053,13 @@ V.menu[1] = (base => () => {
   const m = S.pet, entra = n => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: 520, delay: 450, easing: 'ease-out', fill: 'backwards'});
   const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
   if (m?.nace) {
-    const b = muneco(160, 300, 160);
+    const b = muneco(296, 268, 150);
     entra(P.lastElementChild);
     luego(() => b.hace('saluda'), 930);
     return cada(() => b.hace(azar(['saluda', 'salta', 'baila'])), 6000);
   }
   // el huevo no tiene piezas: bota y se menea
-  const n = el(`<div class="a" style="left:193px;top:344px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', 0, 94)}</div>`);
+  const n = el(`<div class="a" style="left:354px;top:300px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', 0, 94)}</div>`);
   entra(n);
   luego(() => mueve(n, 16), 970);
   cada(() => mueve(n, 12), 2600);
