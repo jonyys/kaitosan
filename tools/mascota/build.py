@@ -74,6 +74,8 @@ for line in css.split('\n'):
         scoped.append(line)
 estilo = '\n'.join(scoped) + R(S + '/capa.css')
 
+js = js.replace('💴', '<svg width="22" height="22" viewBox="0 0 32 32" style="vertical-align:-5px"><use href="#i-moneda"/></svg>')
+
 salida = f"""/* GENERADO por tools/mascota/build.py: no editar a mano. */
 (async () => {{
 'use strict';

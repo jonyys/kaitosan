@@ -485,7 +485,9 @@ def mascota_guardado():
 def mascota_yenes():
     if not _solo_local():
         abort(403)
-    return jsonify({"yenes": tamagotchi.mover_yenes(request.form.get("n", 0, type=int))})
+    yenes = tamagotchi.mover_yenes(request.form.get("n", 0, type=int))
+    socketio.emit("mascota", {})
+    return jsonify({"yenes": yenes})
 
 
 @app.route("/mascota/palabras")
@@ -528,6 +530,7 @@ def tamagotchi_comprar():
     if not _solo_local():
         abort(403)
     ok = tamagotchi.comprar(request.form.get("objeto", ""))
+    socketio.emit("mascota", {})
     return jsonify({"ok": ok, "activo": tamagotchi.activo(), **tamagotchi.estado()})
 
 

@@ -37,20 +37,52 @@ function come(o) {
   }, 2500);
 }
 
+// al pagar, como en el cajón antiguo: las monedas saltan de la cifra a lo comprado, una a una con su tintineo al revés
+function gasta(precio, cifra, [x, y]) {
+  const n = precio <= 12 ? precio : Math.min(18, 12 + Math.round((precio - 12) / 12)), paso = Math.max(100, Math.min(260, 1100 / n));
+  const a = cifra.getBoundingClientRect(), o = P.getBoundingClientRect(), x0 = a.left + a.width / 2 - o.left, y0 = a.top + a.height / 2 - o.top, saldo = S.yen;
+  cifra.textContent = saldo + precio;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    if (!cifra.isConnected) return;
+    window.KaitoSonido?.play('gasto');
+    cifra.textContent = Math.round(saldo + precio * (1 - (i + 1) / n));
+    const m = el(`<svg class="a" width="30" height="30" viewBox="0 0 32 32" style="left:${x0 - 15}px;top:${y0 - 15}px;pointer-events:none;z-index:960"><use href="#i-moneda"/></svg>`);
+    m.animate([{scale: .6}, {translate: `${(x - x0) / 2}px ${Math.min(y - y0, 0) / 2 - 20}px`, offset: .45}, {translate: `${x - x0}px ${y - y0}px`, scale: .5, opacity: 0}], {duration: 520, easing: 'ease-in', fill: 'forwards'}).onfinish = () => m.remove();
+  }, i * paso);
+}
+
 V.comida = ['Comida de la mascota', () => {
   cabecera('ごはん', 'mascota');
-  el(`<div class="c" style="top:60px"><span class="chip">💴 ${S.yen} ¥</span></div>`);
-  const r = el('<div class="a" style="left:60px;top:100px;width:360px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
-  CAT.filter(o => o.cat !== 'juego').forEach(o => {
-    const n = TAMA.objetos[o.id] || 0;
-    el(`<button class="it" style="width:64px;height:70px;flex-direction:column;line-height:1.1;padding:0"><svg viewBox="0 0 64 64" width="42" height="42" style="${n ? '' : 'opacity:.4'}"><use href="#o-${o.id}"/></svg><span style="font-size:11px">${n ? '×' + n : o.precio + ' ¥'}</span></button>`, r).onclick = async () => {
+  const mias = CAT.filter(o => o.cat !== 'juego' && TAMA.objetos[o.id] > 0);
+  if (!mias.length) el('<div class="c" style="top:200px"><span class="chip">No te queda nada</span></div>');
+  const r = el('<div class="a" style="left:60px;top:76px;width:360px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
+  mias.forEach(o => {
+    el(`<button class="it" style="width:68px;height:74px;flex-direction:column;line-height:1.1;padding:0"><svg viewBox="0 0 64 64" width="46" height="46"><use href="#o-${o.id}"/></svg><span style="font-size:12px">×${TAMA.objetos[o.id]}</span></button>`, r).onclick = async () => {
       if (!S.pet?.nace) return aviso('Primero tiene que nacer');
-      const res = await (await window.fetch(n ? '/tamagotchi/dar' : '/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
-      if (!res.ok) return aviso('Te faltan yenes');
-      if (n) { window.demoDado(o); ir('mascota'); come(o); } else { bien(); ir('comida'); }
+      const res = await (await window.fetch('/tamagotchi/dar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
+      sincroniza(res); if (res.ok) { window.demoDado(o); ir('mascota'); come(o); } else ir('comida');
     };
   });
-}, 'Toca un plato para dárselo. Si no te queda, al tocarlo lo compras.'];
+  boton('おみせ Tienda', 'left:170px;top:340px;width:140px;background:#f6c063;color:#3a2a10', () => ir('tienda'));
+}, 'Toca un plato para dárselo. Lo que falte se compra en la tienda.'];
+
+V.tienda = ['Tienda', (cat = 'comida') => {
+  cabecera('おみせ');
+  el(`<div class="c" style="top:58px"><span class="chip">💴 <b id="yen">${S.yen}</b> ¥</span></div>`);
+  [['comida', 'ごはん'], ['bebida', 'のみもの']].forEach(([c, n], i) => boton(n, `left:${140 + i * 104}px;top:94px;width:96px;padding:4px 0;font-size:15px;${c === cat ? 'background:#f6c063;color:#3a2a10' : ''}`, () => ir('tienda', c)));
+  const r = el('<div class="a" style="left:72px;top:134px;width:336px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
+  CAT.filter(o => o.cat === cat).forEach(o => {
+    const n = TAMA.objetos[o.id] || 0;
+    const t = el(`<button data-id="${o.id}" class="it" style="width:108px;height:108px;flex-direction:column;line-height:1.15;padding:0;${S.yen < o.precio ? 'opacity:.45' : ''}">${n ? `<small style="top:4px;bottom:auto">×${n}</small>` : ''}<svg viewBox="0 0 64 64" width="52" height="52"><use href="#o-${o.id}"/></svg><span style="font-size:${o.jp.length > 5 ? 11 : 13}px">${o.jp}</span><b style="font-size:15px;color:#ffd45e">${o.precio} ¥</b></button>`, r);
+    t.onclick = async () => {
+      const res = await (await window.fetch('/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
+      sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
+      ir('tienda', cat);
+      const c = P.querySelector(`[data-id="${o.id}"]`);
+      gasta(o.precio, $('#yen'), [c.offsetLeft + c.parentNode.offsetLeft + 54, c.offsetTop + c.parentNode.offsetTop + 54]); aviso(`${o.jp}を かいました！`, 1500);
+    };
+  });
+}, 'Compra comida y bebida con los yenes de las clases, la práctica y los juegos.'];
 window.demoDado = o => {
   cuida(o.cat === 'juego' ? 'juego' : 'comida'); S.stats.comida++; if (o.id === 'ocha') tarea('te');
   if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('それ！ だいすき！ +50 ¥'), 900); } else gana(0, 2);

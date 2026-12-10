@@ -102,7 +102,7 @@ function ir(nombre, arg) {
   parent.postMessage({pantalla: nombre, pista: `${V[nombre][0]}: ${V[nombre][2]}`}, '*');
 }
 function cabecera(t, atras = 'menu') { el(`<h2>${t}</h2>`); const x = atras === 'juegos', b = boton(x ? '✕' : 'Volver', '', () => ir(atras), x ? 'volver equis' : 'volver'); if (x) b.setAttribute('aria-label', 'Salir'); }
-const yenes = (y = 66) => el(`<div class="c" style="top:${y}px"><span class="chip">💴 <b id="yen">${S.yen}</b> ¥</span></div>`);
+const yenes = (y = 66) => el(`<div class="c" style="top:${y}px"><span class="chip"><svg width="22" height="22" viewBox="0 0 32 32" style="vertical-align:-5px"><use href="#i-moneda"/></svg> <b id="yen">${S.yen}</b> ¥</span></div>`);
 
 V.cara = ['Cara de Kaito', () => {
   boton('', '', () => ir('menu'), 'perla').setAttribute('aria-label', 'Menú');
@@ -678,11 +678,12 @@ V.bano[1] = () => {
 };
 
 /* ---------- menú, álbum y armario ---------- */
+MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
 V.menu[1] = () => {
   el('<h2>メニュー</h2>');
-  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['comida','Comida'],['bano','Baño'],['cuarto','Cuarto'],['viaje','Viaje'],['diario','Diario'],['omikuji','Suerte'],['sellos','Sellos'],['fiestas','Fiestas'],['amistad','Amistad']];
-  const r = el('<div class="rej" style="left:60px;top:70px;width:360px;height:340px;grid-template-columns:repeat(4,78px);gap:6px"></div>');
-  op.forEach(([id, n]) => el(`<button class="it" style="width:78px;height:80px;flex-direction:column;font-size:46px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
+  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['comida','Comida'],['tienda','Tienda'],['bano','Baño'],['cuarto','Cuarto'],['viaje','Viaje'],['diario','Diario'],['omikuji','Suerte'],['sellos','Sellos'],['fiestas','Fiestas'],['amistad','Amistad']];
+  const r = el('<div class="rej" style="left:62px;top:86px;width:356px;height:242px;grid-template-columns:repeat(5,68px);gap:4px"></div>');
+  op.forEach(([id, n]) => el(`<button class="it" style="width:68px;height:78px;flex-direction:column;font-size:42px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
   boton('Volver', '', () => ir('cara'), 'volver');
 };
 
@@ -1153,20 +1154,52 @@ function come(o) {
   }, 2500);
 }
 
+// al pagar, como en el cajón antiguo: las monedas saltan de la cifra a lo comprado, una a una con su tintineo al revés
+function gasta(precio, cifra, [x, y]) {
+  const n = precio <= 12 ? precio : Math.min(18, 12 + Math.round((precio - 12) / 12)), paso = Math.max(100, Math.min(260, 1100 / n));
+  const a = cifra.getBoundingClientRect(), o = P.getBoundingClientRect(), x0 = a.left + a.width / 2 - o.left, y0 = a.top + a.height / 2 - o.top, saldo = S.yen;
+  cifra.textContent = saldo + precio;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    if (!cifra.isConnected) return;
+    window.KaitoSonido?.play('gasto');
+    cifra.textContent = Math.round(saldo + precio * (1 - (i + 1) / n));
+    const m = el(`<svg class="a" width="30" height="30" viewBox="0 0 32 32" style="left:${x0 - 15}px;top:${y0 - 15}px;pointer-events:none;z-index:960"><use href="#i-moneda"/></svg>`);
+    m.animate([{scale: .6}, {translate: `${(x - x0) / 2}px ${Math.min(y - y0, 0) / 2 - 20}px`, offset: .45}, {translate: `${x - x0}px ${y - y0}px`, scale: .5, opacity: 0}], {duration: 520, easing: 'ease-in', fill: 'forwards'}).onfinish = () => m.remove();
+  }, i * paso);
+}
+
 V.comida = ['Comida de la mascota', () => {
   cabecera('ごはん', 'mascota');
-  el(`<div class="c" style="top:60px"><span class="chip">💴 ${S.yen} ¥</span></div>`);
-  const r = el('<div class="a" style="left:60px;top:100px;width:360px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
-  CAT.filter(o => o.cat !== 'juego').forEach(o => {
-    const n = TAMA.objetos[o.id] || 0;
-    el(`<button class="it" style="width:64px;height:70px;flex-direction:column;line-height:1.1;padding:0"><svg viewBox="0 0 64 64" width="42" height="42" style="${n ? '' : 'opacity:.4'}"><use href="#o-${o.id}"/></svg><span style="font-size:11px">${n ? '×' + n : o.precio + ' ¥'}</span></button>`, r).onclick = async () => {
+  const mias = CAT.filter(o => o.cat !== 'juego' && TAMA.objetos[o.id] > 0);
+  if (!mias.length) el('<div class="c" style="top:200px"><span class="chip">No te queda nada</span></div>');
+  const r = el('<div class="a" style="left:60px;top:76px;width:360px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
+  mias.forEach(o => {
+    el(`<button class="it" style="width:68px;height:74px;flex-direction:column;line-height:1.1;padding:0"><svg viewBox="0 0 64 64" width="46" height="46"><use href="#o-${o.id}"/></svg><span style="font-size:12px">×${TAMA.objetos[o.id]}</span></button>`, r).onclick = async () => {
       if (!S.pet?.nace) return aviso('Primero tiene que nacer');
-      const res = await (await window.fetch(n ? '/tamagotchi/dar' : '/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
-      sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
-      if (n) { window.demoDado(o); ir('mascota'); come(o); } else { bien(); ir('comida'); }
+      const res = await (await window.fetch('/tamagotchi/dar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
+      sincroniza(res); if (res.ok) { window.demoDado(o); ir('mascota'); come(o); } else ir('comida');
     };
   });
-}, 'Toca un plato para dárselo. Si no te queda, al tocarlo lo compras.'];
+  boton('おみせ Tienda', 'left:170px;top:340px;width:140px;background:#f6c063;color:#3a2a10', () => ir('tienda'));
+}, 'Toca un plato para dárselo. Lo que falte se compra en la tienda.'];
+
+V.tienda = ['Tienda', (cat = 'comida') => {
+  cabecera('おみせ');
+  el(`<div class="c" style="top:58px"><span class="chip"><svg width="22" height="22" viewBox="0 0 32 32" style="vertical-align:-5px"><use href="#i-moneda"/></svg> <b id="yen">${S.yen}</b> ¥</span></div>`);
+  [['comida', 'ごはん'], ['bebida', 'のみもの']].forEach(([c, n], i) => boton(n, `left:${140 + i * 104}px;top:94px;width:96px;padding:4px 0;font-size:15px;${c === cat ? 'background:#f6c063;color:#3a2a10' : ''}`, () => ir('tienda', c)));
+  const r = el('<div class="a" style="left:72px;top:134px;width:336px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
+  CAT.filter(o => o.cat === cat).forEach(o => {
+    const n = TAMA.objetos[o.id] || 0;
+    const t = el(`<button data-id="${o.id}" class="it" style="width:108px;height:108px;flex-direction:column;line-height:1.15;padding:0;${S.yen < o.precio ? 'opacity:.45' : ''}">${n ? `<small style="top:4px;bottom:auto">×${n}</small>` : ''}<svg viewBox="0 0 64 64" width="52" height="52"><use href="#o-${o.id}"/></svg><span style="font-size:${o.jp.length > 5 ? 11 : 13}px">${o.jp}</span><b style="font-size:15px;color:#ffd45e">${o.precio} ¥</b></button>`, r);
+    t.onclick = async () => {
+      const res = await (await window.fetch('/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
+      sincroniza(res); sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
+      ir('tienda', cat);
+      const c = P.querySelector(`[data-id="${o.id}"]`);
+      gasta(o.precio, $('#yen'), [c.offsetLeft + c.parentNode.offsetLeft + 54, c.offsetTop + c.parentNode.offsetTop + 54]); aviso(`${o.jp}を かいました！`, 1500);
+    };
+  });
+}, 'Compra comida y bebida con los yenes de las clases, la práctica y los juegos.'];
 window.demoDado = o => {
   cuida(o.cat === 'juego' ? 'juego' : 'comida'); S.stats.comida++; if (o.id === 'ocha') tarea('te');
   if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('それ！ だいすき！ +50 ¥'), 900); } else gana(0, 2);
@@ -1349,7 +1382,7 @@ V.gacha = ['Gachapón', () => {
     <rect x="206" y="86" width="68" height="22" rx="10" fill="#ffc93c"/><path d="M130 258h220l-12 140a14 14 0 01-14 12H156a14 14 0 01-14-12z" fill="#e0342c"/><rect x="124" y="250" width="232" height="22" rx="11" fill="#ffc93c"/>
     <rect x="156" y="286" width="46" height="62" rx="8" fill="#8f1420"/><rect x="175" y="294" width="8" height="30" rx="4" fill="#1a0c18"/><text x="179" y="341" font-size="13" fill="#ffd45e" text-anchor="middle">100¥</text>
     <path d="M282 346h56v40a8 8 0 01-8 8h-40a8 8 0 01-8-8z" fill="#3a0a10"/></svg>`);
-  el(`<div class="c" style="top:56px;pointer-events:none"><span class="chip">💴 <b id="yen">${S.yen}</b> ¥ · ★★★ en ${10 - (S.pity ?? 0)}${S.dorada ? ' · 🌟 dorada' : ''}</span></div>`);
+  el(`<div class="c" style="top:56px;pointer-events:none"><span class="chip"><svg width="22" height="22" viewBox="0 0 32 32" style="vertical-align:-5px"><use href="#i-moneda"/></svg> <b id="yen">${S.yen}</b> ¥ · ★★★ en ${10 - (S.pity ?? 0)}${S.dorada ? ' · 🌟 dorada' : ''}</span></div>`);
   const man = el('<div class="a" style="left:208px;top:284px;width:68px;height:68px;border-radius:50%;background:#fff3da;border:5px solid #ffc93c"><div style="position:absolute;left:22px;top:2px;width:14px;height:54px;border-radius:7px;background:#aa8d5f"></div></div>');
   const bolas = P.querySelector('#bolas');
   let ang, giro = 0, total = 0, ocupado = false;
@@ -1358,7 +1391,7 @@ V.gacha = ['Gachapón', () => {
   function paga(n, precio) {
     if (ocupado) return false;
     if (!(n === 1 && S.dorada) && S.yen < precio) { aviso('No te llega: ' + precio + ' ¥'); mal(); return false; }
-    ocupado = true; if (!(n === 1 && S.dorada)) S.yen -= precio; $('#yen').textContent = S.yen;
+    ocupado = true; if (!(n === 1 && S.dorada)) S.yen -= precio; $('#yen').textContent = S.yen; if (!(n === 1 && S.dorada)) gasta(precio, $('#yen'), [179, 305]);
     const m = el('<div class="a" style="left:164px;top:230px;width:30px;height:30px;border-radius:50%;background:#ffd45e;border:3px solid #c8901a;z-index:5"></div>');
     m.animate([{translate: '0 -60px'}, {translate: '0 70px', scale: .4}], {duration: 420}).onfinish = () => m.remove(); son([1568, 2093]);
     return true;
@@ -1761,13 +1794,13 @@ V.menu[1] = (base => () => {
   const m = S.pet, entra = n => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: 520, delay: 450, easing: 'ease-out', fill: 'backwards'});
   const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
   if (m?.nace && (m.forma !== null || etapa(m) === 2)) {
-    const b = muneco(231, 268, 180);
+    const b = muneco(231, 300, 160);
     entra(P.lastElementChild);
     luego(() => b.hace('saluda'), 930);
     return cada(() => b.hace(azar(['saluda', 'salta', 'baila'])), 6000);
   }
   // huevo o bebé: no tienen patas que mover, botan y se menean
-  const n = el(`<div class="a" style="left:276px;top:322px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', m?.nace ? 1 : 0, 94)}</div>`);
+  const n = el(`<div class="a" style="left:276px;top:344px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', m?.nace ? 1 : 0, 94)}</div>`);
   entra(n);
   luego(() => mueve(n, 16), 970);
   cada(() => mueve(n, 12), 2600);
@@ -1884,6 +1917,9 @@ function alDia() {
   if (cambia) guardar();
 }
 setInterval(alDia, 60000);
+
+const ganaAntes = gana;
+gana = (yen, amistad) => { if (yen > 0) window.KaitoSonido?.play('yen'); ganaAntes(yen, amistad); };
 
 // ── lo que pasa en el robot ──
 socket.on('yenes', d => { // clase terminada o práctica: la mascota ha estudiado

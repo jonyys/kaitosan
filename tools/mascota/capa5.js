@@ -174,7 +174,7 @@ V.gacha = ['Gachapón', () => {
   function paga(n, precio) {
     if (ocupado) return false;
     if (!(n === 1 && S.dorada) && S.yen < precio) { aviso('No te llega: ' + precio + ' ¥'); mal(); return false; }
-    ocupado = true; if (!(n === 1 && S.dorada)) S.yen -= precio; $('#yen').textContent = S.yen;
+    ocupado = true; if (!(n === 1 && S.dorada)) S.yen -= precio; $('#yen').textContent = S.yen; if (!(n === 1 && S.dorada)) gasta(precio, $('#yen'), [179, 305]);
     const m = el('<div class="a" style="left:164px;top:230px;width:30px;height:30px;border-radius:50%;background:#ffd45e;border:3px solid #c8901a;z-index:5"></div>');
     m.animate([{translate: '0 -60px'}, {translate: '0 70px', scale: .4}], {duration: 420}).onfinish = () => m.remove(); son([1568, 2093]);
     return true;
