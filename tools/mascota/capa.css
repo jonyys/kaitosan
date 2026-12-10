@@ -2,7 +2,7 @@
 #demo{position:fixed;left:0;top:0;width:480px;height:480px;border-radius:50%;overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;touch-action:none}
 #demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
 #demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}
-#demo.llena{pointer-events:auto;background:#15100a}
+#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}
 #demo.sobre{pointer-events:auto}
 #demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}
 .acc{position:absolute;pointer-events:none;z-index:4;line-height:0}
