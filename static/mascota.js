@@ -1544,7 +1544,8 @@ V.juegos[1] = () => {
       pop();
       if (nuevo) return ir(o.id);
       ir('cara');
-      setTimeout(() => KaitoJuegos.jugar(o.id, e => window.kaitoFinJuego(o, e, () => window.demoJugado())), 300);
+      // al acabar o salir con la ✕, de vuelta al menú de juegos (salvo que haya entrado la clase)
+      setTimeout(() => KaitoJuegos.jugar(o.id, e => { window.kaitoFinJuego(o, e, () => window.demoJugado()); if (!document.querySelector('.face.sensei')) ir('juegos'); }), 300);
     };
   });
 };
@@ -1568,6 +1569,7 @@ fin = async (juego, puntos, texto) => {
   estrellas ? bien() : mal();
   const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) || '💦'}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);
   el('<button class="big">Juegos</button>', v).onclick = () => ir('juegos');
+  luego(() => ir('juegos'), 4000);
 };
 
 // ── el paso de los días: un día nuevo hace crecer a la mascota; a las 8 h sin baño hay caca ──
