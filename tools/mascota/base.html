@@ -440,8 +440,9 @@ V.ufo = ['UFOキャッチャー', () => {
   const mover = px => { if (!usado) { x = Math.max(100, Math.min(380, px)); pon(); } };
   dedo(barra, mover, mover);
   let q = 0, quietos = false;
-  premios.forEach(p => { p.x0 = p.x; p.f = Math.random() * 6.3; });
-  bucle(dt => { if (quietos) return; q += dt / 1000; premios.forEach(p => { p.x = p.x0 + Math.sin(q * 2.2 + p.f) * 34; p.n.style.left = p.x - 26 + 'px'; }); });
+  const cosas = [...premios, ...trastos]; // cada cosa a su aire: velocidad, recorrido y arranque al azar
+  cosas.forEach(p => { p.x0 = p.x; p.f = Math.random() * 6.3; p.v = 1.1 + Math.random() * 2.4; p.r = 22 + Math.random() * 24; p.w = p.n.offsetWidth / 2 || 22; });
+  bucle(dt => { if (quietos) return; q += dt / 1000; cosas.forEach(p => { p.x = Math.max(105, Math.min(375, p.x0 + Math.sin(q * p.v + p.f) * p.r)); p.n.style.left = p.x - p.w + 'px'; }); });
   const bajar = boton('¡Bajar!', 'left:180px;top:406px;width:120px;background:#d9583f', () => {});
   el('<span></span>', P);
   P.querySelector('.volver').style.cssText = 'left:60px;top:230px;bottom:auto;width:auto;font-size:14px';
