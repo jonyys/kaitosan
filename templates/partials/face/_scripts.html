@@ -281,7 +281,8 @@
   ];
 
   function gestos() {
-    if (estado !== "idle" || gesto) return;
+    // con una pantalla de la mascota delante, la cara se queda quieta y callada
+    if (estado !== "idle" || gesto || window.kaitoTapada) return;
     if (prox.finGesto && ahora > prox.finGesto) {
       prox.finGesto = 0;
       aplicarModo();
@@ -595,7 +596,7 @@
   // Lanza un gesto si está en reposo. Devuelve true si lo ha hecho.
   function hacerGesto(nombre, forzar = false, durMs = 0, solo = false) {
     let g = KAWAII[nombre];
-    if (!g || (estado !== "idle" && !forzar)) return false;
+    if (!g || ((estado !== "idle" || window.kaitoTapada) && !forzar)) return false;
     // Duración a medida (la pide el backend): los pasos del final se adelantan lo mismo
     if (g && durMs > 0 && durMs < g.dur) {
       const resta = g.dur - durMs;

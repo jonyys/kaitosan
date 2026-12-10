@@ -1555,6 +1555,7 @@ ir = (n, a) => {
   if (IDS_NUEVOS.has(n) && descansa(n)) n = 'juegos';
   const desdeCara = pantalla === 'cara' && n === 'menu';
   irJuego(n, a);
+  window.kaitoTapada = n !== 'cara';
   // el menú sube entero desde abajo, tapando la cara (sin fill forwards: falla en la Pi)
   const borde = '0 0 0 4px #aa8d5f, 0 -14px 40px #000';
   if (desdeCara) P.animate([{translate: '0 100%', boxShadow: borde}, {translate: '0 0', boxShadow: borde}], {duration: 480, easing: 'cubic-bezier(.2,.8,.25,1)'});
