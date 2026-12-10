@@ -466,9 +466,9 @@ V.kingyo = ['きんぎょすくい', () => {
     peces.slice().forEach(p => {
       if (Math.hypot(p.x - aro[0], p.y - aro[1]) >= 36) return;
       // algunos se escurren: se dan la vuelta justo al sacarlos (cada pez, solo una vez)
-      if (!p.malo && !p.esquivo && Math.random() < .35) { p.esquivo = true; p.a = Math.atan2(p.y - aro[1], p.x - aro[0]); p.prisa = 650; vuela('💨', p.x, p.y); mal(); return; }
+      if (!p.malo && !p.esquivo && Math.random() < .4) { p.esquivo = true; p.a = Math.atan2(p.y - aro[1], p.x - aro[0]); p.prisa = 650; vuela('💨', p.x, p.y); mal(); return; }
       cogido = true; p.n.remove(); peces.splice(peces.indexOf(p), 1);
-      if (p.malo) { papel -= 50; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); }
+      if (p.malo) { papel -= 22; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); }
     });
     if (!cogido) papel -= 6; // sacarla vacía también la moja
     pinta();
