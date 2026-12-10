@@ -58,18 +58,18 @@ MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical
 // tres opciones a la vista, se pasa deslizando de arriba abajo. p = la del centro (de la 2.ª a la penúltima: siempre hay tres)
 let menuEn = 1;
 V.menu[1] = () => {
-  el('<h2>メニュー</h2>');
+  el('<h2 class="menu-tit">メニュー</h2>');
   const op = [['mascota','Mascota'],['juegos','Juegos'],['amistad','Amistad'],['tienda','Tienda'],['gacha','Gachapón'],['omikuji','Suerte'],['album','Álbum'],['armario','Armario'],['sellos','Sellos']];
   let p = menuEn, y0 = null, p0 = 0, arrastra = false;
   const filas = op.map(([id, n]) => {
-    const b = el(`<button class="it" style="position:absolute;left:78px;top:200px;width:246px;height:80px;border-radius:40px;justify-content:flex-start;gap:16px;padding:0 22px;font-size:52px;line-height:1;transition:translate .25s,scale .25s,opacity .25s">${MENU[id]}<span style="font-size:20px;font-weight:700">${n}</span></button>`);
+    const b = el(`<button class="it menu-it" style="position:absolute;left:78px;top:200px;width:246px;height:80px;border-radius:28px;justify-content:flex-start;gap:16px;padding:0 22px;font-size:52px;line-height:1;transition:translate .25s,scale .25s,opacity .25s">${MENU[id]}<span>${n}</span></button>`);
     b.onclick = () => { if (!arrastra) { pop(); ir(id); } };
     return b;
   });
   const pinta = () => filas.forEach((b, k) => {
     const d = k - p, a = Math.abs(d);
     b.style.translate = `0 ${d * 92}px`; b.style.scale = a < .5 ? 1.08 : .9;
-    b.style.opacity = a < .5 ? 1 : a < 1.5 ? .65 : 0; b.style.visibility = a < 1.7 ? '' : 'hidden';
+    b.classList.toggle('on', a < .5); b.style.opacity = a < .5 ? 1 : a < 1.5 ? .65 : 0; b.style.visibility = a < 1.7 ? '' : 'hidden';
   });
   const va = q => { p = menuEn = Math.max(1, Math.min(op.length - 2, Math.round(q))); filas.forEach(b => b.style.transition = 'translate .25s,scale .25s,opacity .25s'); pinta(); };
   P.onpointerdown = e => { y0 = xy(e)[1]; p0 = p; arrastra = false; };

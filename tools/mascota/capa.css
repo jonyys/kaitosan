@@ -39,3 +39,9 @@ svg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}
 .cajon.abierto{translate:0 0;transition:translate .55s cubic-bezier(.2,1.3,.35,1)}
 #demo .cajon.tirando{transition:none}
 #demo{-webkit-user-select:none;user-select:none}
+/* el menú, con la estética de Ajustes y el reloj: casillas de cristal, borde fino y letra del sistema */
+#demo .menu-tit{font:700 19px/1.2 system-ui,sans-serif;color:#fff}
+#demo .menu-it{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#fff;font-family:system-ui,sans-serif}
+#demo .menu-it span{font-size:21px;font-weight:300}
+#demo .menu-it.on{background:#1d160d;border:1.5px solid #5a4020}
+#demo .menu-it.on span{font-weight:600;color:#f6c063}
