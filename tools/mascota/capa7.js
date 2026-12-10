@@ -198,7 +198,7 @@ V.mascota[1] = (base => () => {
     const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
     cuidados.style.gap = '10px';
     // hecho hoy = verde; el anillo es cuánto le queda
-    CUIDADOS.filter(([k]) => !adulta || ['comida', 'bebida', 'limpio'].includes(k)).forEach(([k, , txt]) => {
+    CUIDADOS.forEach(([k, , txt]) => {
       const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
       const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
       pon(cuidados, ico(k, 40) + anillo, `width:60px;height:60px;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, txt + (si ? ' (hecho)' : ''), () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]));
@@ -210,7 +210,7 @@ V.mascota[1] = (base => () => {
   pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
   if (adulta) pon(otros, 'Nuevo huevo', 'height:48px;border-radius:99px;padding:0 18px;line-height:1', 'Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
   // si algo le falta mucho, o se le antoja algo, lo dice
-  const falta = m.nace && !adulta && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
+  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
   const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
   if (dice) texto(`<span class="chip">${dice}</span>`, 208);
 
