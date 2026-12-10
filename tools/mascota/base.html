@@ -523,7 +523,8 @@ V.taiko = ['たいこ', () => {
     const t = performance.now(), nota = notas.find(q => !q.listo && t - q.llega > -170 && t - q.llega < 230);
     if (nota) juzga(nota, nota.tipo === g);
   });
-  luego(lanza, 900);
+  aviso('Cuando la bola llegue al círculo, toca el tambor en su mismo color', 4000);
+  luego(lanza, 3800);
 }, 'Golpea cuando la nota llegue al círculo: どん en el parche, か en el borde.'];
 
 V.janken = ['じゃんけん', () => {
