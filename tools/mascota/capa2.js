@@ -146,6 +146,8 @@ const TW = 190 / 6, TH = 95 / 6;
 const celdaXY = (i, j) => [240 + (i - j) * TW, 185 + (i + j + 1) * TH];
 const aCelda = (x, y) => { const a = (x - 240) / TW, b = (y - 185) / TH, c = v => Math.max(0, Math.min(5, Math.round(v))); return [c((a + b - 1) / 2), c((b - 1 - a) / 2)]; };
 const DESPL = {}; // hasta dónde se había corrido cada lista de decorar
+// la puerta de salida, en la pared derecha: shōji de madera con su cartel 出口
+const PUERTA = `<g transform="matrix(1 .5 0 1 332 231)"><rect x="-5" y="-93" width="62" height="93" rx="3" fill="#6b4528"/><rect width="52" height="88" y="-88" fill="#a8743f"/><rect x="6" y="-82" width="40" height="52" fill="#fff6dc"/><path d="M19-82v52M33-82v52M6-65h40M6-47h40" stroke="#a8743f" stroke-width="3"/><path d="M6-22h40v16H6z" fill="#8a5a30"/><circle cx="8" cy="-34" r="3.5" fill="#ffd45e"/><rect x="-1" y="-122" width="54" height="25" rx="5" fill="#2f7a4a" stroke="#fff3da" stroke-width="2"/><g text-anchor="middle" fill="#fff" font-weight="800" font-family="'M PLUS Rounded 1c',sans-serif"><text x="26" y="-112" font-size="7">でぐち</text><text x="26" y="-100" font-size="13">出口</text></g></g>`;
 V.cuarto[1] = (estado, fondo) => {
   if (!estado && !fondo) return ir('mascota');
   S.sala ||= SALA0();
@@ -158,7 +160,7 @@ V.cuarto[1] = (estado, fondo) => {
     <path d="M50 280L240 185V55L50 150z" fill="url(#p-izq)"/><path d="M240 185L430 280V150L240 55z" fill="url(#p-der)"/><path d="M240 185L430 280V150L240 55z" fill="#0002"/>
     <path d="M240 185L430 280 240 375 50 280z" fill="url(#p-suelo)"/>
     <path d="M50 280L240 185 430 280M240 185V55" fill="none" stroke="#7a5430" stroke-width="5"/><path d="M50 280v10L240 385l190-95v-10L240 375z" fill="#6b4528"/>
-    <g transform="translate(240 280)">${ALFOMBRAS[sala.alfombra][1]}</g>
+    <g transform="translate(240 280)">${ALFOMBRAS[sala.alfombra][1]}</g>${PUERTA}
     ${h < 6 || h >= 20 ? '<path d="M240 185L430 280 240 375 50 280zM50 280V150L240 55l190 95v130L240 185z" fill="#10184055"/>' : ''}</svg>`);
   const papelera = [240, 405];
   const pinta = (k) => {

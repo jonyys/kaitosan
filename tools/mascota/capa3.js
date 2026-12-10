@@ -104,7 +104,6 @@ V.mascota = ['Mi mascota', () => {
   V.cuarto[1](null, true);
   const sala = el('<div class="a escena" style="left:0;top:0;width:480px;height:480px;isolation:isolate;z-index:0"></div>');
   sala.append(...[...P.children].filter(n => n !== sala));
-  boton('', '', () => ir('menu'), 'volver');
   // la escena se pinta ampliada (capa7): aquí van los tamaños antes del zoom
   const tam = m.nace ? 200 : 150, bicho = el(`<button class="a escena" id="bicho" style="left:${240 - tam / 2}px;top:${(m.nace ? 137 : 173)}px;width:${tam}px;height:${tam}px;padding:0;background:none;border:0;line-height:0">${m.nace ? '' : dibujo(m.fam, 0, tam)}</button>`);
   const yo = m.nace ? muneco(0, 0, tam, comoEsta()) : null;

@@ -178,9 +178,12 @@ V.mascota[1] = (base => () => {
   const m = S.pet, escena = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none;transform-origin:0 0;transform:translate(240px,240px) scale(${ZOOM}) translate(-240px,-225px)"></div>`);
   escena.append(...[...P.children].filter(n => n.matches('.escena')));
   P.prepend(escena); // al fondo: los carteles quedan encima
-  const salir = P.querySelector('.volver'), velo = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#0006;z-index:25"></div>');
+  // lo que se pulsa para salir: la puerta dibujada en la pared
+  const puerta = el('<button class="a" aria-label="Salir" style="left:326px;top:108px;width:66px;height:154px;padding:0;background:none;border-radius:0"></button>', escena);
+  puerta.onclick = () => { pop(); ir('menu'); };
+  const velo = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#0006;z-index:25"></div>');
   const cajon = el('<div class="a cajon"><i style="position:absolute;left:218px;top:10px;width:44px;height:5px;border-radius:3px;background:#5a4020"></i></div>');
-  const abre = si => { cajon.classList.toggle('abierto', si); velo.style.display = salir.style.display = si ? '' : 'none'; };
+  const abre = si => { cajon.classList.toggle('abierto', si); velo.style.display = si ? '' : 'none'; };
   abre(false);
   velo.onclick = () => abre(false);
   const texto = (t, top, css = '') => el(`<div class="c" style="top:${top}px;${css}">${t}</div>`, cajon);
