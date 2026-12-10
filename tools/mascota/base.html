@@ -644,7 +644,7 @@ V.janken = ['じゃんけん', () => {
   let n = 0, ok = 0, pide = null, k = 0;
   const orden = el('<div class="c" style="top:212px"></div>'); // mano arriba, debajo lo que pide, y abajo las tres
   const yo = el('<div class="a" style="left:185px;top:83px;width:110px;height:110px;font-size:70px;line-height:110px;text-align:center;color:#d9583f;font-weight:800">？</div>');
-  const info = el('<div class="c" style="top:278px;font-size:17px;font-weight:700">Haz lo que pida Kaito</div>');
+  const info = el('<div class="c" style="top:278px;font-size:17px;font-weight:700"></div>');
   const barra = el('<div class="a" style="left:140px;top:266px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
   const responde = i => {
     if (pide === null) return; const bien_ = i !== null && (k - i + 3) % 3 === pide; pide = null; barra.getAnimations().forEach(a => a.pause());

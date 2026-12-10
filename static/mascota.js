@@ -551,7 +551,7 @@ V.janken = ['じゃんけん', () => {
   let n = 0, ok = 0, pide = null, k = 0;
   const orden = el('<div class="c" style="top:212px"></div>'); // mano arriba, debajo lo que pide, y abajo las tres
   const yo = el('<div class="a" style="left:185px;top:83px;width:110px;height:110px;font-size:70px;line-height:110px;text-align:center;color:#d9583f;font-weight:800">？</div>');
-  const info = el('<div class="c" style="top:278px;font-size:17px;font-weight:700">Haz lo que pida Kaito</div>');
+  const info = el('<div class="c" style="top:278px;font-size:17px;font-weight:700"></div>');
   const barra = el('<div class="a" style="left:140px;top:266px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
   const responde = i => {
     if (pide === null) return; const bien_ = i !== null && (k - i + 3) % 3 === pide; pide = null; barra.getAnimations().forEach(a => a.pause());
@@ -1787,6 +1787,15 @@ socket.on('estado', d => { hablando = d.estado !== 'idle'; if (hablando) ac?.sus
 // ── juegos: los cinco de la cara y los seis nuevos, con las mismas pilas ──
 const NUEVOS = ['kingyo', 'ufo', 'hanabi', 'taiko', 'janken', 'karuta'];
 const ICONO = {kingyo: '🐠', ufo: '🕹️', hanabi: '🎆', taiko: '🥁', janken: '✊', karuta: '🎴'};
+// iconos del menú dibujados como lo que se ve dentro del juego (el resto conserva el suyo)
+const DIBUJO = {
+kingyo: '<circle cx="32" cy="32" r="30" fill="#2f7189"/><g transform="translate(25 40)"><path d="M10 0l12-8v16z" fill="#ff8a70"/><ellipse rx="13" ry="8" fill="#ef7a3c"/><circle cx="-7" cy="-2" r="1.8" fill="#201008"/></g><circle cx="40" cy="24" r="15" fill="#ffffff22" stroke="#e0654b" stroke-width="4"/><path d="M33 12v24M40 9v30M47 12v24M28 18h24M25 24h30M28 30h24" stroke="#fff" stroke-width="1" opacity=".85"/><path d="M50 35l9 17" stroke="#e0654b" stroke-width="5" stroke-linecap="round"/>',
+ufo: '<rect x="4" y="3" width="56" height="58" rx="12" fill="#3a2350"/><rect x="9" y="8" width="46" height="38" rx="6" fill="#bfe4f2" opacity=".35"/><rect x="30.5" y="8" width="3" height="11" fill="#c9c9d4"/><rect x="25" y="18" width="14" height="6" rx="3" fill="#e8e8f0"/><path d="M27 23c-7 4-8 11-4 15M37 23c7 4 8 11 4 15M32 23v7" stroke="#e8e8f0" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="21" cy="42" r="6" fill="#e0483a"/><circle cx="34" cy="43" r="6" fill="#ffc94a"/><circle cx="45" cy="41" r="6" fill="#6fbf73"/><rect x="12" y="50" width="40" height="6" rx="3" fill="#e0654b"/>',
+taiko: '<path d="M6 26v16c0 9 12 16 26 16s26-7 26-16V26z" fill="#a8452c"/><ellipse cx="32" cy="26" rx="29" ry="17" fill="#2f7ba8"/><ellipse cx="32" cy="25" rx="20" ry="11.5" fill="#f7e8c8"/><ellipse cx="32" cy="25" rx="13" ry="7.5" fill="none" stroke="#d9583f" stroke-width="1.8"/><g fill="#d9583f"><ellipse cx="32" cy="22" rx="4" ry="2.4"/><ellipse cx="27" cy="27" rx="4" ry="2.4"/><ellipse cx="37" cy="27" rx="4" ry="2.4"/></g><g fill="#ffd97a"><circle cx="9" cy="40" r="2"/><circle cx="19" cy="48" r="2"/><circle cx="32" cy="51" r="2"/><circle cx="45" cy="48" r="2"/><circle cx="55" cy="40" r="2"/></g>',
+karuta: '<g transform="rotate(-12 22 34)"><rect x="9" y="12" width="28" height="40" rx="5" fill="#fff3da" stroke="#b8372c" stroke-width="4"/><text x="23" y="39" font-size="18" font-weight="800" text-anchor="middle" fill="#2a1a0e">あ</text></g><g transform="rotate(10 42 34)"><rect x="28" y="12" width="28" height="40" rx="5" fill="#b8372c"/><rect x="32" y="16" width="20" height="32" rx="3" fill="none" stroke="#ffd97a" stroke-width="1.6"/><g fill="#f4a6b8" transform="translate(42 32)">' + [0,72,144,216,288].map(a => `<ellipse cy="-5" rx="3.2" ry="5" transform="rotate(${a})"/>`).join('') + '<circle r="2.2" fill="#ffd97a"/></g></g>',
+kendama: '<path d="M44 12C30 10 22 20 22 32" stroke="#fff3da" stroke-width="2" fill="none"/><circle cx="44" cy="16" r="12" fill="#e0483a"/><circle cx="40" cy="12" r="3.5" fill="#fff" opacity=".55"/><path d="M8 34h28c0 11-6 16-14 16S8 45 8 34z" fill="#d9a35a"/><rect x="6" y="31" width="32" height="6" rx="3" fill="#c0392b"/><rect x="19" y="49" width="6" height="13" rx="2" fill="#b97f3e"/><rect x="18" y="49" width="8" height="4" fill="#c0392b"/>',
+koma: '<rect x="29" y="4" width="6" height="14" rx="3" fill="#b97f3e"/><path d="M8 26c0-6 11-10 24-10s24 4 24 10c0 10-14 18-22 30q-2 3-4 0C22 44 8 36 8 26z" fill="#c0392b"/><ellipse cx="32" cy="26" rx="24" ry="9" fill="#f2c14e"/><ellipse cx="32" cy="25" rx="16" ry="6" fill="#2f4a3a"/><ellipse cx="32" cy="24" rx="8" ry="3" fill="#fff3da"/><path d="M14 37q18 10 36 0" stroke="#fff3da" stroke-width="3" fill="none"/>',
+};
 function descansa(id) {
   if ((TAMA.pilas ?? 4) < 1) return aviso('つかれた〜 (sin pilas)'), true;
   if (TAMA.espera?.[id]) return aviso(`さっきやった！ (en ${TAMA.espera[id]} min)`), true;
@@ -1798,7 +1807,7 @@ V.juegos[1] = () => {
   const r = el('<div class="a" style="left:52px;top:86px;width:376px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
   CAT.filter(o => o.mini).forEach(o => {
     const nuevo = NUEVOS.includes(o.id);
-    const ic = nuevo ? `<span style="font-size:32px;line-height:1">${ICONO[o.id]}</span>` : `<svg viewBox="0 0 64 64" width="38" height="38"><use href="#o-${o.id}"/></svg>`;
+    const ic = o.id === 'janken' ? `<span style="line-height:0">${mano(1, 46)}</span>` : DIBUJO[o.id] ? `<svg viewBox="0 0 64 64" width="46" height="46">${DIBUJO[o.id]}</svg>` : nuevo ? `<span style="font-size:32px;line-height:1">${ICONO[o.id]}</span>` : `<svg viewBox="0 0 64 64" width="38" height="38"><use href="#o-${o.id}"/></svg>`;
     el(`<button class="it" style="width:88px;height:90px;flex-direction:column;gap:2px;padding:2px;line-height:1.1;${TAMA.espera?.[o.id] ? 'opacity:.4' : ''}">${ic}<span style="font-size:10px">${o.jp}</span></button>`, r).onclick = () => {
       if (descansa(o.id)) return;
       pop();
