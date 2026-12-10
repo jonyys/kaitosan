@@ -224,10 +224,10 @@ V.hanabi[1] = () => {
     }
     flash = {x:cx, y:cy, c:c1, v:1};
   };
-  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; dura = 750 + az() * 550; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; son([200, 400]); };
+  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; window.KaitoSonido?.play('cohete', dura / 1000); };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
-    if (ok) { puntos++; estalla(240, y); bien(); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
+    if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
     luego(lanza, ok ? 1900 : 1000);
   };
   dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 112 && h < 170); } });

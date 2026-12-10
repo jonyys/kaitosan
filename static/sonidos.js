@@ -89,6 +89,12 @@
     tripa() { [.5, 1.2, 1.9].forEach((w) => { t(110, .55, { tipo: "sawtooth", v: .2, to: 60, a: .15, w }); n(.5, 250, { tipo: "lowpass", v: .4, to: 120, a: .15, w }); }); },
     seco() { [.7, 1.5].forEach((w) => { n(.03, 2500, { v: .25, w }); t(200, .1, { v: .35, to: 140, w: w + .03 }); }); },
     apuro() { t(500, .15, { v: .25, to: 400, tipo: "triangle" }); t(420, .2, { v: .25, w: .18, to: 330, tipo: "triangle" }); t(1800, .1, { v: .12, w: 1.1 }); },
+    // Fuegos artificiales: silbido que sube lo que tarda el cohete, y estallido con chisporroteo
+    cohete(d = .8) { t(600, d, { v: .16, a: .08, to: 2100, r: d }); n(d, 1200, { v: .12, q: 2, to: 3500, a: .05 }); },
+    petardo() {
+      t(130, .5, { v: .8, to: 35 }); n(.7, 900, { tipo: "lowpass", v: .9, to: 90 });
+      for (let i = 0; i < 28; i++) n(.025, 2000 + Math.random() * 5000, { v: .3 * (1 - i / 34), q: 4, w: .15 + Math.random() * .9 });
+    },
     cremallera() {
       for (let i = 0; i < 14; i++) n(.02, 2200 + i * 120, { v: .35, q: 3, w: .28 + i * .05 });
       [1.3, 1.56, 1.82].forEach((w, i) => t(i % 2 ? 220 : 250, .14, { v: .3, tipo: "triangle", w }));

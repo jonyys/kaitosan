@@ -385,21 +385,21 @@ V.taiko = ['たいこ', () => {
   cabecera('たいこ', 'juegos');
   el('<div class="a" style="left:95px;top:130px;width:290px;height:290px;border-radius:50%;background:#4f93a8"></div>');
   const cen = el('<div class="a" style="left:150px;top:185px;width:180px;height:180px;border-radius:50%;background:#d9583f;display:flex;align-items:center;justify-content:center;font-size:46px"></div>');
-  el('<div class="c" style="top:60px;font-size:14px;pointer-events:none">どん = centro · か = borde azul</div>');
+  el('<div class="c" style="top:60px;font-size:14px;pointer-events:none">Golpea donde diga el cartel, antes de que cambie</div>');
   let n = 0, ok = 0, nota = null;
   const info = el('<div class="c" style="top:92px;pointer-events:none"></div>');
   const sig = () => {
     if (n === 24) return fin('taiko', ok >= 22 ? 3 : ok >= 19 ? 2 : ok >= 14 ? 1 : 0, `Golpes buenos: ${ok} de 24`);
     n++; nota = Math.random() < .5 ? 'don' : 'ka';
     const ritmo = Math.max(430, 850 - n * 18); // cada vez más deprisa
-    cen.innerHTML = ''; info.innerHTML = `<span class="chip" style="background:${nota === 'don' ? '#d9583f' : '#4f93a8'};font-size:28px">${nota === 'don' ? 'どん' : 'か'}</span>`;
-    const yo = n; luego(() => { if (yo === n && nota) { nota = null; cen.textContent = '💦'; } }, ritmo - 90);
+    cen.innerHTML = ''; info.innerHTML = `<span class="chip" style="background:${nota === 'don' ? '#d9583f' : '#4f93a8'};font-size:28px">${nota === 'don' ? 'どん · centro' : 'か · borde'}</span>`;
+    const yo = n; luego(() => { if (yo === n && nota) { nota = null; cen.innerHTML = '<small style="font-size:30px">Tarde</small>'; } }, ritmo - 90);
     luego(sig, ritmo);
   };
   dedo(P, (x, y) => {
     const d = Math.hypot(x - 240, y - 275); if (d > 145) return;
     const g = d < 90 ? 'don' : 'ka'; son(g === 'don' ? [130] : [600], 'triangle');
-    if (g === nota) { ok++; nota = null; cen.textContent = '◎'; vuela('✨', x, y); } else cen.textContent = '✕';
+    if (g === nota) { ok++; nota = null; cen.innerHTML = '<small style="font-size:34px">¡Bien!</small>'; vuela('✨', x, y); } else cen.innerHTML = '<small style="font-size:34px">Fallo</small>';
   });
   luego(sig, 1000);
 }, 'どん se golpea en el centro rojo; か en el borde azul.'];
@@ -701,10 +701,10 @@ V.hanabi[1] = () => {
     }
     flash = {x:cx, y:cy, c:c1, v:1};
   };
-  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; dura = 750 + az() * 550; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; son([200, 400]); };
+  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.max(0, puntos - 2), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; window.KaitoSonido?.play('cohete', dura / 1000); };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
-    if (ok) { puntos++; estalla(240, y); bien(); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
+    if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
     luego(lanza, ok ? 1900 : 1000);
   };
   dedo(P, (a, b, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 112 && h < 170); } });
