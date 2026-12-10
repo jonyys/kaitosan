@@ -1056,22 +1056,22 @@ function tirada() {
   const premio = azar(COSAS.filter(c => c.r === r && (!c.f || c.f === S.fiesta))), rep = !!S.tengo[premio.id];
   if (rep) S.rep++;
   S.tengo[premio.id] = 1; guardar();
-  return {premio, r, rep};
+  return {premio, r, rep, col: azar(['#e8604a', '#4fb8e8', '#7fd08a', '#ff8fab'])}; // el color no dice nada: la rareza sale al tocar
 }
 const confeti = (n, cols) => { for (let i = 0; i < n; i++) { const e = el(`<div class="a" style="left:236px;top:200px;width:${6 + i % 3 * 3}px;height:${10 + i % 4 * 2}px;background:${cols[i % cols.length]};z-index:970;pointer-events:none"></div>`), a = Math.random() * 6.28, d = 80 + Math.random() * 190; e.animate([{translate: '0 0', rotate: '0deg'}, {translate: `${Math.cos(a) * d}px ${Math.sin(a) * d - 60}px`, rotate: `${Math.random() * 720}deg`, offset: .6}, {translate: `${Math.cos(a) * d * 1.1}px ${Math.sin(a) * d + 140}px`, rotate: `${Math.random() * 900}deg`, opacity: 0}], {duration: 1700 + Math.random() * 600, easing: 'ease-out', fill: 'forwards'}).onfinish = () => e.remove(); } };
 const rayosDe = col => `<svg class="a" width="480" height="480" viewBox="-240 -240 480 480" style="left:0;top:0;pointer-events:none"><g>${[...Array(14)].map((_, i) => `<path d="M0 0L-34 -340H34Z" fill="${col}" opacity=".22" transform="rotate(${i * 360 / 14})"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/></g><circle r="110" fill="${col}" opacity=".25"/></svg>`;
 
 // la cápsula grande: tres golpes, y el color va delatando lo que hay dentro
 function abre(lista, i = 0) {
-  const {premio, r, rep} = lista[i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#120c07;z-index:960;overflow:hidden"></div>');
+  const {premio, r, rep, col} = lista[i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#120c07;z-index:960;overflow:hidden"></div>');
   const luz = el('<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none"></div>', v);
-  const c = el(`<button class="a" style="left:140px;top:130px;width:200px;height:200px;padding:0;border:0;background:none;line-height:0"><svg viewBox="-52 -52 104 104" width="200" height="200">${bola(0, 0, 48, '#fff3da')}</svg></button>`, v);
+  const c = el(`<button class="a" style="left:140px;top:130px;width:200px;height:200px;padding:0;border:0;background:none;line-height:0"><svg viewBox="-52 -52 104 104" width="200" height="200">${bola(0, 0, 48, col)}</svg></button>`, v);
   const pista = el('<div class="c" style="top:372px"><span class="chip">¡Tócala 3 veces!</span></div>', v);
   c.animate([{translate: '0 -360px'}, {translate: '0 20px', offset: .6}, {translate: '0 -34px', offset: .8}, {translate: '0 0'}], {duration: 700});
   let golpes = 0;
   c.onclick = () => {
     golpes++;
-    const tono = RAREZA[Math.min(r, golpes - 1)][2];
+    const nivel = Math.min(r, golpes - 1), tono = nivel ? RAREZA[nivel][2] : col;
     luz.innerHTML = rayosDe(tono);
     c.querySelector('path').setAttribute('fill', tono);
     c.animate([{rotate: '0deg', scale: 1}, {rotate: `${-14 * golpes}deg`, scale: 1 + golpes * .08}, {rotate: `${14 * golpes}deg`}, {rotate: '0deg', scale: 1}], {duration: 360});
@@ -1131,7 +1131,7 @@ V.gacha = ['Gachapón', () => {
   function suelta(lista) {
     for (let i = 0; i < 8; i++) setTimeout(() => { agita(); son([160 + i * 25], 'square'); }, i * 130);
     luego(() => {
-      const c = el(`<svg class="a" width="50" height="50" viewBox="-22 -22 44 44" style="left:285px;top:345px;z-index:6">${bola(0, 0, 20, '#fff3da')}</svg>`);
+      const c = el(`<svg class="a" width="50" height="50" viewBox="-22 -22 44 44" style="left:285px;top:345px;z-index:6">${bola(0, 0, 20, lista[0].col)}</svg>`);
       c.animate([{translate: '0 -40px'}, {translate: '0 14px'}, {translate: '0 0'}, {translate: '0 8px'}], {duration: 500, fill: 'forwards'}); pop();
       apunta('ガチャガチャを したよ！', 'Hemos jugado al gachapón.');
       luego(() => abre(lista), 800);
