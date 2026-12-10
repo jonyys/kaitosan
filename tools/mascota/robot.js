@@ -21,11 +21,6 @@ V.cara[1] = () => { if (activo) window.kaitoNecesidad = {tipo: null, nivel: 0, g
 // ── al desplegar el menú, la mascota salta al hueco de abajo y saluda ──
 V.menu[1] = (base => () => {
   base();
-  // los botones suben en cascada, fila a fila; luego entra la mascota (fill backwards: forwards falla en la Pi)
-  P.querySelectorAll('.rej button, h2, .volver').forEach(b => {
-    const i = [...(b.closest('.rej')?.children || [])].indexOf(b), espera = i < 0 ? (b.matches('h2') ? 0 : 420) : (i >> 2) * 85 + (i % 4) * 35;
-    b.animate([{translate: '0 70px', scale: .4, opacity: 0}, {translate: '0 0', scale: 1, opacity: 1}], {duration: 340, delay: espera, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards'});
-  });
   const m = S.pet, entra = n => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: 520, delay: 450, easing: 'ease-out', fill: 'backwards'});
   const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
   if (m?.nace && (m.forma !== null || etapa(m) === 2)) {
@@ -67,7 +62,14 @@ V.juegos[1] = () => {
 };
 const IDS_NUEVOS = new Set(NUEVOS);
 const irJuego = ir;
-ir = (n, a) => { if (IDS_NUEVOS.has(n) && descansa(n)) n = 'juegos'; irJuego(n, a); };
+ir = (n, a) => {
+  if (IDS_NUEVOS.has(n) && descansa(n)) n = 'juegos';
+  const desdeCara = pantalla === 'cara' && n === 'menu';
+  irJuego(n, a);
+  // el menú sube entero desde abajo, tapando la cara (sin fill forwards: falla en la Pi)
+  const borde = '0 0 0 4px #aa8d5f, 0 -14px 40px #000';
+  if (desdeCara) P.animate([{translate: '0 100%', boxShadow: borde}, {translate: '0 0', boxShadow: borde}], {duration: 480, easing: 'cubic-bezier(.2,.8,.25,1)'});
+};
 fin = async (juego, puntos, texto) => {
   vivo++; timers.forEach(clearTimeout);
   const yo = vivo, estrellas = Math.max(0, Math.min(3, puntos));
