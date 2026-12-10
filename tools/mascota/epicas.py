@@ -205,19 +205,3 @@ exec(open(S+'/fx.py',encoding='utf-8').read())
 CSS = ('body{margin:0;padding:12px;background:#0d0906;color:#fff3da;font:600 20px system-ui;width:696px}.r{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}'
        'figure{margin:0;border-radius:18px;padding:0 0 8px;text-align:center;overflow:hidden;border:3px solid #3a9ed0;background:#08141f}figure svg{width:336px;height:336px;display:block}'
        'figure.ep{border-color:#ffcf4a;background:#1c1204;box-shadow:0 0 22px #ffb92e88}.ep figcaption{color:#ffd45e}')
-def fig(svg, nom, cls): return f'<figure class="{cls}"><svg viewBox="-18 -18 164 164">{svg}</svg><figcaption>{nom}</figcaption></figure>'
-def hoja(nombre, filas):
-    h = f'<!DOCTYPE html><meta charset="utf-8"><style>{CSS}</style><body>{DEFS}'
-    for titulo, formas in filas:
-        fam = titulo[0]
-        h += '<div class="r">' + fig(raro(formas[3][0], fam), f'{fam}4 {formas[3][1]}', 'ra') + fig(epico(formas[4][0], fam), f'★ {fam}5 {formas[4][1]}', 'ep') + '</div>'
-    open(f'{S}/{nombre}.html', 'w', encoding='utf-8').write(h)
-hoja('fx_kaito', FILAS[5:] + FILAS[:1])
-hoja('fx_resto', FILAS[1:5])
-def solo():
-    f = FILAS[5][1]
-    open(f'{S}/kaito.html', 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;padding:12px;background:#15100a;color:#fff3da;font:600 18px system-ui;display:flex;gap:10px;width:max-content">' + DEFS +
-        ''.join(f'<figure style="margin:0;text-align:center"><svg viewBox="0 0 128 128" width="230" height="230">{g()}</svg><figcaption>K{i+2} {n}</figcaption></figure>' for i, (g, n) in enumerate(f[1:3])))
-solo()
-hoja('nuevas1', FILAS[6:9])
-hoja('nuevas2', FILAS[9:])
