@@ -193,7 +193,7 @@ V.mascota[1] = (base => () => {
   const adulta = m.forma !== null;
   if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-    if (!adulta) texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
+    if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
     const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
     const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
     cuidados.style.gap = '10px';

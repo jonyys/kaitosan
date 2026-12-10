@@ -15,10 +15,10 @@ Object.entries(PETS).forEach(([f, d]) => [1, 2, 3, 4].forEach(n => {
 }));
 document.body.insertAdjacentHTML('beforeend', %MDEFS%);
 MENU.mascota = `<svg viewBox="-4 6 136 118" width="1em" height="1em">${PETS.A.f[1]}</svg>`;
-// lo que pide cada familia para su forma épica, además de 7 días perfectos
+// lo que pide cada familia para su forma épica, además de 8 días perfectos de 10
 const PIDE = {
   A: ['el sello de Fushimi Inari (7 páginas)', () => (S.libro ?? 2) >= 7],
-  B: ['estudiar los 7 días sin fallar', m => m.estudio >= 7],
+  B: ['estudiar 9 de los 10 días', m => m.estudio >= 9],
   C: ['ver los fuegos artificiales', m => m.visto.hanabi],
   D: ['salir a pasear 3 veces', m => (m.paseos || 0) >= 3],
   E: ['sacar un omikuji', m => m.visto.omikuji],
@@ -41,14 +41,14 @@ ICO.truco = '<path d="M24 5l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#
 // la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; cada 20, un nivel con premio de verdad
 const PREMIOS = {2: 'Te saluda cuando entras a verla', 3: 'Caprichos en la tienda: bogavante y matcha', 5: 'Trucos difíciles: rueda y baila', 8: 'Elige un cuarto juego al día', 10: 'La corona, que solo se consigue así'};
 function premia(n) {
-  const antes = nivel(); S.amistad += n;
+  const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
     S.dorada++; if (L === 10) S.tengo.corona = 1;
     setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}! Tirada dorada`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
 const COMO_ESTUDIAR = 'Estudia con Kaito o practica desde el móvil';
-const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null});
+const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null, amistad: 0});
 const etapa = m => !m.nace ? 0 : m.dias.length < 2 ? 1 : 2;
 const dibujo = (fam, i, px) => `<svg viewBox="-18 -18 164 164" width="${px}" height="${px}" style="overflow:hidden;border-radius:50%">${PETS[fam].f[i]}</svg>`;
 const forma = m => m.forma ?? etapa(m);
@@ -76,9 +76,9 @@ function pasaDia() {
   if (m.forma !== null) return guardar(); // adulta: los cuidados y la amistad siguen cada día
   m.dias.push(hechos);
   let paso = m.dias.length === 2 ? 'crece' : null;
-  if (m.dias.length >= 7) {
+  if (m.dias.length >= 10) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
-    m.forma = perfectos >= 7 && PIDE[m.fam][1](m) ? 4 : buenos >= 5 ? 3 : 2;
+    m.forma = perfectos >= 8 && PIDE[m.fam][1](m) ? 4 : buenos >= 7 ? 3 : 2;
     (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto';
   }
   guardar(); return paso;
@@ -95,7 +95,7 @@ V.coleccion = ['Mascotas conseguidas', () => {
   const r = el('<div class="a" style="left:105px;top:100px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;justify-items:center"></div>');
   Object.keys(PETS).forEach(f => [2, 3, 4].forEach(i => {
     const si = S.mascotas?.[f + i];
-    el(`<button class="it" style="width:62px;height:54px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 52)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 7 días perfectos y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 5 de los 7 días' : 'Normal: cuídale a ratos', 3200);
+    el(`<button class="it" style="width:62px;height:54px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 52)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
   }));
 }, 'Las siluetas son las que faltan. Tócalas para saber cómo se consiguen.'];
 
@@ -124,7 +124,7 @@ V.mascota = ['Mi mascota', () => {
     cada(() => yo.libre() && comoEsta() === 'reposo' && yo.hace(azar(['saluda', 'salta', 'mimo', 'contento'])), 9000);
   }
   if (!m.nace) el('<div class="c fijo" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
-}, 'Toca el huevo para que nazca. Cada día: comer, beber, baño, un juego, un truco y estudiar (los seis = día perfecto). El día 7 se hace adulto: normal, raro o épico.'];
+}, 'Toca el huevo para que nazca. Cada día: comer, beber, baño, un juego, un truco y estudiar (los seis = día perfecto). El día 10 se hace adulto: normal, raro o épico.'];
 
 // las pantallas que cuentan para las épicas
 const irAntes = ir;

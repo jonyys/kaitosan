@@ -21,7 +21,7 @@ V.coleccion[1] = (pag = 0) => {
   const r = el('<div class="a" style="left:105px;top:88px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;justify-items:center"></div>');
   fams.slice(pag * 6, pag * 6 + 6).forEach(f => [2, 3, 4].forEach(i => {
     const si = S.mascotas?.[f + i];
-    el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 7 días perfectos y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 5 de los 7 días' : 'Normal: cuídale a ratos', 3200);
+    el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
   }));
   boton('▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', (pag + 1) % Math.ceil(fams.length / 6)));
 };
@@ -36,8 +36,17 @@ const carino = n => { S.pet.carino = Math.min(100, (S.pet.carino || 0) + n); gua
 const sabe = id => S.pet.trucos?.[id] || 0;
 const nacido = () => { if (S.pet?.nace) return true; ir('mascota'); if (S.pet) aviso('Primero tiene que nacer'); return false; };
 const alJugar = () => { carino(4); mimo(); };
+// la pelota y el paseo no tienen fin: entre los dos pagan como mucho TOPE_PROPINA al día. Devuelve lo cobrado
+const TOPE_PROPINA = 60;
+function propina(n) {
+  const dia = new Date().toDateString();
+  if (S.propina?.dia !== dia) S.propina = {dia, n: 0};
+  const x = TAMA.libre ? n : Math.max(0, Math.min(n, TOPE_PROPINA - S.propina.n));
+  S.propina.n += x; if (x) gana(x); else guardar();
+  return x;
+}
 // rueda y baila se aprenden con amistad nivel 5 (lo ya aprendido se queda)
-const dificil = id => ['rueda', 'baila'].includes(id) && nivel() < 5 && !sabe(id);
+const dificil = id => ['rueda', 'baila'].includes(id) && !(id === 'baila' && S.pet.fam === 'M') && nivel() < 5 && !sabe(id);
 
 function hace(b, id) {
   const T = {
@@ -157,7 +166,7 @@ V.pelota = ['Tirar la pelota', concurso => {
     const meta = {translate: `${dx}px ${alVuelo ? -80 : -25}px`, scale: .6};
     luego(() => b.animate([{translate: '0 0', scale: 1}, meta], {duration: 600, fill: 'forwards'}), 250);
     luego(() => {
-      if (alVuelo) { cogidas++; aviso(concurso ? '¡Al vuelo!' : '¡Al vuelo! +10 ¥'); if (!concurso) gana(10, 1); bien(); }
+      if (alVuelo) { cogidas++; const y = concurso ? 0 : propina(10); aviso(y ? `¡Al vuelo! +${y} ¥` : '¡Al vuelo!'); bien(); }
       if (!concurso) S.pet.agilidad = Math.min(100, (S.pet.agilidad || 0) + (alVuelo ? 3 : 1));
       pelota.animate([{translate: `${dx}px ${alto}px`, scale: .45}, {translate: '0 -40px', scale: .8}], {duration: 700, fill: 'forwards'});
       b.animate([meta, {translate: `${dx / 2}px 10px`, scale: .9}, {translate: '0 40px', scale: 1.15}], {duration: 700, fill: 'forwards'});
@@ -166,7 +175,7 @@ V.pelota = ['Tirar la pelota', concurso => {
       pelota.getAnimations().forEach(a => a.cancel()); b.getAnimations().forEach(a => a.cancel()); salta(); pop();
       n++; vuela_ = false;
       if (concurso && n === 5) return resultado('pelota', cogidas, `${cogidas} de 5 al vuelo`);
-      if (n === 5) { n = 0; S.pet.pelotas = (S.pet.pelotas || 0) + 1; alJugar(); gana(25, 3); aviso('たのしかった！ +25 ¥ (¡Qué divertido!)', 3000); }
+      if (n === 5) { n = 0; S.pet.pelotas = (S.pet.pelotas || 0) + 1; alJugar(); const y = propina(25); aviso(y ? `たのしかった！ +${y} ¥ (¡Qué divertido!)` : 'たのしかった！ (Hoy ya no da más monedas)', 3000); }
       guardar(); pinta();
     }, 1750);
   });
@@ -213,7 +222,7 @@ V.paseo = ['Paseo', () => {
     const k = Math.random(), tipo = k < .35 ? ['🪙', 5, '+5 ¥'] : k < .5 ? ['🎁', 20, '¡Un regalo! +20 ¥'] : k < .65 ? ['🌸', 0, 'いいにおい！ (¡Qué bien huele!)'] : k < .8 ? [EXTRA.caca[0], 2, 'Recogida. えらい！ +2 ¥'] : k < .9 ? ['🦋', 0, 'ちょうちょ！ (¡Una mariposa!)'] : [dibujo(azar(OTROS), 2, 90), 0, 'ともだち！ (¡Un amigo nuevo!)'];
     const o = el(`<button class="a" style="left:480px;top:${tipo[0].startsWith('<svg viewBox="-18') ? 270 : 300 + Math.random() * 50}px;font-size:46px;line-height:1;padding:0;border:0;background:none;z-index:45">${tipo[0]}</button>`);
     o.animate([{translate: '0 0'}, {translate: '-540px 0'}], {duration: 4200, fill: 'forwards'}).onfinish = () => o.remove();
-    o.onpointerdown = () => { o.remove(); yen += tipo[1]; if (tipo[1]) gana(tipo[1], 1); else { carino(6); salta(); } pop(); aviso(tipo[2], 1500); };
+    o.onpointerdown = () => { o.remove(); const y = tipo[1] ? propina(tipo[1]) : 0; yen += y; if (!tipo[1]) { carino(6); salta(); } pop(); aviso(tipo[1] && !y ? 'Hoy ya no hay más monedas' : tipo[2], 1500); };
   };
   cada(suelta, 1500);
   luego(() => vuelve(yen), 24000);

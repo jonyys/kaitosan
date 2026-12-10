@@ -63,7 +63,9 @@ function dedo(nodo, baja, mueve, sube) {
   nodo.onpointerup = nodo.onpointercancel = e => { if (abajo) { abajo = false; sube?.(...xy(e), e); } };
 }
 function gana(yen) { S.yen += yen; guardar(); } // la amistad solo la dan los cuidados (premia)
-const nivel = () => 1 + (S.amistad / 20 | 0);
+// la amistad es de cada mascota; en el nivel 10 se acaba
+const NIVEL_MAX = 10, amistad = () => S.pet?.amistad || 0;
+const nivel = () => Math.min(NIVEL_MAX, 1 + (amistad() / 20 | 0));
 function tarea(id) {
   if (S.hechas[id]) return;
   S.hechas[id] = 1;
@@ -989,10 +991,10 @@ Object.entries(PETS).forEach(([f, d]) => [1, 2, 3, 4].forEach(n => {
 }));
 document.body.insertAdjacentHTML('beforeend', "<svg width=\"0\" height=\"0\" style=\"position:absolute\"><defs><linearGradient id=\"m-oro\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#fff6c4\"/><stop offset=\"0.50\" stop-color=\"#ffc93c\"/><stop offset=\"1.00\" stop-color=\"#c8791a\"/></linearGradient><linearGradient id=\"m-fuego\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#fff2a8\"/><stop offset=\"0.50\" stop-color=\"#ff9a2e\"/><stop offset=\"1.00\" stop-color=\"#e0342c\"/></linearGradient><linearGradient id=\"m-azulf\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#f0feff\"/><stop offset=\"0.50\" stop-color=\"#5fd4ff\"/><stop offset=\"1.00\" stop-color=\"#3353d6\"/></linearGradient><linearGradient id=\"m-jade\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#c9fbe4\"/><stop offset=\"0.50\" stop-color=\"#2fbf8f\"/><stop offset=\"1.00\" stop-color=\"#0f6b6a\"/></linearGradient><linearGradient id=\"m-rojo\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#ff8a6a\"/><stop offset=\"0.50\" stop-color=\"#e0342c\"/><stop offset=\"1.00\" stop-color=\"#8f1420\"/></linearGradient><linearGradient id=\"m-arco\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#ffe27a\"/><stop offset=\"0.33\" stop-color=\"#ff6f6f\"/><stop offset=\"0.67\" stop-color=\"#b44ad6\"/><stop offset=\"1.00\" stop-color=\"#3f7ae8\"/></linearGradient><radialGradient id=\"m-nieve\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#ffffff\"/><stop offset=\"0.50\" stop-color=\"#fff3e2\"/><stop offset=\"1.00\" stop-color=\"#e0c9a6\"/></radialGradient><radialGradient id=\"m-naranja\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#ffc27a\"/><stop offset=\"0.50\" stop-color=\"#f08a30\"/><stop offset=\"1.00\" stop-color=\"#b85418\"/></radialGradient><radialGradient id=\"m-noche\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#6a5f8e\"/><stop offset=\"0.50\" stop-color=\"#33294f\"/><stop offset=\"1.00\" stop-color=\"#171028\"/></radialGradient><radialGradient id=\"m-perla\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#ffffff\"/><stop offset=\"0.50\" stop-color=\"#ffd9ee\"/><stop offset=\"1.00\" stop-color=\"#a8c8ff\"/></radialGradient><radialGradient id=\"m-piel\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#ffe3c4\"/><stop offset=\"0.50\" stop-color=\"#f5c295\"/><stop offset=\"1.00\" stop-color=\"#dd9a6c\"/></radialGradient><radialGradient id=\"m-carpa\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#ffffff\"/><stop offset=\"0.50\" stop-color=\"#fdf0e0\"/><stop offset=\"1.00\" stop-color=\"#d9c3a8\"/></radialGradient><radialGradient id=\"m-ciervo\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#f2c48a\"/><stop offset=\"0.50\" stop-color=\"#cd8a48\"/><stop offset=\"1.00\" stop-color=\"#8a5426\"/></radialGradient><radialGradient id=\"m-a-oro\"><stop offset=\"0\" stop-color=\"#ffd45e\" stop-opacity=\".85\"/><stop offset=\".55\" stop-color=\"#ffd45e\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#ffd45e\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"m-a-azul\"><stop offset=\"0\" stop-color=\"#4fc3ff\" stop-opacity=\".85\"/><stop offset=\".55\" stop-color=\"#4fc3ff\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#4fc3ff\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"m-a-rosa\"><stop offset=\"0\" stop-color=\"#ff7ab8\" stop-opacity=\".85\"/><stop offset=\".55\" stop-color=\"#ff7ab8\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#ff7ab8\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"m-a-fuego\"><stop offset=\"0\" stop-color=\"#ff6a2a\" stop-opacity=\".85\"/><stop offset=\".55\" stop-color=\"#ff6a2a\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#ff6a2a\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"m-a-lila\"><stop offset=\"0\" stop-color=\"#9a6bff\" stop-opacity=\".85\"/><stop offset=\".55\" stop-color=\"#9a6bff\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#9a6bff\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"m-mar\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#a8e4ff\"/><stop offset=\"0.50\" stop-color=\"#3a93e0\"/><stop offset=\"1.00\" stop-color=\"#1b4a96\"/></linearGradient><linearGradient id=\"m-hielo\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#e0fbff\"/><stop offset=\"0.50\" stop-color=\"#7fd4ee\"/><stop offset=\"1.00\" stop-color=\"#3a8fc0\"/></linearGradient><radialGradient id=\"m-bum-turquesa\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#d6fbfb\"/><stop offset=\"0.50\" stop-color=\"#7fdede\"/><stop offset=\"1.00\" stop-color=\"#3fb0bc\"/></radialGradient><radialGradient id=\"m-bum-rosa\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#ffe6f6\"/><stop offset=\"0.50\" stop-color=\"#ffaede\"/><stop offset=\"1.00\" stop-color=\"#e069b8\"/></radialGradient><radialGradient id=\"m-bum-oro\" cx=\".38\" cy=\".32\" r=\".75\"><stop offset=\"0.00\" stop-color=\"#fff9d8\"/><stop offset=\"0.50\" stop-color=\"#ffd96a\"/><stop offset=\"1.00\" stop-color=\"#e0a02a\"/></radialGradient><linearGradient id=\"m-mecha\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#f49bff\"/><stop offset=\"0.50\" stop-color=\"#c04ad8\"/><stop offset=\"1.00\" stop-color=\"#8a2fb0\"/></linearGradient><linearGradient id=\"m-mecha2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#bfe8ff\"/><stop offset=\"0.50\" stop-color=\"#6ab4f0\"/><stop offset=\"1.00\" stop-color=\"#3a6fd0\"/></linearGradient></defs></svg>");
 MENU.mascota = `<svg viewBox="-4 6 136 118" width="1em" height="1em">${PETS.A.f[1]}</svg>`;
-// lo que pide cada familia para su forma épica, además de 7 días perfectos
+// lo que pide cada familia para su forma épica, además de 8 días perfectos de 10
 const PIDE = {
   A: ['el sello de Fushimi Inari (7 páginas)', () => (S.libro ?? 0) >= 7],
-  B: ['estudiar los 7 días sin fallar', m => m.estudio >= 7],
+  B: ['estudiar 9 de los 10 días', m => m.estudio >= 9],
   C: ['ver los fuegos artificiales', m => m.visto.hanabi],
   D: ['salir a pasear 3 veces', m => (m.paseos || 0) >= 3],
   E: ['sacar un omikuji', m => m.visto.omikuji],
@@ -1015,14 +1017,14 @@ ICO.truco = '<path d="M24 5l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#
 // la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; cada 20, un nivel con premio de verdad
 const PREMIOS = {2: 'Te saluda cuando entras a verla', 3: 'Caprichos en la tienda: bogavante y matcha', 5: 'Trucos difíciles: rueda y baila', 8: 'Elige un cuarto juego al día', 10: 'La corona, que solo se consigue así'};
 function premia(n) {
-  const antes = nivel(); S.amistad += n;
+  const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
     S.dorada++; if (L === 10) S.tengo.corona = 1;
     setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}! Tirada dorada`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
 const COMO_ESTUDIAR = 'Estudia con Kaito o practica desde el móvil';
-const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null});
+const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null, amistad: 0});
 const etapa = m => !m.nace ? 0 : m.dias.length < 2 ? 1 : 2;
 const dibujo = (fam, i, px) => `<svg viewBox="-18 -18 164 164" width="${px}" height="${px}" style="overflow:hidden;border-radius:50%">${PETS[fam].f[i]}</svg>`;
 const forma = m => m.forma ?? etapa(m);
@@ -1050,9 +1052,9 @@ function pasaDia() {
   if (m.forma !== null) return guardar(); // adulta: los cuidados y la amistad siguen cada día
   m.dias.push(hechos);
   let paso = m.dias.length === 2 ? 'crece' : null;
-  if (m.dias.length >= 7) {
+  if (m.dias.length >= 10) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
-    m.forma = perfectos >= 7 && PIDE[m.fam][1](m) ? 4 : buenos >= 5 ? 3 : 2;
+    m.forma = perfectos >= 8 && PIDE[m.fam][1](m) ? 4 : buenos >= 7 ? 3 : 2;
     (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto';
   }
   guardar(); return paso;
@@ -1069,7 +1071,7 @@ V.coleccion = ['Mascotas conseguidas', () => {
   const r = el('<div class="a" style="left:105px;top:100px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;justify-items:center"></div>');
   Object.keys(PETS).forEach(f => [2, 3, 4].forEach(i => {
     const si = S.mascotas?.[f + i];
-    el(`<button class="it" style="width:62px;height:54px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 52)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 7 días perfectos y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 5 de los 7 días' : 'Normal: cuídale a ratos', 3200);
+    el(`<button class="it" style="width:62px;height:54px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 52)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
   }));
 }, 'Las siluetas son las que faltan. Tócalas para saber cómo se consiguen.'];
 
@@ -1098,7 +1100,7 @@ V.mascota = ['Mi mascota', () => {
     cada(() => yo.libre() && comoEsta() === 'reposo' && yo.hace(azar(['saluda', 'salta', 'mimo', 'contento'])), 9000);
   }
   if (!m.nace) el('<div class="c fijo" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
-}, 'Toca el huevo para que nazca. Cada día: comer, beber, baño, un juego, un truco y estudiar (los seis = día perfecto). El día 7 se hace adulto: normal, raro o épico.'];
+}, 'Toca el huevo para que nazca. Cada día: comer, beber, baño, un juego, un truco y estudiar (los seis = día perfecto). El día 10 se hace adulto: normal, raro o épico.'];
 
 // las pantallas que cuentan para las épicas
 const irAntes = ir;
@@ -1525,7 +1527,7 @@ V.coleccion[1] = (pag = 0) => {
   const r = el('<div class="a" style="left:105px;top:88px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;justify-items:center"></div>');
   fams.slice(pag * 6, pag * 6 + 6).forEach(f => [2, 3, 4].forEach(i => {
     const si = S.mascotas?.[f + i];
-    el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 7 días perfectos y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 5 de los 7 días' : 'Normal: cuídale a ratos', 3200);
+    el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
   }));
   boton('▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', (pag + 1) % Math.ceil(fams.length / 6)));
 };
@@ -1540,8 +1542,17 @@ const carino = n => { S.pet.carino = Math.min(100, (S.pet.carino || 0) + n); gua
 const sabe = id => S.pet.trucos?.[id] || 0;
 const nacido = () => { if (S.pet?.nace) return true; ir('mascota'); if (S.pet) aviso('Primero tiene que nacer'); return false; };
 const alJugar = () => { carino(4); mimo(); };
+// la pelota y el paseo no tienen fin: entre los dos pagan como mucho TOPE_PROPINA al día. Devuelve lo cobrado
+const TOPE_PROPINA = 60;
+function propina(n) {
+  const dia = new Date().toDateString();
+  if (S.propina?.dia !== dia) S.propina = {dia, n: 0};
+  const x = TAMA.libre ? n : Math.max(0, Math.min(n, TOPE_PROPINA - S.propina.n));
+  S.propina.n += x; if (x) gana(x); else guardar();
+  return x;
+}
 // rueda y baila se aprenden con amistad nivel 5 (lo ya aprendido se queda)
-const dificil = id => ['rueda', 'baila'].includes(id) && nivel() < 5 && !sabe(id);
+const dificil = id => ['rueda', 'baila'].includes(id) && !(id === 'baila' && S.pet.fam === 'M') && nivel() < 5 && !sabe(id);
 
 function hace(b, id) {
   const T = {
@@ -1661,7 +1672,7 @@ V.pelota = ['Tirar la pelota', concurso => {
     const meta = {translate: `${dx}px ${alVuelo ? -80 : -25}px`, scale: .6};
     luego(() => b.animate([{translate: '0 0', scale: 1}, meta], {duration: 600, fill: 'forwards'}), 250);
     luego(() => {
-      if (alVuelo) { cogidas++; aviso(concurso ? '¡Al vuelo!' : '¡Al vuelo! +10 ¥'); if (!concurso) gana(10, 1); bien(); }
+      if (alVuelo) { cogidas++; const y = concurso ? 0 : propina(10); aviso(y ? `¡Al vuelo! +${y} ¥` : '¡Al vuelo!'); bien(); }
       if (!concurso) S.pet.agilidad = Math.min(100, (S.pet.agilidad || 0) + (alVuelo ? 3 : 1));
       pelota.animate([{translate: `${dx}px ${alto}px`, scale: .45}, {translate: '0 -40px', scale: .8}], {duration: 700, fill: 'forwards'});
       b.animate([meta, {translate: `${dx / 2}px 10px`, scale: .9}, {translate: '0 40px', scale: 1.15}], {duration: 700, fill: 'forwards'});
@@ -1670,7 +1681,7 @@ V.pelota = ['Tirar la pelota', concurso => {
       pelota.getAnimations().forEach(a => a.cancel()); b.getAnimations().forEach(a => a.cancel()); salta(); pop();
       n++; vuela_ = false;
       if (concurso && n === 5) return resultado('pelota', cogidas, `${cogidas} de 5 al vuelo`);
-      if (n === 5) { n = 0; S.pet.pelotas = (S.pet.pelotas || 0) + 1; alJugar(); gana(25, 3); aviso('たのしかった！ +25 ¥ (¡Qué divertido!)', 3000); }
+      if (n === 5) { n = 0; S.pet.pelotas = (S.pet.pelotas || 0) + 1; alJugar(); const y = propina(25); aviso(y ? `たのしかった！ +${y} ¥ (¡Qué divertido!)` : 'たのしかった！ (Hoy ya no da más monedas)', 3000); }
       guardar(); pinta();
     }, 1750);
   });
@@ -1717,7 +1728,7 @@ V.paseo = ['Paseo', () => {
     const k = Math.random(), tipo = k < .35 ? ['🪙', 5, '+5 ¥'] : k < .5 ? ['🎁', 20, '¡Un regalo! +20 ¥'] : k < .65 ? ['🌸', 0, 'いいにおい！ (¡Qué bien huele!)'] : k < .8 ? [EXTRA.caca[0], 2, 'Recogida. えらい！ +2 ¥'] : k < .9 ? ['🦋', 0, 'ちょうちょ！ (¡Una mariposa!)'] : [dibujo(azar(OTROS), 2, 90), 0, 'ともだち！ (¡Un amigo nuevo!)'];
     const o = el(`<button class="a" style="left:480px;top:${tipo[0].startsWith('<svg viewBox="-18') ? 270 : 300 + Math.random() * 50}px;font-size:46px;line-height:1;padding:0;border:0;background:none;z-index:45">${tipo[0]}</button>`);
     o.animate([{translate: '0 0'}, {translate: '-540px 0'}], {duration: 4200, fill: 'forwards'}).onfinish = () => o.remove();
-    o.onpointerdown = () => { o.remove(); yen += tipo[1]; if (tipo[1]) gana(tipo[1], 1); else { carino(6); salta(); } pop(); aviso(tipo[2], 1500); };
+    o.onpointerdown = () => { o.remove(); const y = tipo[1] ? propina(tipo[1]) : 0; yen += y; if (!tipo[1]) { carino(6); salta(); } pop(); aviso(tipo[1] && !y ? 'Hoy ya no hay más monedas' : tipo[2], 1500); };
   };
   cada(suelta, 1500);
   luego(() => vuelve(yen), 24000);
@@ -1988,7 +1999,7 @@ V.mascota[1] = (base => () => {
   const adulta = m.forma !== null;
   if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-    if (!adulta) texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
+    if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
     const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
     const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
     cuidados.style.gap = '10px';
@@ -2160,6 +2171,8 @@ function alDia() {
   let cambia = false;
   // se ensucia 8 h después de quedar limpia
   const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 8 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
+  // la amistad era una para todas: la que había se queda con la mascota de ahora
+  if (S.pet && S.pet.amistad === undefined) { S.pet.amistad = S.amistad || 0; cambia = true; }
   // los días contados sobre 4 cuidados pasan a la escala de 6
   if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
   // restos de viaje, diario y fiestas, que ya no existen
@@ -2213,8 +2226,8 @@ if (dormirse) window.kaitoDormirse = f => { if (pantalla !== 'cara') ir('cara');
 V.amistad[1] = () => {
   cabecera('なかよし');
   el(`<div class="c" style="top:60px;font-size:34px">💗 ${nivel()}</div>`);
-  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${S.amistad % 20 * 5}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
-  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">Faltan ${20 - S.amistad % 20} puntos · cada nivel, una tirada dorada</div>`);
+  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${nivel() < NIVEL_MAX ? amistad() % 20 * 5 : 100}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
+  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">${nivel() < NIVEL_MAX ? `Faltan ${20 - amistad() % 20} puntos · cada nivel, una tirada dorada` : '¡Nivel máximo!'}</div>`);
   const r = el('<div class="a" style="left:72px;top:160px;width:336px;display:flex;flex-direction:column;gap:5px"></div>');
   Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${nivel() >= n ? '✅' : '🔒'} <b>${n}</b> · ${t}</div>`, r));
 };

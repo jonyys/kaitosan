@@ -115,7 +115,9 @@ function dedo(nodo, baja, mueve, sube) {
   nodo.onpointerup = nodo.onpointercancel = e => { if (abajo) { abajo = false; sube?.(...xy(e), e); } };
 }
 function gana(yen) { S.yen += yen; guardar(); } // la amistad solo la dan los cuidados (premia)
-const nivel = () => 1 + (S.amistad / 20 | 0);
+// la amistad es de cada mascota; en el nivel 10 se acaba
+const NIVEL_MAX = 10, amistad = () => S.pet?.amistad || 0;
+const nivel = () => Math.min(NIVEL_MAX, 1 + (amistad() / 20 | 0));
 function tarea(id) {
   if (S.hechas[id]) return;
   S.hechas[id] = 1;

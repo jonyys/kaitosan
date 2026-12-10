@@ -129,6 +129,8 @@ function alDia() {
   let cambia = false;
   // se ensucia 8 h después de quedar limpia
   const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 8 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
+  // la amistad era una para todas: la que había se queda con la mascota de ahora
+  if (S.pet && S.pet.amistad === undefined) { S.pet.amistad = S.amistad || 0; cambia = true; }
   // los días contados sobre 4 cuidados pasan a la escala de 6
   if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
   // restos de viaje, diario y fiestas, que ya no existen
@@ -182,8 +184,8 @@ if (dormirse) window.kaitoDormirse = f => { if (pantalla !== 'cara') ir('cara');
 V.amistad[1] = () => {
   cabecera('なかよし');
   el(`<div class="c" style="top:60px;font-size:34px">💗 ${nivel()}</div>`);
-  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${S.amistad % 20 * 5}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
-  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">Faltan ${20 - S.amistad % 20} puntos · cada nivel, una tirada dorada</div>`);
+  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${nivel() < NIVEL_MAX ? amistad() % 20 * 5 : 100}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
+  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">${nivel() < NIVEL_MAX ? `Faltan ${20 - amistad() % 20} puntos · cada nivel, una tirada dorada` : '¡Nivel máximo!'}</div>`);
   const r = el('<div class="a" style="left:72px;top:160px;width:336px;display:flex;flex-direction:column;gap:5px"></div>');
   Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${nivel() >= n ? '✅' : '🔒'} <b>${n}</b> · ${t}</div>`, r));
 };
