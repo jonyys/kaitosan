@@ -95,6 +95,10 @@
       t(130, .5, { v: .8, to: 35 }); n(.7, 900, { tipo: "lowpass", v: .9, to: 90 });
       for (let i = 0; i < 28; i++) n(.025, 2000 + Math.random() * 5000, { v: .3 * (1 - i / 34), q: 4, w: .15 + Math.random() * .9 });
     },
+    // Taiko: parche grave y seco, borde de madera, y el tic que marca el compás
+    don() { t(150, .45, { v: .95, to: 52 }); t(95, .35, { v: .6, to: 45 }); n(.07, 500, { tipo: "lowpass", v: .8, to: 120 }); },
+    ka() { n(.035, 2300, { v: .7, q: 5 }); t(820, .06, { v: .3, to: 620, tipo: "triangle" }); n(.02, 5200, { v: .25, q: 8 }); },
+    tic() { t(1250, .04, { v: .07, tipo: "triangle" }); },
     cremallera() {
       for (let i = 0; i < 14; i++) n(.02, 2200 + i * 120, { v: .35, q: 3, w: .28 + i * .05 });
       [1.3, 1.56, 1.82].forEach((w, i) => t(i % 2 ? 220 : 250, .14, { v: .3, tipo: "triangle", w }));
