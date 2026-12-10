@@ -20,7 +20,7 @@ function come(o) {
     .animate([{opacity: 0, translate: '0 8px'}, {opacity: 1, offset: .2}, {opacity: 0, translate: '0 -26px'}], {duration: 800, fill: 'forwards'});
   [0, 1, 2, 3, 4].forEach(i => setTimeout(() => {
     if (yo !== vivo || !c.isConnected) return;
-    window.KaitoSonido?.[bebe ? 'beber' : 'mordisco']?.(i);
+    window.KaitoSonido?.play(bebe ? 'beber' : 'mordisco', i);
     b?.animate([{scale: 1}, {scale: '1.06 .93'}, {scale: 1}], {duration: 260});
     if (bebe) c.style.rotate = `${-40 - (i + 1) * 9}deg`;
     else {
@@ -32,7 +32,7 @@ function come(o) {
   }, 400 + i * 400));
   setTimeout(() => {
     if (yo !== vivo || !c.isConnected) return;
-    c.remove(); window.KaitoSonido?.pufa?.(); salta(); vuela('💗', 240, 170);
+    c.remove(); window.KaitoSonido?.play('pufa'); salta(); vuela('💗', 240, 170);
     aviso(bebe ? 'ぷはぁ〜' : 'おいしい！', 1800);
   }, 2500);
 }
