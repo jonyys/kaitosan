@@ -145,6 +145,7 @@ const SALA0 = () => ({pared:'sakura', suelo:'tatami', alfombra:'rosa', cosas:[{i
 const TW = 190 / 6, TH = 95 / 6;
 const celdaXY = (i, j) => [240 + (i - j) * TW, 185 + (i + j + 1) * TH];
 const aCelda = (x, y) => { const a = (x - 240) / TW, b = (y - 185) / TH, c = v => Math.max(0, Math.min(5, Math.round(v))); return [c((a + b - 1) / 2), c((b - 1 - a) / 2)]; };
+const DESPL = {}; // hasta dónde se había corrido cada lista de decorar
 V.cuarto[1] = (estado) => {
   S.sala ||= SALA0();
   const sala = S.sala, edita = !!estado, tab = estado || 'muebles';
@@ -216,6 +217,8 @@ V.cuarto[1] = (estado) => {
       mini(r, si ? muestra : `<span style="position:relative;line-height:1"><span style="opacity:.3">${muestra}</span><span style="position:absolute;left:0;right:0;top:6px;font-size:22px;text-align:center">🔒</span></span>`, sala[tab] === id, () => { if (!si) return aviso('Se gana en el gachapón o en las clases', 2600); sala[tab] = id; guardar(); pop(); ir('cuarto', tab); });
     });
   }
+  // la lista sigue donde estaba al elegir o colocar algo
+  r.scrollLeft = DESPL[tab] || 0; r.addEventListener('scroll', () => DESPL[tab] = r.scrollLeft);
   boton('✓ Listo', 'left:190px;top:444px;width:100px;padding:4px 0;z-index:950;background:#9be08e;color:#173a10', () => ir('cuarto'));
 };
 V.cuarto[2] = 'Pulsa Decorar: toca un mueble de la fila y luego el sitio donde lo quieres. Arrastra los puestos por la cuadrícula, tócalos para girarlos y bájalos del todo para guardarlos.';
