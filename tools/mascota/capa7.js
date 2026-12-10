@@ -191,20 +191,20 @@ V.mascota[1] = (base => () => {
   const fila = top => el(`<div class="a" style="left:0;top:${top}px;width:480px;display:flex;justify-content:center;align-items:center;gap:8px"></div>`, cajon);
   texto(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', 22, 'font-size:19px;font-weight:800');
   const adulta = m.forma !== null;
-  if (m.nace && !adulta) {
+  if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-    texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
+    if (!adulta) texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
     const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
     const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
     cuidados.style.gap = '10px';
     // hecho hoy = verde; el anillo es cuánto le queda
-    CUIDADOS.forEach(([k, , txt]) => {
+    CUIDADOS.filter(([k]) => !adulta || ['comida', 'bebida', 'limpio'].includes(k)).forEach(([k, , txt]) => {
       const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
       const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
       pon(cuidados, ico(k, 40) + anillo, `width:60px;height:60px;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, txt + (si ? ' (hecho)' : ''), () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]));
     });
   }
-  const otros = fila(adulta ? 90 : m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
+  const otros = fila(m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
   if (m.nace) pon(otros, ico('pata', 30), chico, 'Jugar juntos', () => ir('juntos'));
   pon(otros, ico('album', 32), chico, 'Álbum', () => ir('coleccion'));
   pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
@@ -212,7 +212,7 @@ V.mascota[1] = (base => () => {
   // si algo le falta mucho, o se le antoja algo, lo dice
   const falta = m.nace && !adulta && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
   const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
-  if (dice) texto(`<span class="chip">${dice}</span>`, adulta ? 150 : 208);
+  if (dice) texto(`<span class="chip">${dice}</span>`, 208);
 
   // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
   let ini = null, dy = 0;

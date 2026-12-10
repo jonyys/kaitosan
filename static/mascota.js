@@ -653,8 +653,8 @@ V.bano[1] = () => {
 MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
 V.menu[1] = () => {
   el('<h2>メニュー</h2>');
-  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['comida','Comida'],['tienda','Tienda'],['bano','Baño'],['omikuji','Suerte'],['sellos','Sellos'],['amistad','Amistad']];
-  const r = el('<div class="rej" style="left:86px;top:86px;width:308px;height:242px;grid-template-columns:repeat(4,74px);gap:4px"></div>');
+  const op = [['mascota','Mascota'],['gacha','Gachapón'],['album','Álbum'],['armario','Armario'],['juegos','Juegos'],['tienda','Tienda'],['omikuji','Suerte'],['sellos','Sellos'],['amistad','Amistad']];
+  const r = el('<div class="rej" style="left:123px;top:86px;width:234px;height:242px;grid-template-columns:repeat(3,74px);gap:6px"></div>');
   op.forEach(([id, n]) => el(`<button class="it" style="width:74px;height:78px;flex-direction:column;font-size:42px;line-height:1">${MENU[id]}<span style="font-size:12px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
   boton('Volver', '', () => ir('cara'), 'volver');
 };
@@ -1950,20 +1950,20 @@ V.mascota[1] = (base => () => {
   const fila = top => el(`<div class="a" style="left:0;top:${top}px;width:480px;display:flex;justify-content:center;align-items:center;gap:8px"></div>`, cajon);
   texto(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', 22, 'font-size:19px;font-weight:800');
   const adulta = m.forma !== null;
-  if (m.nace && !adulta) {
+  if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-    texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
+    if (!adulta) texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
     const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
     const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
     cuidados.style.gap = '10px';
     // hecho hoy = verde; el anillo es cuánto le queda
-    CUIDADOS.forEach(([k, , txt]) => {
+    CUIDADOS.filter(([k]) => !adulta || ['comida', 'bebida', 'limpio'].includes(k)).forEach(([k, , txt]) => {
       const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
       const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
       pon(cuidados, ico(k, 40) + anillo, `width:60px;height:60px;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, txt + (si ? ' (hecho)' : ''), () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]));
     });
   }
-  const otros = fila(adulta ? 90 : m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
+  const otros = fila(m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
   if (m.nace) pon(otros, ico('pata', 30), chico, 'Jugar juntos', () => ir('juntos'));
   pon(otros, ico('album', 32), chico, 'Álbum', () => ir('coleccion'));
   pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
@@ -1971,7 +1971,7 @@ V.mascota[1] = (base => () => {
   // si algo le falta mucho, o se le antoja algo, lo dice
   const falta = m.nace && !adulta && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
   const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
-  if (dice) texto(`<span class="chip">${dice}</span>`, adulta ? 150 : 208);
+  if (dice) texto(`<span class="chip">${dice}</span>`, 208);
 
   // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
   let ini = null, dy = 0;
@@ -2029,13 +2029,13 @@ V.menu[1] = (base => () => {
   const m = S.pet, entra = n => n.animate([{translate: '0 190px'}, {translate: '0 -34px', offset: .65}, {translate: '0 6px', offset: .85}, {translate: '0 0'}], {duration: 520, delay: 450, easing: 'ease-out', fill: 'backwards'});
   const mueve = (n, g) => n.animate([{rotate: '0deg'}, {rotate: `${-g}deg`}, {rotate: `${g}deg`}, {rotate: `${-g / 2}deg`}, {rotate: '0deg'}], {duration: 700});
   if (m?.nace) {
-    const b = muneco(231, 300, 160);
+    const b = muneco(160, 300, 160);
     entra(P.lastElementChild);
     luego(() => b.hace('saluda'), 930);
     return cada(() => b.hace(azar(['saluda', 'salta', 'baila'])), 6000);
   }
   // el huevo no tiene piezas: bota y se menea
-  const n = el(`<div class="a" style="left:276px;top:344px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', 0, 94)}</div>`);
+  const n = el(`<div class="a" style="left:193px;top:344px;line-height:0;pointer-events:none;transform-origin:50% 90%">${dibujo(m?.fam || 'A', 0, 94)}</div>`);
   entra(n);
   luego(() => mueve(n, 16), 970);
   cada(() => mueve(n, 12), 2600);
