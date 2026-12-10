@@ -1154,18 +1154,46 @@ function come(o) {
   }, 2500);
 }
 
-// al pagar, como en el cajón antiguo: las monedas saltan de la cifra a lo comprado, una a una con su tintineo al revés
-function gasta(precio, cifra, [x, y]) {
-  const n = precio <= 12 ? precio : Math.min(18, 12 + Math.round((precio - 12) / 12)), paso = Math.max(100, Math.min(260, 1100 / n));
-  const a = cifra.getBoundingClientRect(), o = P.getBoundingClientRect(), x0 = a.left + a.width / 2 - o.left, y0 = a.top + a.height / 2 - o.top, saldo = S.yen;
+// al pagar: monedas con grosor que salen de la cifra girando, cada una con el tintineo al revés. En la tienda (destino =
+// lo comprado) pasa al centro y las monedas caen en la caja; en el gachapón (destino = [x, y]) van a su ranura
+function gasta(precio, cifra, destino, fin) {
+  const N = Math.min(precio, precio > 100 ? 14 : 8), saldo = S.yen, o = P.getBoundingClientRect(), r = cifra.getBoundingClientRect();
+  const a = [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top], tienda = !Array.isArray(destino), b = tienda ? [240, 335] : destino;
+  const rebota = n => n.animate([{scale: 1}, {scale: '1.12 .86'}, {scale: '.96 1.05'}, {scale: 1}], {duration: 220});
+  let velo, plato, caja;
+  if (tienda) {
+    cifra.closest('.c').style.zIndex = 958;
+    velo = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100aee;z-index:950"></div>');
+    velo.animate([{opacity: 0}, {opacity: 1}], {duration: 200});
+    plato = el(`<div class="a" style="left:140px;top:130px;width:200px;text-align:center;z-index:951"><svg width="100" height="100" viewBox="0 0 64 64"><use href="#o-${destino.id}"/></svg><div style="font-size:17px">${destino.jp}</div></div>`);
+    caja = el('<div class="a" style="left:140px;top:324px;width:200px;height:100px;z-index:961"><div style="position:absolute;left:0;top:0;width:200px;height:30px;border-radius:12px 12px 0 0;background:#e8604c"></div><div style="position:absolute;left:62px;top:8px;width:76px;height:12px;border-radius:6px;background:#1a0c0a"></div><div style="position:absolute;left:8px;top:30px;width:184px;height:68px;border-radius:0 0 14px 14px;background:#a83428;color:#ffe9b8;text-align:center;line-height:68px;font-size:24px">おかいけい</div></div>');
+    caja.animate([{translate: '0 170px'}, {translate: '0 0'}], {duration: 300, easing: 'ease-out'});
+  }
+  const cara = z => `<svg width="48" height="48" viewBox="0 0 32 32" style="position:absolute;left:0;top:0;transform:${z}"><use href="#i-moneda"/></svg>`;
+  const canto = [-1.5, 0, 1.5].map(z => `<div style="position:absolute;inset:1px;border-radius:50%;background:#b5700f;transform:translateZ(${z}px)"></div>`).join('');
   cifra.textContent = saldo + precio;
-  for (let i = 0; i < n; i++) setTimeout(() => {
+  for (let i = 0; i < N; i++) setTimeout(() => {
     if (!cifra.isConnected) return;
-    window.KaitoSonido?.play('gasto');
-    cifra.textContent = Math.round(saldo + precio * (1 - (i + 1) / n));
-    const m = el(`<svg class="a" width="30" height="30" viewBox="0 0 32 32" style="left:${x0 - 15}px;top:${y0 - 15}px;pointer-events:none;z-index:960"><use href="#i-moneda"/></svg>`);
-    m.animate([{scale: .6}, {translate: `${(x - x0) / 2}px ${Math.min(y - y0, 0) / 2 - 20}px`, offset: .45}, {translate: `${x - x0}px ${y - y0}px`, scale: .5, opacity: 0}], {duration: 520, easing: 'ease-in', fill: 'forwards'}).onfinish = () => m.remove();
-  }, i * paso);
+    const abre = (i % 3 - 1) * 100, m = [b[0] + abre, tienda ? 147 : b[1] - 190];
+    const c = el(`<div class="a" style="left:-24px;top:-24px;width:48px;height:48px;pointer-events:none;z-index:960"><div style="position:relative;width:48px;height:48px;transform-style:preserve-3d">${canto}${cara('translateZ(3px)')}${cara('rotateY(180deg) translateZ(3px)')}</div></div>`);
+    c.animate(Array.from({length: 25}, (_, k) => {
+      const t = k / 24, u = 1 - t, en = (p, q, s) => u * u * p + 2 * u * t * q + t * t * s;
+      return {transform: `translate(${en(a[0], m[0], b[0])}px,${en(a[1], m[1], b[1])}px) scale(${en(.6, 1.7, tienda ? 1 : .45)})`};
+    }), {duration: 520, easing: 'cubic-bezier(.45,.05,.6,1)', fill: 'forwards'}).onfinish = () => {
+      c.remove();
+      if (!cifra.isConnected) return;
+      window.KaitoSonido?.play('gasto');
+      cifra.textContent = Math.round(saldo + precio * (1 - (i + 1) / N));
+      if (caja) rebota(caja);
+    };
+    c.firstChild.animate([{transform: 'perspective(160px) rotateX(15deg) rotateY(0deg)'}, {transform: 'perspective(160px) rotateX(15deg) rotateY(720deg)'}], {duration: 520, fill: 'forwards'});
+  }, (tienda ? 300 : 0) + i * 120);
+  // pagado: te llevas lo comprado
+  if (tienda) setTimeout(() => {
+    if (!velo.isConnected) return;
+    bien(); plato.animate([{scale: 1}, {scale: 1.5, offset: .4}, {translate: '0 -24px', scale: 1.3}], {duration: 600, fill: 'forwards'});
+    setTimeout(() => { if (velo.isConnected) fin(); }, 900);
+  }, 300 + N * 120 + 520);
 }
 
 V.comida = ['Comida de la mascota', () => {
@@ -1190,13 +1218,11 @@ V.tienda = ['Tienda', (cat = 'comida') => {
   const r = el('<div class="a" style="left:72px;top:134px;width:336px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>');
   CAT.filter(o => o.cat === cat).forEach(o => {
     const n = TAMA.objetos[o.id] || 0;
-    const t = el(`<button data-id="${o.id}" class="it" style="width:108px;height:108px;flex-direction:column;line-height:1.15;padding:0;${S.yen < o.precio ? 'opacity:.45' : ''}">${n ? `<small style="top:4px;bottom:auto">×${n}</small>` : ''}<svg viewBox="0 0 64 64" width="52" height="52"><use href="#o-${o.id}"/></svg><span style="font-size:${o.jp.length > 5 ? 11 : 13}px">${o.jp}</span><b style="font-size:15px;color:#ffd45e">${o.precio} ¥</b></button>`, r);
+    const t = el(`<button class="it" style="width:108px;height:108px;flex-direction:column;line-height:1.15;padding:0;${S.yen < o.precio ? 'opacity:.45' : ''}">${n ? `<small style="top:4px;bottom:auto">×${n}</small>` : ''}<svg viewBox="0 0 64 64" width="52" height="52"><use href="#o-${o.id}"/></svg><span style="font-size:${o.jp.length > 5 ? 11 : 13}px">${o.jp}</span><b style="font-size:15px;color:#ffd45e">${o.precio} ¥</b></button>`, r);
     t.onclick = async () => {
       const res = await (await window.fetch('/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
       sincroniza(res); sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
-      ir('tienda', cat);
-      const c = P.querySelector(`[data-id="${o.id}"]`);
-      gasta(o.precio, $('#yen'), [c.offsetLeft + c.parentNode.offsetLeft + 54, c.offsetTop + c.parentNode.offsetTop + 54]); aviso(`${o.jp}を かいました！`, 1500);
+      gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); aviso(`${o.jp}を かいました！`, 1500); });
     };
   });
 }, 'Compra comida y bebida con los yenes de las clases, la práctica y los juegos.'];
