@@ -104,7 +104,7 @@ V.mascota = ['Mi mascota', () => {
   V.cuarto[1](null, true);
   const sala = el('<div class="a escena" style="left:0;top:0;width:480px;height:480px;isolation:isolate;z-index:0"></div>');
   sala.append(...[...P.children].filter(n => n !== sala));
-  cabecera(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご');
+  boton('', '', () => ir('menu'), 'volver');
   // la escena se pinta ampliada (capa7): aquí van los tamaños antes del zoom
   const tam = m.nace ? 200 : 150, bicho = el(`<button class="a escena" id="bicho" style="left:${240 - tam / 2}px;top:${(m.nace ? 137 : 173)}px;width:${tam}px;height:${tam}px;padding:0;background:none;border:0;line-height:0">${m.nace ? '' : dibujo(m.fam, 0, tam)}</button>`);
   const yo = m.nace ? muneco(0, 0, tam, comoEsta()) : null;
@@ -117,30 +117,12 @@ V.mascota = ['Mi mascota', () => {
     }
     m.mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
   };
-  boton('🛠', 'left:62px;top:96px;width:44px;height:44px;padding:0;font-size:20px', () => ir('cuarto', 'muebles')).setAttribute('aria-label', 'Decorar');
   if (yo) {
     if (nivel() >= 2) luego(() => yo.hace('saluda'), 400); // con amistad, te saluda al entrar
     cada(() => yo.base(comoEsta()), 2000);
     cada(() => yo.libre() && comoEsta() === 'reposo' && yo.hace(azar(['saluda', 'salta', 'mimo', 'contento'])), 9000);
   }
-  boton(ico('album', 32), 'left:400px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('coleccion'));
-  if (!m.nace) return el('<div class="c fijo" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
-  if (m.forma !== null) return boton('Nuevo huevo', 'left:170px;top:362px;width:140px', () => { S.pet = null; guardar(); ir('huevos'); });
-  // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-  el(`<div class="c" style="top:56px;pointer-events:none;display:flex;justify-content:center;gap:5px">${[0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join('')}</div>`);
-  const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
-  const toca = c => c === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[c]);
-  const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'};
-  // botones siguiendo el borde, con hueco abajo para Volver; hecho hoy = verde y el anillo es cuánto le queda
-  CUIDADOS.forEach(([c, , txt], n) => {
-    const si = m.hoy[c] || (c === 'limpio' && !S.sucio), a = [180, 148, 118, 62, 32, 0][n] * Math.PI / 180;
-    const x = 240 + 190 * Math.cos(a) - 30, y = 240 + 178 * Math.sin(a) - 30, v = BARRA[c] ? TAMA[BARRA[c]] : null;
-    const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#e0654b' : v < 60 ? '#f6c063' : '#9fd08a'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
-    boton(ico(c, 40) + anillo, `left:${x}px;top:${y}px;width:60px;height:60px;border-radius:50%;padding:0;line-height:0;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, () => toca(c)).setAttribute('aria-label', txt + (si ? ' (hecho)' : ''));
-  });
-  // si algo le falta mucho, lo pide
-  const falta = [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
-  if (falta) el(`<div class="c" style="top:342px;pointer-events:none;z-index:20"><span class="chip">${falta[1]} ${falta[2]}…</span></div>`);
+  if (!m.nace) el('<div class="c fijo" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
 }, 'Toca el huevo para que nazca. Cada día: comer, beber, baño, un juego, un truco y estudiar (los seis = día perfecto). El día 7 se hace adulto: normal, raro o épico.'];
 
 // las pantallas que cuentan para las épicas

@@ -15,7 +15,6 @@ addEventListener('pointerup', () => tira = null, true);
 const bocado = f => `polygon(${Array.from({length: 21}, (_, i) => `${i * 5}% ${(f * 114 - 8 + 10 * Math.sin(Math.PI * (i % 5) / 5)).toFixed(1)}%`).join(',')},100% 100%,0% 100%)`;
 function come(o) {
   const yo = vivo, b = $('#bicho'), bebe = o.cat === 'bebida';
-  window.zoomNormal?.(); // la comida va a la boca tal como se ve sin ampliar
   b?.pet?.pon(bebe ? 'bebe' : 'come', 2500, true);
   const c = el(`<div class="a" style="left:${bebe ? 250 : 200}px;top:${bebe ? 208 : 230}px;width:80px;height:80px;pointer-events:none;z-index:30;rotate:${bebe ? -40 : 0}deg;transition:rotate .25s"><svg viewBox="0 0 64 64" width="80" height="80"><use href="#o-${o.id}"/></svg></div>`);
   const dice = (t, x, y) => el(`<div class="a" style="left:${x}px;top:${y}px;font-size:22px;font-weight:800;color:#ffe58f;pointer-events:none;z-index:31">${t}</div>`)
@@ -144,7 +143,6 @@ V.mascota[1] = (base => () => {
   const m = S.pet;
   if (!m?.nace) return;
   if (S.sucio) manchasEn([[140,160],[345,260],[130,280]]).forEach(n => n.classList.add('escena'));
-  if (S.antojo !== null) el(`<div class="c" style="top:92px;pointer-events:none"><span class="chip">💭 ${CAT.find(c => c.id === S.antojo).jp} たべたい！</span></div>`);
 })(V.mascota[1]);
 V.bano[1] = (base => () => { base(); P.className = 'llena'; P.style.background = '#15100a'; if (S.pet?.nace) { const b = el(`<div class="a" style="left:130px;top:115px;line-height:0;pointer-events:none;z-index:0">${dibujo(S.pet.fam, forma(S.pet), 220)}</div>`); P.prepend(b); P.querySelector('.volver').onclick = () => ir('mascota'); } })(V.bano[1]);
 

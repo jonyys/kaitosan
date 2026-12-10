@@ -274,19 +274,18 @@ V.ficha = ['Ficha', () => {
   ].forEach(t => el(`<div class="chip" style="font-size:14px;text-align:left;line-height:1.35">${t}</div>`, r));
 }, 'Para qué sirve cada cosa y qué falta para lo siguiente.'];
 
-// acariciar de verdad: frotar con el dedo; y el acceso a jugar juntos
+// acariciar de verdad: frotar con el dedo
 V.mascota[1] = (base => () => {
   base();
   if (!S.pet?.nace) return;
-  boton(ico('pata', 30), 'left:34px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('juntos'));
   const b = $('#bicho');
   if (!b) return;
   b.style.touchAction = 'none';
   let ult = null, andado = 0;
-  b.addEventListener('pointerdown', e => { ult = xy(e); try { b.setPointerCapture(e.pointerId); } catch {} });
+  b.addEventListener('pointerdown', e => { if (xy(e)[1] > 340) return; ult = xy(e); try { b.setPointerCapture(e.pointerId); } catch {} });
   b.addEventListener('pointerup', () => ult = null);
   b.addEventListener('pointermove', e => {
-    if (!ult || pellizco) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
+    if (!ult) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
     if (andado > 70) { andado = 0; S.pet.mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
   });
 })(V.mascota[1]);

@@ -5,7 +5,7 @@ const lee = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r; }
 let GUARDADO, INICIO;
 try { [GUARDADO, INICIO] = await Promise.all([lee('/mascota/guardado').then(r => r.text()), lee('/tamagotchi/estado').then(r => r.json())]); }
 catch (e) { return console.warn('mascota: sin servidor', e); } // sin lo guardado no se arranca: se pisaría
-document.head.insertAdjacentHTML('beforeend', '<style>' + "#demo button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}\n#demo button:active{transform:scale(.95)}\n#demo button:focus-visible{outline:2px solid var(--miel)}\n#demo button.on{background:var(--miel);color:var(--tinta)}\n#demo button:disabled{opacity:.4}\n#demo .a{position:absolute}\n#demo .c{position:absolute;left:0;width:480px;text-align:center}\n#demo h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}\n#demo .volver{position:absolute;left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:60!important}\n#demo .volver::after{content:'';position:absolute;inset:-10px}\n#demo .big{font-size:20px;padding:10px 22px}\n#demo .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}\n#demo .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}\n#demo .it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}\n#demo .it small{position:absolute;bottom:1px;right:6px;font-size:13px}\n#demo .sombra{filter:brightness(0) invert(.25)}\n#demo #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}\n#demo #aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}\n#demo .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}\n@keyframes sube{to{transform:translateY(-90px);opacity:0}}\n@keyframes bote{50%{transform:translateY(-10px)}}\n@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}\n#demo .fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}\n#demo textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}\n#demo{position:fixed;left:0;top:0;width:480px;height:480px;border-radius:50%;overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 \"M PLUS Rounded 1c\",system-ui,sans-serif;touch-action:none}\n#demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}\n#demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}\n#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}\n#demo.sobre{pointer-events:auto}\n#demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}\n.acc{position:absolute;pointer-events:none;z-index:4;line-height:0}\n.acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}\n.acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}\n/* la mascota: caras (ojos y boca según cómo está) y adornos */\n.oj-f,.oj-d,.bo-d{display:none}\nsvg.feliz .oj-a,svg.dormido .oj-a,svg.dormido .bo-a{display:none}\nsvg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}\n.pet .oj-a{transform-box:fill-box;transform-origin:center}\n.pet.medio .oj-a{transform:scaleY(.55)}\n.pet.parpadea .oj-a{transform:scaleY(.08)}\n.ala{transform-box:fill-box;transform-origin:100% 80%;animation:p-ala .8s ease-in-out infinite}\n.ala.der{transform-origin:0 80%}\n.pet.dormido .ala{animation-duration:2.6s}\n@keyframes p-ala{50%{transform:scaleX(.55)}}\n.ola{animation:p-ola 2.4s linear infinite}\n.al-reves{animation-direction:reverse;animation-duration:3.1s}\n@keyframes p-ola{to{translate:-44px 0}}\n.pet .fx *{transform-box:fill-box;transform-origin:center}\n.pet .fx text{fill:#fff3da}\n.pet .bata{opacity:.6}\n.pet .sube{animation:p-sube 1.8s ease-out infinite;opacity:0}\n@keyframes p-sube{15%{opacity:1}100%{opacity:0;translate:0 -46px}}\n.pet .cae{animation:p-cae 1.1s ease-in infinite;opacity:0}\n@keyframes p-cae{20%{opacity:1}100%{opacity:0;translate:0 26px}}\n.pet .zumba{animation:p-zumba 1.6s ease-in-out infinite}\n@keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}\n.pet .late{animation:p-late 1.2s ease-in-out infinite}\n@keyframes p-late{50%{scale:1.14}}\n/* los botones de la mascota, escondidos hasta que se desliza */\n.hud{transition:opacity .25s,visibility .25s}\n.hud:not(.on){opacity:0;visibility:hidden}\n" + '</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>' + "#demo button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}\n#demo button:active{transform:scale(.95)}\n#demo button:focus-visible{outline:2px solid var(--miel)}\n#demo button.on{background:var(--miel);color:var(--tinta)}\n#demo button:disabled{opacity:.4}\n#demo .a{position:absolute}\n#demo .c{position:absolute;left:0;width:480px;text-align:center}\n#demo h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}\n#demo .volver{position:absolute;left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:60!important}\n#demo .volver::after{content:'';position:absolute;inset:-10px}\n#demo .big{font-size:20px;padding:10px 22px}\n#demo .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}\n#demo .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}\n#demo .it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}\n#demo .it small{position:absolute;bottom:1px;right:6px;font-size:13px}\n#demo .sombra{filter:brightness(0) invert(.25)}\n#demo #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}\n#demo #aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}\n#demo .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}\n@keyframes sube{to{transform:translateY(-90px);opacity:0}}\n@keyframes bote{50%{transform:translateY(-10px)}}\n@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}\n#demo .fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}\n#demo textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}\n#demo{position:fixed;left:0;top:0;width:480px;height:480px;border-radius:50%;overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 \"M PLUS Rounded 1c\",system-ui,sans-serif;touch-action:none}\n#demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}\n#demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}\n#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}\n#demo.sobre{pointer-events:auto}\n#demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}\n.acc{position:absolute;pointer-events:none;z-index:4;line-height:0}\n.acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}\n.acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}\n/* la mascota: caras (ojos y boca según cómo está) y adornos */\n.oj-f,.oj-d,.bo-d{display:none}\nsvg.feliz .oj-a,svg.dormido .oj-a,svg.dormido .bo-a{display:none}\nsvg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}\n.pet .oj-a{transform-box:fill-box;transform-origin:center}\n.pet.medio .oj-a{transform:scaleY(.55)}\n.pet.parpadea .oj-a{transform:scaleY(.08)}\n.ala{transform-box:fill-box;transform-origin:100% 80%;animation:p-ala .8s ease-in-out infinite}\n.ala.der{transform-origin:0 80%}\n.pet.dormido .ala{animation-duration:2.6s}\n@keyframes p-ala{50%{transform:scaleX(.55)}}\n.ola{animation:p-ola 2.4s linear infinite}\n.al-reves{animation-direction:reverse;animation-duration:3.1s}\n@keyframes p-ola{to{translate:-44px 0}}\n.pet .fx *{transform-box:fill-box;transform-origin:center}\n.pet .fx text{fill:#fff3da}\n.pet .bata{opacity:.6}\n.pet .sube{animation:p-sube 1.8s ease-out infinite;opacity:0}\n@keyframes p-sube{15%{opacity:1}100%{opacity:0;translate:0 -46px}}\n.pet .cae{animation:p-cae 1.1s ease-in infinite;opacity:0}\n@keyframes p-cae{20%{opacity:1}100%{opacity:0;translate:0 26px}}\n.pet .zumba{animation:p-zumba 1.6s ease-in-out infinite}\n@keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}\n.pet .late{animation:p-late 1.2s ease-in-out infinite}\n@keyframes p-late{50%{scale:1.14}}\n/* el cajón de la mascota, como el de la cara */\n.cajon{left:0;top:222px;width:480px;height:300px;border-radius:46px 46px 0 0;border-top:1.5px solid #3a2a14;background:#15100a;box-shadow:0 -14px 36px #0008;z-index:30;translate:0 110%;transition:translate .26s cubic-bezier(.5,0,.75,0)}\n#demo .cajon{pointer-events:auto}\n.cajon.abierto{translate:0 0;transition:translate .55s cubic-bezier(.2,1.3,.35,1)}\n#demo .cajon.tirando{transition:none}\n" + '</style>');
 document.body.insertAdjacentHTML('beforeend', '<div id="demo" aria-hidden="true"></div>');
 const CAT = INICIO.catalogo, TAMA = {objetos: INICIO.objetos, yen: INICIO.yenes, espera: INICIO.espera, hambre: INICIO.hambre, sed: INICIO.sed, animo: INICIO.animo, libre: INICIO.libre, estudios: INICIO.estudios};
 let activo = !!INICIO.activo, tGuarda;
@@ -1073,7 +1073,7 @@ V.mascota = ['Mi mascota', () => {
   V.cuarto[1](null, true);
   const sala = el('<div class="a escena" style="left:0;top:0;width:480px;height:480px;isolation:isolate;z-index:0"></div>');
   sala.append(...[...P.children].filter(n => n !== sala));
-  cabecera(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご');
+  boton('', '', () => ir('menu'), 'volver');
   // la escena se pinta ampliada (capa7): aquí van los tamaños antes del zoom
   const tam = m.nace ? 200 : 150, bicho = el(`<button class="a escena" id="bicho" style="left:${240 - tam / 2}px;top:${(m.nace ? 137 : 173)}px;width:${tam}px;height:${tam}px;padding:0;background:none;border:0;line-height:0">${m.nace ? '' : dibujo(m.fam, 0, tam)}</button>`);
   const yo = m.nace ? muneco(0, 0, tam, comoEsta()) : null;
@@ -1086,30 +1086,12 @@ V.mascota = ['Mi mascota', () => {
     }
     m.mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
   };
-  boton('🛠', 'left:62px;top:96px;width:44px;height:44px;padding:0;font-size:20px', () => ir('cuarto', 'muebles')).setAttribute('aria-label', 'Decorar');
   if (yo) {
     if (nivel() >= 2) luego(() => yo.hace('saluda'), 400); // con amistad, te saluda al entrar
     cada(() => yo.base(comoEsta()), 2000);
     cada(() => yo.libre() && comoEsta() === 'reposo' && yo.hace(azar(['saluda', 'salta', 'mimo', 'contento'])), 9000);
   }
-  boton(ico('album', 32), 'left:400px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('coleccion'));
-  if (!m.nace) return el('<div class="c fijo" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
-  if (m.forma !== null) return boton('Nuevo huevo', 'left:170px;top:362px;width:140px', () => { S.pet = null; guardar(); ir('huevos'); });
-  // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-  el(`<div class="c" style="top:56px;pointer-events:none;display:flex;justify-content:center;gap:5px">${[0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join('')}</div>`);
-  const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
-  const toca = c => c === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[c]);
-  const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'};
-  // botones siguiendo el borde, con hueco abajo para Volver; hecho hoy = verde y el anillo es cuánto le queda
-  CUIDADOS.forEach(([c, , txt], n) => {
-    const si = m.hoy[c] || (c === 'limpio' && !S.sucio), a = [180, 148, 118, 62, 32, 0][n] * Math.PI / 180;
-    const x = 240 + 190 * Math.cos(a) - 30, y = 240 + 178 * Math.sin(a) - 30, v = BARRA[c] ? TAMA[BARRA[c]] : null;
-    const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#e0654b' : v < 60 ? '#f6c063' : '#9fd08a'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
-    boton(ico(c, 40) + anillo, `left:${x}px;top:${y}px;width:60px;height:60px;border-radius:50%;padding:0;line-height:0;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, () => toca(c)).setAttribute('aria-label', txt + (si ? ' (hecho)' : ''));
-  });
-  // si algo le falta mucho, lo pide
-  const falta = [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
-  if (falta) el(`<div class="c" style="top:342px;pointer-events:none;z-index:20"><span class="chip">${falta[1]} ${falta[2]}…</span></div>`);
+  if (!m.nace) el('<div class="c fijo" style="top:366px"><span class="chip">Toca el huevo 3 veces</span></div>');
 }, 'Toca el huevo para que nazca. Cada día: comer, beber, baño, un juego, un truco y estudiar (los seis = día perfecto). El día 7 se hace adulto: normal, raro o épico.'];
 
 // las pantallas que cuentan para las épicas
@@ -1150,7 +1132,6 @@ addEventListener('pointerup', () => tira = null, true);
 const bocado = f => `polygon(${Array.from({length: 21}, (_, i) => `${i * 5}% ${(f * 114 - 8 + 10 * Math.sin(Math.PI * (i % 5) / 5)).toFixed(1)}%`).join(',')},100% 100%,0% 100%)`;
 function come(o) {
   const yo = vivo, b = $('#bicho'), bebe = o.cat === 'bebida';
-  window.zoomNormal?.(); // la comida va a la boca tal como se ve sin ampliar
   b?.pet?.pon(bebe ? 'bebe' : 'come', 2500, true);
   const c = el(`<div class="a" style="left:${bebe ? 250 : 200}px;top:${bebe ? 208 : 230}px;width:80px;height:80px;pointer-events:none;z-index:30;rotate:${bebe ? -40 : 0}deg;transition:rotate .25s"><svg viewBox="0 0 64 64" width="80" height="80"><use href="#o-${o.id}"/></svg></div>`);
   const dice = (t, x, y) => el(`<div class="a" style="left:${x}px;top:${y}px;font-size:22px;font-weight:800;color:#ffe58f;pointer-events:none;z-index:31">${t}</div>`)
@@ -1279,7 +1260,6 @@ V.mascota[1] = (base => () => {
   const m = S.pet;
   if (!m?.nace) return;
   if (S.sucio) manchasEn([[140,160],[345,260],[130,280]]).forEach(n => n.classList.add('escena'));
-  if (S.antojo !== null) el(`<div class="c" style="top:92px;pointer-events:none"><span class="chip">💭 ${CAT.find(c => c.id === S.antojo).jp} たべたい！</span></div>`);
 })(V.mascota[1]);
 V.bano[1] = (base => () => { base(); P.className = 'llena'; P.style.background = '#15100a'; if (S.pet?.nace) { const b = el(`<div class="a" style="left:130px;top:115px;line-height:0;pointer-events:none;z-index:0">${dibujo(S.pet.fam, forma(S.pet), 220)}</div>`); P.prepend(b); P.querySelector('.volver').onclick = () => ir('mascota'); } })(V.bano[1]);
 
@@ -1761,19 +1741,18 @@ V.ficha = ['Ficha', () => {
   ].forEach(t => el(`<div class="chip" style="font-size:14px;text-align:left;line-height:1.35">${t}</div>`, r));
 }, 'Para qué sirve cada cosa y qué falta para lo siguiente.'];
 
-// acariciar de verdad: frotar con el dedo; y el acceso a jugar juntos
+// acariciar de verdad: frotar con el dedo
 V.mascota[1] = (base => () => {
   base();
   if (!S.pet?.nace) return;
-  boton(ico('pata', 30), 'left:34px;top:150px;width:46px;height:46px;padding:0;line-height:0', () => ir('juntos'));
   const b = $('#bicho');
   if (!b) return;
   b.style.touchAction = 'none';
   let ult = null, andado = 0;
-  b.addEventListener('pointerdown', e => { ult = xy(e); try { b.setPointerCapture(e.pointerId); } catch {} });
+  b.addEventListener('pointerdown', e => { if (xy(e)[1] > 340) return; ult = xy(e); try { b.setPointerCapture(e.pointerId); } catch {} });
   b.addEventListener('pointerup', () => ult = null);
   b.addEventListener('pointermove', e => {
-    if (!ult || pellizco) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
+    if (!ult) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
     if (andado > 70) { andado = 0; S.pet.mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
   });
 })(V.mascota[1]);
@@ -1949,51 +1928,63 @@ viste = (base => () => {
   VARS_CARA.forEach((v, i) => p ? document.documentElement.style.setProperty('--cara-' + v, p[i]) : document.documentElement.style.removeProperty('--cara-' + v));
 })(viste);
 
-/* ---------- pantalla limpia: solo la casa y la mascota. Deslizar hacia arriba saca los botones; dos dedos acercan y alejan ---------- */
-const ZOOM0 = 1.3, ZOOMS = [1, 2.2];
-let pellizco = false; // capa6 lo mira para no confundirlo con una caricia
+/* ---------- pantalla limpia: solo la casa y la mascota. Todo lo demás, en un cajón que sube desde abajo ---------- */
+const ZOOM = 1.3; // cuánto se amplía la casa para llenar la pantalla redonda
 V.mascota[1] = (base => () => {
-  window.zoomNormal = null;
   base();
   if (pantalla !== 'mascota') return;
-  const capa = (cls, css, nodos) => { const c = el(`<div class="a ${cls}" style="left:0;top:0;width:480px;height:480px;pointer-events:none;${css}"></div>`); c.append(...nodos); return c; };
-  const hijos = [...P.children];
-  const escena = capa('', 'transform-origin:0 0', hijos.filter(n => n.matches('.escena')));
-  const hud = capa('hud', 'z-index:30', hijos.filter(n => !n.matches('.escena, .fijo, #aviso')));
+  const m = S.pet, escena = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none;transform-origin:0 0;transform:translate(240px,240px) scale(${ZOOM}) translate(-240px,-225px)"></div>`);
+  escena.append(...[...P.children].filter(n => n.matches('.escena')));
   P.prepend(escena); // al fondo: los carteles quedan encima
-  let z = S.zoom || ZOOM0, quita;
-  const pinta = v => escena.style.transform = `translate(240px,240px) scale(${v}) translate(-240px,-225px)`;
-  pinta(z);
-  window.zoomNormal = () => pinta(ZOOM0);
-  const menu = si => {
-    clearTimeout(quita); hud.classList.toggle('on', si);
-    if (si) quita = luego(() => menu(false), 8000);
-  };
-  const dedos = new Map();
-  const distancia = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-  let ini = null, d0 = 0, z0 = 0;
-  pellizco = false;
-  P.onpointerdown = e => {
-    dedos.set(e.pointerId, xy(e));
-    if (dedos.size === 2) { pellizco = true; ini = null; d0 = distancia(); z0 = z; return; }
-    // empezar sobre la mascota es acariciarla, salvo desde abajo
-    ini = dedos.size === 1 && (!e.target.closest('#bicho') || xy(e)[1] > 380) ? xy(e) : null;
-    if (hud.classList.contains('on')) menu(true);
-  };
+  const salir = P.querySelector('.volver'), velo = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#0006;z-index:25"></div>');
+  const cajon = el('<div class="a cajon"><i style="position:absolute;left:218px;top:10px;width:44px;height:5px;border-radius:3px;background:#5a4020"></i></div>');
+  const abre = si => { cajon.classList.toggle('abierto', si); velo.style.display = salir.style.display = si ? '' : 'none'; };
+  abre(false);
+  velo.onclick = () => abre(false);
+  const texto = (t, top, css = '') => el(`<div class="c" style="top:${top}px;${css}">${t}</div>`, cajon);
+  const pon = (donde, html, css, nombre, f) => { const b = el(`<button style="position:relative;flex:none;padding:0;border-radius:50%;line-height:0;${css}">${html}</button>`, donde); b.setAttribute('aria-label', nombre); b.onclick = () => { pop(); f(); }; return b; };
+  const fila = top => el(`<div class="a" style="left:0;top:${top}px;width:480px;display:flex;justify-content:center;align-items:center;gap:8px"></div>`, cajon);
+  texto(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', 22, 'font-size:19px;font-weight:800');
+  const adulta = m.forma !== null;
+  if (m.nace && !adulta) {
+    // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
+    texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
+    const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
+    const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
+    cuidados.style.gap = '10px';
+    // hecho hoy = verde; el anillo es cuánto le queda
+    CUIDADOS.forEach(([k, , txt]) => {
+      const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
+      const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
+      pon(cuidados, ico(k, 40) + anillo, `width:60px;height:60px;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, txt + (si ? ' (hecho)' : ''), () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]));
+    });
+  }
+  const otros = fila(adulta ? 90 : m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
+  if (m.nace) pon(otros, ico('pata', 30), chico, 'Jugar juntos', () => ir('juntos'));
+  pon(otros, ico('album', 32), chico, 'Álbum', () => ir('coleccion'));
+  pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
+  if (adulta) pon(otros, 'Nuevo huevo', 'height:48px;border-radius:99px;padding:0 18px;line-height:1', 'Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
+  // si algo le falta mucho, o se le antoja algo, lo dice
+  const falta = m.nace && !adulta && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
+  const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
+  if (dice) texto(`<span class="chip">${dice}</span>`, adulta ? 150 : 208);
+
+  // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
+  let ini = null, dy = 0;
+  P.onpointerdown = e => { const [x, y] = xy(e); dy = 0; ini = cajon.classList.contains('abierto') ? (e.target.closest('.cajon') ? [x, y] : null) : (y > 340 ? [x, y] : null); };
   P.onpointermove = e => {
-    if (!dedos.has(e.pointerId)) return;
-    dedos.set(e.pointerId, xy(e));
-    if (dedos.size === 2 && d0) { z = Math.max(ZOOMS[0], Math.min(ZOOMS[1], z0 * distancia() / d0)); pinta(z); return; }
     if (!ini) return;
-    const [x, y] = xy(e), dx = x - ini[0], dy = y - ini[1];
-    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx)) { ini = null; menu(dy < 0); pop(); }
+    const [x, y] = xy(e); dy = y - ini[1];
+    if (!cajon.classList.contains('abierto')) { if (-dy > 50 && -dy > Math.abs(x - ini[0])) { ini = null; abre(true); pop(); } return; }
+    if (dy > 8 && !cajon.classList.contains('tirando')) { cajon.classList.add('tirando'); try { cajon.setPointerCapture(e.pointerId); } catch {} }
+    if (cajon.classList.contains('tirando')) cajon.style.translate = `0 ${Math.max(0, dy)}px`;
   };
-  P.onpointerup = P.onpointercancel = e => {
-    dedos.delete(e.pointerId); ini = null;
-    if (pellizco && !dedos.size) { pellizco = false; S.zoom = Math.round(z * 100) / 100; guardar(); }
+  P.onpointerup = () => {
+    if (cajon.classList.contains('tirando')) { cajon.classList.remove('tirando'); cajon.style.translate = ''; if (dy > 60) abre(false); }
+    ini = null;
   };
 })(V.mascota[1]);
-V.mascota[2] += ' Desliza hacia arriba para ver los botones; acerca o separa dos dedos para el zoom.';
+V.mascota[2] += ' Desliza desde abajo para abrir el cajón con sus cosas.';
 
 /* ============ enganche con el robot ============ */
 const pide = (ruta, datos) => fetch(ruta, {method: 'POST', body: new URLSearchParams(datos)}).then(r => r.json());

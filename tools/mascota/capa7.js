@@ -170,48 +170,60 @@ viste = (base => () => {
   VARS_CARA.forEach((v, i) => p ? document.documentElement.style.setProperty('--cara-' + v, p[i]) : document.documentElement.style.removeProperty('--cara-' + v));
 })(viste);
 
-/* ---------- pantalla limpia: solo la casa y la mascota. Deslizar hacia arriba saca los botones; dos dedos acercan y alejan ---------- */
-const ZOOM0 = 1.3, ZOOMS = [1, 2.2];
-let pellizco = false; // capa6 lo mira para no confundirlo con una caricia
+/* ---------- pantalla limpia: solo la casa y la mascota. Todo lo demás, en un cajón que sube desde abajo ---------- */
+const ZOOM = 1.3; // cuánto se amplía la casa para llenar la pantalla redonda
 V.mascota[1] = (base => () => {
-  window.zoomNormal = null;
   base();
   if (pantalla !== 'mascota') return;
-  const capa = (cls, css, nodos) => { const c = el(`<div class="a ${cls}" style="left:0;top:0;width:480px;height:480px;pointer-events:none;${css}"></div>`); c.append(...nodos); return c; };
-  const hijos = [...P.children];
-  const escena = capa('', 'transform-origin:0 0', hijos.filter(n => n.matches('.escena')));
-  const hud = capa('hud', 'z-index:30', hijos.filter(n => !n.matches('.escena, .fijo, #aviso')));
+  const m = S.pet, escena = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none;transform-origin:0 0;transform:translate(240px,240px) scale(${ZOOM}) translate(-240px,-225px)"></div>`);
+  escena.append(...[...P.children].filter(n => n.matches('.escena')));
   P.prepend(escena); // al fondo: los carteles quedan encima
-  let z = S.zoom || ZOOM0, quita;
-  const pinta = v => escena.style.transform = `translate(240px,240px) scale(${v}) translate(-240px,-225px)`;
-  pinta(z);
-  window.zoomNormal = () => pinta(ZOOM0);
-  const menu = si => {
-    clearTimeout(quita); hud.classList.toggle('on', si);
-    if (si) quita = luego(() => menu(false), 8000);
-  };
-  const dedos = new Map();
-  const distancia = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-  let ini = null, d0 = 0, z0 = 0;
-  pellizco = false;
-  P.onpointerdown = e => {
-    dedos.set(e.pointerId, xy(e));
-    if (dedos.size === 2) { pellizco = true; ini = null; d0 = distancia(); z0 = z; return; }
-    // empezar sobre la mascota es acariciarla, salvo desde abajo
-    ini = dedos.size === 1 && (!e.target.closest('#bicho') || xy(e)[1] > 380) ? xy(e) : null;
-    if (hud.classList.contains('on')) menu(true);
-  };
+  const salir = P.querySelector('.volver'), velo = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#0006;z-index:25"></div>');
+  const cajon = el('<div class="a cajon"><i style="position:absolute;left:218px;top:10px;width:44px;height:5px;border-radius:3px;background:#5a4020"></i></div>');
+  const abre = si => { cajon.classList.toggle('abierto', si); velo.style.display = salir.style.display = si ? '' : 'none'; };
+  abre(false);
+  velo.onclick = () => abre(false);
+  const texto = (t, top, css = '') => el(`<div class="c" style="top:${top}px;${css}">${t}</div>`, cajon);
+  const pon = (donde, html, css, nombre, f) => { const b = el(`<button style="position:relative;flex:none;padding:0;border-radius:50%;line-height:0;${css}">${html}</button>`, donde); b.setAttribute('aria-label', nombre); b.onclick = () => { pop(); f(); }; return b; };
+  const fila = top => el(`<div class="a" style="left:0;top:${top}px;width:480px;display:flex;justify-content:center;align-items:center;gap:8px"></div>`, cajon);
+  texto(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', 22, 'font-size:19px;font-weight:800');
+  const adulta = m.forma !== null;
+  if (m.nace && !adulta) {
+    // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
+    texto([0, 1, 2, 3, 4, 5, 6].map(i => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
+    const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
+    const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
+    cuidados.style.gap = '10px';
+    // hecho hoy = verde; el anillo es cuánto le queda
+    CUIDADOS.forEach(([k, , txt]) => {
+      const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
+      const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
+      pon(cuidados, ico(k, 40) + anillo, `width:60px;height:60px;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, txt + (si ? ' (hecho)' : ''), () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]));
+    });
+  }
+  const otros = fila(adulta ? 90 : m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
+  if (m.nace) pon(otros, ico('pata', 30), chico, 'Jugar juntos', () => ir('juntos'));
+  pon(otros, ico('album', 32), chico, 'Álbum', () => ir('coleccion'));
+  pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
+  if (adulta) pon(otros, 'Nuevo huevo', 'height:48px;border-radius:99px;padding:0 18px;line-height:1', 'Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
+  // si algo le falta mucho, o se le antoja algo, lo dice
+  const falta = m.nace && !adulta && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
+  const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
+  if (dice) texto(`<span class="chip">${dice}</span>`, adulta ? 150 : 208);
+
+  // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
+  let ini = null, dy = 0;
+  P.onpointerdown = e => { const [x, y] = xy(e); dy = 0; ini = cajon.classList.contains('abierto') ? (e.target.closest('.cajon') ? [x, y] : null) : (y > 340 ? [x, y] : null); };
   P.onpointermove = e => {
-    if (!dedos.has(e.pointerId)) return;
-    dedos.set(e.pointerId, xy(e));
-    if (dedos.size === 2 && d0) { z = Math.max(ZOOMS[0], Math.min(ZOOMS[1], z0 * distancia() / d0)); pinta(z); return; }
     if (!ini) return;
-    const [x, y] = xy(e), dx = x - ini[0], dy = y - ini[1];
-    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx)) { ini = null; menu(dy < 0); pop(); }
+    const [x, y] = xy(e); dy = y - ini[1];
+    if (!cajon.classList.contains('abierto')) { if (-dy > 50 && -dy > Math.abs(x - ini[0])) { ini = null; abre(true); pop(); } return; }
+    if (dy > 8 && !cajon.classList.contains('tirando')) { cajon.classList.add('tirando'); try { cajon.setPointerCapture(e.pointerId); } catch {} }
+    if (cajon.classList.contains('tirando')) cajon.style.translate = `0 ${Math.max(0, dy)}px`;
   };
-  P.onpointerup = P.onpointercancel = e => {
-    dedos.delete(e.pointerId); ini = null;
-    if (pellizco && !dedos.size) { pellizco = false; S.zoom = Math.round(z * 100) / 100; guardar(); }
+  P.onpointerup = () => {
+    if (cajon.classList.contains('tirando')) { cajon.classList.remove('tirando'); cajon.style.translate = ''; if (dy > 60) abre(false); }
+    ini = null;
   };
 })(V.mascota[1]);
-V.mascota[2] += ' Desliza hacia arriba para ver los botones; acerca o separa dos dedos para el zoom.';
+V.mascota[2] += ' Desliza desde abajo para abrir el cajón con sus cosas.';
