@@ -595,14 +595,23 @@ V.album[1] = (pag = 0) => {
   boton('▶', 'left:330px;top:394px', () => ir('album', (pag + 1) % paginas));
 };
 
+// fila que se desliza con el dedo encima de los objetos, sin barra del navegador
 const fila = (top, alto) => {
-  const r = el(`<div class="a" style="left:88px;top:${top}px;width:304px;height:${alto}px;display:flex;gap:6px;overflow-x:auto;pointer-events:auto"></div>`);
-  r.style.touchAction = 'pan-x';
+  const r = el(`<div class="a fila" style="left:88px;top:${top}px;width:304px;height:${alto}px;display:flex;flex-wrap:nowrap;justify-content:safe center;gap:6px;overflow:hidden;pointer-events:auto;touch-action:none"></div>`);
+  let x0 = null, sl = 0, movido = false;
+  r.addEventListener('pointerdown', e => { x0 = e.clientX; sl = r.scrollLeft; movido = false; });
+  r.addEventListener('pointermove', e => {
+    if (x0 === null || (!movido && Math.abs(e.clientX - x0) < 10)) return;
+    if (!movido) { movido = true; try { r.setPointerCapture(e.pointerId); } catch {} }
+    r.scrollLeft = sl - (e.clientX - x0);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => r.addEventListener(t, () => x0 = null));
+  r.addEventListener('click', e => { if (movido) { movido = false; e.stopPropagation(); } }, true); // arrastrar no pone el objeto
   return r;
 };
 const celda = (r, html, sel, f) => {
   const b = el(`<button class="it" style="flex:none;width:60px;height:60px;font-size:46px;line-height:1;${sel ? 'background:#f6c063' : ''}">${html}</button>`, r);
-  [b, ...b.querySelectorAll('*')].forEach(x => x.style.touchAction = 'pan-x');
+  [b, ...b.querySelectorAll('*')].forEach(x => x.style.touchAction = 'none');
   b.onclick = f; return b;
 };
 const ROPA = [['gorro','Cabeza'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
@@ -615,7 +624,7 @@ V.armario[1] = (tab = 'gorro', scroll = 0) => {
   lista.forEach(c => celda(r, c.ic, S.puesto[tab] === c.id, () => { S.puesto[tab] = S.puesto[tab] === c.id ? null : c.id; guardar(); pop(); gesto('feliz'); ir('armario', [tab, r.scrollLeft]); }));
   boton('Volver', '', () => ir('menu'), 'volver');
 };
-V.armario[1] = (base => a => Array.isArray(a) ? (base(a[0]), P.querySelector('div[style*="overflow-x"]').scrollLeft = a[1]) : base(a))(V.armario[1]);
+V.armario[1] = (base => a => Array.isArray(a) ? (base(a[0]), P.querySelector('.fila').scrollLeft = a[1]) : base(a))(V.armario[1]);
 
 /* ---------- habitación decorable ---------- */
 const pat = (id, w, h, dentro, tr = '') => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${tr}>${dentro}</pattern>`;
@@ -995,6 +1004,32 @@ addEventListener('pointerdown', e => { if (!activo || pantalla !== 'cara' || e.c
 addEventListener('pointermove', e => { if (tira !== null && tira - e.clientY > 50) { tira = null; pop(); ir('menu'); } }, true);
 addEventListener('pointerup', () => tira = null, true);
 
+// se lo toma delante: la comida a bocados con migas, la bebida a sorbos
+const bocado = f => `polygon(${Array.from({length: 21}, (_, i) => `${i * 5}% ${(f * 114 - 8 + 10 * Math.sin(Math.PI * (i % 5) / 5)).toFixed(1)}%`).join(',')},100% 100%,0% 100%)`;
+function come(o) {
+  const yo = vivo, b = P.querySelector('button.a[style*="line-height"]'), bebe = o.cat === 'bebida';
+  const c = el(`<div class="a" style="left:${bebe ? 250 : 200}px;top:${bebe ? 208 : 230}px;width:80px;height:80px;pointer-events:none;z-index:30;rotate:${bebe ? -40 : 0}deg;transition:rotate .25s"><svg viewBox="0 0 64 64" width="80" height="80"><use href="#o-${o.id}"/></svg></div>`);
+  const dice = (t, x, y) => el(`<div class="a" style="left:${x}px;top:${y}px;font-size:22px;font-weight:800;color:#ffe58f;pointer-events:none;z-index:31">${t}</div>`)
+    .animate([{opacity: 0, translate: '0 8px'}, {opacity: 1, offset: .2}, {opacity: 0, translate: '0 -26px'}], {duration: 800, fill: 'forwards'});
+  [0, 1, 2, 3, 4].forEach(i => setTimeout(() => {
+    if (yo !== vivo || !c.isConnected) return;
+    window.KaitoSonido?.[bebe ? 'beber' : 'mordisco']?.(i);
+    b?.animate([{scale: 1}, {scale: '1.06 .93'}, {scale: 1}], {duration: 260});
+    if (bebe) c.style.rotate = `${-40 - (i + 1) * 9}deg`;
+    else {
+      c.style.clipPath = bocado((i + 1) / 5);
+      for (let k = 0; k < 5; k++) el(`<div class="a" style="left:240px;top:${248 + i * 6}px;width:7px;height:7px;border-radius:50%;background:#ffe8b8;pointer-events:none;z-index:29"></div>`)
+        .animate([{opacity: 1}, {translate: `${(Math.random() - .5) * 110}px ${30 + Math.random() * 40}px`, opacity: 0}], {duration: 600, fill: 'forwards'});
+    }
+    if (i % 2 === 0) dice(bebe ? 'ごく' : 'もぐ', i === 2 ? 140 : 310, 215);
+  }, 400 + i * 400));
+  setTimeout(() => {
+    if (yo !== vivo || !c.isConnected) return;
+    c.remove(); window.KaitoSonido?.pufa?.(); salta(); vuela('💗', 240, 170);
+    aviso(bebe ? 'ぷはぁ〜' : 'おいしい！', 1800);
+  }, 2500);
+}
+
 V.comida = ['Comida de la mascota', () => {
   cabecera('ごはん', 'mascota');
   el(`<div class="c" style="top:60px"><span class="chip">💴 ${S.yen} ¥</span></div>`);
@@ -1005,7 +1040,7 @@ V.comida = ['Comida de la mascota', () => {
       if (!S.pet?.nace) return aviso('Primero tiene que nacer');
       const res = await (await window.fetch(n ? '/tamagotchi/dar' : '/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
       sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
-      if (n) { window.demoDado(o); son([520, 660, 520]); ir('mascota'); setTimeout(salta, 100); aviso(`${o.jp} もぐもぐ…`); } else { bien(); ir('comida'); }
+      if (n) { window.demoDado(o); ir('mascota'); come(o); } else { bien(); ir('comida'); }
     };
   });
 }, 'Toca un plato para dárselo. Si no te queda, al tocarlo lo compras.'];

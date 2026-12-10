@@ -58,7 +58,6 @@ cambia("if (pantalla !== 'cara' || e.clientY < innerHeight - 110) return;",
        "if (!activo || pantalla !== 'cara' || e.clientY < innerHeight - 110 || window.kaitoJugando || face.classList.contains('sensei')) return;")
 # comida: el servidor es el de verdad
 cambia("if (!res.ok) return aviso('Te faltan yenes');", "sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');")
-cambia("if (n) { son([520, 660, 520]);", "if (n) { window.demoDado(o); son([520, 660, 520]);")
 # estudiar es dar una clase de verdad, no un botón
 i, j = js.index("boton('Estudiar 5 palabras (simulado)'"), js.index("}, 'Cada dos tandas de estudio")
 js = js[:i] + """el('<div class="c" style="top:384px;font-size:14px">Cada clase con Kaito te acerca</div>');\n""" + js[j:]

@@ -11,6 +11,32 @@ addEventListener('pointerdown', e => { if (pantalla !== 'cara' || e.clientY < in
 addEventListener('pointermove', e => { if (tira !== null && tira - e.clientY > 50) { tira = null; pop(); ir('menu'); } }, true);
 addEventListener('pointerup', () => tira = null, true);
 
+// se lo toma delante: la comida a bocados con migas, la bebida a sorbos
+const bocado = f => `polygon(${Array.from({length: 21}, (_, i) => `${i * 5}% ${(f * 114 - 8 + 10 * Math.sin(Math.PI * (i % 5) / 5)).toFixed(1)}%`).join(',')},100% 100%,0% 100%)`;
+function come(o) {
+  const yo = vivo, b = P.querySelector('button.a[style*="line-height"]'), bebe = o.cat === 'bebida';
+  const c = el(`<div class="a" style="left:${bebe ? 250 : 200}px;top:${bebe ? 208 : 230}px;width:80px;height:80px;pointer-events:none;z-index:30;rotate:${bebe ? -40 : 0}deg;transition:rotate .25s"><svg viewBox="0 0 64 64" width="80" height="80"><use href="#o-${o.id}"/></svg></div>`);
+  const dice = (t, x, y) => el(`<div class="a" style="left:${x}px;top:${y}px;font-size:22px;font-weight:800;color:#ffe58f;pointer-events:none;z-index:31">${t}</div>`)
+    .animate([{opacity: 0, translate: '0 8px'}, {opacity: 1, offset: .2}, {opacity: 0, translate: '0 -26px'}], {duration: 800, fill: 'forwards'});
+  [0, 1, 2, 3, 4].forEach(i => setTimeout(() => {
+    if (yo !== vivo || !c.isConnected) return;
+    window.KaitoSonido?.[bebe ? 'beber' : 'mordisco']?.(i);
+    b?.animate([{scale: 1}, {scale: '1.06 .93'}, {scale: 1}], {duration: 260});
+    if (bebe) c.style.rotate = `${-40 - (i + 1) * 9}deg`;
+    else {
+      c.style.clipPath = bocado((i + 1) / 5);
+      for (let k = 0; k < 5; k++) el(`<div class="a" style="left:240px;top:${248 + i * 6}px;width:7px;height:7px;border-radius:50%;background:#ffe8b8;pointer-events:none;z-index:29"></div>`)
+        .animate([{opacity: 1}, {translate: `${(Math.random() - .5) * 110}px ${30 + Math.random() * 40}px`, opacity: 0}], {duration: 600, fill: 'forwards'});
+    }
+    if (i % 2 === 0) dice(bebe ? 'ごく' : 'もぐ', i === 2 ? 140 : 310, 215);
+  }, 400 + i * 400));
+  setTimeout(() => {
+    if (yo !== vivo || !c.isConnected) return;
+    c.remove(); window.KaitoSonido?.pufa?.(); salta(); vuela('💗', 240, 170);
+    aviso(bebe ? 'ぷはぁ〜' : 'おいしい！', 1800);
+  }, 2500);
+}
+
 V.comida = ['Comida de la mascota', () => {
   cabecera('ごはん', 'mascota');
   el(`<div class="c" style="top:60px"><span class="chip">💴 ${S.yen} ¥</span></div>`);
@@ -21,7 +47,7 @@ V.comida = ['Comida de la mascota', () => {
       if (!S.pet?.nace) return aviso('Primero tiene que nacer');
       const res = await (await window.fetch(n ? '/tamagotchi/dar' : '/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
       if (!res.ok) return aviso('Te faltan yenes');
-      if (n) { son([520, 660, 520]); ir('mascota'); setTimeout(salta, 100); aviso(`${o.jp} もぐもぐ…`); } else { bien(); ir('comida'); }
+      if (n) { window.demoDado(o); ir('mascota'); come(o); } else { bien(); ir('comida'); }
     };
   });
 }, 'Toca un plato para dárselo. Si no te queda, al tocarlo lo compras.'];

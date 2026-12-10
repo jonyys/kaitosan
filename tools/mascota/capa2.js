@@ -75,14 +75,23 @@ V.album[1] = (pag = 0) => {
   boton('▶', 'left:330px;top:394px', () => ir('album', (pag + 1) % paginas));
 };
 
+// fila que se desliza con el dedo encima de los objetos, sin barra del navegador
 const fila = (top, alto) => {
-  const r = el(`<div class="a" style="left:88px;top:${top}px;width:304px;height:${alto}px;display:flex;gap:6px;overflow-x:auto;pointer-events:auto"></div>`);
-  r.style.touchAction = 'pan-x';
+  const r = el(`<div class="a fila" style="left:88px;top:${top}px;width:304px;height:${alto}px;display:flex;flex-wrap:nowrap;justify-content:safe center;gap:6px;overflow:hidden;pointer-events:auto;touch-action:none"></div>`);
+  let x0 = null, sl = 0, movido = false;
+  r.addEventListener('pointerdown', e => { x0 = e.clientX; sl = r.scrollLeft; movido = false; });
+  r.addEventListener('pointermove', e => {
+    if (x0 === null || (!movido && Math.abs(e.clientX - x0) < 10)) return;
+    if (!movido) { movido = true; try { r.setPointerCapture(e.pointerId); } catch {} }
+    r.scrollLeft = sl - (e.clientX - x0);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => r.addEventListener(t, () => x0 = null));
+  r.addEventListener('click', e => { if (movido) { movido = false; e.stopPropagation(); } }, true); // arrastrar no pone el objeto
   return r;
 };
 const celda = (r, html, sel, f) => {
   const b = el(`<button class="it" style="flex:none;width:60px;height:60px;font-size:46px;line-height:1;${sel ? 'background:#f6c063' : ''}">${html}</button>`, r);
-  [b, ...b.querySelectorAll('*')].forEach(x => x.style.touchAction = 'pan-x');
+  [b, ...b.querySelectorAll('*')].forEach(x => x.style.touchAction = 'none');
   b.onclick = f; return b;
 };
 const ROPA = [['gorro','Cabeza'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
@@ -95,7 +104,7 @@ V.armario[1] = (tab = 'gorro', scroll = 0) => {
   lista.forEach(c => celda(r, c.ic, S.puesto[tab] === c.id, () => { S.puesto[tab] = S.puesto[tab] === c.id ? null : c.id; guardar(); pop(); gesto('feliz'); ir('armario', [tab, r.scrollLeft]); }));
   boton('Volver', '', () => ir('menu'), 'volver');
 };
-V.armario[1] = (base => a => Array.isArray(a) ? (base(a[0]), P.querySelector('div[style*="overflow-x"]').scrollLeft = a[1]) : base(a))(V.armario[1]);
+V.armario[1] = (base => a => Array.isArray(a) ? (base(a[0]), P.querySelector('.fila').scrollLeft = a[1]) : base(a))(V.armario[1]);
 
 /* ---------- habitación decorable ---------- */
 const pat = (id, w, h, dentro, tr = '') => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${tr}>${dentro}</pattern>`;
