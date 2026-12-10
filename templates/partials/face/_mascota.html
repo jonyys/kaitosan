@@ -501,6 +501,7 @@
       if (y !== yenes) { contar(yenEl, yenes, y, 1100); if (cajon.classList.contains("abierto")) bota(bolsa); }
       else yenEl.textContent = y;
       yenes = y;
+      document.dispatchEvent(new CustomEvent("kaito-tama", { detail: e })); // la capa de la mascota (static/mascota.js)
       necesidad(e);
       if (!arrastrando) {
         dibuja(false);
@@ -540,6 +541,7 @@
       `<span class="nec-fx nec-gu">ぐぅ〜</span>`);
     function necesidad(e) {
       let tipo = null, nivel = 0;
+      if (document.documentElement.classList.contains("mascota-on")) e = { ...e, activo: false }; // los cuidados son de la mascota
       if (e.activo) for (const k of ["sed", "hambre", "animo"]) {
         const n = Math.max(0, Math.min(1, (50 - (e[k] ?? 100)) / 50));
         if (n > nivel) { nivel = n; tipo = k; }
@@ -663,6 +665,7 @@
     }
 
     window.kaitoMascotaRefrescar = refrescar;
+    window.kaitoFinJuego = (o, e, hecho) => { finJuego(o, e); if (e != null) hecho(); }; // juegos lanzados desde la capa
     refrescar();
     socket.on("modo_sensei", (d) => { if (d.activo) { cerrar(); KaitoJuegos.cancelar(); } else setTimeout(refrescar, 1500); }); // la clase puede dar comida
     fondo.addEventListener("click", cerrar);

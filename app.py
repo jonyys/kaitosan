@@ -1,5 +1,6 @@
 import atexit
 import hashlib
+import json
 import os
 import random
 import signal
@@ -465,6 +466,26 @@ def _yenes_practica(quality):
     n = tamagotchi.cobrar_practica(quality)
     if n:
         socketio.emit("yenes", {"cantidad": n, "motivo": "practica"})
+
+
+@app.route("/mascota/guardado", methods=["GET", "POST"])
+def mascota_guardado():
+    """Todo lo de la pantalla de la mascota (cría, colección, cuarto…), tal cual lo manda static/mascota.js."""
+    if not _solo_local():
+        abort(403)
+    if request.method == "POST":
+        dato = request.get_json(force=True, silent=True)
+        if not isinstance(dato, dict):
+            abort(400)
+        settings_set("mascota_guardado", json.dumps(dato, ensure_ascii=False))
+    return app.response_class(settings_get("mascota_guardado") or "{}", mimetype="application/json")
+
+
+@app.route("/mascota/yenes", methods=["POST"])
+def mascota_yenes():
+    if not _solo_local():
+        abort(403)
+    return jsonify({"yenes": tamagotchi.mover_yenes(request.form.get("n", 0, type=int))})
 
 
 @app.route("/tamagotchi/estado")

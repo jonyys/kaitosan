@@ -50,7 +50,9 @@ def test_comida_y_regalo():
     assert sum(t.estado(B + 101 * H)["objetos"].values()) == antes        # mismo día: sin regalo
     assert sum(t.estado(B + 130 * H)["objetos"].values()) == antes + 1    # día nuevo: 1 regalo
     por_cat = [sum(o["cat"] == c for o in t.OBJETOS.values()) for c in ("comida", "bebida", "juego")]
-    assert por_cat == [6, 5, 5], por_cat   # 5 comidas + el arroz con bogavante, 5 bebidas, 5 juegos
+    assert por_cat == [6, 5, 11], por_cat   # 5 comidas + el arroz con bogavante, 5 bebidas, 5 juegos de la cara y 6 de la mascota
+    saldo = t.estado(B + 130 * H)["yenes"]
+    assert t.mover_yenes(-100, B + 130 * H) == max(0, saldo - 100) and t.mover_yenes(-10 ** 6, B + 130 * H) == 0   # nunca en negativo
 
 
 def test_juegos_no_se_gastan_y_cansan():

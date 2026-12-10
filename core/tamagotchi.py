@@ -42,6 +42,13 @@ OBJETOS = {
     "kendama": {"cat": "juego", "es": "Kendama", "jp": "けんだま", "mini": True, "sube": {"animo": 25, "hambre": -5, "sed": -5}},
     "mirada": {"cat": "juego", "es": "¿Hacia dónde?", "jp": "どっち？", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
     "origami": {"cat": "juego", "es": "Grulla de papel", "jp": "おりづる", "mini": True, "sube": {"animo": 25, "hambre": -3, "sed": -3}},
+    # los de la pantalla de la mascota (static/mascota.js)
+    "kingyo": {"cat": "juego", "es": "Pescar peces", "jp": "きんぎょすくい", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "ufo": {"cat": "juego", "es": "Garra UFO", "jp": "UFOキャッチャー", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "hanabi": {"cat": "juego", "es": "Fuegos artificiales", "jp": "はなび", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "taiko": {"cat": "juego", "es": "Tambor", "jp": "たいこ", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "janken": {"cat": "juego", "es": "Piedra, papel, tijera", "jp": "じゃんけん", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "karuta": {"cat": "juego", "es": "Karuta", "jp": "かるた", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
 }
 MINIJUEGOS = [k for k, o in OBJETOS.items() if o.get("mini")]
 ANIMO_ESTRELLAS = {0: .12, 1: .4, 2: .72, 3: 1.0}  # parte del ánimo máximo según las estrellas (participar siempre da algo)
@@ -221,6 +228,15 @@ def ganar_yenes(n: int, ahora: float = None) -> int:
     e["yenes"] += n
     _guardar(e)
     return n
+
+
+def mover_yenes(n: int, ahora: float = None) -> int:
+    """Lo que gasta o gana la pantalla de la mascota (n con signo). Nunca queda en negativo. Devuelve el saldo."""
+    e = _cargar(ahora or time.time())
+    if activo():
+        e["yenes"] = max(0, e["yenes"] + int(n))
+        _guardar(e)
+    return int(e["yenes"])
 
 
 # Práctica de japonés (vocabulario, gramática, kanji): yenes según la nota que te das, de 0 a 5

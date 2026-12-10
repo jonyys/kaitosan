@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaito mascota, demo táctil</title>
+<meta name="claude:search" content="Demo táctil de una mascota virtual estilo Tamagotchi en una pantalla redonda. Incluye gachapón, álbum, armario, habitación, mapa de Japón, diario, baño, seis minijuegos japoneses y sellos diarios. Colores ámbar, pensada para el móvil.">
+<style>
+/* Ámbar sobre carcasa arena. Una pantalla redonda de 480x480 escalada al móvil y, debajo, los mandos de la demo. */
+:root{--carcasa:#aa8d5f;--noche:#15100a;--crema:#fff3da;--miel:#f6c063;--tinta:#3a2a10;--rojo:#d9583f;--agua:#4f93a8;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:#2a2115;color:var(--crema);font:15px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 16px 40px}
+#marco{width:min(100%,520px);aspect-ratio:1;background:var(--carcasa);border-radius:50%;padding:2.5%;box-shadow:0 10px 30px #0008;flex:none}
+#hueco{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;background:var(--noche)}
+#p{width:480px;height:480px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;border-radius:50%;touch-action:none;background:var(--noche)}
+#p *{touch-action:none}
+button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:2px solid var(--miel)}
+button.on{background:var(--miel);color:var(--tinta)}
+button:disabled{opacity:.4}
+.a{position:absolute}
+.c{position:absolute;left:0;width:480px;text-align:center}
+h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}
+.volver{position:absolute;bottom:14px;left:190px;width:100px;font-size:17px}
+.big{font-size:20px;padding:10px 22px}
+.chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}
+.rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}
+.it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}
+.it small{position:absolute;bottom:1px;right:6px;font-size:13px}
+.sombra{filter:brightness(0) invert(.25)}
+#aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}
+#aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}
+.vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}
+@keyframes sube{to{transform:translateY(-90px);opacity:0}}
+@keyframes bote{50%{transform:translateY(-10px)}}
+@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+#mandos{width:min(100%,520px);display:flex;flex-direction:column;gap:10px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#mandos button{font-size:14px}
+#mandos p{text-align:center;opacity:.8;font-size:13px}
+textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){.vuela{animation-duration:.1s}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+</head>
+<body>
+<div id="marco"><div id="hueco"><div id="p"></div></div></div>
+<div id="mandos">
+  <p id="pista"></p>
+  <div class="fila">
+    <button id="m-si">👍 Me gusta</button>
+    <button id="m-no">👎 No me gusta</button>
+    <button id="m-menu">Menú</button>
+  </div>
+  <div class="fila">
+    <button id="m-noche">Hacer de noche</button>
+    <button id="m-yen">+500 ¥</button>
+    <button id="m-sucio">Ensuciar</button>
+    <button id="m-antojo">Antojo</button>
+    <button id="m-dia">Pasar un día</button>
+    <button id="m-reset">Empezar de cero</button>
+  </div>
+  <div class="fila"><button id="m-copiar">Copiar mis opiniones</button></div>
+  <textarea id="m-texto" hidden readonly></textarea>
+</div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), P = $('#p');
+const azar = a => a[Math.random() * a.length | 0];
+
+/* ---------- datos ---------- */
+const COSAS = [ // id, icono, nombre, tipo, rareza (0 común, 1 raro, 2 dorado), fiesta
+  ['hachimaki','🎌','はちまき','gorro',0],['gorra','🧢','ぼうし','gorro',0],['flor','🌸','はな','gorro',0],['lazo','🎀','りぼん','gorro',0],
+  ['gato','🐱','ねこみみ','gorro',1],['kasa','👒','かさ','gorro',1],['corona','👑','おうかん','gorro',2],
+  ['gafas','👓','めがね','gafas',0],['sol','🕶️','サングラス','gafas',1],
+  ['fuji','🗻','ふじさん','fondo',1],['sakura','🌸','さくら','fondo',0],['mar','🌊','うみ','fondo',0],
+  ['bonsai','🪴','ぼんさい','mueble',0],['daruma','🎎','にんぎょう','mueble',0],['farol','🏮','ちょうちん','mueble',0],['abanico','🪭','せんす','mueble',0],['neko','🐈','まねきねこ','mueble',2],
+  ['fig1','🦊','きつね','figura',0],['fig2','🐼','パンダ','figura',0],['fig3','🐧','ペンギン','figura',1],['fig4','🐉','りゅう','figura',2],
+  ['mochi','🍡','だんご','comida',0],['sushi','🍣','すし','comida',1],
+  ['kadomatsu','🎍','かどまつ','mueble',1,'oshogatsu'],['hina','🎎','ひなにんぎょう','figura',1,'hina'],['hanami','🍱','べんとう','comida',1,'hanami'],['tana','🎋','ささのは','mueble',1,'tanabata'],
+].map(([id,ic,jp,tipo,r,f]) => ({id,ic,jp,tipo,r,f}));
+const cosa = id => COSAS.find(c => c.id === id);
+const COMIDAS = [['🍙','おにぎり'],['🍜','ラーメン'],['🍡','だんご'],['🐙','たこやき'],['🍵','おちゃ'],['🍣','すし']];
+const FIESTAS = {oshogatsu:['🎍','おしょうがつ','1 de enero','#5a2018'],hina:['🎎','ひなまつり','3 de marzo','#5a2440'],hanami:['🌸','はなみ','principios de abril','#4a2a33'],tanabata:['🎋','たなばた','7 de julio','#142048']};
+const CIUDADES = [['とうきょう','🗼','もんじゃやき','えき','estación'],['はこね','♨️','くろたまご','おんせん','aguas termales'],['なごや','🏯','みそカツ','しろ','castillo'],['きょうと','⛩️','まっちゃパフェ','てら','templo'],['なら','🦌','かきのは ずし','しか','ciervo'],['おおさか','🐙','たこやき','はし','puente']];
+
+const NUEVO = () => ({yen:600,tengo:{hachimaki:1,gorra:1,bonsai:1},rep:0,puesto:{},muebles:{bonsai:[110,300]},dia:1,sellos:2,dorada:0,omikuji:null,km:0,amistad:12,stats:{comida:0,juego:0,estudio:0},hechas:{},sucio:0,antojo:null,diario:[['きのう、べんきょうしたよ。','Ayer estudiamos.']],opinion:{},fiesta:null});
+let S = NUEVO();
+try { S = {...S, ...JSON.parse(localStorage.getItem('kaitoDemo2') || '{}')}; } catch {}
+const guardar = () => { try { localStorage.setItem('kaitoDemo2', JSON.stringify(S)); } catch {} };
+
+/* ---------- utilidades ---------- */
+let noche = false, pantalla = 'cara', timers = [], vivo = 0;
+const luego = (f, ms) => timers.push(setTimeout(f, ms));
+const cada = (f, ms) => timers.push(setInterval(f, ms));
+function bucle(f) { const yo = vivo; let t0 = performance.now(); (function paso(t) { if (yo !== vivo) return; f(Math.max(0, Math.min(50, t - t0)), t); t0 = t; requestAnimationFrame(paso); })(t0); }
+let ac;
+function son(notas, tipo = 'sine') {
+  try {
+    ac ||= new AudioContext(); ac.resume();
+    notas.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .09; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .2); });
+  } catch {}
+}
+const bien = () => son([660, 880, 1320]), mal = () => son([220, 160], 'square'), pop = () => son([520]);
+function di(texto) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = 'ja-JP'; u.pitch = 1.4; speechSynthesis.speak(u); } catch {} }
+function el(html, donde = P) { donde.insertAdjacentHTML('beforeend', html); return donde.lastElementChild; }
+function boton(texto, estilo, f, clase = '') { const b = el(`<button class="a ${clase}" style="${estilo}">${texto}</button>`); b.onclick = f; return b; }
+let tAviso;
+function aviso(t, ms = 2200) { $('#aviso')?.remove(); el(`<div id="aviso"><span>${t}</span></div>`); clearTimeout(tAviso); tAviso = setTimeout(() => $('#aviso')?.remove(), ms); }
+function vuela(ic, x, y) { const v = el(`<div class="vuela" style="left:${x - 15}px;top:${y - 15}px">${ic}</div>`); setTimeout(() => v.remove(), 1200); }
+function xy(e) { const r = P.getBoundingClientRect(); return [(e.clientX - r.left) * 480 / r.width, (e.clientY - r.top) * 480 / r.height]; }
+function dedo(nodo, baja, mueve, sube) {
+  let abajo = false;
+  nodo.onpointerdown = e => { abajo = true; try { nodo.setPointerCapture(e.pointerId); } catch {} baja?.(...xy(e), e); };
+  nodo.onpointermove = e => { if (abajo) mueve?.(...xy(e), e); };
+  nodo.onpointerup = nodo.onpointercancel = e => { if (abajo) { abajo = false; sube?.(...xy(e), e); } };
+}
+function gana(yen, amistad = 1) { S.yen += yen; const antes = nivel(); S.amistad += amistad; if (nivel() > antes) { bien(); aviso(`💗 ¡Amistad nivel ${nivel()}!`); } guardar(); }
+const nivel = () => 1 + (S.amistad / 20 | 0);
+function tarea(id) {
+  if (S.hechas[id]) return;
+  S.hechas[id] = 1;
+  if (['te','juego','estudio'].every(k => S.hechas[k])) { S.sellos++; if (S.sellos >= 7) { S.sellos = 0; S.dorada++; aviso('🌟 ¡7 sellos! Tirada dorada', 3000); } else aviso('💮 ¡Sello de hoy conseguido!', 3000); bien(); }
+  guardar();
+}
+function apunta(jp, es) { if (S.diario[0][0] !== jp) S.diario.unshift([jp, es]); S.diario.length = Math.min(S.diario.length, 6); guardar(); }
+
+/* ---------- la cara ---------- */
+const OJO = 'M99.4 61C97.4 96.2 99.9 96 56.8 105.9S-6.3 84.4 1.7 48S28 1.1 51.7 0S101.4 25.7 99.4 61Z';
+function caraSVG(modo) {
+  const g = cosa(S.puesto.gorro), gf = cosa(S.puesto.gafas), f = cosa(S.puesto.fondo);
+  const fondo = S.fiesta ? FIESTAS[S.fiesta][3] : '#15100a';
+  const ojo = (x, esp) => modo === 'dormido'
+    ? `<path d="M${x - 45} 215q45 34 90 0" fill="none" stroke="#b98536" stroke-width="11" stroke-linecap="round"/>`
+    : modo === 'feliz'
+    ? `<path d="M${x - 45} 228q45 -52 90 0" fill="none" stroke="#f6c063" stroke-width="13" stroke-linecap="round"/>`
+    : `<g transform="translate(${x} 205)${esp ? ' scale(-1 1)' : ''} translate(-50 -53)"><path d="${OJO}" fill="#fff3da"/><g class="iris"><ellipse cx="60" cy="52" rx="30" ry="35" fill="url(#ir)"/><ellipse cx="60" cy="52" rx="18" ry="22" fill="#1a1006"/><circle cx="50" cy="38" r="9" fill="#fff3da"/><circle cx="70" cy="66" r="4" fill="#fff3da"/></g></g>`;
+  const boca = {dormido:'<ellipse cx="240" cy="305" rx="12" ry="15" fill="#8a5a1e"/>', enfado:'<path d="M210 315q30 -24 60 0" fill="none" stroke="#e0a44d" stroke-width="9" stroke-linecap="round"/>', feliz:'<path d="M200 288q40 62 80 0z" fill="#e0a44d"/>', come:'<ellipse cx="240" cy="305" rx="28" ry="24" fill="#8a5a1e"/>'}[modo] || '<path d="M210 295q30 26 60 0" fill="none" stroke="#e0a44d" stroke-width="9" stroke-linecap="round"/>';
+  return `<svg class="a" width="480" height="480" viewBox="0 0 480 480" style="left:0;top:0">
+  <defs><linearGradient id="ir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c063"/><stop offset="1" stop-color="#8a5a1e"/></linearGradient></defs>
+  <rect width="480" height="480" fill="${fondo}"/>
+  ${f ? `<text x="240" y="440" font-size="210" text-anchor="middle" opacity=".28">${f.ic}</text>` : ''}
+  <path d="M130 ${modo === 'enfado' ? 118 : 135}q40 -22 76 ${modo === 'enfado' ? 12 : -4}M350 ${modo === 'enfado' ? 118 : 135}q-40 -22 -76 ${modo === 'enfado' ? 12 : -4}" fill="none" stroke="#b98536" stroke-width="12" stroke-linecap="round"/>
+  ${ojo(160)}${ojo(320, true)}${boca}
+  <g id="rubor" opacity="${modo === 'feliz' || modo === 'enfado' ? .7 : 0}" fill="#ff8080"><ellipse cx="105" cy="278" rx="32" ry="18"/><ellipse cx="375" cy="278" rx="32" ry="18"/></g>
+  ${gf ? `<text x="240" y="250" font-size="${gf.id === 'sol' ? 230 : 250}" text-anchor="middle" opacity="${gf.id === 'sol' ? .92 : .8}">${gf.ic}</text>` : ''}
+  ${g ? `<text x="240" y="108" font-size="108" text-anchor="middle">${g.ic}</text>` : ''}
+  </svg>`;
+}
+
+/* ---------- pantallas ---------- */
+const V = {};
+function ir(nombre, arg) {
+  vivo++; timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
+  pantalla = nombre; P.innerHTML = ''; P.onpointerdown = P.onpointermove = P.onpointerup = null; P.style.background = '';
+  V[nombre][1](arg);
+  $('#pista').textContent = `${V[nombre][0]}: ${V[nombre][2]}`;
+  marcaOpinion();
+}
+function cabecera(t, atras = 'menu') { el(`<h2>${t}</h2>`); boton('Volver', '', () => ir(atras), 'volver'); }
+const yenes = (y = 66) => el(`<div class="c" style="top:${y}px"><span class="chip">💴 <b id="yen">${S.yen}</b> ¥</span></div>`);
+
+V.cara = ['Cara de Kaito', () => {
+  let modo = noche ? 'dormido' : 'normal', capa, trazo = 0, ult, t0, zona;
+  const pinta = m => { if (capa) capa.remove(); P.insertAdjacentHTML('afterbegin', caraSVG(m)); capa = P.firstElementChild; };
+  const reacciona = (m, ms = 1600) => { pinta(m); luego(() => pinta(modo), ms); };
+  pinta(modo);
+  dedo(P, (x, y, e) => { if (e.target.closest('button')) return; ult = [x, y]; t0 = [x, y]; trazo = 0; zona = y < 170 ? 'cabeza' : y > 335 ? 'barbilla' : (x < 150 || x > 330) && y > 245 ? 'mejilla' : 'cara'; },
+    x_ => 0, (x, y) => {
+      if (!t0) return; t0 = null;
+      if (noche) { modo = 'dormido'; reacciona('enfado', 2000); mal(); aviso(azar(['ねむい… 😤 (Tengo sueño…)','もう！ (¡Oye!)'])); return; }
+      if (trazo < 25 && zona === 'mejilla') { reacciona('enfado'); son([300, 250]); aviso('いたい！ (¡Ay!)'); }
+      else if (trazo < 25) { reacciona('feliz', 800); pop(); aviso(azar(['なに？ (¿Qué?)','こんにちは！','あそぼう！ (¡Juguemos!)'])); }
+    });
+  P.onpointermove = (f => e => {
+    f?.(e);
+    if (!t0 || !e.buttons && e.pointerType === 'mouse') return;
+    const [x, y] = xy(e); trazo += Math.hypot(x - ult[0], y - ult[1]); ult = [x, y];
+    if (!noche && trazo > 160 && (zona === 'cabeza' || zona === 'barbilla')) {
+      trazo = 30; reacciona('feliz'); gana(0, 1); vuela(zona === 'cabeza' ? '💗' : '🎵', x, y); son(zona === 'cabeza' ? [520, 620] : [900, 700, 900, 700]);
+      aviso(zona === 'cabeza' ? 'えへへ… (Jeje…)' : 'くすぐったい！ (¡Cosquillas!)');
+    }
+  })(P.onpointermove);
+  if (S.sucio && !noche) [[120,160],[345,300],[270,130],[170,350]].forEach(([x, y]) => el(`<div class="a" style="left:${x}px;top:${y}px;font-size:34px;pointer-events:none">🟤</div>`));
+  boton('⚪ Menú', 'left:185px;top:405px;width:110px;background:#f3c9c4;color:#3a2a10', () => ir('menu'));
+  if (noche) { cada(() => vuela('💤', 360, 190), 1100); cada(() => { aviso(azar(['むにゃむにゃ… ラーメン…','すし… もっと… (Más sushi…)','ぐー… ぐー…'])); son([110, 90]); }, 6000); return; }
+  if (S.antojo !== null) { const [ic, jp] = COMIDAS[S.antojo]; el(`<div class="c" style="top:28px;pointer-events:none"><span class="chip">💭 ${ic} ${jp} たべたい！</span></div>`); boton('Dar de comer', 'left:170px;top:358px;width:140px', () => ir('comida')); }
+  else if (S.sucio) boton('🛁 Bañar', 'left:170px;top:358px;width:140px', () => ir('bano'));
+  cada(() => { // iniciativa
+    const k = Math.random();
+    if (k < .25) { reacciona('come', 500); son([700, 150], 'sawtooth'); aviso('はくしょん！ (¡Achís!)'); }
+    else if (k < .5) { reacciona('feliz', 1500); son([523, 659, 784, 659]); vuela('🎵', 370, 220); aviso('ふんふん♪'); }
+    else if (k < .75) { const v = el('<div class="a" style="left:360px;top:300px;font-size:50px;animation:bote .5s 5;pointer-events:none">🔴</div>'); luego(() => v.remove(), 2500); aviso('(Juega solo con la temari)'); }
+    else { const b = boton('🎁', 'left:350px;top:300px;font-size:34px', () => { b.remove(); gana(30, 2); bien(); aviso('プレゼント！ +30 ¥'); }); }
+  }, 7000);
+}, 'Desliza por la frente para acariciar, por la barbilla para cosquillas; toca una mejilla. Espera y hace cosas solo.'];
+
+V.menu = ['Menú', () => {
+  el('<h2>メニュー</h2>');
+  const op = [['gacha','🎰','Gachapón'],['album','📖','Álbum'],['armario','👒','Armario'],['juegos','🎮','Juegos'],['comida','🍙','Comida'],['bano','🛁','Baño'],['cuarto','🏠','Cuarto'],['viaje','🗾','Viaje'],['diario','📔','Diario'],['omikuji','🎋','Suerte'],['sellos','💮','Sellos'],['fiestas','🎆','Fiestas'],['amistad','💗','Amistad']];
+  const r = el('<div class="rej" style="left:60px;top:74px;width:360px;height:330px;grid-template-columns:repeat(4,76px)"></div>');
+  op.forEach(([id, ic, n]) => el(`<button class="it" style="width:76px;height:76px;flex-direction:column;font-size:30px">${ic}<span style="font-size:13px">${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
+  boton('Volver', '', () => ir('cara'), 'volver');
+}, 'Toca la pantalla que quieras ver.'];
+
+V.gacha = ['Gachapón', () => {
+  cabecera('ガチャガチャ'); yenes();
+  el('<div class="a" style="left:130px;top:108px;width:220px;height:150px;border-radius:110px 110px 20px 20px;background:#fff3da22;border:4px solid #fff3da55;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;font-size:36px;padding:8px">🔴🔵🟡🟢🟣🟠🔴🟡🔵</div>');
+  el('<div class="a" style="left:130px;top:258px;width:220px;height:120px;border-radius:14px;background:#d9583f"></div>');
+  const man = el('<div class="a" style="left:190px;top:268px;width:100px;height:100px;border-radius:50%;background:#fff3da;color:#3a2a10"><div style="position:absolute;left:38px;top:6px;width:24px;height:88px;border-radius:12px;background:#aa8d5f"></div></div>');
+  let ang, giro = 0, total = 0, ocupado = false;
+  const a = (x, y) => Math.atan2(y - 318, x - 240) * 180 / Math.PI;
+  const puede = () => S.dorada > 0 || S.yen >= 100;
+  aviso(S.dorada ? '🌟 ¡Tirada dorada! Gira la manivela' : 'Gira la manivela · 100 ¥', 4000);
+  dedo(man, (x, y) => ang = a(x, y), (x, y) => {
+    if (ocupado) return;
+    if (!puede()) return aviso('No te llega: 100 ¥');
+    let n = a(x, y), d = ((n - ang + 540) % 360) - 180; ang = n;
+    if (d <= 0) return;
+    giro += d; total += d; man.style.transform = `rotate(${giro}deg)`;
+    if (total % 45 < d) son([180 + total / 3], 'square');
+    if (total >= 540) { total = 0; ocupado = true; tirar(); }
+  });
+  function tirar() {
+    const dorada = S.dorada > 0;
+    if (dorada) S.dorada--; else S.yen -= 100;
+    $('#yen').textContent = S.yen;
+    const k = Math.random(), r = dorada ? 2 : k < .07 ? 2 : k < .3 ? 1 : 0;
+    const premio = azar(COSAS.filter(c => c.r === r && (!c.f || c.f === S.fiesta)));
+    const col = ['#4f93a8', '#c9567a', '#f6c063'][r];
+    const cap = el(`<button class="a" style="left:195px;top:150px;width:90px;height:90px;border-radius:50%;background:linear-gradient(${col} 50%,#fff3da 50%);transition:top .6s cubic-bezier(.3,1.8,.5,1);z-index:5"></button>`);
+    requestAnimationFrame(() => requestAnimationFrame(() => cap.style.top = '300px'));
+    luego(() => { cap.style.animation = 'tiembla .4s infinite'; aviso('¡Toca la cápsula!'); }, 700);
+    cap.onclick = () => {
+      cap.remove(); r ? son([523, 659, 784, 1046, 1318]) : bien();
+      const rep = !!S.tengo[premio.id];
+      if (rep) S.rep++;
+      S.tengo[premio.id] = 1; gana(0, 2);
+      apunta('ガチャガチャを したよ！', 'Hemos jugado al gachapón.');
+      const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:${r === 2 ? '#7a5a10' : '#15100a'}f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20"><div style="font-size:120px;animation:bote .6s 3">${premio.ic}</div><div style="font-size:30px">${premio.jp}</div><div class="chip">${['ふつう · común','レア · raro','★ きんいろ · dorado'][r]}${rep ? ' · repetido, +1 ficha' : ' · ¡nuevo!'}</div></div>`);
+      const x = el('<button class="big">Seguir</button>', v); x.onclick = () => ir('gacha');
+    };
+  }
+}, 'Haz círculos con el dedo sobre la manivela. Luego toca la cápsula.'];
+
+V.album = ['Álbum', (pag = 0) => {
+  cabecera('ずかん');
+  const n = COSAS.filter(c => S.tengo[c.id]).length;
+  el(`<div class="c" style="top:60px">${n} de ${COSAS.length} · ${S.rep} fichas (3 = elegir uno)</div>`);
+  const r = el('<div class="rej" style="left:60px;top:92px;width:360px;height:290px;grid-template-columns:repeat(4,66px)"></div>');
+  COSAS.slice(pag * 14, pag * 14 + 14).forEach(c => {
+    const b = el(`<button class="it" ${c.r === 2 ? 'style="box-shadow:inset 0 0 0 3px #f6c063"' : ''}><span class="${S.tengo[c.id] ? '' : 'sombra'}">${c.ic}</span></button>`, r);
+    b.onclick = () => {
+      if (S.tengo[c.id]) { aviso(`${c.ic} ${c.jp}`); di(c.jp); }
+      else if (S.rep >= 3) { S.rep -= 3; S.tengo[c.id] = 1; guardar(); bien(); ir('album', pag); aviso(`¡${c.jp} conseguido!`); }
+      else aviso(c.f ? `Solo en ${FIESTAS[c.f][1]}` : '??? Sale en el gachapón');
+    };
+  });
+  boton('Más ▶', 'left:295px;top:396px', () => ir('album', (pag + 1) % 2));
+}, 'Toca lo que tienes para oírlo. Con 3 fichas desbloqueas una silueta.'];
+
+V.armario = ['Armario', () => {
+  const pinta = () => {
+    P.innerHTML = caraSVG('feliz') + '<div class="a" style="left:0;top:0;width:480px;height:480px"></div>';
+    cabecera('きがえ');
+    const r = el('<div class="a" style="left:88px;top:340px;width:304px;display:flex;gap:8px;overflow-x:auto;touch-action:pan-x"></div>');
+    const lista = COSAS.filter(c => S.tengo[c.id] && ['gorro','gafas','fondo'].includes(c.tipo));
+    lista.forEach(c => { const b = el(`<button class="it" style="flex:none;touch-action:pan-x;${S.puesto[c.tipo] === c.id ? 'background:#f6c063' : ''}">${c.ic}</button>`, r); b.querySelectorAll('*').forEach(x => x.style.touchAction = 'pan-x'); b.onclick = () => { S.puesto[c.tipo] = S.puesto[c.tipo] === c.id ? null : c.id; guardar(); pop(); const s = r.scrollLeft; pinta(); P.querySelector('div[style*="overflow-x"]').scrollLeft = s; }; });
+  };
+  pinta();
+}, 'Toca para poner o quitar. Desliza la fila si hay muchas cosas. Se ve en la cara.'];
+
+V.comida = ['Comida', () => {
+  cabecera('ごはん');
+  P.insertAdjacentHTML('afterbegin', caraSVG('normal').replace('<svg ', '<svg id="fc" '));
+  const fc = m => { $('#fc').outerHTML = caraSVG(m).replace('<svg ', '<svg id="fc" '); };
+  if (S.antojo !== null) el(`<div class="c" style="top:62px"><span class="chip">${COMIDAS[S.antojo][1]} たべたい！</span></div>`);
+  COMIDAS.forEach(([ic, jp], i) => {
+    const b = el(`<button class="it a" style="left:${44 + i * 66}px;top:${i % 5 ? (i === 1 || i === 4 ? 362 : 378) : 338}px;width:60px;height:60px">${ic}</button>`);
+    let n;
+    dedo(b, () => { n = el(`<div class="a" style="font-size:60px;pointer-events:none;z-index:30">${ic}</div>`); di(jp); }, (x, y) => { n.style.left = x - 30 + 'px'; n.style.top = y - 60 + 'px'; }, (x, y) => {
+      n.remove();
+      if (y > 330) return aviso(`${jp}: arrástralo hasta la boca`);
+      const premio = S.antojo === i; S.stats.comida++;
+      let k = 0; const t = setInterval(() => { fc(k % 2 ? 'come' : 'normal'); son([200 + k * 10], 'square'); if (++k > 5) { clearInterval(t); fc('feliz'); bien(); vuela('💗', 240, 260); } }, 220); timers.push(t);
+      if (premio) { S.antojo = null; gana(50, 6); aviso('それ！ だいすき！ +50 ¥ (¡Justo eso!)', 3000); } else { gana(0, 2); aviso('おいしい！'); }
+      if (jp === 'おちゃ') tarea('te');
+      apunta(`${jp}を たべたよ。`, 'He comido algo rico.');
+    });
+  });
+}, 'Arrastra la comida hasta la cara. Si aciertas el antojo, premio.'];
+
+V.bano = ['Baño', () => {
+  cabecera('おふろ');
+  P.insertAdjacentHTML('afterbegin', caraSVG('normal'));
+  const manchas = [[120,160],[345,300],[270,130],[170,350],[110,260],[330,190]].map(([x, y]) => ({x, y, v: 8, n: el(`<div class="a" style="left:${x - 20}px;top:${y - 24}px;font-size:40px;pointer-events:none">🟤</div>`)}));
+  let ult = 0, fin = false;
+  aviso('Frota las manchas');
+  const frota = (x, y) => {
+    if (fin || performance.now() - ult < 60) return; ult = performance.now();
+    const b = el(`<div class="a" style="left:${x - 18}px;top:${y - 18}px;font-size:36px;pointer-events:none">🫧</div>`); luego(() => b.remove(), 900); son([900 + Math.random() * 600]);
+    manchas.forEach(m => { if (m.v > 0 && Math.hypot(x - m.x, y - m.y) < 50) { m.v--; m.n.style.opacity = m.v / 8; } });
+    if (manchas.every(m => m.v <= 0)) { fin = true; S.sucio = 0; gana(10, 4); bien(); P.querySelector('svg').outerHTML = caraSVG('feliz'); aviso('さっぱりした！ (¡Qué limpio!) ✨', 3000); }
+  };
+  dedo(P, frota, frota);
+}, 'Frota con el dedo hasta quitar las manchas.'];
+
+V.cuarto = ['Habitación', () => {
+  const d = new Date(), h = noche ? 23 : d.getHours(), m = d.getMonth();
+  const cielo = h < 6 || h >= 20 ? '#101a3a' : h >= 18 ? '#e0804a' : '#8ecbe0';
+  const est = m < 2 || m === 11 ? '❄️' : m < 5 ? '🌸' : m < 8 ? '🎐' : '🍁';
+  P.style.background = 'linear-gradient(#6e4d25 62%,#a8884a 62%)';
+  el(`<div class="a" style="left:165px;top:75px;width:150px;height:120px;border:8px solid #3a2a12;background:${cielo};font-size:30px;overflow:hidden"><div style="position:absolute;left:12px;top:8px">${h < 6 || h >= 20 ? '🌙' : '☀️'}</div><div style="position:absolute;right:14px;top:52px;animation:bote 2s infinite">${est}</div><div style="position:absolute;left:40px;top:66px">${est}</div></div>`);
+  el('<div class="a" style="left:285px;top:275px;width:120px;height:70px;border-radius:18px;background:#d9583f"><div style="margin:8px;width:34px;height:54px;border-radius:12px;background:#fff3da"></div></div>');
+  const k = el(`<div class="a" style="left:195px;top:230px;width:90px;height:90px;border-radius:50%;background:#15100a;display:flex;align-items:center;justify-content:center;font-size:30px;color:#f6c063;box-shadow:0 8px 0 #0004">${noche ? '– –' : '◕‿◕'}</div>`);
+  k.onclick = () => { vuela('💗', 240, 220); pop(); };
+  const mios = COSAS.filter(c => S.tengo[c.id] && ['mueble','figura'].includes(c.tipo));
+  const pon = c => {
+    const [x, y] = S.muebles[c.id];
+    const n = el(`<div class="a" style="left:${x}px;top:${y}px;font-size:52px;line-height:1;cursor:grab">${c.ic}</div>`);
+    dedo(n, null, (x, y) => { n.style.left = x - 26 + 'px'; n.style.top = y - 26 + 'px'; }, (x, y) => { if (y > 400) { delete S.muebles[c.id]; n.remove(); } else S.muebles[c.id] = [x - 26, y - 26]; guardar(); pop(); });
+  };
+  mios.filter(c => S.muebles[c.id]).forEach(pon);
+  cabecera('へや');
+  let i = 0;
+  boton('+ Poner', 'left:300px;top:392px', () => { const c = mios.find(c => !S.muebles[c.id]); if (!c) return aviso('Consigue más en el gachapón'); S.muebles[c.id] = [90 + (i++ % 4) * 40, 320]; guardar(); pon(c); pop(); });
+}, 'Arrastra los muebles. Bájalos del todo para guardarlos. La ventana sigue la hora y la estación.'];
+
+V.viaje = ['Viaje por Japón', () => {
+  cabecera('にほんの たび');
+  const pts = [[370,150],[300,200],[250,150],[180,215],[170,300],[95,290]];
+  P.style.background = '#1d4552';
+  el(`<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><path d="M${pts.join('L')}" fill="none" stroke="#6e9a5a" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="#fff3da" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/></svg>`);
+  const i = Math.min(5, S.km / 2 | 0);
+  const postal = j => { const [n, ic, comida, pal, es] = CIUDADES[j]; const v = el(`<div class="a" style="left:90px;top:100px;width:300px;height:290px;background:#fff3da;color:#3a2a10;border-radius:16px;transform:rotate(-3deg);text-align:center;padding:14px;z-index:20"><div style="font-size:80px">${ic}</div><b style="font-size:26px">${n}</b><div>Comida: ${comida}</div><div>Palabra: <b>${pal}</b> · ${es}</div></div>`); el('<button style="margin-top:10px">Cerrar</button>', v).onclick = () => v.remove(); di(`${n}。${pal}`); };
+  pts.forEach(([x, y], j) => boton(j <= i ? CIUDADES[j][1] : '？', `left:${x - 24}px;top:${y - 24}px;width:48px;height:48px;padding:0;font-size:24px`, () => j <= i ? postal(j) : aviso('Estudia para llegar')));
+  el(`<div class="a" style="left:${pts[i][0] - 18}px;top:${pts[i][1] - 66}px;font-size:36px;animation:bote 1s infinite;pointer-events:none">🧒</div>`);
+  const dias = Math.max(0, Math.ceil((Date.parse('2027-04-01') - Date.now()) / 864e5));
+  el(`<div class="c" style="top:340px;pointer-events:none"><span class="chip">✈️ Faltan ${dias} días para abril</span></div>`);
+  boton('Estudiar 5 palabras (simulado)', 'left:110px;top:376px;width:260px;font-size:15px', () => {
+    const antes = Math.min(5, S.km / 2 | 0); S.km = Math.min(10, S.km + 1); S.stats.estudio++; gana(25, 3); tarea('estudio'); apunta('にほんごを べんきょうしたよ。', 'Hemos estudiado japonés.'); bien();
+    const ahora = Math.min(5, S.km / 2 | 0); ir('viaje'); if (ahora > antes) postal(ahora); else aviso('+25 ¥ · medio camino hecho');
+  });
+}, 'Cada dos tandas de estudio llegas a una ciudad nueva. Toca una para ver su postal.'];
+
+V.diario = ['Diario de Kaito', () => {
+  cabecera('にっき');
+  const r = el('<div class="a" style="left:70px;top:75px;width:340px;height:305px;background:#fff3da;color:#3a2a10;border-radius:18px;padding:12px 18px;overflow-y:auto;touch-action:pan-y"></div>');
+  r.style.touchAction = 'pan-y';
+  S.diario.forEach(([jp, es], i) => { const d = el(`<div style="border-bottom:2px dashed #aa8d5f66;padding:8px 0;touch-action:pan-y"><small>${i ? 'Día ' + Math.max(1, S.dia - i) : 'Hoy'}</small><div style="font-size:19px">${jp}</div><div style="opacity:.65">${es}</div></div>`, r); d.onclick = () => di(jp); });
+}, 'Se escribe solo según lo que hagas. Toca una frase para oírla.'];
+
+V.omikuji = ['Omikuji', () => {
+  cabecera('おみくじ');
+  const r = [['だいきち','Suerte enorme','Hoy los yenes de la práctica valen doble'],['きち','Buena suerte','Un regalo de comida'],['しょうきち','Suerte pequeña','Kaito está más cariñoso'],['きょう','Mala suerte','Átalo y mañana irá mejor 🎀']];
+  const muestra = () => { const o = r[S.omikuji]; el(`<div class="a" style="left:150px;top:80px;width:180px;height:300px;background:#fff3da;color:#3a2a10;border-radius:10px;text-align:center;padding:18px 12px;border-top:14px solid #d9583f"><div style="font-size:30px;font-weight:800;margin:30px 0 8px">${o[0]}</div><div>${o[1]}</div><div style="margin-top:20px;font-size:14px">${o[2]}</div></div>`); };
+  if (S.omikuji !== null) { muestra(); return aviso('Mañana hay otra (usa «Pasar un día»)'); }
+  const caja = boton('🥢', 'left:170px;top:120px;width:140px;height:220px;border-radius:30px;font-size:70px;background:#d9583f', () => {
+    caja.style.animation = 'tiembla .2s infinite'; [0,150,300,450,600].forEach(t => luego(() => son([400 + t], 'square'), t));
+    luego(() => { S.omikuji = azar([0,1,1,2,2,3]); gana(0, 1); caja.remove(); S.omikuji === 3 ? mal() : bien(); muestra(); di(r[S.omikuji][0]); }, 1200);
+  });
+  aviso('Toca la caja para agitarla', 3000);
+}, 'Una tirada gratis al día.'];
+
+V.sellos = ['Sellos y encargos', () => {
+  cabecera('スタンプ');
+  const r = el('<div class="rej" style="left:60px;top:70px;width:360px;height:130px;grid-template-columns:repeat(4,60px)"></div>');
+  for (let i = 0; i < 7; i++) el(`<div class="it" style="width:60px;height:60px;border-radius:50%;${i < S.sellos ? 'background:#fff3da' : ''}">${i < S.sellos ? '💮' : i === 6 ? '🌟' : i + 1}</div>`, r);
+  el('<div class="c" style="top:208px">Encargos de hoy</div>');
+  [['te','🍵 Darle un té','comida'],['juego','🎮 Jugar a algo','juegos'],['estudio','📚 Estudiar 5 palabras','viaje']].forEach(([id, t, dest], i) =>
+    boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${240 + i * 52}px;width:280px;text-align:left`, () => ir(dest)));
+}, 'Haz los tres encargos y cae un sello. 7 sellos dan una tirada dorada. Los sellos no se pierden.'];
+
+V.fiestas = ['Fiestas', () => {
+  cabecera('おまつり');
+  Object.entries(FIESTAS).forEach(([id, [ic, jp, cuando]], i) => boton(`${ic} ${jp}<br><small>${cuando}</small>`, `left:100px;top:${72 + i * 70}px;width:280px;height:62px;padding:4px;${S.fiesta === id ? 'background:#f6c063;color:#3a2a10' : ''}`, () => { S.fiesta = S.fiesta === id ? null : id; guardar(); bien(); di(jp); ir('fiestas'); }));
+  el('<div class="c" style="top:360px;font-size:14px">Activa una: cambia el fondo y el gachapón</div>');
+}, 'En el robot se activan solas por la fecha. Aquí las eliges para probar.'];
+
+V.amistad = ['Amistad y carácter', () => {
+  cabecera('なかよし');
+  const s = S.stats, car = s.comida + s.juego + s.estudio < 3 ? ['？','Aún se está formando'] : s.comida >= s.juego && s.comida >= s.estudio ? ['くいしんぼう','Glotón'] : s.juego >= s.estudio ? ['あそびずき','Juguetón'] : ['がんばりや','Estudioso'];
+  el(`<div class="c" style="top:68px;font-size:44px">💗 ${nivel()}</div>`);
+  el(`<div class="a" style="left:120px;top:128px;width:240px;height:14px;border-radius:7px;background:#4a3518"><div style="width:${S.amistad % 20 * 5}%;height:100%;border-radius:7px;background:#f6c063"></div></div>`);
+  el(`<div class="c" style="top:154px">Carácter: <b>${car[0]}</b> · ${car[1]}</div>`);
+  [[2,'Gesto: guiño'],[3,'Juego: かるた'],[5,'Frases de buenas noches'],[8,'Baile']].forEach(([n, t], i) => el(`<div class="a" style="left:110px;top:${196 + i * 46}px;width:260px" ><span class="chip">${nivel() >= n ? '✅' : '🔒'} Nivel ${n}: ${t}</span></div>`));
+}, 'Solo sube, nunca baja. El carácter sale de lo que más hagáis.'];
+
+/* ---------- juegos ---------- */
+V.juegos = ['Juegos', () => {
+  cabecera('あそぶ');
+  [['kingyo','🐠','きんぎょすくい'],['ufo','🕹️','UFOキャッチャー'],['hanabi','🎆','はなび'],['taiko','🥁','たいこ'],['janken','✊','じゃんけん'],['karuta','🎴','かるた']].forEach(([id, ic, n], i) =>
+    boton(`<span style="font-size:36px">${ic}</span><br><small>${n}</small>`, `left:${95 + (i % 2) * 150}px;top:${75 + (i / 2 | 0) * 104}px;width:140px;height:96px;border-radius:24px;padding:4px`, () => ir(id)));
+}, 'Seis juegos nuevos. En el robot gastarían pilas como los actuales.'];
+
+function fin(juego, puntos, texto) {
+  const yen = puntos * 5; vivo++; timers.forEach(clearTimeout); S.stats.juego++; gana(yen, 2); tarea('juego'); apunta('いっしょに あそんだよ！', 'Hemos jugado juntos.');
+  puntos ? bien() : mal();
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(Math.min(3, puntos)) || '💦'}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${yen} ¥</div></div>`);
+  el('<button class="big">Otra vez</button>', v).onclick = () => ir(juego);
+  el('<button>Juegos</button>', v).onclick = () => ir('juegos');
+}
+
+V.kingyo = ['きんぎょすくい', () => {
+  P.style.background = 'radial-gradient(#6fb8c8,#2a6478)';
+  cabecera('きんぎょすくい', 'juegos');
+  let cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null;
+  const info = el('<div class="c" style="top:62px"></div>');
+  const pinta = () => info.innerHTML = `<span class="chip">🐠 ${cogidos} · papel ${Math.max(0, papel | 0)}%</span>`;
+  const peces = Array.from({length: 6}, (_, i) => ({x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="font-size:${i ? 40 : 56}px;line-height:1;pointer-events:none">${i ? '🐟' : '🐠'}</div>`)}));
+  const poi = el('<div class="a" style="width:90px;height:90px;border-radius:50%;border:7px solid #d9583f;background:#fff3da66;pointer-events:none;left:195px;top:300px"></div>');
+  const mueve = (x, y) => { if (ultimo) vel = Math.hypot(x - ultimo[0], y - ultimo[1]); ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (vel > 9) { papel -= vel / 5; pinta(); if (papel <= 0) fin('kingyo', cogidos, `Se rompió el papel. Peces: ${cogidos}`); } };
+  dedo(P, mueve, mueve, () => {
+    ultimo = null; poi.style.transform = '';
+    if (!red) return;
+    peces.slice().forEach(p => { if (Math.hypot(p.x - red[0], p.y - red[1]) < 45) { cogidos++; papel -= 12; p.n.remove(); peces.splice(peces.indexOf(p), 1); vuela('✨', p.x, p.y); bien(); } });
+    pinta(); red = null;
+    if (!peces.length || papel <= 0 || cogidos >= 3) fin('kingyo', Math.min(3, cogidos), `¡Has pescado ${cogidos}!`);
+  });
+  bucle(dt => peces.forEach(p => { p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * dt * .06; p.y += Math.sin(p.a) * dt * .06; if (Math.hypot(p.x - 240, p.y - 250) > 150) p.a = Math.atan2(250 - p.y, 240 - p.x); p.n.style.transform = `translate(${p.x - 24}px,${p.y - 20}px) rotate(${p.a + Math.PI}rad)`; }));
+  pinta(); aviso('Mete la red despacio y levanta el dedo', 3500);
+}, 'Arrastra despacio (el pez queda dentro del aro, encima de tu dedo) y suelta para sacarlo. Rápido rompe el papel.'];
+
+V.ufo = ['UFOキャッチャー', () => {
+  cabecera('UFOキャッチャー', 'juegos');
+  const premios = [130, 215, 300].map(x => ({x: x + Math.random() * 40 - 20, c: azar(COSAS.filter(c => c.r < 2 && !c.f))}));
+  premios.forEach(p => p.n = el(`<div class="a" style="left:${p.x - 26}px;top:288px;font-size:52px;line-height:1">${p.c.ic}</div>`));
+  el('<div class="a" style="left:80px;top:342px;width:320px;height:8px;background:#aa8d5f"></div>');
+  const garra = el('<div class="a" style="left:80px;top:80px;width:60px;transition:top .9s"><div style="width:4px;height:40px;margin:auto;background:#fff3da"></div><div style="font-size:48px;line-height:.8;text-align:center">🪝</div></div>');
+  let x = 110, usado = false;
+  const pon = () => garra.style.left = x - 30 + 'px'; pon();
+  const barra = el('<div class="a" style="left:90px;top:362px;width:300px;height:36px;border-radius:18px;background:#4a3518;text-align:center;line-height:36px">◀ desliza ▶</div>');
+  const mover = px => { if (!usado) { x = Math.max(100, Math.min(380, px)); pon(); } };
+  dedo(barra, mover, mover);
+  const bajar = boton('¡Bajar!', 'left:180px;top:406px;width:120px;background:#d9583f', () => {});
+  el('<span></span>', P);
+  P.querySelector('.volver').style.cssText = 'left:60px;top:230px;bottom:auto;width:auto;font-size:14px';
+  bajar.onclick = () => {
+    if (usado) return; usado = true; garra.style.top = '240px'; son([300, 280, 260]);
+    luego(() => {
+      const p = premios.find(p => Math.abs(p.x - x) < 24), cae = p && Math.random() < .2;
+      garra.style.top = '80px';
+      if (p) { p.n.style.transition = 'top .9s'; p.n.style.top = '130px'; }
+      luego(() => {
+        if (!p) return fin('ufo', 0, 'La garra salió vacía');
+        if (cae) { p.n.style.top = '288px'; mal(); return luego(() => fin('ufo', 0, '¡Se ha escurrido!'), 900); }
+        S.tengo[p.c.id] = 1; fin('ufo', 3, `¡${p.c.ic} ${p.c.jp} al álbum!`);
+      }, 1000);
+    }, 1000);
+  };
+}, 'Desliza la barra para mover la garra y pulsa ¡Bajar!'];
+
+V.hanabi = ['はなび', () => {
+  P.style.background = 'linear-gradient(#0a1030,#2a2a55)';
+  cabecera('はなび', 'juegos');
+  let tiro = 0, puntos = 0, t = 0, vuelo = false;
+  const coh = el('<div class="a" style="font-size:34px;pointer-events:none">✨</div>');
+  el('<div class="a" style="left:190px;top:105px;width:100px;height:60px;border:3px dashed #fff3da66;border-radius:30px;pointer-events:none"></div>');
+  const info = el('<div class="c" style="top:64px;pointer-events:none"></div>');
+  const lanza = () => { if (tiro === 5) return fin('hanabi', Math.min(3, puntos), `Fuegos perfectos: ${puntos} de 5`); tiro++; t = 0; vuelo = true; coh.hidden = false; info.innerHTML = `<span class="chip">Cohete ${tiro}/5</span>`; son([200, 400]); };
+  const boom = ok => {
+    vuelo = false; coh.hidden = true; const y = 410 - t * 330;
+    if (ok) { puntos++; const c = azar(['#f6c063','#ff6f8e','#8ecbe0','#9be08e']); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28, p = el(`<div class="a" style="left:240px;top:${y}px;width:10px;height:10px;border-radius:5px;background:${c};transition:transform .8s ease-out,opacity .8s;pointer-events:none"></div>`); p.getBoundingClientRect(); p.style.transform = `translate(${Math.cos(a) * (i % 2 ? 130 : 80)}px,${Math.sin(a) * (i % 2 ? 130 : 80)}px)`; p.style.opacity = 0; luego(() => p.remove(), 900); } bien(); aviso('たまや！', 900); }
+    else { mal(); aviso('ぷすっ… (pfff)', 900); }
+    luego(lanza, 1100);
+  };
+  dedo(P, (x, y, e) => { if (vuelo && !e.target.closest('button')) { const h = 410 - t * 330; boom(h > 95 && h < 180); } });
+  bucle(dt => { if (!vuelo) return; t += dt / 1400; coh.style.transform = `translate(222px,${410 - t * 330}px)`; if (t >= 1) boom(false); });
+  luego(lanza, 700);
+}, 'Toca la pantalla cuando el cohete pase por el óvalo.'];
+
+V.taiko = ['たいこ', () => {
+  cabecera('たいこ', 'juegos');
+  el('<div class="a" style="left:95px;top:130px;width:290px;height:290px;border-radius:50%;background:#4f93a8"></div>');
+  const cen = el('<div class="a" style="left:150px;top:185px;width:180px;height:180px;border-radius:50%;background:#d9583f;display:flex;align-items:center;justify-content:center;font-size:46px"></div>');
+  el('<div class="c" style="top:60px;font-size:14px;pointer-events:none">どん = centro · か = borde azul</div>');
+  let n = 0, ok = 0, nota = null;
+  const info = el('<div class="c" style="top:92px;pointer-events:none"></div>');
+  const sig = () => {
+    if (n === 12) return fin('taiko', ok >= 11 ? 3 : ok >= 8 ? 2 : ok >= 4 ? 1 : 0, `Golpes buenos: ${ok} de 12`);
+    n++; nota = Math.random() < .6 ? 'don' : 'ka';
+    cen.innerHTML = ''; info.innerHTML = `<span class="chip" style="background:${nota === 'don' ? '#d9583f' : '#4f93a8'};font-size:28px">${nota === 'don' ? 'どん' : 'か'}</span>`;
+    const yo = n; luego(() => { if (yo === n && nota) { nota = null; cen.textContent = '💦'; } }, 900);
+    luego(sig, 1100);
+  };
+  dedo(P, (x, y) => {
+    const d = Math.hypot(x - 240, y - 275); if (d > 145) return;
+    const g = d < 90 ? 'don' : 'ka'; son(g === 'don' ? [130] : [600], 'triangle');
+    if (g === nota) { ok++; nota = null; cen.textContent = '◎'; vuela('✨', x, y); } else cen.textContent = '✕';
+  });
+  luego(sig, 1000);
+}, 'どん se golpea en el centro rojo; か en el borde azul.'];
+
+V.janken = ['じゃんけん', () => {
+  cabecera('じゃんけん', 'juegos');
+  const M = ['✊','✌️','✋']; let mias = 0, suyas = 0, ocupado = false;
+  const yo = el('<div class="c" style="top:105px;font-size:100px">❔</div>');
+  const info = el('<div class="c" style="top:240px;font-size:20px">Al mejor de 5</div>');
+  M.forEach((m, i) => boton(m, `left:${100 + i * 100}px;top:${i === 1 ? 328 : 310}px;width:80px;height:80px;font-size:40px;padding:0`, () => {
+    if (ocupado) return; ocupado = true; yo.textContent = '❔';
+    ['じゃん','けん','ぽん！'].forEach((s, k) => luego(() => { info.textContent = s; son([300 + k * 150]); }, k * 350));
+    luego(() => {
+      let k = Math.random() * 3 | 0;
+      const juzga = () => (k - i + 3) % 3; // 1 gano yo, 2 gana él, 0 empate
+      yo.textContent = M[k];
+      const remata = () => {
+        const r = juzga(); if (r === 1) { mias++; bien(); } if (r === 2) { suyas++; mal(); }
+        info.innerHTML = `${['あいこ (empate)','かち！ (ganas)','まけ… (pierdes)'][r]}<br>Tú ${mias} · Kaito ${suyas}`;
+        ocupado = false;
+        if (mias === 3 || suyas === 3) { ocupado = true; luego(() => fin('janken', mias === 3 ? 3 - Math.min(2, suyas) : 0, mias === 3 ? '¡Has ganado!' : 'Gana Kaito. えへへ'), 900); }
+      };
+      if (juzga() === 1 && Math.random() < .25) luego(() => { k = (i + 2) % 3; yo.textContent = M[k]; info.textContent = 'ちょっと まって… 😏'; son([900, 500, 900]); luego(remata, 700); }, 500);
+      else remata();
+    }, 1100);
+  }));
+}, 'Piedra, tijera o papel. Cuidado: a veces Kaito cambia la mano.'];
+
+V.karuta = ['かるた', () => {
+  cabecera('かるた', 'juegos');
+  const W = [['いぬ','🐕'],['ねこ','🐈'],['みず','💧'],['ほん','📕'],['くるま','🚗'],['さかな','🐟'],['やま','⛰️'],['はな','🌷'],['でんしゃ','🚃'],['たまご','🥚'],['かさ','☂️'],['つき','🌙']];
+  let n = 0, ok = 0, buscada, listo = false;
+  const info = el('<div class="c" style="top:64px"></div>');
+  const cartas = el('<div class="a" style="left:100px;top:122px;width:280px;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>');
+  const sig = () => {
+    if (n === 5) return fin('karuta', ok >= 5 ? 3 : ok >= 4 ? 2 : ok >= 2 ? 1 : 0, `Acertadas: ${ok} de 5`);
+    n++; listo = true;
+    const op = W.slice().sort(() => Math.random() - .5).slice(0, 4); buscada = azar(op);
+    info.innerHTML = '';
+    const b = el(`<button class="chip" style="font-size:24px">🔊 ${buscada[0]}</button>`, info); b.onclick = () => di(buscada[0]);
+    di(buscada[0]); cartas.innerHTML = '';
+    op.forEach(w => { const c = el(`<button style="height:110px;border-radius:14px;background:#fff3da;font-size:58px;border:5px solid #d9583f">${w[1]}</button>`, cartas); c.onclick = () => { if (!listo) return; if (w === buscada) { listo = false; ok++; bien(); c.style.background = '#9be08e'; } else { listo = false; mal(); c.style.background = '#d9583f'; aviso(`Era ${buscada[1]}`); } luego(sig, 900); }; });
+  };
+  sig();
+}, 'Kaito dice una palabra (sube el volumen): toca su carta.'];
+
+/* ---------- mandos de la demo ---------- */
+function marcaOpinion() { $('#m-si').classList.toggle('on', S.opinion[pantalla] === 'sí'); $('#m-no').classList.toggle('on', S.opinion[pantalla] === 'no'); }
+for (const [id, v] of [['#m-si','sí'], ['#m-no','no']]) $(id).onclick = () => { S.opinion[pantalla] = S.opinion[pantalla] === v ? undefined : v; guardar(); marcaOpinion(); };
+$('#m-menu').onclick = () => ir('menu');
+$('#m-noche').onclick = e => { noche = !noche; e.target.textContent = noche ? 'Hacer de día' : 'Hacer de noche'; ir('cara'); };
+$('#m-yen').onclick = () => { S.yen += 500; guardar(); ir(pantalla); };
+$('#m-sucio').onclick = () => { S.sucio = 1; S.antojo = null; guardar(); ir('cara'); };
+$('#m-antojo').onclick = () => { S.antojo = Math.random() * COMIDAS.length | 0; guardar(); ir('cara'); };
+$('#m-dia').onclick = () => { S.dia++; S.hechas = {}; S.omikuji = null; guardar(); ir(pantalla); aviso(`Día ${S.dia}`); };
+$('#m-reset').onclick = () => { const op = S.opinion; S = NUEVO(); S.opinion = op; guardar(); ir('cara'); };
+$('#m-copiar').onclick = async () => {
+  const t = 'Mis opiniones de la demo:\n' + (Object.entries(S.opinion).filter(([, v]) => v).map(([k, v]) => `${V[k][0]}: ${v === 'sí' ? 'me gusta' : 'no me gusta'}`).join('\n') || '(aún no he marcado nada)');
+  const ta = $('#m-texto'); ta.hidden = false; ta.value = t;
+  try { await navigator.clipboard.writeText(t); $('#m-copiar').textContent = 'Copiado ✓'; } catch { $('#m-copiar').textContent = 'Cópialo de aquí abajo'; }
+};
+const ajusta = () => P.style.transform = `scale(${$('#hueco').clientWidth / 480})`;
+addEventListener('resize', ajusta); ajusta();
+ir('cara');
+</script>
+</body>
+</html>
