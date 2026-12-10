@@ -446,11 +446,13 @@ V.kingyo = ['きんぎょすくい', () => {
   };
   const peces = Array.from({length: 8}, (_, i) => ({malo: i > 5, x: 120 + Math.random() * 240, y: 130 + Math.random() * 220, a: Math.random() * 6.3, n: el(`<div class="a" style="pointer-events:none;margin:${i ? '2px 0 0' : '-2px 0 0 -8px'}">${i > 5 ? pez(52, '#1c1820', '#4a4252') : i ? pez(48, ['#ef7a3c', '#e0483a'][i % 2], ['#ffb070', '#ff8a70'][i % 2]) : pez(64, '#ffc94a', '#ffe39a')}</div>`)}));
   const poi = el(`<div class="a" style="width:90px;height:90px;pointer-events:none;left:195px;top:300px">${sv(90, 90, '<path d="M45 86v52" stroke="#d9583f" stroke-width="13" stroke-linecap="round"/><clipPath id="aro"><circle cx="45" cy="45" r="40"/></clipPath><g class="papel" clip-path="url(#aro)" stroke="#fff8e8" stroke-width="2" fill="none"><path d="M12 0v90M23 0v90M34 0v90M45 0v90M56 0v90M67 0v90M78 0v90M0 12h90M0 23h90M0 34h90M0 45h90M0 56h90M0 67h90M0 78h90"/></g><circle cx="45" cy="45" r="42" fill="none" stroke="#e86a50" stroke-width="7"/>')}</div>`);
-  const mueve = (x, y) => { if (ultimo) vel = Math.hypot(x - ultimo[0], y - ultimo[1]); ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (vel > 9) { papel -= vel / 3; pinta(); if (papel <= 0) fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); } };
+  const mueve = (x, y) => { vel = ultimo ? Math.hypot(x - ultimo[0], y - ultimo[1]) : 0; ultimo = [x, y]; red = [x, y - 45]; poi.style.left = x - 45 + 'px'; poi.style.top = y - 90 + 'px'; poi.style.transform = 'scale(.9)'; if (ultimo) { papel -= vel * .04 + (vel > 7 ? vel / 1.5 : 0); pinta(); if (papel <= 0) fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); } };
   dedo(P, mueve, mueve, () => {
     ultimo = null; poi.style.transform = '';
     if (!red) return;
+    const antes = peces.length;
     peces.slice().forEach(p => { if (Math.hypot(p.x - red[0], p.y - red[1]) < 36) { p.n.remove(); peces.splice(peces.indexOf(p), 1); if (p.malo) { papel -= 50; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); } } });
+    if (peces.length === antes) papel -= 8; // sacarla vacía también la moja
     pinta(); red = null;
     if (!peces.some(p => !p.malo) || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
