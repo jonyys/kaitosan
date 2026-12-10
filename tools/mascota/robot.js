@@ -74,11 +74,12 @@ V.juegos[1] = () => {
     const ic = o.id === 'janken' ? `<span style="line-height:0">${mano(1, 46)}</span>` : DIBUJO[o.id] ? `<svg viewBox="0 0 64 64" width="46" height="46">${DIBUJO[o.id]}</svg>` : nuevo ? `<span style="font-size:32px;line-height:1">${ICONO[o.id]}</span>` : `<svg viewBox="0 0 64 64" width="38" height="38"><use href="#o-${o.id}"/></svg>`;
     el(`<button class="it" style="width:88px;height:90px;flex-direction:column;gap:2px;padding:2px;line-height:1.1;${TAMA.espera?.[o.id] ? 'opacity:.4' : ''}">${ic}<span style="font-size:10px">${o.jp}</span></button>`, r).onclick = () => {
       if (descansa(o.id)) return;
-      pop();
-      if (nuevo) return ir(o.id);
+      // el mismo sonido de entrada en los once (los de la cara ya lo tocan al empezar)
+      if (nuevo) { window.KaitoSonido?.play('juegoInicio'); return ir(o.id); }
       ir('cara');
       // al acabar o salir con la ✕, de vuelta al menú de juegos (salvo que haya entrado la clase)
-      setTimeout(() => KaitoJuegos.jugar(o.id, e => { window.kaitoFinJuego(o, e, () => window.demoJugado()); if (!document.querySelector('.face.sensei')) ir('juegos'); }), 300);
+      // en el mismo instante: así la tarjeta tapa antes de que llegue a verse la cara. Al volver, el menú sin subir desde abajo
+      KaitoJuegos.jugar(o.id, e => { window.kaitoFinJuego(o, e, () => window.demoJugado()); if (!document.querySelector('.face.sensei')) { pantalla = 'juegos'; ir('juegos'); } });
     };
   });
 };

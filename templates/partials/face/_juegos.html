@@ -11,6 +11,12 @@
   #juegoPantalla.on { opacity: 1; pointer-events: auto; }
   #juegoPantalla .velo { position: absolute; inset: 0; background: rgba(21, 16, 10, .84); opacity: 0; transition: opacity .3s; }
   #juegoPantalla.oscuro .velo, #juegoPantalla.res .velo { opacity: 1; }
+  /* la explicación, como en los demás juegos: fondo liso desde el primer instante, sin la cara ni el dibujo del juego */
+  #juegoPantalla.intro { transition: none; }
+  #juegoPantalla.intro .velo { opacity: 1; background: #15100a; transition: none; }
+  #juegoPantalla.intro .deco, #juegoPantalla.intro .centro, #juegoPantalla.intro .cuenta, #juegoPantalla.intro .lado, #juegoPantalla.intro .nube, #juegoPantalla.intro .viento, #juegoPantalla.intro .puntos { visibility: hidden; }
+  #juegoPantalla.intro .cartel b { font-size: 38px; text-shadow: none; }
+  #juegoPantalla.intro .cartel span { margin-top: 14px; font-size: 18px; line-height: 1.35; text-shadow: none; }
   #juegoPantalla .centro { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
   #juegoPantalla .puntos { position: absolute; left: 50%; top: 62px; display: flex; gap: 12px; transform: translateX(-50%); }
   #juegoPantalla .puntos i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 243, 218, .22); border: 1.5px solid rgba(255, 243, 218, .5); transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); }
@@ -433,11 +439,12 @@
       marcador.textContent = "";
       getSelection().removeAllRanges();
       marcar([], -1);
-      pant.classList.add("on");
+      pant.classList.add("on", "intro");
       let e = null;
       try {
         SND("juegoInicio");
-        await decir(g.jp, g.es, "", 2200);
+        await decir(g.jp, g.es, "", 3200);
+        pant.classList.remove("intro");
         const res = [];
         for (let r = 0; r < 3; r++) {
           marcar(res, r);
@@ -454,7 +461,7 @@
       pant.classList.remove("on");
       prox.finDedo = 0; prox.gesto = ahora + 6000;
       mirarSuave(0, 0);
-      setTimeout(() => { pant.classList.remove("res", "oscuro"); }, 320);
+      setTimeout(() => { pant.classList.remove("res", "oscuro", "intro"); }, 320);
       alFin(e);
     }
 

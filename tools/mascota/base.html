@@ -644,19 +644,19 @@ V.janken = ['じゃんけん', () => {
   let n = 0, ok = 0, pide = null, k = 0;
   const orden = el('<div class="c" style="top:246px"></div>'); // mano arriba, debajo lo que pide, y abajo las tres
   const yo = el('<div class="a" style="left:185px;top:123px;width:110px;height:110px;font-size:70px;line-height:110px;text-align:center;color:#d9583f;font-weight:800">？</div>');
-  const info = el('<div class="c" style="top:60px"><span class="chip" style="font-size:18px">◎ 0 / 10</span></div>'); // contador y tiempo, arriba
+  const info = el('<div class="c" style="top:60px"><span class="chip" style="font-size:20px"><b style="color:#ffd24a">★</b> <b>0</b> / 10</span></div>'); // contador y tiempo, arriba
   const barra = el('<div class="a" style="left:140px;top:98px;width:200px;height:10px;border-radius:5px;background:#f6c063;transform-origin:left"></div>');
   const responde = i => {
     if (pide === null) return; const bien_ = i !== null && (k - i + 3) % 3 === pide; pide = null; barra.getAnimations().forEach(a => a.pause());
     if (bien_) { ok++; bien(); } else mal();
-    info.firstChild.textContent = `◎ ${ok} / 10`;
+    info.querySelector('b + b').textContent = ok;
     info.firstChild.animate([{scale: 1.3, background: bien_ ? '#3d8b3f' : '#c0392b'}, {scale: 1}], {duration: 450});
     luego(sig, 700);
   };
   const sig = () => {
     if (n === 10) return fin('janken', ok >= 10 ? 3 : ok >= 9 ? 2 : ok >= 7 ? 1 : 0, `Bien: ${ok} de 10`);
     n++; k = Math.random() * 3 | 0; pide = Math.random() * 3 | 0;
-    const ms = Math.max(1600, 2900 - n * 110), yoN = n;
+    const ms = 4800 - (n - 1) * 260, yoN = n; // de casi 5 s la primera ronda a 2,5 s la última
     orden.innerHTML = `<span style="display:inline-block;min-width:200px;padding:4px 22px;border-radius:99px;border:4px solid #fff3da;background:${['#c98a1e', '#3d8b3f', '#c0392b'][pide]};color:#fff;font-size:30px;font-weight:900;line-height:1.2">${ORDEN[pide]}</span>`;
     orden.firstChild.animate([{scale: .6}, {scale: 1.08}, {scale: 1}], {duration: 220});
     yo.innerHTML = mano(k, 112); yo.animate([{scale: .5}, {scale: 1.12}, {scale: 1}], {duration: 260}); son([300 + pide * 150]);
