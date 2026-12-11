@@ -233,11 +233,11 @@
     var chk = function (et, k, v, valor) { return '<label class="chk"><input type="checkbox" data-ruta="' + ruta + '.' + k + '" data-orig="' + (v ? '1' : '') + '" data-valor="' + valor + '"' + (v ? ' checked' : '') + '> ' + et + '</label>'; };
     var fam = Object.keys(FAM).map(function (f) { return '<option value="' + f + '"' + (f === m.fam ? ' selected' : '') + '>' + esc(FAM[f][2]) + '</option>'; }).join('');
     var fo = [['', 'Creciendo'], ['2', 'Normal'], ['3', 'Rara'], ['4', 'Épica']].map(function (x) { return '<option value="' + x[0] + '"' + (String(m.forma == null ? '' : m.forma) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
-    var h = '<p class="ms-sub">General</p><p class="ms-nota">Días de crianza: una cifra por día separada por comas (6 = día perfecto, 5 = bueno).</p><div class="ms-grid">' +
+    var h = '<p class="ms-sub">General</p><p class="ms-nota">Nota de cada día: una cifra por cada día vivido, separadas por comas (6 = día perfecto, 5 = bueno). Ahora lleva <b>' + (m.dias || []).length + ' día' + ((m.dias || []).length === 1 ? '' : 's') + '</b>; con 10 se hace adulta.</p><div class="ms-grid">' +
       '<label>Nombre<input type="text" maxlength="10" data-ruta="' + ruta + '.nombre" data-orig="' + esc(m.nombre || '') + '" value="' + esc(m.nombre || '') + '"></label>' +
       '<label>Familia<select data-ruta="' + ruta + '.fam" data-orig="' + m.fam + '" data-tipo="texto">' + fam + '</select></label>' +
       '<label>Etapa<select data-ruta="' + ruta + '.forma" data-orig="' + (m.forma == null ? '' : m.forma) + '" data-tipo="forma">' + fo + '</select></label>' +
-      '<label>Días de crianza<input type="text" data-ruta="' + ruta + '.dias" data-orig="' + (m.dias || []).join(',') + '" data-tipo="lista" value="' + (m.dias || []).join(',') + '"></label>' +
+      '<label>Nota de cada día (0 a 6)<input type="text" data-ruta="' + ruta + '.dias" data-orig="' + (m.dias || []).join(',') + '" data-tipo="lista" value="' + (m.dias || []).join(',') + '"></label>' +
       '<label>Ciudad en Japón<input type="text" data-ruta="' + ruta + '.ciudad" data-orig="' + esc(m.ciudad || '') + '" value="' + esc(m.ciudad || '') + '"></label></div>' +
       '<div class="ms-grid">' + chk('Ya ha nacido', 'nace', m.nace, 'true') + chk('«Ya es mayor» pendiente', 'parte', m.parte, 'true') + chk('Ganó un concurso (oro)', 'oro', m.oro, 'true') + '</div>' +
       '<p class="ms-sub">Cariño y habilidad</p><p class="ms-nota">Amistad: cada 10 puntos es un nivel (máximo 90). Cariño: de 0 a 100.</p><div class="ms-grid">' + num('Amistad', 'amistad', m.amistad) + num('Cariño', 'carino', m.carino, 100) + num('Agilidad', 'agilidad', m.agilidad) +
