@@ -105,18 +105,30 @@
       const f = [587, 0, 659, 784, 880, 0, 784, 0, 880, 988, 880, 784, 659, 0, 587, 0, 784, 0, 880, 988, 1175, 0, 988, 880, 784, 880, 659, 784, 587, 0, 0, 0][((k % 32) + 32) % 32];
       if (k >= 0 && f) { t(f, .25, { v: .17, a: .02, r: .3, tipo: "triangle" }); t(f * 2, .2, { v: .025, a: .03 }); } // flauta
     },
-    // Musiquita de paseo: cuatro compases de silbido alegre con bajo y pasitos; k = compás (uno cada 2 s)
-    paseo(k = 0) {
-      const [bajo, mel] = [
-        [131, [523, 0, 659, 784, 880, 784, 659, 0]],
-        [175, [698, 0, 880, 698, 784, 0, 659, 0]],
-        [131, [523, 0, 659, 784, 1047, 880, 784, 0]],
-        [196, [587, 659, 587, 494, 523, 0, 0, 0]],
-      ][k % 4];
-      mel.forEach((f, i) => { if (f) t(f, .22, { v: .13, a: .02, w: i * .25, r: .28, tipo: "triangle" }); });
-      for (let i = 0; i < 4; i++) {
-        t(i % 2 ? bajo * 1.5 : bajo, .3, { v: .12, w: i * .5, r: .4 });
-        n(.04, i % 2 ? 900 : 600, { v: .1, w: i * .5 + .25, q: 2 }); // pasitos
+    // Musiquita de paseo, una por mapa (0 barrio, 1 playa, 2 montaña, 3 festival): cuatro compases; k = compás (uno cada 2 s)
+    paseo([sitio, k] = [0, 0]) {
+      const c = k % 4, notas = (mel, paso, d, o) => mel.forEach((f, i) => { if (f) t(f, d, { ...o, w: i * paso }); });
+      if (sitio === 1) { // playa: vaivén lento, con las olas
+        notas([[659, 784, 880, 784], [698, 880, 1047, 880], [659, 784, 880, 659], [587, 659, 523, 0]][c], .5, .45, { v: .13, a: .08, r: .6 });
+        [131, 175, 131, 196].slice(c, c + 1).forEach((f) => { t(f, .9, { v: .12, a: .1, r: 1 }); t(f * 1.5, .9, { v: .08, a: .1, w: 1, r: .9 }); });
+        n(1.9, 300, { v: .09, q: .5, to: 1400, a: .9, tipo: "lowpass" }); // ola
+      } else if (sitio === 2) { // montaña: flauta tranquila en escala japonesa y pájaros
+        notas([[440, 0, 523, 587], [659, 0, 587, 523], [440, 494, 523, 0], [330, 0, 440, 0]][c], .5, .55, { v: .15, a: .1, r: .75 });
+        t([110, 131, 110, 82][c], 1.7, { v: .1, a: .3, r: 1.9 });
+        if (c % 2) [0, .12, .24].forEach((w) => t(2600, .08, { v: .05, w: 1.2 + w, to: 3400 })); // pájaro
+      } else if (sitio === 3) { // festival: tambor, campana y flauta
+        notas([[587, 0, 659, 784, 880, 0, 784, 0], [880, 988, 880, 784, 659, 0, 587, 0], [784, 0, 880, 988, 1175, 0, 988, 880], [784, 880, 659, 784, 587, 0, 0, 0]][c], .25, .22, { v: .13, a: .02, r: .28, tipo: "triangle" });
+        for (let p = 0; p < 8; p++) {
+          if ("x.xxx.xx"[p] === "x") t(2093, .07, { v: p % 4 ? .025 : .045, w: p * .25, tipo: "square" });
+          if (p % 2 === 0) t(p % 4 ? 130 : 100, .16, { v: p % 4 ? .13 : .24, to: 55, w: p * .25 });
+        }
+      } else { // barrio: silbido alegre con bajo y pasitos
+        const bajo = [131, 175, 131, 196][c];
+        notas([[523, 0, 659, 784, 880, 784, 659, 0], [698, 0, 880, 698, 784, 0, 659, 0], [523, 0, 659, 784, 1047, 880, 784, 0], [587, 659, 587, 494, 523, 0, 0, 0]][c], .25, .22, { v: .13, a: .02, r: .28, tipo: "triangle" });
+        for (let i = 0; i < 4; i++) {
+          t(i % 2 ? bajo * 1.5 : bajo, .3, { v: .12, w: i * .5, r: .4 });
+          n(.04, i % 2 ? 900 : 600, { v: .1, w: i * .5 + .25, q: 2 }); // pasitos
+        }
       }
     },
     bum() { n(.6, 700, { v: .9, tipo: "lowpass", q: .6, to: 60 }); t(180, .5, { v: .8, to: 30, tipo: "square" }); n(.12, 3000, { v: .5, q: .5 }); },

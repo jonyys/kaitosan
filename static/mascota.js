@@ -1812,9 +1812,9 @@ function agenda(visto, largo) {
 }
 
 let musica;
-function musicaDePaseo() { // suena mientras se esté de paseo; al salir de la pantalla se calla sola
+function musicaDePaseo(sitio) { // suena mientras se esté de paseo; al salir de la pantalla se calla sola
   clearInterval(musica); let k = 0;
-  const toca = () => pantalla === 'paseando' ? window.KaitoSonido?.play('paseo', k++) : clearInterval(musica);
+  const toca = () => pantalla === 'paseando' ? window.KaitoSonido?.play('paseo', [sitio, k++]) : clearInterval(musica);
   musica = setInterval(toca, 2000); toca();
 }
 
@@ -1904,7 +1904,7 @@ function camina(sitio, paradas, largo) {
     correa.setAttribute('d', `M${190 + atras} ${342 + salto}Q300 ${tirando ? 385 : 430} 404 410`);
     barra.style.scale = `${Math.min(1, s / (fin - 150))} 1`;
   };
-  musicaDePaseo(); pinta();
+  musicaDePaseo(sitio); pinta();
   bucle(dt => {
     if (acabado) return;
     reloj += dt; tirando = Math.max(0, tirando - dt / 700);
