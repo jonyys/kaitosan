@@ -41,7 +41,7 @@ function jubila() {
 }
 function trae(i) {
   const [m] = S.casa.splice(i, 1); jubila();
-  if (m.guardada !== new Date().toDateString()) m.hoy = {}; // los cuidados de otro día no cuentan hoy
+  if (m.guardada && m.guardada !== new Date().toDateString()) m.hoy = {}; // los cuidados de otro día no cuentan hoy; sin fecha, se dejan como estaban
   delete m.guardada; S.pet = m; guardar(); ir('mascota'); aviso(`ただいま！ ${nombreDe(m)} ha vuelto`, 3000);
 }
 const cortina = (html = '', z = 980) => el(`<div class="a" style="left:-30px;top:-30px;width:540px;height:540px;padding:30px;box-sizing:border-box;background:#15100af7;z-index:${z};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;color:#fff3da;text-align:center">${html}</div>`);
