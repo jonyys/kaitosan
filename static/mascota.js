@@ -2159,26 +2159,46 @@ function hojaGoshuin(n, viva) {
   // el pincel va por encima: zigzaguea sobre cada letra según asoma y sigue la línea de cada dibujo
   const base = P.getBoundingClientRect(), k = 480 / base.width, aqui = (x, y) => `${(x - base.left) * k}px ${(y - base.top) * k}px`;
   const pincel = el(`<div class="a" style="left:0;top:0;width:0;height:0;translate:520px 120px;pointer-events:none;z-index:5">${PINCEL}</div>`);
-  const mueve = (puntos, ms) => { pincel.style.translate = puntos[puntos.length - 1]; pincel.animate(puntos.map(translate => ({translate})), {duration: ms}); };
-  let t = 300;
+  // como una mano: va hasta donde toca, escribe sin prisa y nunca salta de un sitio a otro
+  let t = 600, antes = [520, 120];
+  const px = q => `${q[0]}px ${q[1]}px`, enP = (x, y) => [(x - base.left) * k, (y - base.top) * k];
+  const escribe = (puntos, ms, pinta) => {
+    const desde = antes, lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = lejos < 4 ? 0 : Math.min(600, 120 + lejos * 2);
+    antes = puntos[puntos.length - 1];
+    luego(() => {
+      if (!viaje) return;
+      pincel.style.translate = px(puntos[0]);
+      pincel.animate([{translate: px(desde)}, {translate: px(puntos[0])}], {duration: viaje, easing: 'ease-in-out'});
+    }, t);
+    t += viaje;
+    luego(() => { pinta(); pincel.style.translate = px(puntos[puntos.length - 1]); pincel.animate(puntos.map(q => ({translate: px(q), easing: 'ease-in-out'})), {duration: ms}); }, t);
+    t += ms;
+  };
   h.querySelectorAll('.ti > g, .pt > *').forEach(g => {
     g.style.opacity = 0;
     if (g.parentNode.classList.contains('ti')) {
-      const r = g.getBoundingClientRect(), ms = Math.max(130, Math.min(420, r.height * k * 4));
-      const puntos = [0, 1, 2, 3, 4, 5].map(i => aqui(r.left + r.width * (i % 2 ? .78 : .22), r.top + r.height * i / 5));
-      luego(() => { g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms}); mueve(puntos, ms); }, t);
-      t += ms; return;
+      const r = g.getBoundingClientRect(), alto = r.height * k, grande = alto > 50;
+      const ms = grande ? Math.min(1500, alto * 14) : 380;
+      // letra grande: tres pasadas suaves de arriba abajo; pequeña (la fecha): una sola, hacia abajo
+      const puntos = (grande ? [[.25, .15], [.75, .28], [.28, .55], [.74, .68], [.5, .9]] : [[.4, .15], [.6, .85]]).map(([x, y]) => enP(r.left + r.width * x, r.top + r.height * y));
+      escribe(puntos, ms, () => { g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms, easing: 'ease-in-out'}); });
+      return;
     }
-    const trazo = g.getTotalLength(), ms = Math.min(1100, 260 + trazo * 2.6), m = g.getScreenCTM();
-    const puntos = Array.from({length: 21}, (_, i) => { const q = g.getPointAtLength(trazo * i / 20).matrixTransform(m); return aqui(q.x, q.y); });
+    const trazo = g.getTotalLength(), ms = Math.min(2400, 450 + trazo * 6), m = g.getScreenCTM();
+    const puntos = Array.from({length: 25}, (_, i) => { const q = g.getPointAtLength(trazo * i / 24).matrixTransform(m); return enP(q.x, q.y); });
     g.setAttribute('pathLength', 1); g.style.strokeDasharray = '1 2';
     const relleno = g.getAttribute('fill'); if (relleno) g.style.fillOpacity = 0; // la silueta: primero el contorno
-    luego(() => { g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); mueve(puntos, ms); }, t);
+    // el trazo va a ritmo constante, igual que los puntos del pincel
+    const desde = antes; antes = puntos[24];
+    const lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = Math.min(600, 120 + lejos * 2);
+    luego(() => { pincel.style.translate = px(puntos[0]); pincel.animate([{translate: px(desde)}, {translate: px(puntos[0])}], {duration: viaje, easing: 'ease-in-out'}); }, t);
+    t += viaje;
+    luego(() => { g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); pincel.style.translate = px(puntos[24]); pincel.animate(puntos.map(q => ({translate: px(q)})), {duration: ms}); }, t);
     t += ms;
     if (relleno) luego(() => g.style.fillOpacity = '', t);
   });
-  luego(() => { pincel.animate([{translate: pincel.style.translate}, {translate: '620px -80px'}], {duration: 420, easing: 'ease-in'}).onfinish = () => pincel.remove(); pincel.style.translate = '620px -80px'; }, t);
-  t += 300;
+  luego(() => { pincel.animate([{translate: px(antes)}, {translate: '620px -80px'}], {duration: 700, easing: 'ease-in'}).onfinish = () => pincel.remove(); pincel.style.translate = '620px -80px'; }, t);
+  t += 500;
   // y luego los sellos, de uno en uno, cada uno cayendo donde marca (dos dibujos en el mismo sitio son un solo sello)
   const golpes = [];
   sellos.forEach(g => {
@@ -2202,7 +2222,7 @@ function revisaSellos() {
   if (i < 0) return;
   mios().push({i, f: hoy()}); guardar();
   ir('sellos', {n: mios().length - 1});
-  luego(() => ir('cara'), 20000);
+  luego(() => ir('cara'), 40000);
 }
 setInterval(revisaSellos, 4000);
 
