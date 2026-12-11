@@ -26,6 +26,8 @@ V.huevos[1] = () => {
   Object.keys(PETS).forEach(f => el(`<button class="it" style="width:66px;height:86px;flex-direction:column;line-height:1;padding:0">${dibujo(f, 0, 56)}<span style="font-size:10px">${PETS[f].n[2].replace('Ciervo de Nara', 'Ciervo')}</span></button>`, r).onclick = () => { jubila(); S.pet = NUEVA(f); guardar(); pop(); ir('mascota'); ponNombre(S.pet); });
 };
 /* ---------- los nombres y Japón: al hacerse adultas se van a vivir allí; desde la lista se las puede traer ---------- */
+// el monte Fuji con el sol, para ir a Japón
+ICO.japon = '<circle cx="35" cy="13" r="7" fill="#e0342c"/><path d="M3 41L19 15q5-6 10 0l16 26z" fill="#5b86c4"/><path d="M13.5 24.5L19 15q5-6 10 0l5.5 9.5-4-2.5-3.5 3-3.5-3-3.5 3-3.5-3z" fill="#fff"/><path d="M2 41h44v3q-22 4-44 0z" fill="#8fc46a"/>';
 const nombreDe = m => m.nombre || PETS[m.fam].n[forma(m)];
 const CIUDADES = ['Tokio', 'Kioto', 'Osaka', 'Nara', 'Hokkaidō', 'Okinawa', 'Hiroshima', 'Kamakura'];
 const VIDA = ['pasea entre los templos', 'come ramen en un puesto', 'mira los cerezos', 'se baña en un onsen', 'toma el tren bala', 'saluda en el santuario', 'prueba un mochi', 'duerme en un tatami', 'va al festival', 'mira el monte Fuji'];
@@ -111,7 +113,7 @@ V.coleccion[1] = (pag = 0) => {
     el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
   }));
   boton('▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', (pag + 1) % Math.ceil(fams.length / 6)));
-  boton(`🗾 En Japón${S.casa?.length ? ` (${S.casa.length})` : ''}`, 'left:150px;top:420px;width:180px;height:36px;padding:0;font-size:14px', () => ir('casa'));
+  boton(`${ico('japon', 26)}<span>En Japón${S.casa?.length ? ` (${S.casa.length})` : ''}</span>`, 'left:140px;top:416px;width:200px;height:42px;padding:0;font:600 14px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)', () => ir('casa'));
 };
 
 /* ============ juntos: como en Nintendogs ============ */

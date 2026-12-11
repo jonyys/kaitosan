@@ -193,31 +193,36 @@ V.mascota[1] = (base => () => {
   // si algo le falta mucho, o se le antoja algo, lo dice en el sitio del nombre
   const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
   const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
-  // tocar el nombre lo cambia
-  const rotulo = texto(`<button aria-label="Cambiar nombre" style="height:32px;padding:0 24px;background:none;font:inherit">${dice ? `<span class="chip">${dice}</span>` : m.nombre || (m.nace ? nombreDe(m) : 'たまご')}</button>`, 9, 'font-size:19px;font-weight:800;line-height:1.2');
-  rotulo.firstElementChild.onclick = () => { pop(); ponNombre(m, () => ir('mascota')); };
   const adulta = m.forma !== null;
-  if (m.nace) {
-    // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-    if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 41, 'display:flex;justify-content:center;gap:5px');
-    const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['juntos'], estudio: null};
-    const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Actividades', estudio: 'Estudiar'};
-    const BARRA = {comida: 'hambre', bebida: 'sed'};
-    const rejilla = el('<div class="a" style="left:75px;top:80px;width:330px;display:grid;grid-template-columns:repeat(3,110px);row-gap:6px"></div>', cajon);
-    // hecho hoy = verde; el anillo es cuánto le queda
-    CUIDADOS.forEach(([k]) => {
-      const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
-      const borde = v === null ? `border:1.5px solid ${si ? '#9fd08a' : 'var(--cristal-borde,#5a4020)'};` : '';
-      const anillo = v === null ? '' : `<svg width="68" height="68" viewBox="0 0 72 72" style="position:absolute;left:0;top:0;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
-      const b = el(`<button style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;background:none;border-radius:20px"><span style="position:relative;box-sizing:border-box;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;line-height:0;background:${si ? '#5a8a4a' : 'radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)'};${borde}">${ico(k === 'truco' ? 'pata' : k, 42)}${anillo}</span><span style="font-size:15px;font-weight:700;line-height:1.2">${NOMBRE[k]}</span></button>`, rejilla);
-      b.setAttribute('aria-label', NOMBRE[k] + (si ? ' (hecho)' : ''));
-      b.onclick = () => { pop(); k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]); };
+  if (adulta && m.nace) { cajon.style.top = '172px'; cajon.style.height = '348px'; } // sin flores, el cajón es más bajo
+  // tocar el nombre lo cambia
+  const rotulo = texto(`<button aria-label="Cambiar nombre" style="height:32px;padding:0 24px;background:none;font:inherit">${dice ? `<span class="chip">${dice}</span>` : m.nombre || (m.nace ? nombreDe(m) : 'たまご')}</button>`, 20, 'font-size:19px;font-weight:800;line-height:1.2');
+  rotulo.firstElementChild.onclick = () => { pop(); ponNombre(m, () => ir('mascota')); };
+  // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
+  if (m.nace && !adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
+  const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['juntos'], estudio: null};
+  const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Actividades', estudio: 'Estudiar'};
+  const BARRA = {comida: 'hambre', bebida: 'sed'}, VIDRIO = 'radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)';
+  // todo en la misma cuadrícula de círculos con su nombre: los cuidados y, al final, decorar y el huevo
+  const casillas = [];
+  if (m.nace) ['comida', 'bebida', 'limpio', 'juego', 'estudio', 'truco'].forEach(k => { // «Actividades», la más larga, nunca en el borde de la pantalla redonda
+    const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
+    const anillo = v === null ? '' : `<svg width="60" height="60" viewBox="0 0 72 72" style="position:absolute;left:0;top:0;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
+    casillas.push({nombre: NOMBRE[k], aria: NOMBRE[k] + (si ? ' (hecho)' : ''), dibujo: ico(k === 'truco' ? 'pata' : k, 38) + anillo, verde: si, aro: v === null,
+      f: () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k])});
+  });
+  casillas.push({nombre: 'Decorar', dibujo: ico('farol', 38), aro: true, f: () => { entraDeco = true; ir('cuarto', 'muebles'); }});
+  if (adulta && !creciendo()) casillas.push({nombre: 'Huevo', aria: 'Nuevo huevo', dibujo: ico('huevo', 38), aro: true,
+    f: () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => ir('huevos'))});
+  const rejilla = el(`<div class="a" style="left:0;top:${adulta ? 66 : m.nace ? 80 : 70}px;width:480px;display:flex;flex-direction:column;align-items:center;row-gap:12px"></div>`, cajon);
+  for (let n = 0; n < casillas.length; n += 4) {
+    const fila_ = el('<div style="display:flex;gap:4px"></div>', rejilla);
+    casillas.slice(n, n + 4).forEach(c => {
+      const b = el(`<button style="width:92px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;background:none;border-radius:20px"><span style="position:relative;box-sizing:border-box;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;line-height:0;background:${c.verde ? '#5a8a4a' : VIDRIO};${c.aro ? `border:1.5px solid ${c.verde ? '#9fd08a' : 'var(--cristal-borde,#5a4020)'};` : ''}">${c.dibujo}</span><span style="font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap">${c.nombre}</span></button>`, fila_);
+      b.setAttribute('aria-label', c.aria || c.nombre);
+      b.onclick = () => { pop(); c.f(); };
     });
   }
-  const abajo = el(`<div class="a" style="left:0;top:${m.nace ? 272 : 80}px;width:480px;display:flex;justify-content:center;gap:8px"></div>`, cajon);
-  const pildora = (t, f) => el(`<button style="height:34px;padding:0 12px;font:600 13px/1 system-ui,sans-serif;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)">${t}</button>`, abajo).onclick = () => { pop(); f(); };
-  pildora('🛠 Decorar', () => { entraDeco = true; ir('cuarto', 'muebles'); });
-  if (adulta && !creciendo()) pildora('Nuevo huevo', () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => ir('huevos')));
 
   // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
   let ini = null, dy = 0;
