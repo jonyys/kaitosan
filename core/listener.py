@@ -109,16 +109,12 @@ class VoiceListener:
         hecho, oido = threading.Event(), [""]
 
         def oye():
+            # Sin pasar a "listening": la mascota sacaría la cara de Kaito encima del truco
             try:
-                if self.state.get() != "idle":
-                    return
-                self.state.cambiar("listening")
-                try:
-                    archivo = self.recorder.record_vad(timeout_inicio_seg=4, al_nivel=self._emitir_nivel)
+                if self.state.get() == "idle":
+                    archivo = self.recorder.record_vad(timeout_inicio_seg=4)
                     if archivo:
                         oido[0] = self.stt.transcribir(archivo, idioma="ja")
-                finally:
-                    self.state.cambiar("idle")
             finally:
                 hecho.set()
 
