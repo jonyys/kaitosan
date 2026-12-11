@@ -303,7 +303,6 @@ V.hanabi[1] = () => {
 const KN = ['','一','二','三','四','五','六','七','八','九'];
 const kn = n => n < 10 ? KN[n] : (n < 20 ? '' : KN[n / 10 | 0]) + '十' + KN[n % 10];
 const hoy = () => { const d = new Date(); return `令和${kn(d.getFullYear() - 2018)}年${kn(d.getMonth() + 1)}月${kn(d.getDate())}日`; };
-const brocado = `<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><defs><pattern id="k-bro" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 17a17 17 0 0134 0M-17 34a17 17 0 0134 0M17 34a17 17 0 0134 0" fill="none" stroke="#e0b45a" stroke-width="1.4" opacity=".55"/><circle cx="17" cy="15" r="3" fill="#e0b45a" opacity=".5"/></pattern></defs><g transform="rotate(-3 240 240)"><rect x="152" y="96" width="190" height="270" rx="6" fill="#fbf4e4"/><rect x="138" y="86" width="190" height="270" rx="6" fill="#7a1f2b"/><rect x="138" y="86" width="190" height="270" rx="6" fill="url(#k-bro)"/><rect x="196" y="110" width="74" height="200" fill="#fbf4e4" stroke="#e0b45a" stroke-width="3"/><g font-size="34" text-anchor="middle" fill="#120c06" style="font-family:'Yuji Boku',serif"><text x="233" y="152">御</text><text x="233" y="190">朱</text><text x="233" y="228">印</text><text x="233" y="266">帳</text></g></g></svg>`;
 function tarea(id) {
   if (S.hechas[id]) return;
   S.hechas[id] = 1;

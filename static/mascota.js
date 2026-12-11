@@ -901,7 +901,6 @@ V.hanabi[1] = () => {
 const KN = ['','一','二','三','四','五','六','七','八','九'];
 const kn = n => n < 10 ? KN[n] : (n < 20 ? '' : KN[n / 10 | 0]) + '十' + KN[n % 10];
 const hoy = () => { const d = new Date(); return `令和${kn(d.getFullYear() - 2018)}年${kn(d.getMonth() + 1)}月${kn(d.getDate())}日`; };
-const brocado = `<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><defs><pattern id="k-bro" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 17a17 17 0 0134 0M-17 34a17 17 0 0134 0M17 34a17 17 0 0134 0" fill="none" stroke="#e0b45a" stroke-width="1.4" opacity=".55"/><circle cx="17" cy="15" r="3" fill="#e0b45a" opacity=".5"/></pattern></defs><g transform="rotate(-3 240 240)"><rect x="152" y="96" width="190" height="270" rx="6" fill="#fbf4e4"/><rect x="138" y="86" width="190" height="270" rx="6" fill="#7a1f2b"/><rect x="138" y="86" width="190" height="270" rx="6" fill="url(#k-bro)"/><rect x="196" y="110" width="74" height="200" fill="#fbf4e4" stroke="#e0b45a" stroke-width="3"/><g font-size="34" text-anchor="middle" fill="#120c06" style="font-family:'Yuji Boku',serif"><text x="233" y="152">御</text><text x="233" y="190">朱</text><text x="233" y="228">印</text><text x="233" y="266">帳</text></g></g></svg>`;
 function tarea(id) {
   if (S.hechas[id]) return;
   S.hechas[id] = 1;
@@ -2153,8 +2152,8 @@ const SELLADOR = (w, h) => `<svg width="${w}" height="${h}" viewBox="-70 -110 14
 <circle cx="12" cy="-34" r="4.500" fill="#e0483a"/><path d="M29-5h9l3 20q-7 4-15 0z" fill="#d9402f"/><rect x="28" y="-8" width="11" height="6" rx="2" fill="url(#u-filete)"/></svg>`;
 function hojaGoshuin(n, viva) {
   const {i, f} = mios()[n], [dib] = GOSHUIN(f)[i];
-  const h = el(`<svg class="a" width="264" height="380" viewBox="0 0 264 380" style="left:108px;top:44px;background:#fefdf9;border-radius:3px;overflow:hidden;pointer-events:none">${FILTROS}${dib}</svg>`);
-  el(`<div class="c" style="top:436px;font-size:13px;pointer-events:none">${rotulo(i)}</div>`);
+  const h = el(`<svg class="a" width="264" height="380" viewBox="0 0 264 380" style="left:108px;top:52px;background:#fefdf9;border-radius:3px;overflow:hidden;pointer-events:none">${FILTROS}${dib}</svg>`);
+  el(`<div class="c" style="top:442px;font-size:13px;pointer-events:none">${rotulo(i)}</div>`);
   if (!viva) return;
   // primero se escribe: letra a letra, y los dibujos trazo a trazo
   const sellos = [...h.querySelectorAll('.se')].filter(g => g.getBBox().width < 230); // el pan de oro es papel, ya está
@@ -2216,48 +2215,93 @@ function hojaGoshuin(n, viva) {
   }, t + 200 + i * 950));
 }
 
-// el goshuincho va plegado en acordeón: las hojas se unen por los cantos y se pliegan al arrastrar.
-// Solo transform y opacidad (la Pi). Devuelve la función que pasa de hoja (la usan las flechas).
+// el goshuincho va plegado en acordeón: una tira en zigzag. La hoja que miras queda plana, las de al lado
+// se pliegan una hacia atrás y otra hacia delante, y los cantos siguen unidos. No se redibuja al pasar:
+// las hojas se crean antes de que lleguen a verse. Solo transform y opacidad (la Pi).
 function acordeon(n) {
-  const W = 264, hay = mios().length;
-  const libro = el('<div class="a" style="left:0;top:0;width:480px;height:480px;perspective:900px;touch-action:none"></div>');
-  const hojas = [n - 1, n, n + 1].filter(j => j >= 0 && j < hay).map(j => {
-    const {i, f} = mios()[j];
-    const d = el(`<div class="a" style="left:108px;top:44px;width:${W}px;height:380px;background:#fefdf9;box-shadow:inset 0 0 0 1px #d9ccae;pointer-events:none;will-change:transform"><svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${FILTROS}${GOSHUIN(f)[i][0]}</svg><div style="position:absolute;inset:0;background:#000"></div></div>`, libro);
-    return {j, d, sombra: d.lastElementChild};
-  });
-  el(`<div class="c" style="top:436px;font-size:13px;pointer-events:none">${rotulo(mios()[n].i)}</div>`);
-  // p: cuánto se ha pasado, de -1 (la anterior) a 1 (la siguiente)
-  let p = 0, desde = null, yendo = false;
-  const pon = () => hojas.forEach(({j, d, sombra}) => {
-    const x = j - n - p, a = Math.max(-1, Math.min(1, x));
-    d.style.transformOrigin = x > 0 ? '0 50%' : '100% 50%';
-    d.style.transform = `translateX(${x * W}px) rotateY(${a * 55}deg)`;
-    d.style.zIndex = 10 - Math.round(Math.abs(x) * 5);
-    sombra.style.opacity = Math.abs(a) * .45;
-  });
-  const hacia = meta => {
-    if (yendo) return;
-    yendo = true; const ini = p; let ms = 0;
-    bucle(dt => {
-      if (ms >= 420) return;
-      ms = Math.min(420, ms + dt); p = ini + (meta - ini) * (1 - (1 - ms / 420) ** 3); pon();
-      if (ms < 420) return;
-      if (meta) ir('sellos', n + meta); else yendo = false;
-    });
+  const W = 264, PLIEGUE = 72, hay = mios().length, total = Math.max(20, hay); // la tapa (-1), tus sellos y hojas en blanco
+  const libro = el('<div class="a" style="left:0;top:0;width:480px;height:480px;perspective:1100px;transform-style:preserve-3d;touch-action:none;transform-origin:240px 242px;scale:.84"></div>');
+  const nombre = el('<div class="c" style="top:420px;font-size:13px;pointer-events:none"></div>');
+  const hojas = new Map();
+  const crea = j => {
+    const m = mios()[j], cara = j < 0 ? TAPA : m ? `<svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${FILTROS}${GOSHUIN(m.f)[m.i][0]}</svg>` : '';
+    const d = el(`<div class="a" style="left:0;top:52px;width:${W}px;height:380px;background:#fefdf9;box-shadow:inset 0 0 0 1px #cdbb95;transform-origin:0 50%;pointer-events:none;will-change:transform;backface-visibility:hidden">${cara}<div style="position:absolute;inset:0;background:#000;opacity:0"></div></div>`, libro);
+    hojas.set(j, {d, sombra: d.lastElementChild});
   };
-  const hayHacia = s => s > 0 ? n < hay - 1 : n > 0;
-  dedo(libro, x => { if (!yendo) desde = x; }, x => {
-    if (desde === null || yendo) return;
-    p = Math.max(-1, Math.min(1, (desde - x) / W)); if (!hayHacia(p)) p *= .15; // en las puntas solo cede un poco
-    pon();
+  let pos = n, visto = -1;
+  const pon = () => {
+    const a0 = Math.max(-1, Math.floor(pos) - 3), a1 = Math.min(total - 1, Math.ceil(pos) + 3);
+    for (let j = a0; j <= a1; j++) if (!hojas.has(j)) crea(j);
+    hojas.forEach((h, j) => { if (j < a0 - 2 || j > a1 + 2) { h.d.remove(); hojas.delete(j); } });
+    // la tira, de canto a canto
+    const tramos = [];
+    let x = 0, z = 0;
+    for (let j = a0; j <= a1; j++) {
+      const lejos = Math.max(-1, Math.min(1, j - pos)), g = (j % 2 ? 1 : -1) * Math.abs(lejos) * PLIEGUE, r = g * Math.PI / 180;
+      tramos.push({j, x, z, g, cx: x + W * Math.cos(r) / 2, cz: z - W * Math.sin(r) / 2});
+      x += W * Math.cos(r); z -= W * Math.sin(r);
+    }
+    // se coloca para que el centro de lo que se mira quede en el centro de la pantalla y a su tamaño
+    const k = Math.max(0, Math.min(hay - 1, pos)), i0 = Math.floor(k), q = k - i0, t0 = tramos[i0 - a0], t1 = tramos[Math.min(hay - 1, i0 + 1) - a0];
+    const dx = 240 - (t0.cx + (t1.cx - t0.cx) * q) - (pos - k) * W, dz = -(t0.cz + (t1.cz - t0.cz) * q);
+    tramos.forEach(({j, x, z, g}) => {
+      const h = hojas.get(j);
+      h.d.style.transform = `translate3d(${x + dx}px, 0, ${z + dz}px) rotateY(${g}deg)`;
+      h.sombra.style.opacity = Math.abs(g) / PLIEGUE * (g > 0 ? .45 : .12); // una cara del pliegue coge menos luz
+    });
+    const m = Math.round(k);
+
+    if (m !== visto) { if (visto >= 0) son([420], 'triangle'); visto = m; nombre.textContent = rotulo(mios()[m].i); }
+  };
+  // la hoja sigue al dedo; al soltar, sigue con el impulso y se asienta en la hoja más cercana
+  let agarre = null, v = 0, meta = null;
+  dedo(libro, x => { agarre = {x, t: performance.now()}; v = 0; meta = null; }, x => {
+    const ahora = performance.now();
+    let d = (agarre.x - x) / 230;
+    if (pos + d < 0 || pos + d > hay - 1) d *= .25; // en las puntas solo cede un poco
+    v = d / Math.max(8, ahora - agarre.t); agarre = {x, t: ahora}; pos += d; pon();
   }, () => {
-    if (desde === null) return;
-    desde = null; const s = Math.sign(p);
-    hacia(Math.abs(p) > .16 && hayHacia(s) ? s : 0);
+    if (!agarre) return;
+    if (performance.now() - agarre.t > 90) v = 0;
+    agarre = null;
+    meta = Math.max(0, Math.min(hay - 1, Math.round(pos + v * 160)));
+  });
+  bucle(dt => {
+    if (agarre || meta === null) return;
+    pos += (meta - pos) * (1 - Math.exp(-dt / 90));
+    if (Math.abs(meta - pos) < .002) { pos = meta; meta = null; }
+    pon();
   });
   pon();
-  return paso => { if (hayHacia(paso)) { son([420], 'triangle'); hacia(paso); } };
+  return libro;
+}
+
+// ---- la tapa: madera clara con flores de sakura ----
+const SAKURA = (x, y, e, g) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(${e})">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0C-7-4-6-11-2-11L0-9l2-2c4 0 5 7-2 11z" fill="#f2a0b8" stroke="#dc6f90" stroke-width=".5"/>`).join('')}<circle r="2.4" fill="#d9577a"/>${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a + 36})" d="M0-2V-5" stroke="#fff3da" stroke-width=".7"/>`).join('')}</g>`;
+const TAPA = `<svg width="264" height="380" viewBox="0 0 264 380" style="display:block;border-radius:6px 12px 12px 6px"><defs><linearGradient id="t-madera" x1="0" x2="1"><stop offset="0" stop-color="#d9b27c"/><stop offset=".35" stop-color="#f1d7a8"/><stop offset=".7" stop-color="#e9c892"/><stop offset="1" stop-color="#d4aa72"/></linearGradient></defs><rect width="264" height="380" fill="url(#t-madera)"/>
+<g fill="none" stroke="#b98a52" opacity=".38" stroke-linecap="round">${[14, 38, 57, 86, 118, 149, 176, 205, 231, 252].map((x, i) => `<path d="M${x} 0C${x + (i % 2 ? 9 : -7)} 90 ${x + (i % 3 - 1) * 11} 190 ${x + (i % 2 ? -6 : 8)} 270S${x} 350 ${x + 3} 380" stroke-width="${1 + i % 3 * .7}"/>`).join('')}<ellipse cx="62" cy="250" rx="5" ry="15"/><ellipse cx="62" cy="250" rx="10" ry="27"/></g>
+<rect x="0" y="0" width="14" height="380" fill="#b98a52" opacity=".45"/><rect x="6" y="6" width="252" height="368" rx="8" fill="none" stroke="#a87840" stroke-width="2" opacity=".6"/>
+${SAKURA(222, 52, 2.5, 12)}${SAKURA(188, 30, 1.5, -20)}${SAKURA(236, 98, 1.3, 40)}${SAKURA(52, 316, 2.7, -8)}${SAKURA(92, 346, 1.7, 30)}${SAKURA(34, 270, 1.2, 55)}${SAKURA(214, 330, 1.4, 15)}
+<g fill="#f2a0b8">${[[160, 60, 30], [236, 150, -40], [40, 214, 70], [140, 348, 10], [204, 286, -65], [48, 60, 25]].map(([x, y, g]) => `<path transform="translate(${x} ${y}) rotate(${g}) scale(1.3)" d="M0 6C-7 2-6-5-2-5L0-3l2-2c4 0 5 7-2 11z"/>`).join('')}</g>
+<rect x="100" y="66" width="68" height="226" fill="#fffaf0" stroke="#a87840" stroke-width="2"/><g font-size="38" text-anchor="middle" fill="#2a1a0e" style="font-family:'Yuji Boku','Yuji Syuku',serif">${[...'御朱印帳'].map((l, i) => `<text x="134" y="${114 + i * 50}">${l}</text>`).join('')}</g></svg>`;
+const EMA = '<svg viewBox="0 0 32 32" width="30" height="30" style="pointer-events:none;vertical-align:middle"><path d="M4 12L16 4l12 8v16H4z" fill="#e9c892" stroke="#8a5a24" stroke-width="2" stroke-linejoin="round"/><path d="M16 4V1" stroke="#c8342a" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18l3 3 5-6M20 19h4M9 25h15" fill="none" stroke="#8a2a14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function portada() {
+  const hay = mios().length, tapa = el(`<button class="a" style="left:108px;top:52px;width:264px;height:380px;padding:0;border:0;background:none;line-height:0;scale:.84;box-shadow:6px 6px 0 #f3ead4, 0 10px 22px #0009;border-radius:6px 12px 12px 6px" aria-label="Abrir la libreta">${TAPA}</button>`);
+  tapa.onclick = () => hay ? ir('sellos', {abre: hay - 1}) : aviso('Aún no hay sellos');
+  el(`<div class="c" style="top:420px;font-size:14px;color:#f6c063;pointer-events:none">${hay} de 20</div>`);
+  const redondo = 'top:214px;width:52px;height:52px;padding:0;border-radius:50%;line-height:1';
+  boton('?', `left:32px;${redondo};font-size:28px;font-weight:800`, () => ir('sellos', 'como')).setAttribute('aria-label', 'Cómo se consiguen');
+  boton(EMA, `left:396px;${redondo}`, () => ir('sellos', 'encargos')).setAttribute('aria-label', 'Encargos de hoy');
+}
+
+// la tapa gira sobre el lomo y debajo ya está la hoja
+function abre(n) {
+  const libro = acordeon(n);
+  const t = el(`<div class="a" style="left:108px;top:52px;width:264px;height:380px;transform-origin:0 50%;pointer-events:none;backface-visibility:hidden;will-change:transform">${TAPA}</div>`, libro);
+  son([300, 420], 'triangle');
+  t.style.transform = 'translateZ(2px) rotateY(-125deg)';
+  t.animate([{transform: 'translateZ(2px) rotateY(0deg)'}, {transform: 'translateZ(2px) rotateY(-125deg)'}], {duration: 800, easing: 'cubic-bezier(.45,0,.3,1)'}).onfinish = () => t.remove();
 }
 
 // la lista entera, que se desplaza arrastrando (en la Pi el dedo llega como ratón: el scroll nativo no vale).
@@ -2295,17 +2339,11 @@ function revisaSellos() {
 }
 setInterval(revisaSellos, 4000);
 
+const EQUIS = 'left:220px;top:20px;width:40px;height:34px;padding:0;z-index:30';
 V.sellos[1] = arg => {
   P.style.background = '#2c2013';
   const hay = mios().length;
-  if (arg === undefined) { // tapa
-    P.insertAdjacentHTML('afterbegin', brocado);
-    el(`<div class="c" style="top:34px;font-size:17px;color:#f6c063">${hay} de 20</div>`);
-    boton('Abrir', 'left:70px;top:368px;width:104px;background:#f6c063;color:#3a2a10', () => hay ? ir('sellos', hay - 1) : aviso('Aún no hay sellos'));
-    boton('?', 'left:216px;top:364px;width:48px;height:48px;padding:0;border-radius:50%;font-size:26px;font-weight:800', () => ir('sellos', 'como')).setAttribute('aria-label', 'Cómo se consiguen');
-    boton('Encargos', 'left:306px;top:368px;width:104px', () => ir('sellos', 'encargos'));
-    return boton('Volver', '', () => ir('menu'), 'volver');
-  }
+  if (arg === undefined) { portada(); return boton('✕', EQUIS, () => ir('menu')).setAttribute('aria-label', 'Salir'); }
   if (arg === 'encargos') {
     cabecera('きょうの おねがい', 'sellos');
     [['te','Darle un té','comida'],['juego','Jugar a algo','juegos'],['estudio','Estudiar japonés','']].forEach(([id, t, dest], i) =>
@@ -2313,13 +2351,10 @@ V.sellos[1] = arg => {
     return el(`<div class="c" style="top:336px;font-size:14px">7 días completos = tirada dorada (${S.encargos % 7}/7)</div>`);
   }
   if (arg === 'como') return lista();
-  const nuevo = typeof arg === 'object', n = nuevo ? arg.n : arg;
-  let pasa;
-  if (nuevo) { hojaGoshuin(n, true); pasa = paso => ir('sellos', n + paso); } // mientras se escribe no se arrastra
-  else pasa = acordeon(n);
-  boton('✕', 'left:222px;top:1px;width:36px;height:32px;padding:0', () => ir('sellos'));
-  if (n > 0) boton('◀', 'left:168px;top:2px;width:42px;height:30px;padding:0', () => pasa(-1));
-  if (n < hay - 1) boton('▶', 'left:270px;top:2px;width:42px;height:30px;padding:0', () => pasa(1));
+  if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
+  else if (typeof arg === 'object') abre(arg.abre);
+  else acordeon(arg);
+  boton('✕', EQUIS, () => ir('sellos')).setAttribute('aria-label', 'Salir');
 };
 V.sellos[2] = 'Cada sello se gana de una manera, una sola vez. La interrogación enseña las veinte.';
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Shippori+Mincho+B1:wght@800&display=swap">');
