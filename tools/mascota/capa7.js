@@ -53,8 +53,6 @@ const nube = c => `<g class="late"><ellipse cx="128" cy="6" rx="26" ry="21" fill
 const varios = (n, f) => [...Array(n)].map((_, i) => f(i)).join('');
 const k01 = (t, a, b) => suave(sube(t, a, b));
 const sentado = () => mezcla({}, POSTURAS.sentado, 1);
-// la bañera: en la pantalla del baño está puesta desde el principio, por delante de la mascota
-const TINA = `<path class="bata" d="M8 96h112q-2 34-30 34H38Q10 130 8 96Z" fill="#7fc8e8"/><path d="M4 96h120" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` + varios(7, i => `<circle class="late" cx="${16 + i * 16}" cy="${92 - (i % 3) * 3}" r="${7 + (i % 3) * 3}" fill="#fff" style="animation-delay:${i * .17}s"/>`);
 const ESTADOS = {
   reposo: [6000, '', t => { const mira = k01(t, .3, .38) - k01(t, .55, .63), bote = Math.sin(Math.PI * sube(t, .82, .92)); return {cabeza: [0, 0, 9 * mira], cola: [0, 0, 14 * Math.sin(t * 20) * mira], todo: [0, -7 * bote, 0, 1 - .02 * bote, 1 + .03 * bote]}; }, ''],
   mimo: [2400, 'feliz', t => { const s = Math.sin(t * Math.PI * 6); return {cabeza: [2 * s, 2, 9 * s], todo: [0, 0, 0, 1.03 + .02 * s, .97 - .02 * s], cola: [0, 0, 18 * Math.sin(t * 16)], bi: [0, 0, 14], bd: [0, 0, -14]}; }, varios(3, i => emo('💗', [4, 124, 96][i], 30 + i * 6, 20, 'sube', i * .5))],

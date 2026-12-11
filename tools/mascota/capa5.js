@@ -61,6 +61,27 @@ function pompa(x, y, d) {
   const vx = Math.random() * 60 - 30, sube = 70 + Math.random() * 110;
   b.animate([{translate: '0 0', scale: .2, opacity: 1}, {translate: `${vx}px ${-sube}px`, scale: 1, opacity: 1, offset: .85}, {translate: `${vx}px ${-sube}px`, scale: 1.3, opacity: 0}], {duration: 1100 + Math.random() * 600, easing: 'ease-out'}).onfinish = () => { pompas--; b.remove(); };
 }
+// el cuarto de baño: azulejos, ventana, ducha, toalla y bañera de patas. Todo quieto: la Pi no tiene que repintarlo
+const lienzo = d => `<svg class="a" width="480" height="480" viewBox="0 0 480 480" style="left:0;top:0;pointer-events:none">${d}</svg>`;
+const frasco = (x, y, alto, col) => `<rect x="${x}" y="${y - alto}" width="18" height="${alto}" rx="6" fill="${col}" stroke="#7a4a22" stroke-width="2"/><rect x="${x + 5}" y="${y - alto - 7}" width="8" height="8" rx="2" fill="#7a4a22"/><rect x="${x + 3}" y="${y - alto * .65}" width="12" height="${alto * .35}" rx="3" fill="#fff6e6"/>`;
+const BANIO_FONDO = lienzo(`<defs><pattern id="azulejo" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#bfe4ea"/><rect x="2" y="2" width="36" height="36" rx="4" fill="#d6f1f4"/></pattern></defs>
+  <rect width="480" height="340" fill="url(#azulejo)"/>
+  <rect y="262" width="480" height="22" fill="#4f93a8"/><path d="M0 273h480" stroke="#fff6e6" stroke-width="6" stroke-dasharray="14 12"/>
+  <path d="M0 336h480v144H0z" fill="#e8c9a0"/>
+  <path d="M0 376h480M0 424h480M240 336v144M150 336L96 480M330 336l54 144M60 336L-48 480M420 336l108 144" stroke="#c99f6e" stroke-width="3" fill="none"/>
+  <rect y="330" width="480" height="10" fill="#7a4a22"/>
+  <g transform="translate(66 100)"><rect width="92" height="82" rx="10" fill="#8fd0f0" stroke="#8a5a30" stroke-width="8"/><path d="M6 76L34 40l14 16 12-14 26 34z" fill="#6aae52"/><circle cx="66" cy="24" r="10" fill="#ffe27a"/><path d="M46 0v82M0 41h92" stroke="#8a5a30" stroke-width="4"/></g>
+  <path d="M424 262V112q0-22-22-22h-26q-14 0-14 16" fill="none" stroke="#9aa8b4" stroke-width="9" stroke-linecap="round"/><path d="M340 124q2-20 22-20t22 20z" fill="#c4d0da" stroke="#7a8894" stroke-width="3"/>
+  <path d="M348 134l-4 14M362 136v16M376 134l4 14" stroke="#6fc4ee" stroke-width="4" stroke-linecap="round"/>
+  <path d="M24 196h74" stroke="#9aa8b4" stroke-width="7" stroke-linecap="round"/><path d="M34 194h54v70q-27 8-54 0z" fill="#ff8fab" stroke="#7a4a22" stroke-width="2.5"/><path d="M34 244q27 8 54 0" stroke="#fff6e6" stroke-width="6" fill="none"/>
+  ${frasco(388, 222, 38, '#7fd08a')}${frasco(412, 222, 48, '#ffc93c')}${frasco(436, 222, 32, '#c07aff')}<rect x="378" y="222" width="86" height="10" rx="4" fill="#a8723c" stroke="#7a4a22" stroke-width="2"/>`);
+const BANIO_TINA = lienzo(`<path d="M118 404q-26 6-22 30h26q0-16 16-22zM362 404q26 6 22 30h-26q0-16-16-22z" fill="#f3b93c" stroke="#7a4a22" stroke-width="3"/>
+  <path d="M82 296h316q0 118-82 122H164q-82-4-82-122z" fill="#fff" stroke="#7a4a22" stroke-width="4"/>
+  <path d="M96 330q10 70 76 76h136q40-4 60-34-22 26-66 28H184q-72-2-88-70z" fill="#dbe9f2"/>
+  <g fill="#fff" stroke="#bfe0ee" stroke-width="2">${[[108,288,17],[134,280,21],[166,290,16],[194,284,13],[290,286,14],[318,280,20],[350,290,17],[374,286,13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+  <rect x="68" y="290" width="344" height="20" rx="10" fill="#fff" stroke="#7a4a22" stroke-width="4"/>
+  <g transform="translate(336 270)"><ellipse cx="16" cy="18" rx="22" ry="13" fill="#ffd45e" stroke="#c8901a" stroke-width="2.5"/><circle cx="2" cy="2" r="12" fill="#ffd45e" stroke="#c8901a" stroke-width="2.5"/><path d="M-9 3l-12 3 12 5z" fill="#ff8a3a"/><circle cx="-1" cy="-1" r="2.5" fill="#2a1a0e"/></g>
+  <g transform="translate(34 -18)"><ellipse cx="62" cy="440" rx="44" ry="9" fill="#0002"/><path d="M26 400h72l-8 38H34z" fill="#d9a35e" stroke="#7a4a22" stroke-width="3"/><path d="M29 413h66M32 427h60" stroke="#7a4a22" stroke-width="4"/></g>`);
 // frotar: roce de esponja (ruido filtrado, ida más aguda que vuelta) y de vez en cuando una pompa
 let ruido, ida = false;
 function frote() {
@@ -77,13 +98,14 @@ function frote() {
   } catch {}
 }
 V.bano[1] = () => {
-  cabecera('おふろ');
+  cabecera('おふろ'); P.querySelector('h2').style.color = '#2f5f70';
   P.className = 'llena'; P.style.background = '#14303a';
+  P.prepend(el(BANIO_FONDO));
   P.querySelector('.volver').onclick = () => ir('mascota');
   const yo = S.pet?.nace ? muneco(110, 105, 260, S.sucio ? 'sucio' : 'mimo') : null;
-  yo?.n.insertAdjacentHTML('beforeend', '<g transform="translate(0 10)">' + TINA + '</g>');
+  el(BANIO_TINA);
   const m = S.sucio ? manchasEn([[120,160],[345,300],[270,130],[170,350],[110,260],[345,190]]).map((n, i) => ({n, v: 7, x: [120,345,270,170,110,345][i], y: [160,300,130,350,260,190][i]})) : [];
-  const esp = el(`<div class="a" style="left:195px;top:350px;pointer-events:none;z-index:900;line-height:0">${ESPONJA}</div>`);
+  const esp = el(`<div class="a" style="left:195px;top:396px;pointer-events:none;z-index:900;line-height:0">${ESPONJA}</div>`);
   aviso(m.length ? 'Pasa la esponja por las cacas' : '¡Ya está limpio!');
   let ult = 0, fin_ = false;
   const frota = (x, y) => {
