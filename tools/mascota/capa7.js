@@ -117,7 +117,11 @@ function muneco(x, y, px, reposo = 'reposo') {
     hace(id) {
       juega(id); const cx = x + px / 2, cy = y + px * .75;
       if (id === 'baila') for (let n = 0; n < 8; n++) luego(() => flota(n % 2 ? '🎵' : '🎶', cx + (n % 2 ? 70 : -100), cy - 100), n * 360);
-      if (id === 'salta') luego(() => { flota('💨', cx - 70, cy); flota('💨', cx + 40, cy); }, ANIMA.salta[0] * .72);
+      // al caer levanta una nubecita de polvo a cada lado de los pies
+      if (id === 'salta') luego(() => [-1, 1].forEach(lado => {
+        const v = el(`<div class="a" style="left:${cx + lado * px * .2 - px * .13}px;top:${y + px * .72}px;line-height:0;opacity:0;pointer-events:none;z-index:46"><svg width="${px * .26}" height="${px * .14}" viewBox="0 0 52 28"><g fill="#fff3da"><circle cx="13" cy="19" r="9"/><circle cx="26" cy="13" r="12"/><circle cx="40" cy="19" r="8"/><circle cx="6" cy="24" r="4"/><circle cx="47" cy="24" r="4"/></g></svg></div>`);
+        v.animate([{translate: '0 0', scale: .4, opacity: 0}, {opacity: .95, offset: .2}, {translate: `${lado * px * .1}px -6px`, scale: 1.2, opacity: 0}], {duration: 650, easing: 'ease-out'}).onfinish = () => v.remove();
+      }), ANIMA.salta[0] * .72);
       if (id === 'sienta') luego(() => flota('✨', cx + 60, cy - 120), 600);
     },
     duda() { juega('duda'); },

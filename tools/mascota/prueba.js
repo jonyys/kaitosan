@@ -9,7 +9,7 @@ ctx.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(R), tex
 ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
-  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas, agenda, amistadDePaseo}); const sePremia');
+  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas, agenda, amistadDePaseo, atrapa}); const sePremia');
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -102,5 +102,7 @@ setImmediate(() => setImmediate(() => {
   const {amistadDePaseo} = ctx.__t();
   S.pet = NUEVA('A');
   assert.strictEqual(String([amistadDePaseo(), amistadDePaseo(), amistadDePaseo(), S.pet.amistad]), '5,2,2,9', '5 el primero y 2 los demás');
+  const {atrapa} = ctx.__t();
+  assert.strictEqual(String([atrapa(1150, 0), atrapa(1400, 0), atrapa(1400, 100), atrapa(1380, 0, true), atrapa(null, 100), atrapa(100, 100)]), 'true,false,true,true,false,false', 'a tiempo, con agilidad o bandera hay más margen');
   console.log('equilibrio ok');
 }));
