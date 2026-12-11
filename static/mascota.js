@@ -1626,7 +1626,7 @@ V.juntos = ['Jugar juntos', () => {
   filaMenu('paseo', 'Paseo', SITIOS[mapas()][1], 74, () => ir('paseo'));
   filaMenu('pelota', 'Pelota', `Agilidad ${S.pet.agilidad || 0}`, 148, () => ir('pelota'));
   filaMenu('truco', 'Trucos', `Dominados ${Object.keys(TRUCOS).filter(id => sabe(id) >= 100).length} de ${Object.keys(TRUCOS).length}`, 222, () => ir('trucos'));
-  filaMenu('copa', 'Concursos', haCompetido() ? 'Hoy solo ensayos' : 'Puede competir hoy', 296, () => ir('concurso'));
+  filaMenu('copa', 'Concursos', haCompetido() ? 'Hoy solo ensayos' : 'Puedes competir hoy', 296, () => ir('concurso'));
   boton('Minijuegos', 'left:116px;top:376px;width:120px;font-size:14px', () => ir('juegos'));
   boton('Ficha', 'left:244px;top:376px;width:120px;font-size:14px', () => ir('ficha'));
 }, 'Enséñale trucos, tírale la pelota, sácale de paseo o llévale a un concurso.'];
@@ -2334,7 +2334,7 @@ V.concurso = ['Concurso', tipo => {
   if (!tipo) {
     ensayo = false;
     Object.entries(PRUEBAS).forEach(([id, [ic, t]], i) => filaMenu(ic, t, `${categoria(id)} ${ico('copa', 15).repeat(ganadas(id))}`, 112 + i * 76, () => ir('concurso', {id})));
-    el(`<div class="c" style="top:352px"><span class="chip" style="font-size:14px">${haCompetido() ? 'Hoy ya ha competido: puedes ensayar' : 'Una competición al día'}</span></div>`);
+    el(`<div class="c" style="top:352px"><span class="chip" style="font-size:14px">${haCompetido() ? 'Hoy ya has competido: puedes ensayar' : 'Una competición al día'}</span></div>`);
     return;
   }
   if (tipo.id) {
@@ -2344,7 +2344,7 @@ V.concurso = ['Concurso', tipo => {
     el(`<div class="c" style="top:184px;font-size:15px;line-height:1.7">${reglas(k).join('<br>')}<br><span style="color:#ffd45e">Premio ${PREMIO_LIGA[k]} ¥</span></div>`);
     const juega = e => { ensayo = e; id === 'pelota' ? ir('pelota', true) : id === 'agilidad' ? ir('obstaculos') : ir('concurso', id); };
     boton('Ensayar', 'left:104px;top:330px;width:128px;height:54px', () => juega(true));
-    boton(ya ? 'Mañana' : 'Competir', `left:248px;top:330px;width:128px;height:54px;background:#f6c063;color:#3a1020;${ya ? 'opacity:.45' : ''}`, () => ya ? aviso('Hoy ya ha competido: vuelve mañana') : juega(false));
+    boton(ya ? 'Mañana' : 'Competir', `left:248px;top:330px;width:128px;height:54px;background:#f6c063;color:#3a1020;${ya ? 'opacity:.45' : ''}`, () => ya ? aviso('Hoy ya has competido: vuelve mañana') : juega(false));
     return;
   }
   if (haCompetido()) return ir('concurso');
