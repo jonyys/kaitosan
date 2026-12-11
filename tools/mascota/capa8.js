@@ -291,12 +291,22 @@ function abre(n) {
 // Primero los que ya tienes.
 function lista() {
   const todos = GOSHUIN(hoy()), hechos = mios().map(g => g.i), orden = [...hechos, ...todos.map((_, i) => i).filter(i => !hechos.includes(i))];
-  el(`<div class="c" style="top:44px;font-size:15px;color:#f6c063">${hechos.length} de 20</div>`);
-  const vista = el('<div class="a" style="left:72px;top:76px;width:336px;height:344px;overflow:hidden;touch-action:none"></div>');
+  el(`<div class="c" style="top:54px;font-size:15px;font-weight:800;color:#fff3da;pointer-events:none">${hechos.length}<span style="font-size:13px;opacity:.6"> de 20</span></div>`);
+  el(`<div class="a" style="left:180px;top:76px;width:120px;height:6px;border-radius:3px;background:#4a3518"><div style="width:${hechos.length * 5}%;height:100%;border-radius:3px;background:#f2a0b8"></div></div>`);
+  const vista = el('<div class="a" style="left:80px;top:90px;width:320px;height:336px;overflow:hidden;touch-action:none"></div>');
   const tira = el('<div style="display:flex;flex-direction:column;gap:8px;will-change:transform"></div>', vista);
-  orden.forEach(i => {
-    const si = hechos.includes(i);
-    el(`<div class="chip" style="flex:none;box-sizing:border-box;width:100%;font-size:13px;text-align:left;line-height:1.4;${si ? '' : 'opacity:.65'}">${si ? '✅' : '⬜'} <b style="font-size:15px">${ROMAJI[i]}</b> <span style="opacity:.8">${todos[i][1]}</span><br>${todos[i][2]}</div>`, tira);
+  const titulo = txt => el(`<div style="flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 0;font-size:13px;color:#f6c063"><svg width="16" height="16" viewBox="-12 -12 24 24">${SAKURA(0, 0, 1, 0)}</svg>${txt}<svg width="16" height="16" viewBox="-12 -12 24 24">${SAKURA(0, 0, 1, 36)}</svg></div>`, tira);
+  orden.forEach((i, k) => {
+    const si = hechos.includes(i), [dib, kanji, como] = todos[i];
+    if (si && !k) titulo('En tu libreta');
+    if (!si && k === hechos.length) titulo('Por conseguir');
+    // la miniatura es la propia hoja, sin los filtros de tinta (veinte a la vez pesan demasiado en la Pi)
+    const mini = si
+      ? `<svg width="52" height="75" viewBox="0 0 264 380" style="flex:none;background:#fff;box-shadow:0 1px 4px #0006;overflow:hidden">${dib.replace(/ filter="[^"]*"/g, '')}</svg>`
+      : '<svg width="52" height="75" viewBox="0 0 52 75" style="flex:none"><rect x="1" y="1" width="50" height="73" rx="3" fill="#00000030" stroke="#aa8d5f" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="26" cy="37" r="15" fill="none" stroke="#aa8d5f" stroke-width="2" opacity=".7"/><text x="26" y="44" font-size="20" text-anchor="middle" fill="#aa8d5f">?</text></svg>';
+    el(`<div style="flex:none;position:relative;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;text-align:left;line-height:1.25;${si ? 'background:linear-gradient(100deg,#fffaf0,#f3e4c4);color:#2a1a0e;border-left:5px solid #f2a0b8' : 'background:#3a2a16;color:#e8d6b0;border-left:5px solid #5a4426'}">${mini}
+      <div style="min-width:0"><div style="font-size:15px;font-weight:800">${ROMAJI[i]}</div><div style="font-size:12px;opacity:.65">${kanji}</div><div style="margin-top:4px;font-size:12px;${si ? 'color:#8a4a2a' : 'color:#f6c063'}">${como}</div></div>
+      ${si ? '<svg width="30" height="30" viewBox="0 0 30 30" style="position:absolute;right:6px;top:6px;rotate:-12deg;opacity:.85"><circle cx="15" cy="15" r="13" fill="none" stroke="#d63a22" stroke-width="2.5"/><text x="15" y="21" font-size="16" font-weight="800" text-anchor="middle" fill="#d63a22">済</text></svg>' : ''}</div>`, tira);
   });
   const tope = () => Math.max(0, tira.offsetHeight - vista.offsetHeight);
   let s = 0, v = 0, agarre = null;
@@ -306,7 +316,7 @@ function lista() {
     v = d / Math.max(8, ahora - agarre.t); agarre = {y, t: ahora}; pon(s + d);
   }, () => { if (performance.now() - agarre.t > 90) v = 0; agarre = null; });
   bucle(dt => { if (agarre || Math.abs(v) < .02) return; pon(s + v * dt); v *= Math.pow(.995, dt); }); // inercia
-  cabecera('', 'sellos');
+  boton('✕', EQUIS, () => ir('sellos')).setAttribute('aria-label', 'Salir');
 }
 
 // da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
