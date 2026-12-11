@@ -1047,6 +1047,70 @@ def ajustes_mascota_trampa():
         flash("⚠️ Activa antes el modo tamagotchi", "error")
     return redirect(url_for("ajustes"))
 
+# ── Panel de mascotas (/mascotas): registro de todas las mascotas y trampas para probar el modo ─────────────
+# El estado de la mascota vive en la pantalla del robot (static/mascota.js) y se guarda en settings["mascota_guardado"].
+# El panel lo lee de ahí y le manda órdenes por el socket ("mascota_cmd"): la pantalla las aplica con las reglas del juego y lo vuelve a guardar.
+ORDENES_MASCOTA = {"recarga", "set", "dia", "forma", "nueva", "quitar", "mandar", "traer", "despedir", "agregar", "parte",
+                   "coleccion", "objetos", "sellos", "limites", "trucos"}
+
+@app.route("/mascotas")
+@login_requerido
+def panel_mascotas():
+    return render_template("mascotas.html")
+
+@app.route("/mascotas/estado")
+@login_requerido
+def mascotas_estado():
+    try:
+        guardado = json.loads(settings_get("mascota_guardado") or "{}")
+    except ValueError:
+        guardado = {}
+    e = tamagotchi.estado()
+    return jsonify({
+        "guardado": guardado,
+        "activo": tamagotchi.activo(), "ilimitado": tamagotchi.ilimitado(),
+        "tama": {k: e.get(k) for k in ("hambre", "sed", "yenes", "libre")},
+    })
+
+@app.route("/mascotas/accion", methods=["POST"])
+@login_requerido
+def mascotas_accion():
+    d = request.get_json(force=True, silent=True)
+    if not isinstance(d, dict) or d.get("cmd") not in ORDENES_MASCOTA:
+        abort(400)
+    socketio.emit("mascota_cmd", d)  # lo recoge la pantalla del robot
+    return jsonify({"ok": True})
+
+@app.route("/mascotas/json", methods=["POST"])
+@login_requerido
+def mascotas_json():
+    """Sustituye el registro entero (editor avanzado); la pantalla lo vuelve a leer."""
+    dato = request.get_json(force=True, silent=True)
+    if not isinstance(dato, dict):
+        abort(400)
+    settings_set("mascota_guardado", json.dumps(dato, ensure_ascii=False))
+    socketio.emit("mascota_cmd", {"cmd": "recarga"})
+    return jsonify({"ok": True})
+
+@app.route("/mascotas/modo", methods=["POST"])
+@login_requerido
+def mascotas_modo():
+    d = request.get_json(force=True, silent=True) or {}
+    tamagotchi.set_activo(bool(d.get("enabled")))
+    socketio.emit("mascota", {})
+    return jsonify({"ok": True, "activo": tamagotchi.activo()})
+
+@app.route("/mascotas/trampa", methods=["POST"])
+@login_requerido
+def mascotas_trampa():
+    accion = (request.get_json(force=True, silent=True) or {}).get("accion", "")
+    if not tamagotchi.trampa(accion):
+        return jsonify({"ok": False, "error": "Activa antes el modo mascota"}), 409
+    if accion == "yenes":
+        socketio.emit("yenes", {"cantidad": 500, "motivo": "trampa"})
+    socketio.emit("mascota", {})
+    return jsonify({"ok": True, "ilimitado": tamagotchi.ilimitado()})
+
 @app.route("/admin/ajustes/pantalla/noche", methods=["POST"])
 @login_requerido
 def ajustes_pantalla_noche():

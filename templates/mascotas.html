@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Mascotas — Kaitosan</title>
+    {% include 'partials/admin/_estilos.html' %}
+    <style>
+        .ms-wrap { max-width: 900px; margin: 0 auto; }
+        .ms-wrap .acc-list { max-width: none; }
+        .ms-estado { position: sticky; top: 8px; z-index: 20; margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radio-sm);
+            background: var(--surface-2); border: 1px solid var(--border-fuerte); color: var(--text); font-size: 13px; }
+        .ms-estado.ok { border-color: #5a8a4a; }
+        .ms-estado.aviso { border-color: var(--rosa-accion); }
+        .ms-nota { color: var(--text-soft); font-size: 12px; margin: 4px 0 10px; line-height: 1.5; }
+        .ms-botones { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+        .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; margin: 10px 0; }
+        .ms-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-soft); }
+        .ms-grid label.chk { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+        .ms-grid input[type="number"], .ms-grid input[type="text"], .ms-grid select { width: 100%; box-sizing: border-box; }
+        .ms-sub { margin: 14px 0 4px; font-size: 12px; font-weight: 700; color: var(--rosa-tinta); letter-spacing: .04em; text-transform: uppercase; }
+        .ms-tabla { overflow-x: auto; }
+        .ms-tabla table { font-size: 12px; min-width: 520px; }
+        .ms-col { display: grid; grid-template-columns: 110px repeat(3, 1fr); gap: 4px 8px; align-items: center; font-size: 12px; }
+        .ms-col .cab { color: var(--text-soft); font-weight: 700; }
+        .ms-col .ep { color: #c8861a; font-weight: 700; }
+        textarea#ms-json { width: 100%; min-height: 260px; box-sizing: border-box; font: 12px/1.45 ui-monospace, Consolas, monospace; }
+        .ms-inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+    </style>
+</head>
+<body>
+{% include 'partials/_iconos.html' %}
+
+<div class="ms-wrap">
+
+<h1>
+    <span><svg class="ico"><use href="#i-heart"/></svg> Panel de Mascotas</span>
+    <div style="display:flex; gap:8px; align-items:center;">
+        <a href="/admin"><button type="button" class="btn btn-yellow hdr-btn" style="font-size: 13px" title="Salir" aria-label="Salir"><svg class="ico"><use href="#i-home" /></svg></button></a>
+    </div>
+</h1>
+
+{% include 'partials/_panel_scripts.html' %}
+
+<div id="ms-estado" class="ms-estado" role="status">Cargando…</div>
+
+<div class="acc-list">
+
+  <details class="acc" open>
+    <summary><svg class="ico"><use href="#i-heart"/></svg> Modo mascota y trampas básicas</summary>
+    <div class="card">
+      <div class="fila"><span class="et">Modo mascota (tamagotchi)</span><input type="checkbox" id="ms-modo"></div>
+      <p class="ms-nota" id="ms-tama">—</p>
+      <div class="ms-botones">
+        <button class="btn btn-yellow" data-trampa="llenar">Llenar hambre y sed</button>
+        <button class="btn btn-yellow" data-trampa="vaciar">Vaciar (ver sus caras)</button>
+        <button class="btn btn-yellow" data-trampa="yenes">+500 ¥</button>
+        <button class="btn btn-yellow" data-trampa="objetos">+3 de cada comida y bebida</button>
+        <button class="btn btn-yellow" data-trampa="ilimitado" id="ms-ilimitado">Juegos ilimitados</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc" open>
+    <summary><svg class="ico"><use href="#i-heart"/></svg> Mascota (ver y tocar cualquier valor)</summary>
+    <div class="card">
+      <div class="ms-inline">
+        <label class="et">Mascota
+          <select id="ms-quien"></select>
+        </label>
+      </div>
+      <p class="ms-nota">Cambia lo que quieras y pulsa «Aplicar»: la pantalla del robot lo recibe al momento. Una casilla vacía borra ese dato.</p>
+      <div id="ms-form"></div>
+      <div class="ms-botones"><button class="btn btn-green" id="ms-aplicar">Aplicar cambios</button></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><svg class="ico"><use href="#i-clock"/></svg> Días, formas y pruebas rápidas</summary>
+    <div class="card">
+      <p class="ms-sub">Pasar días (con las reglas del juego)</p>
+      <p class="ms-nota">Un día normal cuenta solo lo que esté hecho. «Día perfecto» cumple antes los seis cuidados. Con 10 días buenos crece: 8 perfectos y su requisito dan la forma épica; 7 buenos, la rara.</p>
+      <div class="ms-inline">
+        <label class="et">Días <input type="number" id="ms-ndias" value="1" min="1" max="60" style="width:80px"></label>
+        <button class="btn btn-yellow" data-orden='{"cmd":"dia","perfecto":false}' data-n="1">Pasar días</button>
+        <button class="btn btn-green" data-orden='{"cmd":"dia","perfecto":true}' data-n="1">Pasar días perfectos</button>
+      </div>
+      <p class="ms-sub">Hacerla adulta ahora (la mascota del cuarto)</p>
+      <div class="ms-botones">
+        <button class="btn btn-yellow" data-orden='{"cmd":"forma","forma":2}'>Normal</button>
+        <button class="btn btn-blue" data-orden='{"cmd":"forma","forma":3}'>Rara</button>
+        <button class="btn btn-yellow" data-orden='{"cmd":"forma","forma":4}'>Épica</button>
+        <button class="btn btn-green" data-orden='{"cmd":"forma","forma":3,"despedida":true}'>Rara y con «ya es mayor»</button>
+        <button class="btn btn-ghost" data-orden='{"cmd":"parte"}'>Volver a sacar «ya es mayor»</button>
+      </div>
+      <p class="ms-sub">Otras pruebas</p>
+      <div class="ms-botones">
+        <button class="btn btn-yellow" data-orden='{"cmd":"trucos"}'>Todos los trucos al 100 %</button>
+        <button class="btn btn-yellow" data-orden='{"cmd":"limites"}'>Quitar los topes del día (paseo, pelota, concurso)</button>
+        <button class="btn btn-ghost" data-orden='{"cmd":"mandar"}' data-confirma="¿Mandar la mascota del cuarto a Japón?">Mandarla a Japón</button>
+        <button class="btn btn-red" data-orden='{"cmd":"quitar"}' data-confirma="¿Quitar la mascota del cuarto sin guardarla?">Quitarla (sin guardar)</button>
+      </div>
+      <p class="ms-sub">Huevo nuevo</p>
+      <div class="ms-inline">
+        <label class="et">Familia <select id="ms-fam-nueva"></select></label>
+        <label class="et"><input type="checkbox" id="ms-enviar" checked> la actual se va a Japón</label>
+        <label class="et"><input type="checkbox" id="ms-nace"> ya nacida</label>
+        <button class="btn btn-green" id="ms-nueva">Poner huevo</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><svg class="ico"><use href="#i-lang"/></svg> En Japón <span class="count" id="ms-n-japon"></span></summary>
+    <div class="card">
+      <div class="ms-tabla"><table><thead><tr><th>#</th><th>Mascota</th><th>Etapa</th><th>Amistad</th><th>Ciudad</th><th></th></tr></thead><tbody id="ms-japon"></tbody></table></div>
+      <p class="ms-sub">Añadir una mascota ya en Japón</p>
+      <div class="ms-inline">
+        <label class="et">Familia <select id="ms-fam-japon"></select></label>
+        <label class="et">Forma <select id="ms-forma-japon"><option value="">Creciendo</option><option value="2">Normal</option><option value="3">Rara</option><option value="4">Épica</option></select></label>
+        <label class="et">Nombre <input type="text" id="ms-nombre-japon" maxlength="10" style="width:120px"></label>
+        <button class="btn btn-green" id="ms-agregar">Añadir</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><svg class="ico"><use href="#i-heart"/></svg> Colección <span class="count" id="ms-n-col"></span></summary>
+    <div class="card">
+      <p class="ms-nota">Las formas que ya se han conseguido (las siluetas del menú Colección). Marca o desmarca y pulsa «Aplicar».</p>
+      <div id="ms-col" class="ms-col"></div>
+      <div class="ms-botones">
+        <button class="btn btn-green" id="ms-col-aplicar">Aplicar</button>
+        <button class="btn btn-yellow" data-orden='{"cmd":"coleccion","modo":"todo"}'>Todas</button>
+        <button class="btn btn-ghost" data-orden='{"cmd":"coleccion","modo":"nada"}' data-confirma="¿Vaciar la colección?">Ninguna</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><svg class="ico"><use href="#i-chart"/></svg> Cosas, sellos y contadores</summary>
+    <div class="card">
+      <div class="ms-botones">
+        <button class="btn btn-yellow" data-orden='{"cmd":"objetos"}'>Todas las cosas del armario y del cuarto</button>
+        <button class="btn btn-yellow" data-orden='{"cmd":"sellos","n":1}'>+1 sello (goshuin)</button>
+        <button class="btn btn-yellow" data-orden='{"cmd":"sellos","n":20}'>Todos los sellos</button>
+      </div>
+      <div id="ms-glob" class="ms-grid"></div>
+      <div class="ms-botones"><button class="btn btn-green" id="ms-glob-aplicar">Aplicar</button></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><svg class="ico"><use href="#i-chart"/></svg> Registro completo (base de datos)</summary>
+    <div class="card">
+      <p class="ms-nota">Todo lo que guarda el modo mascota, tal cual. Si lo editas aquí, la pantalla del robot lo vuelve a leer entero. Con cuidado: un JSON mal formado no se guarda.</p>
+      <textarea id="ms-json" spellcheck="false"></textarea>
+      <div class="ms-botones">
+        <button class="btn btn-green" id="ms-json-guardar">Guardar registro</button>
+        <button class="btn btn-ghost" id="ms-json-descargar">Descargar copia</button>
+        <button class="btn btn-ghost" id="ms-json-recargar">Volver a leer</button>
+      </div>
+    </div>
+  </details>
+
+</div>
+</div>
+
+<script>
+(function () {
+  var E = null, FAM = {}, ANTES = '';
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
+  var CUIDADOS = ['comida', 'bebida', 'limpio', 'juego', 'truco', 'estudio'], TRUCOS = ['sienta', 'salta', 'pata', 'gira', 'rueda', 'baila'];
+  var NOM_FORMA = {2: 'Normal', 3: 'Rara', 4: 'Épica'};
+
+  function msg(t, cls) { var n = $('#ms-estado'); n.textContent = t; n.className = 'ms-estado ' + (cls || ''); }
+  function post(ruta, cuerpo) {
+    return fetch(ruta, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo || {})}).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
+  }
+  function nombreForma(m) { var nn = (FAM[m.fam] || [])[m.forma == null ? (m.nace ? ((m.dias || []).length < 2 ? 1 : 2) : 0) : m.forma]; return nn || m.fam; }
+  function nivel(m) { return Math.min(10, 1 + Math.floor((m.amistad || 0) / 10)); }
+  function etapa(m) { return m.forma != null ? NOM_FORMA[m.forma] : (!m.nace ? 'Huevo' : 'Creciendo (' + (m.dias || []).length + '/10 días)'); }
+
+  function cargar(tras) {
+    return fetch('/mascotas/estado').then(function (r) { return r.json(); }).then(function (d) {
+      E = d; var s = JSON.stringify(d.guardado);
+      var cambio = ANTES && s !== ANTES; ANTES = s;
+      pintar(); if (tras) tras(cambio);
+    }).catch(function () { msg('No se puede leer el estado', 'aviso'); });
+  }
+  // manda una orden a la pantalla del robot y comprueba, un momento después, si algo ha cambiado
+  function orden(o, que) {
+    msg('Enviando «' + (que || o.cmd) + '»…');
+    return post('/mascotas/accion', o).then(function (j) {
+      if (j.status !== 200) { msg('No se ha podido enviar', 'aviso'); return; }
+      setTimeout(function () {
+        cargar(function (cambio) {
+          msg(cambio ? '✓ Hecho: «' + (que || o.cmd) + '»' : 'Enviado, pero no veo cambios. Si la acción debía cambiar algo, comprueba que la pantalla del robot está encendida y abierta.', cambio ? 'ok' : 'aviso');
+        });
+      }, 1900);
+    });
+  }
+
+  function pintar() {
+    var g = E.guardado || {}, pet = g.pet, casa = g.casa || [];
+    $('#ms-modo').checked = !!E.activo;
+    $('#ms-tama').textContent = 'Hambre ' + Math.round(E.tama.hambre) + ' · Sed ' + Math.round(E.tama.sed) + ' · ' + E.tama.yenes + ' ¥' + (E.ilimitado ? ' · juegos ilimitados' : '');
+    $('#ms-ilimitado').className = 'btn ' + (E.ilimitado ? 'btn-green' : 'btn-yellow'); $('#ms-ilimitado').textContent = 'Juegos ilimitados: ' + (E.ilimitado ? 'sí' : 'no');
+    // selector de mascota
+    var q = $('#ms-quien'), antes = q.value, op = [];
+    op.push('<option value="pet"' + (pet ? '' : ' disabled') + '>Cuarto: ' + (pet ? esc(pet.nombre || nombreForma(pet)) + ' (' + etapa(pet) + ')' : 'ninguna') + '</option>');
+    casa.forEach(function (m, i) { op.push('<option value="casa.' + i + '">Japón ' + (i + 1) + ': ' + esc(m.nombre || nombreForma(m)) + ' (' + etapa(m) + ')</option>'); });
+    q.innerHTML = op.join(''); q.value = antes && q.querySelector('option[value="' + antes + '"]') ? antes : (pet ? 'pet' : (casa.length ? 'casa.0' : 'pet'));
+    formulario();
+    // Japón
+    $('#ms-n-japon').textContent = '(' + casa.length + ')';
+    $('#ms-japon').innerHTML = casa.length ? casa.map(function (m, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.nombre || nombreForma(m)) + ' <span class="et">' + esc((FAM[m.fam] || [])[2] || m.fam) + '</span></td><td>' + esc(etapa(m)) + '</td><td>nivel ' + nivel(m) + '</td><td>' + esc(m.ciudad || '—') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn btn-green" data-i="' + i + '" data-j="traer">Traer</button> <button class="btn btn-yellow" data-i="' + i + '" data-j="parte">Hacerla mayor</button> <button class="btn btn-red" data-i="' + i + '" data-j="despedir">Despedir</button></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="et">Todavía no hay nadie en Japón</td></tr>';
+    // colección
+    var col = g.mascotas || {}, fams = Object.keys(FAM), h = '<span class="cab"></span><span class="cab">Normal</span><span class="cab">Rara</span><span class="ep">Épica</span>', n = 0;
+    fams.forEach(function (f) { h += '<span>' + esc(FAM[f][2]) + '</span>'; [2, 3, 4].forEach(function (i) { var on = !!col[f + i]; if (on) n++; h += '<label><input type="checkbox" data-col="' + f + i + '"' + (on ? ' checked' : '') + '> <span class="et">' + esc(FAM[f][i]) + '</span></label>'; }); });
+    $('#ms-col').innerHTML = h; $('#ms-n-col').textContent = '(' + n + ' de ' + fams.length * 3 + ')';
+    // contadores globales
+    var N = g.n || {}, ST = g.stats || {};
+    var campos = [['Fichas del gachapón', 'rep', g.rep], ['Tiradas doradas', 'dorada', g.dorada], ['Día del juego', 'dia', g.dia],
+      ['Paseos (total)', 'n.paseos', N.paseos], ['Mimos (total)', 'n.mimos', N.mimos], ['Baños (total)', 'n.banos', N.banos], ['Yenes gastados', 'n.gasto', N.gasto], ['Piedra, papel o tijera ganados', 'n.janken', N.janken],
+      ['Comidas dadas', 'stats.comida', ST.comida], ['Juegos jugados', 'stats.juego', ST.juego], ['Estudios', 'stats.estudio', ST.estudio]];
+    $('#ms-glob').innerHTML = campos.map(function (c) { return '<label>' + c[0] + '<input type="number" data-ruta="' + c[1] + '" data-orig="' + (c[2] == null ? '' : c[2]) + '" value="' + (c[2] == null ? '' : c[2]) + '"></label>'; }).join('');
+    // registro
+    if (document.activeElement !== $('#ms-json')) $('#ms-json').value = JSON.stringify(g, null, 1);
+  }
+
+  // formulario generado: un campo por dato de la mascota elegida
+  function formulario() {
+    var g = E.guardado || {}, ruta = $('#ms-quien').value, m = ruta === 'pet' ? g.pet : (g.casa || [])[+ruta.split('.')[1]];
+    if (!m) { $('#ms-form').innerHTML = '<p class="ms-nota">No hay mascota que mostrar.</p>'; return; }
+    var num = function (et, k, v, max) { var val = v == null ? '' : v; return '<label>' + et + '<input type="number" min="0"' + (max ? ' max="' + max + '"' : '') + ' data-ruta="' + ruta + '.' + k + '" data-orig="' + val + '" value="' + val + '"></label>'; };
+    var chk = function (et, k, v, valor) { return '<label class="chk"><input type="checkbox" data-ruta="' + ruta + '.' + k + '" data-orig="' + (v ? '1' : '') + '" data-valor="' + valor + '"' + (v ? ' checked' : '') + '> ' + et + '</label>'; };
+    var fam = Object.keys(FAM).map(function (f) { return '<option value="' + f + '"' + (f === m.fam ? ' selected' : '') + '>' + esc(FAM[f][2]) + '</option>'; }).join('');
+    var fo = [['', 'Creciendo'], ['2', 'Normal'], ['3', 'Rara'], ['4', 'Épica']].map(function (x) { return '<option value="' + x[0] + '"' + (String(m.forma == null ? '' : m.forma) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    var h = '<p class="ms-sub">General</p><div class="ms-grid">' +
+      '<label>Nombre<input type="text" maxlength="10" data-ruta="' + ruta + '.nombre" data-orig="' + esc(m.nombre || '') + '" value="' + esc(m.nombre || '') + '"></label>' +
+      '<label>Familia<select data-ruta="' + ruta + '.fam" data-orig="' + m.fam + '" data-tipo="texto">' + fam + '</select></label>' +
+      '<label>Etapa<select data-ruta="' + ruta + '.forma" data-orig="' + (m.forma == null ? '' : m.forma) + '" data-tipo="forma">' + fo + '</select></label>' +
+      '<label>Días de crianza (6 = perfecto)<input type="text" data-ruta="' + ruta + '.dias" data-orig="' + (m.dias || []).join(',') + '" data-tipo="lista" value="' + (m.dias || []).join(',') + '"></label>' +
+      '<label>Ciudad en Japón<input type="text" data-ruta="' + ruta + '.ciudad" data-orig="' + esc(m.ciudad || '') + '" value="' + esc(m.ciudad || '') + '"></label></div>' +
+      '<div class="ms-grid">' + chk('Ya ha nacido', 'nace', m.nace, 'true') + chk('«Ya es mayor» pendiente', 'parte', m.parte, 'true') + chk('Ganó un concurso (oro)', 'oro', m.oro, 'true') + '</div>' +
+      '<p class="ms-sub">Cariño y habilidad</p><div class="ms-grid">' + num('Amistad (10 = un nivel, máx. 90)', 'amistad', m.amistad) + num('Cariño (0-100)', 'carino', m.carino, 100) + num('Agilidad', 'agilidad', m.agilidad) +
+      num('Mimos', 'mimos', m.mimos) + num('Días estudiados', 'estudio', m.estudio) + num('Paseos', 'paseos', m.paseos) + num('Pelotas', 'pelotas', m.pelotas) + num('Toques', 'toques', m.toques) + '</div>' +
+      '<p class="ms-sub">Trucos (0-100)</p><div class="ms-grid">' + TRUCOS.map(function (t) { return num(t, 'trucos.' + t, (m.trucos || {})[t], 100); }).join('') + '</div>' +
+      '<p class="ms-sub">Hecho hoy</p><div class="ms-grid">' + CUIDADOS.map(function (c) { return chk(c, 'hoy.' + c, (m.hoy || {})[c], '1'); }).join('') + '</div>' +
+      '<p class="ms-sub">Ha visto</p><div class="ms-grid">' + chk('Fuegos artificiales', 'visto.hanabi', (m.visto || {}).hanabi, '1') + chk('Omikuji', 'visto.omikuji', (m.visto || {}).omikuji, '1') + '</div>';
+    $('#ms-form').innerHTML = h;
+  }
+  function valorDe(i) {
+    var t = i.dataset.tipo;
+    if (i.type === 'checkbox') return i.checked ? (i.dataset.valor === 'true' ? true : 1) : null;
+    if (t === 'lista') return i.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(Number).filter(function (n) { return !isNaN(n); });
+    if (t === 'forma') return i.value === '' ? null : +i.value;
+    if (i.type === 'number') return i.value === '' ? null : +i.value;
+    return i.value === '' ? null : i.value;
+  }
+  function cambios(zona) {
+    var c = [];
+    zona.querySelectorAll('[data-ruta]').forEach(function (i) {
+      var ahora = i.type === 'checkbox' ? (i.checked ? '1' : '') : i.value;
+      if (ahora !== i.dataset.orig) { var v = valorDe(i); if (i.dataset.ruta.slice(-6) === '.nace' && v === null) v = false; c.push([i.dataset.ruta, v]); }
+    });
+    return c;
+  }
+  function aplicar(zona, que) { var c = cambios(zona); if (!c.length) { msg('No has cambiado nada'); return; } orden({cmd: 'set', cambios: c}, que + ' (' + c.length + ' cambio' + (c.length > 1 ? 's' : '') + ')'); }
+
+  // ---- eventos
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.trampa) { post('/mascotas/trampa', {accion: b.dataset.trampa}).then(function (j) { msg(j.ok ? '✓ Hecho' : (j.error || 'No se ha podido'), j.ok ? 'ok' : 'aviso'); cargar(); }); return; }
+    if (b.dataset.orden) {
+      if (b.dataset.confirma && !confirm(b.dataset.confirma)) return;
+      var o = JSON.parse(b.dataset.orden); if (b.dataset.n) o.n = Math.max(1, Math.min(60, +$('#ms-ndias').value || 1));
+      orden(o, b.textContent.trim()); return;
+    }
+    if (b.dataset.j) {
+      var i = +b.dataset.i, j = b.dataset.j;
+      if (j === 'despedir' && !confirm('¿Despedirte de esta mascota para siempre?')) return;
+      if (j === 'parte') { orden({cmd: 'set', cambios: [['casa.' + i + '.forma', 3], ['casa.' + i + '.nace', true], ['casa.' + i + '.dias', [6, 6, 6, 6, 6, 6, 6, 6, 6, 6]]]}, 'Hacerla mayor'); return; }
+      orden({cmd: j, i: i}, b.textContent.trim()); return;
+    }
+    switch (b.id) {
+      case 'ms-aplicar': aplicar($('#ms-form'), 'Cambios en la mascota'); break;
+      case 'ms-glob-aplicar': aplicar($('#ms-glob'), 'Contadores'); break;
+      case 'ms-nueva': orden({cmd: 'nueva', fam: $('#ms-fam-nueva').value, enviar: $('#ms-enviar').checked, nace: $('#ms-nace').checked}, 'Huevo nuevo'); break;
+      case 'ms-agregar': orden({cmd: 'agregar', fam: $('#ms-fam-japon').value, forma: $('#ms-forma-japon').value, nombre: $('#ms-nombre-japon').value}, 'Mascota en Japón'); break;
+      case 'ms-col-aplicar': var claves = {}; document.querySelectorAll('[data-col]').forEach(function (c) { claves[c.dataset.col] = c.checked; }); orden({cmd: 'coleccion', claves: claves}, 'Colección'); break;
+      case 'ms-json-guardar':
+        try { var dato = JSON.parse($('#ms-json').value); } catch (e) { msg('El JSON no es válido: ' + e.message, 'aviso'); break; }
+        if (!confirm('¿Guardar este registro? Sustituye a todo lo que hay ahora.')) break;
+        post('/mascotas/json', dato).then(function (j) { msg(j.ok ? '✓ Registro guardado' : 'No se ha podido guardar', j.ok ? 'ok' : 'aviso'); setTimeout(cargar, 1500); }); break;
+      case 'ms-json-recargar': cargar(function () { msg('Registro leído de nuevo'); }); break;
+      case 'ms-json-descargar':
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(E.guardado, null, 1)], {type: 'application/json'})); a.download = 'mascotas-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); break;
+    }
+  });
+  $('#ms-quien').addEventListener('change', formulario);
+  $('#ms-modo').addEventListener('change', function () { post('/mascotas/modo', {enabled: this.checked}).then(function (j) { msg('Modo mascota ' + (j.activo ? 'activado' : 'desactivado'), 'ok'); cargar(); }); });
+
+  fetch('/static/mascota_familias.json').then(function (r) { return r.json(); }).then(function (f) {
+    FAM = f; var opts = Object.keys(f).map(function (k) { return '<option value="' + k + '">' + esc(f[k][2]) + '</option>'; }).join('');
+    $('#ms-fam-nueva').innerHTML = opts; $('#ms-fam-japon').innerHTML = opts;
+    return cargar(function () { msg('Listo. Los cambios llegan a la pantalla del robot al momento.'); });
+  });
+})();
+</script>
+</body>
+</html>

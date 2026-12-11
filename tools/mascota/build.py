@@ -85,4 +85,6 @@ let activo = !!INICIO.activo, tGuarda;
 }})();
 """
 open('static/mascota.js', 'w', encoding='utf-8', newline='\n').write(salida)
+# nombres de cada familia (huevo, bebé, normal, raro, épico) para el panel de mascotas de la web
+open('static/mascota_familias.json', 'w', encoding='utf-8', newline='\n').write(json.dumps({f: d['n'] for f, d in PETS.items()}, ensure_ascii=False, indent=1))
 print(len(salida))
