@@ -80,6 +80,9 @@ return L;
 });
 const FILTROS = `<defs><filter id="g-tinta" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="m"/><feTurbulence type="fractalNoise" baseFrequency=".25 .025" seed="9" result="f"/><feColorMatrix in="f" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.6" result="s"/><feComposite in="m" in2="s" operator="in"/></filter><filter id="g-sello" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="d"/><feDisplacementMap in="SourceGraphic" in2="d" scale="3.5" result="m"/><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.45" result="a"/><feComposite in="m" in2="a" operator="in"/></filter></defs>`;
 
+// los nombres en romaji, en el mismo orden que GOSHUIN
+const ROMAJI = ['Sensō-ji', 'Dazaifu Tenmangū', 'Kitano Tenmangū', 'Enoshima Jinja', 'Fushimi Inari Taisha', 'Tōdai-ji', 'Sumiyoshi Taisha', 'Kiyomizu-dera', 'Atsuta Jingū', 'Hakone Jinja', 'Nikkō Tōshōgū', 'Meiji Jingū', 'Yasaka Jinja', 'Imado Jinja', 'Kawagoe Hikawa Jinja', 'Tsurugaoka Hachimangū', 'Kinkaku-ji', 'Itsukushima Jinja', 'Izumo Taisha', 'Kasuga Taisha'];
+const rotulo = i => `${ROMAJI[i]} · ${GOSHUIN(hoy())[i][1]}`;
 const N = () => (S.n ||= {});
 const mios = () => (S.goshuin ||= []);
 // lo de antes: las páginas que ya hubiera cuentan como días de encargos, y lo apuntado en la mascota no se pierde
@@ -131,9 +134,9 @@ const SELLADOR = (w, h) => `<svg width="${w}" height="${h}" viewBox="-70 -110 14
 <g fill="none" stroke="#c8342a" stroke-width="3.2" stroke-linecap="round"><path d="M12-34C28-46 40-30 26-28S14-32 12-34M12-34C30-28 30-14 20-18S14-30 12-34"/><path d="M14-32Q34-20 33-4"/></g>
 <circle cx="12" cy="-34" r="4.500" fill="#e0483a"/><path d="M29-5h9l3 20q-7 4-15 0z" fill="#d9402f"/><rect x="28" y="-8" width="11" height="6" rx="2" fill="url(#u-filete)"/></svg>`;
 function hojaGoshuin(n, viva) {
-  const {i, f} = mios()[n], [dib, nombre] = GOSHUIN(f)[i];
+  const {i, f} = mios()[n], [dib] = GOSHUIN(f)[i];
   const h = el(`<svg class="a" width="264" height="380" viewBox="0 0 264 380" style="left:108px;top:44px;background:#fefdf9;border-radius:3px;overflow:hidden;pointer-events:none">${FILTROS}${dib}</svg>`);
-  el(`<div class="c" style="top:436px;font-size:13px;pointer-events:none">${nombre}</div>`);
+  el(`<div class="c" style="top:436px;font-size:13px;pointer-events:none">${rotulo(i)}</div>`);
   if (!viva) return;
   // primero se escribe: letra a letra, y los dibujos trazo a trazo
   const sellos = [...h.querySelectorAll('.se')].filter(g => g.getBBox().width < 230); // el pan de oro es papel, ya está
@@ -195,6 +198,72 @@ function hojaGoshuin(n, viva) {
   }, t + 200 + i * 950));
 }
 
+// el goshuincho va plegado en acordeón: las hojas se unen por los cantos y se pliegan al arrastrar.
+// Solo transform y opacidad (la Pi). Devuelve la función que pasa de hoja (la usan las flechas).
+function acordeon(n) {
+  const W = 264, hay = mios().length;
+  const libro = el('<div class="a" style="left:0;top:0;width:480px;height:480px;perspective:900px;touch-action:none"></div>');
+  const hojas = [n - 1, n, n + 1].filter(j => j >= 0 && j < hay).map(j => {
+    const {i, f} = mios()[j];
+    const d = el(`<div class="a" style="left:108px;top:44px;width:${W}px;height:380px;background:#fefdf9;box-shadow:inset 0 0 0 1px #d9ccae;pointer-events:none;will-change:transform"><svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${FILTROS}${GOSHUIN(f)[i][0]}</svg><div style="position:absolute;inset:0;background:#000"></div></div>`, libro);
+    return {j, d, sombra: d.lastElementChild};
+  });
+  el(`<div class="c" style="top:436px;font-size:13px;pointer-events:none">${rotulo(mios()[n].i)}</div>`);
+  // p: cuánto se ha pasado, de -1 (la anterior) a 1 (la siguiente)
+  let p = 0, desde = null, yendo = false;
+  const pon = () => hojas.forEach(({j, d, sombra}) => {
+    const x = j - n - p, a = Math.max(-1, Math.min(1, x));
+    d.style.transformOrigin = x > 0 ? '0 50%' : '100% 50%';
+    d.style.transform = `translateX(${x * W}px) rotateY(${a * 55}deg)`;
+    d.style.zIndex = 10 - Math.round(Math.abs(x) * 5);
+    sombra.style.opacity = Math.abs(a) * .45;
+  });
+  const hacia = meta => {
+    if (yendo) return;
+    yendo = true; const ini = p; let ms = 0;
+    bucle(dt => {
+      if (ms >= 420) return;
+      ms = Math.min(420, ms + dt); p = ini + (meta - ini) * (1 - (1 - ms / 420) ** 3); pon();
+      if (ms < 420) return;
+      if (meta) ir('sellos', n + meta); else yendo = false;
+    });
+  };
+  const hayHacia = s => s > 0 ? n < hay - 1 : n > 0;
+  dedo(libro, x => { if (!yendo) desde = x; }, x => {
+    if (desde === null || yendo) return;
+    p = Math.max(-1, Math.min(1, (desde - x) / W)); if (!hayHacia(p)) p *= .15; // en las puntas solo cede un poco
+    pon();
+  }, () => {
+    if (desde === null) return;
+    desde = null; const s = Math.sign(p);
+    hacia(Math.abs(p) > .16 && hayHacia(s) ? s : 0);
+  });
+  pon();
+  return paso => { if (hayHacia(paso)) { son([420], 'triangle'); hacia(paso); } };
+}
+
+// la lista entera, que se desplaza arrastrando (en la Pi el dedo llega como ratón: el scroll nativo no vale).
+// Primero los que ya tienes.
+function lista() {
+  const todos = GOSHUIN(hoy()), hechos = mios().map(g => g.i), orden = [...hechos, ...todos.map((_, i) => i).filter(i => !hechos.includes(i))];
+  el(`<div class="c" style="top:44px;font-size:15px;color:#f6c063">${hechos.length} de 20</div>`);
+  const vista = el('<div class="a" style="left:72px;top:76px;width:336px;height:344px;overflow:hidden;touch-action:none"></div>');
+  const tira = el('<div style="display:flex;flex-direction:column;gap:8px;will-change:transform"></div>', vista);
+  orden.forEach(i => {
+    const si = hechos.includes(i);
+    el(`<div class="chip" style="flex:none;box-sizing:border-box;width:100%;font-size:13px;text-align:left;line-height:1.4;${si ? '' : 'opacity:.65'}">${si ? '✅' : '⬜'} <b style="font-size:15px">${ROMAJI[i]}</b> <span style="opacity:.8">${todos[i][1]}</span><br>${todos[i][2]}</div>`, tira);
+  });
+  const tope = () => Math.max(0, tira.offsetHeight - vista.offsetHeight);
+  let s = 0, v = 0, agarre = null;
+  const pon = x => { s = Math.max(0, Math.min(tope(), x)); tira.style.transform = `translateY(${-s}px)`; };
+  dedo(vista, (x, y) => { agarre = {y, t: performance.now()}; v = 0; }, (x, y) => {
+    const ahora = performance.now(), d = agarre.y - y;
+    v = d / Math.max(8, ahora - agarre.t); agarre = {y, t: ahora}; pon(s + d);
+  }, () => { if (performance.now() - agarre.t > 90) v = 0; agarre = null; });
+  bucle(dt => { if (agarre || Math.abs(v) < .02) return; pon(s + v * dt); v *= Math.pow(.995, dt); }); // inercia
+  cabecera('', 'sellos');
+}
+
 // da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
 function revisaSellos() {
   if (!activo) return;
@@ -215,7 +284,7 @@ V.sellos[1] = arg => {
     P.insertAdjacentHTML('afterbegin', brocado);
     el(`<div class="c" style="top:34px;font-size:17px;color:#f6c063">${hay} de 20</div>`);
     boton('Abrir', 'left:70px;top:368px;width:104px;background:#f6c063;color:#3a2a10', () => hay ? ir('sellos', hay - 1) : aviso('Aún no hay sellos'));
-    boton('Cómo', 'left:188px;top:368px;width:104px', () => ir('sellos', 'como0'));
+    boton('?', 'left:216px;top:364px;width:48px;height:48px;padding:0;border-radius:50%;font-size:26px;font-weight:800', () => ir('sellos', 'como')).setAttribute('aria-label', 'Cómo se consiguen');
     boton('Encargos', 'left:306px;top:368px;width:104px', () => ir('sellos', 'encargos'));
     return boton('Volver', '', () => ir('menu'), 'volver');
   }
@@ -225,24 +294,16 @@ V.sellos[1] = arg => {
       boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${130 + i * 64}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso(COMO_ESTUDIAR, 3500)));
     return el(`<div class="c" style="top:336px;font-size:14px">7 días completos = tirada dorada (${S.encargos % 7}/7)</div>`);
   }
-  if (String(arg).startsWith('como')) { // la lista, de cinco en cinco
-    const pg = +arg.slice(4), todos = GOSHUIN(hoy());
-    cabecera('', 'sellos');
-    todos.slice(pg * 5, pg * 5 + 5).forEach(([, nombre, como], k) => {
-      const si = mios().some(g => g.i === pg * 5 + k);
-      el(`<div class="chip a" style="left:80px;top:${92 + k * 58}px;width:320px;box-sizing:border-box;font-size:13px;text-align:left;line-height:1.4">${si ? '✅' : '⬜'} <b>${nombre}</b><br>${como}</div>`);
-    });
-    boton('◀', 'left:150px;top:396px;width:60px', () => ir('sellos', 'como' + (pg + 3) % 4));
-    el(`<div class="c" style="top:404px;font-size:14px;pointer-events:none">${pg + 1} / 4</div>`);
-    return boton('▶', 'left:270px;top:396px;width:60px', () => ir('sellos', 'como' + (pg + 1) % 4));
-  }
+  if (arg === 'como') return lista();
   const nuevo = typeof arg === 'object', n = nuevo ? arg.n : arg;
-  hojaGoshuin(n, nuevo);
+  let pasa;
+  if (nuevo) { hojaGoshuin(n, true); pasa = paso => ir('sellos', n + paso); } // mientras se escribe no se arrastra
+  else pasa = acordeon(n);
   boton('✕', 'left:222px;top:1px;width:36px;height:32px;padding:0', () => ir('sellos'));
-  if (n > 0) boton('◀', 'left:24px;top:222px;padding:8px 12px', () => ir('sellos', n - 1));
-  if (n < hay - 1) boton('▶', 'left:414px;top:222px;padding:8px 12px', () => ir('sellos', n + 1));
+  if (n > 0) boton('◀', 'left:168px;top:2px;width:42px;height:30px;padding:0', () => pasa(-1));
+  if (n < hay - 1) boton('▶', 'left:270px;top:2px;width:42px;height:30px;padding:0', () => pasa(1));
 };
-V.sellos[2] = 'Cada sello se gana de una manera, una sola vez. «Cómo» enseña las veinte.';
+V.sellos[2] = 'Cada sello se gana de una manera, una sola vez. La interrogación enseña las veinte.';
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Shippori+Mincho+B1:wght@800&display=swap">');
 // las fuentes japonesas van a trozos: se piden ya las letras de los sellos para que la primera hoja no salga con otra
 const LETRAS = GOSHUIN(hoy()).map(g => g[0].replace(/<[^>]*>/g, '')).join('') + '〇一二三四五六七八九十';
