@@ -102,22 +102,77 @@ function anotaJuego(juego, estrellas) {
   guardar();
 }
 
-const SELLADOR = '<svg width="140" height="170" viewBox="-70 -110 140 180"><rect x="-70" y="26" width="140" height="38" rx="8" fill="#a8733c" stroke="#6b4226" stroke-width="3"/><path d="M-22 26c9-26-24-38-24-74 0-26 20-46 46-46s46 20 46 46c0 36-33 48-24 74z" fill="#c9924f" stroke="#6b4226" stroke-width="3"/></svg>';
+const lin = (id, ...c) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${c.map((x, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${x}"/>`).join('')}</linearGradient>`;
+// pincel de caligrafía: punta en (0,0), mango de bambú hacia arriba
+const PINCEL = `<svg width="1" height="1" style="overflow:visible"><defs>${lin('u-bambu', '#8a5a24', '#f0cd86', '#d9a653', '#7a4c1c')}${lin('u-pelo', '#3a2c26', '#6b5648', '#241a16', '#0c0807')}${lin('u-negro', '#17110f', '#5a4a42', '#17110f', '#050303')}${lin('u-oro', '#8a6414', '#ffe9a0', '#d9a938', '#7a560f')}</defs><g transform="rotate(36) scale(.86)">
+<path d="M0 0C-4-8-17-17-15-33-14-42-10-48-9-52H9C10-48 14-42 15-33 16-20 5-10 0 0Z" fill="url(#u-pelo)"/>
+<path d="M-8-48C-12-34-8-18-1-6M-2-50C-4-36-2-20 0-9M5-49C9-36 6-22 2-10" fill="none" stroke="#a08a78" stroke-width=".9" opacity=".55" stroke-linecap="round"/>
+<path d="M0 0C-3-6-9-11-10-19-4-13 5-14 10-20 10-11 3-6 0 0Z" fill="#050303"/>
+<path d="M-11-74H11L9-52Q0-49-9-52Z" fill="url(#u-negro)"/>
+<rect x="-11.500" y="-78" width="23" height="6" rx="2" fill="url(#u-oro)"/><rect x="-10" y="-56" width="20" height="4" rx="2" fill="url(#u-oro)"/>
+<path d="M-9-78C-8-130-8-190-8-232H8C8-190 8-130 9-78Z" fill="url(#u-bambu)"/>
+<g fill="none" stroke="#7a4c1c" stroke-linecap="round"><path d="M-8.500-126Q0-122 8.500-126M-8-184Q0-180 8-184" stroke-width="2.4"/><path d="M-8.500-130Q0-126 8.500-130M-8-188Q0-184 8-188" stroke="#ffe2a8" stroke-width="1.2"/></g>
+<path d="M-3-82V-228" stroke="#fff6dc" stroke-width="1.8" opacity=".45" stroke-linecap="round"/>
+<rect x="-9.500" y="-246" width="19" height="15" rx="4" fill="url(#u-negro)"/><rect x="-9" y="-233" width="18" height="4" fill="url(#u-oro)"/>
+<path d="M0-246C-16-262-22-282-8-290S10-270 0-246" fill="none" stroke="#c8342a" stroke-width="3.2" stroke-linecap="round"/><circle cx="0" cy="-247" r="3.5" fill="#c8342a"/></g></svg>`;
+// sellador: bloque lacado con filete de oro, pomo torneado y cordón rojo. La cara que marca queda en y=64
+const SELLADOR = (w, h) => `<svg width="${w}" height="${h}" viewBox="-70 -110 140 180" style="overflow:visible"><defs>${lin('u-pomo', '#7a4a22', '#f3c98a', '#c98a45', '#5e3414')}${lin('u-laca', '#3a1712', '#8a3a28', '#5a2018', '#230c08')}${lin('u-filete', '#8a6414', '#ffe9a0', '#d9a938', '#7a560f')}</defs>
+<ellipse cx="0" cy="66" rx="60" ry="5" fill="#000" opacity=".16"/>
+<path d="M-64 50H64L61 62Q60 65 55 65H-55Q-60 65-61 62Z" fill="#c9341f"/>
+<path d="M-64 22Q-64 15-56 15H56Q64 15 64 22V52H-64Z" fill="url(#u-laca)"/>
+<rect x="-64" y="43" width="128" height="7" fill="url(#u-filete)"/><path d="M-55 22H20" stroke="#ffcfae" stroke-width="2.2" opacity=".4" stroke-linecap="round"/>
+<g fill="url(#u-filete)"><circle cy="25" r="3"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cy="20.500" rx="2.8" ry="4" transform="rotate(${a} 0 25)"/>`).join('')}</g>
+<ellipse cx="0" cy="16" rx="34" ry="6" fill="url(#u-filete)"/>
+<path d="M-26 15C-24 4-11 2-11-14-11-24-17-28-17-34H17C17-28 11-24 11-14 11 2 24 4 26 15Q0 22-26 15Z" fill="url(#u-pomo)"/>
+<path d="M-17-34C-40-42-46-68-32-86Q-20-102 0-102T32-86C46-68 40-42 17-34Q0-29-17-34Z" fill="url(#u-pomo)"/>
+<g fill="none" stroke="#6b3c18" stroke-width="1.3" opacity=".5" stroke-linecap="round"><path d="M-31-76Q0-66 31-76M-36-62Q0-50 36-62M-30-48Q0-39 30-48"/></g>
+<ellipse cx="-17" cy="-82" rx="7" ry="13" fill="#fff6e0" opacity=".55" transform="rotate(32 -17 -82)"/>
+<rect x="-19" y="-38" width="38" height="8" rx="4" fill="#c8342a"/><path d="M-16-36H10" stroke="#ff9a88" stroke-width="1.6" stroke-linecap="round"/>
+<g fill="none" stroke="#c8342a" stroke-width="3.2" stroke-linecap="round"><path d="M12-34C28-46 40-30 26-28S14-32 12-34M12-34C30-28 30-14 20-18S14-30 12-34"/><path d="M14-32Q34-20 33-4"/></g>
+<circle cx="12" cy="-34" r="4.500" fill="#e0483a"/><path d="M29-5h9l3 20q-7 4-15 0z" fill="#d9402f"/><rect x="28" y="-8" width="11" height="6" rx="2" fill="url(#u-filete)"/></svg>`;
 function hojaGoshuin(n, viva) {
   const {i, f} = mios()[n], [dib, nombre] = GOSHUIN(f)[i];
   const h = el(`<svg class="a" width="264" height="380" viewBox="0 0 264 380" style="left:108px;top:44px;background:#fefdf9;border-radius:3px;overflow:hidden;pointer-events:none">${FILTROS}${dib}</svg>`);
   el(`<div class="c" style="top:436px;font-size:13px;pointer-events:none">${nombre}</div>`);
   if (!viva) return;
-  // primero se escribe, letra a letra, y al final cae el sello: solo opacidad y translate (la Pi)
-  const tinta = [...h.querySelectorAll('.ti > g, .pt')], sellos = [...h.querySelectorAll('.se')];
-  [...tinta, ...sellos].forEach(g => g.style.opacity = 0);
-  tinta.forEach((g, k) => luego(() => g.style.opacity = '', 300 + k * 110));
-  const fin_ = 500 + tinta.length * 110;
-  luego(() => {
-    const s = el(`<div class="a" style="left:170px;top:110px;pointer-events:none">${SELLADOR}</div>`);
-    s.animate([{translate: '0 -330px'}, {translate: '0 0'}], {duration: 420, easing: 'ease-in'});
-    luego(() => { sellos.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); bien(); s.animate([{translate: '0 0'}, {translate: '0 -460px'}], {duration: 600, delay: 150}).onfinish = () => s.remove(); }, 430);
-  }, fin_);
+  // primero se escribe: letra a letra, y los dibujos trazo a trazo
+  const sellos = [...h.querySelectorAll('.se')].filter(g => g.getBBox().width < 230); // el pan de oro es papel, ya está
+  sellos.forEach(g => g.style.opacity = 0);
+  // el pincel va por encima: zigzaguea sobre cada letra según asoma y sigue la línea de cada dibujo
+  const base = P.getBoundingClientRect(), k = 480 / base.width, aqui = (x, y) => `${(x - base.left) * k}px ${(y - base.top) * k}px`;
+  const pincel = el(`<div class="a" style="left:0;top:0;width:0;height:0;translate:520px 120px;pointer-events:none;z-index:5">${PINCEL}</div>`);
+  const mueve = (puntos, ms) => { pincel.style.translate = puntos[puntos.length - 1]; pincel.animate(puntos.map(translate => ({translate})), {duration: ms}); };
+  let t = 300;
+  h.querySelectorAll('.ti > g, .pt > *').forEach(g => {
+    g.style.opacity = 0;
+    if (g.parentNode.classList.contains('ti')) {
+      const r = g.getBoundingClientRect(), ms = Math.max(130, Math.min(420, r.height * k * 4));
+      const puntos = [0, 1, 2, 3, 4, 5].map(i => aqui(r.left + r.width * (i % 2 ? .78 : .22), r.top + r.height * i / 5));
+      luego(() => { g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms}); mueve(puntos, ms); }, t);
+      t += ms; return;
+    }
+    const trazo = g.getTotalLength(), ms = Math.min(1100, 260 + trazo * 2.6), m = g.getScreenCTM();
+    const puntos = Array.from({length: 21}, (_, i) => { const q = g.getPointAtLength(trazo * i / 20).matrixTransform(m); return aqui(q.x, q.y); });
+    g.setAttribute('pathLength', 1); g.style.strokeDasharray = '1 2';
+    const relleno = g.getAttribute('fill'); if (relleno) g.style.fillOpacity = 0; // la silueta: primero el contorno
+    luego(() => { g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); mueve(puntos, ms); }, t);
+    t += ms;
+    if (relleno) luego(() => g.style.fillOpacity = '', t);
+  });
+  luego(() => { pincel.animate([{translate: pincel.style.translate}, {translate: '620px -80px'}], {duration: 420, easing: 'ease-in'}).onfinish = () => pincel.remove(); pincel.style.translate = '620px -80px'; }, t);
+  t += 300;
+  // y luego los sellos, de uno en uno, cada uno cayendo donde marca (dos dibujos en el mismo sitio son un solo sello)
+  const golpes = [];
+  sellos.forEach(g => {
+    const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, ya = golpes.find(s => Math.hypot(s.x - x, s.y - y) < 14);
+    if (ya) { ya.g.push(g); ya.w = Math.max(ya.w, r.width); } else golpes.push({x, y, w: r.width, g: [g]});
+  });
+  golpes.forEach((s, i) => luego(() => {
+    const w = Math.max(44, Math.min(150, s.w * k)), alto = w * 180 / 140;
+    const m = el(`<div class="a" style="left:${(s.x - base.left) * k - w / 2}px;top:${(s.y - base.top) * k - alto * 155 / 180}px;line-height:0;pointer-events:none">${SELLADOR(w, alto)}</div>`);
+    m.animate([{translate: '0 -480px'}, {translate: '0 0'}], {duration: 380, easing: 'ease-in'});
+    luego(() => { s.g.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); if (i === golpes.length - 1) bien(); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
+  }, t + 200 + i * 950));
 }
 
 // da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
