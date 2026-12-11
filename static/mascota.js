@@ -1603,16 +1603,16 @@ Object.assign(ICO, {
   copa: '<path d="M14 8h20v10c0 8-4 13-10 13s-10-5-10-13z" fill="#ffd45e"/><path d="M14 12H7c0 8 4 11 9 11M34 12h7c0 8-4 11-9 11" fill="none" stroke="#ffd45e" stroke-width="3"/><path d="M24 30v7M15 41h18" stroke="#c8861a" stroke-width="5" stroke-linecap="round"/>',
 });
 // una fila de menú: icono propio, nombre y cómo está hoy
-const filaMenu = (icono, titulo, nota, top, f) => boton(`${ico(icono, 46)}<span style="line-height:1.2">${titulo}<br><small style="opacity:.75">${nota}</small></span>`, `left:70px;top:${top}px;width:340px;height:66px;display:flex;align-items:center;gap:14px;text-align:left;padding:0 22px;border:2px solid #aa8d5f;background:#2a2014;font-size:19px`, f);
+const filaMenu = (icono, titulo, nota, top, f) => boton(`${ico(icono, 46)}<span style="line-height:1.2"><b>${titulo}</b><br><small style="opacity:.75">${nota}</small></span>`, `left:70px;top:${top}px;width:340px;height:66px;display:flex;align-items:center;gap:14px;text-align:left;padding:0 22px;border:2px solid #aa8d5f;background:#2a2014;font-size:19px`, f);
 
 V.juntos = ['Jugar juntos', () => {
   if (!nacido()) return;
   cabecera('いっしょに', 'mascota');
   const quedan = Math.max(0, trucosDia() - Object.keys(clase()).length);
-  filaMenu('paseo', 'Paseo', SITIOS[sitioDe(S.pet.paseos || 0)][2], 74, () => ir('paseo'));
-  filaMenu('pelota', 'Pelota', `agilidad ${S.pet.agilidad || 0}`, 148, () => ir('pelota'));
-  filaMenu('truco', 'Trucos', quedan ? `hoy puede aprender ${quedan}` : 'hoy ya ha dado clase', 222, () => ir('trucos'));
-  filaMenu('copa', 'Concursos', haCompetido() ? 'hoy solo ensayos' : 'puede competir hoy', 296, () => ir('concurso'));
+  filaMenu('paseo', 'Paseo', SITIOS[mapas()][2], 74, () => ir('paseo'));
+  filaMenu('pelota', 'Pelota', `Agilidad ${S.pet.agilidad || 0}`, 148, () => ir('pelota'));
+  filaMenu('truco', 'Trucos', quedan ? `Hoy puede aprender ${quedan}` : 'Hoy ya ha dado clase', 222, () => ir('trucos'));
+  filaMenu('copa', 'Concursos', haCompetido() ? 'Hoy solo ensayos' : 'Puede competir hoy', 296, () => ir('concurso'));
   boton('Minijuegos', 'left:116px;top:376px;width:120px;font-size:14px', () => ir('juegos'));
   boton('Ficha', 'left:244px;top:376px;width:120px;font-size:14px', () => ir('ficha'));
 }, 'Enséñale trucos, tírale la pelota, sácale de paseo o llévale a un concurso.'];
@@ -1710,17 +1710,40 @@ V.pelota = ['Tirar la pelota', concurso => {
   });
 }, 'Arrastra la pelota hacia arriba y suelta. Cada tiro entrena su agilidad: cuanta más tenga, más veces la coge al vuelo.'];
 
-const SITIOS = [ // los paseos que hacen falta, nombre, cielo y suelo, y lo que se ve (el parque usa su dibujo)
-  [0, 'こうえん', 'Parque', 'linear-gradient(#ffd0a8 0,#ffe9d0 55%,#8fc46a 55% 70%,#d9b98a 70%)', null, 'flor'],
-  [5, 'うみ', 'Playa', 'linear-gradient(#8fd0ff 0,#d8f2ff 45%,#3f9ac8 45% 55%,#f6dca0 55%)', ['🌴', '⛱️', '🐚', '🦀'], 'sol'],
-  [15, 'じんじゃ', 'Santuario', 'linear-gradient(#cfe0c0 0,#eef5e0 55%,#6a9a5a 55% 70%,#b9b0a4 70%)', ['⛩️', '🌲', '🏮', '🌲'], 'kasa'],
-  [30, 'おまつり', 'Festival', 'linear-gradient(#141a48 0,#3a2a60 55%,#5a3a2a 55%)', ['🏮', '🍧', '🎐', '🎆'], 'gato']];
-const sitioDe = p => SITIOS.filter(x => p >= x[0]).length - 1; // ponytail: se pasea por el último abierto, sin elegir
+/* ---- paseo como en Nintendogs: se dibuja la ruta en el mapa y por el camino hay que hacer cosas ---- */
+const SITIOS = [ // amistad que abre el mapa, nombre, cielo, suelo del mapa y ropa que se puede encontrar (el índice es el de HALLAZGOS en el servidor)
+  [1, 'こうえん', 'Barrio', 'linear-gradient(#ffd0a8 0,#ffe9d0 55%,#8fc46a 55% 70%,#d9b98a 70%)', '#c4d49a', 'flor'],
+  [3, 'うみ', 'Playa', 'linear-gradient(#8fd0ff 0,#d8f2ff 45%,#3f9ac8 45% 55%,#f6dca0 55%)', '#f0d9a0', 'sol'],
+  [5, 'じんじゃ', 'Santuario', 'linear-gradient(#cfe0c0 0,#eef5e0 55%,#6a9a5a 55% 70%,#b9b0a4 70%)', '#a9c49a', 'kasa'],
+  [8, 'おまつり', 'Festival', 'linear-gradient(#141a48 0,#3a2a60 55%,#5a3a2a 55%)', '#6a5a8a', 'gato']];
+// un mapa abierto se queda abierto aunque cambie de mascota; quien ya paseaba conserva los que tenía
+const mapas = () => S.mapas = Math.max(S.mapas ?? [5, 15, 30].filter(p => (S.pet?.paseos || 0) >= p).length, SITIOS.filter(x => nivel() >= x[0]).length - 1);
 const premiosHoy = () => S.pet.paseoDia?.dia === new Date().toDateString() ? S.pet.paseoDia.n : 0;
-async function vuelve(yen) {
-  const antes = S.pet.paseos || 0, sitio = sitioDe(antes), hechos = premiosHoy(), premio = TAMA.libre || hechos < 2;
+const CASA = [240, 360], HUECOS = [[140, 170], [240, 155], [340, 170], [105, 252], [190, 258], [295, 258], [375, 252], [135, 335], [345, 335]];
+const aguante = () => 420 + Math.min(480, (S.pet.paseos || 0) * 30); // píxeles de ruta; crece paseando
+// añade un trozo a la ruta sin pasarse de lo que aguanta y apunta, en orden, los sitios por los que pasa
+function traza(ruta, x, y, nodos, max) {
+  const [ax, ay] = ruta.pts[ruta.pts.length - 1], d = Math.hypot(x - ax, y - ay), n = Math.ceil(d / 8);
+  for (let i = 1; i <= n && ruta.largo < max; i++) {
+    const p = [ax + (x - ax) * i / n, ay + (y - ay) * i / n];
+    ruta.pts.push(p); ruta.largo += d / n;
+    nodos.forEach(nodo => { if (!ruta.visto.includes(nodo) && Math.hypot(p[0] - nodo.x, p[1] - nodo.y) < 28) ruta.visto.push(nodo); });
+  }
+}
+const SUCESOS = ['caca', 'hueso', 'regalo'];
+const SALUDOS = ['おはよう', 'こんにちは', 'こんばんは'];
+
+let musica;
+function musicaDePaseo() { // suena mientras se esté de paseo; al salir de la pantalla se calla sola
+  clearInterval(musica); let k = 0;
+  const toca = () => pantalla === 'paseando' ? window.KaitoSonido?.play('paseo', k++) : clearInterval(musica);
+  musica = setInterval(toca, 2000); toca();
+}
+async function vuelve(yen, sitio) {
+  clearInterval(musica);
+  const hechos = premiosHoy(), premio = TAMA.libre || hechos < 2;
   const ropa = premio && !S.tengo[SITIOS[sitio][5]] && Math.random() < .25 ? SITIOS[sitio][5] : null;
-  S.pet.paseos = antes + 1; N().paseos++; if (premio) S.pet.paseoDia = {dia: new Date().toDateString(), n: hechos + 1};
+  S.pet.paseos = (S.pet.paseos || 0) + 1; N().paseos++; if (premio) S.pet.paseoDia = {dia: new Date().toDateString(), n: hechos + 1};
   if (ropa) S.tengo[ropa] = 1;
   alJugar(); guardar();
   const e = await pide('/tamagotchi/paseo', {sitio, premio: premio && !ropa ? 1 : 0}).catch(() => ({}));
@@ -1728,34 +1751,114 @@ async function vuelve(yen) {
   const hallado = CAT.find(c => c.id === e.hallazgo);
   const icono = ropa ? cosa(ropa).ic : hallado ? `<svg width="130" height="130" viewBox="0 0 64 64"><use href="#o-${hallado.id}"/></svg>` : '🌸';
   const trae = ropa ? `Está en el armario: ${cosa(ropa).jp}` : hallado ? `Ha encontrado ${hallado.jp}` : premio ? 'Vuelve muy contenta' : 'Hoy ya no encuentra nada más';
-  tarjeta(icono, 'ただいま！', trae, `+${yen} ¥`, sitioDe(antes + 1) > sitio ? `¡Sitio nuevo: ${SITIOS[sitio + 1][2]}!` : '');
+  tarjeta(icono, 'ただいま！', trae, `+${yen} ¥`, '');
 }
 
-V.paseo = ['Paseo', () => {
+// el recorrido: camina y en cada parada de la ruta hay que hacer algo con el dedo
+function camina(sitio, paradas) {
+  const [, , , fondo] = SITIOS[sitio];
+  let yen = 0, i = 0;
+  const cobra = n => { const y = propina(n); yen += y; return y ? ` +${y} ¥` : ''; };
+  const escena = () => {
+    ir('paseando'); P.style.background = fondo;
+    cabecera('さんぽ', 'juntos');
+    const parada = paradas[i++];
+    if (!parada) return vuelve(yen, sitio);
+    const b = bichito(150, 165, 200, null);
+    const paso = b.animate([{translate: '0 0', rotate: '-4deg'}, {translate: '0 -14px', rotate: '4deg'}], {duration: 260, iterations: Infinity, direction: 'alternate'});
+    el(`<div class="c" style="top:76px;pointer-events:none"><span class="chip" style="font-size:13px">Parada ${i} de ${paradas.length}</span></div>`);
+    const dice = el('<div class="c" style="top:108px;pointer-events:none"><span class="chip" style="font-size:16px">てくてく… (Paseando)</span></div>').firstChild;
+    luego(() => {
+      paso.cancel(); pop();
+      let hecho = false;
+      const fin = (ok, texto) => { if (hecho) return; hecho = true; dice.textContent = texto; ok ? bien() : mal(); luego(escena, 1600); };
+      PARADAS[parada](b, dice, fin, cobra);
+      luego(() => fin(false, 'Se ha cansado de esperar…'), 9000);
+    }, 1300);
+  };
+  escena();
+  musicaDePaseo();
+}
+const pieza = (svg, x, y, px) => el(`<div class="a" style="left:${x - px / 2}px;top:${y - px / 2}px;width:${px}px;height:${px}px;line-height:0;touch-action:none;z-index:50"><svg viewBox="0 0 48 48" width="${px}" height="${px}">${svg}</svg></div>`);
+const PARADAS = {
+  caca(b, dice, fin, cobra) {
+    dice.textContent = 'うんち！ Arrastra la bolsa hasta la caca';
+    const c = el(`<div class="a" style="left:300px;top:320px;line-height:0">${EXTRA.caca[0]}</div>`);
+    const bolsa = pieza('<path d="M14 18h20l4 22q-14 6-28 0z" fill="#9fd0ff"/><path d="M18 18q-4-12 6-8 10-4 6 8" fill="none" stroke="#5a90c0" stroke-width="3"/>', 130, 360, 76);
+    let ini;
+    dedo(bolsa, (x, y) => ini = [x, y], (x, y) => bolsa.style.translate = `${x - ini[0]}px ${y - ini[1]}px`, (x, y) => {
+      if (Math.hypot(x - 325, y - 345) < 55) { c.remove(); bolsa.remove(); fin(true, `Recogida. えらい！${cobra(5)}`); }
+      else bolsa.style.translate = '';
+    });
+  },
+  hueso(b, dice, fin) {
+    dice.textContent = '¡Va a comerse algo! Tira de la correa hacia la izquierda';
+    pieza('<path d="M12 30l22-12" stroke="#fffaf0" stroke-width="8"/><g fill="#fffaf0"><circle cx="9" cy="28" r="6"/><circle cx="13" cy="35" r="6"/><circle cx="33" cy="13" r="6"/><circle cx="39" cy="20" r="6"/></g>', 385, 345, 70);
+    b.animate([{translate: '0 0'}, {translate: '60px 10px'}], {duration: 4000, fill: 'forwards'});
+    const z = el('<div class="a" style="left:0;top:150px;width:480px;height:290px;z-index:60;touch-action:none"></div>');
+    let ini;
+    dedo(z, x => ini = x, null, x => { if (ini - x > 90) { b.getAnimations().forEach(a => a.cancel()); b.animate([{translate: '60px 10px'}, {translate: '-30px 0'}], {duration: 300, fill: 'forwards'}); z.remove(); carino(4); fin(true, 'だめ！ (¡No!) Te ha hecho caso'); } });
+  },
+  regalo(b, dice, fin, cobra) {
+    dice.textContent = 'くんくん… Frota la tierra para desenterrar';
+    const m = pieza('<path d="M2 40q10-22 22-22t22 22z" fill="#a9763f"/><path d="M12 34l4 3m12-9l3 4m4 4l3-2" stroke="#6a4428" stroke-width="3" stroke-linecap="round"/>', 325, 355, 130);
+    let ult, andado = 0;
+    dedo(m, (x, y) => ult = [x, y], (x, y) => { if (!m.isConnected) return; andado += Math.hypot(x - ult[0], y - ult[1]); ult = [x, y]; m.style.opacity = 1 - andado / 700; if (andado > 500) { m.remove(); el('<div class="a" style="left:295px;top:320px;font-size:56px">🎁</div>'); fin(true, `¡Un regalo!${cobra(20)}`); } });
+  },
+  perro(b, dice, fin) {
+    const h = new Date().getHours(), bueno = h >= 5 && h < 11 ? SALUDOS[0] : h >= 5 && h < 18 ? SALUDOS[1] : SALUDOS[2];
+    dice.textContent = 'Un vecino con su perro. ¿Cómo saludas?';
+    el(`<div class="a" style="left:315px;top:200px;line-height:0">${dibujo(azar(Object.keys(PETS).filter(f => f !== S.pet.fam)), 2, 120)}</div>`);
+    SALUDOS.forEach((s, k) => boton(s, `left:${62 + k * 122}px;top:350px;width:112px;height:48px;padding:0;font-size:15px;z-index:60`, () => { di(s); if (s === bueno) { carino(6); salta(); fin(true, `${s}！ ¡Os habéis hecho amigos!`); } else fin(false, `A esta hora se dice ${bueno}`); }));
+  },
+  tienda(b, dice, fin, cobra) {
+    dice.textContent = 'いらっしゃいませ！ Elige una bolsa sorpresa';
+    [0, 1, 2].forEach(k => boton('<svg width="50" height="50" viewBox="0 0 48 48" style="pointer-events:none"><path d="M10 18h28l3 24H7z" fill="#e0342c"/><path d="M17 20v-6q7-10 14 0v6" fill="none" stroke="#ffd45e" stroke-width="3"/><circle cx="24" cy="31" r="6" fill="#ffd45e"/></svg>', `left:${108 + k * 92}px;top:345px;width:80px;height:70px;padding:0;border-radius:18px;z-index:60`, () => fin(true, `ありがとう！${cobra(azar([5, 10, 20]))}`)));
+  },
+  parque(b, dice, fin) {
+    dice.textContent = 'こうえん：lanza el disco hacia arriba';
+    const d = pieza('<ellipse cx="24" cy="24" rx="22" ry="10" fill="#ff8a3a"/><ellipse cx="24" cy="22" rx="12" ry="4" fill="#ffd45e"/>', 240, 390, 80);
+    let ini;
+    dedo(d, (x, y) => ini = y, null, (x, y) => { if (ini - y < 40) return; d.animate([{translate: '0 0', rotate: '0deg'}, {translate: '40px -240px', rotate: '360deg'}], {duration: 600, fill: 'forwards'}); salta(); S.pet.agilidad = Math.min(100, (S.pet.agilidad || 0) + 3); guardar(); fin(true, 'ナイスキャッチ！ +3 de agilidad'); });
+  },
+};
+V.paseando = ['De paseo', () => {}, 'Cada parada pide algo: recoger, tirar de la correa, desenterrar o saludar.'];
+
+V.paseo = ['Paseo', n => {
   if (!nacido()) return;
   cabecera('さんぽ', 'juntos');
-  const [, jp, , fondo, cosas_] = SITIOS[sitioDe(S.pet.paseos || 0)];
-  P.style.background = fondo;
-  el(`<div class="c" style="top:84px;pointer-events:none"><span class="chip" style="font-size:14px">${jp}</span></div>`);
-  if (!cosas_) el('<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><circle cx="360" cy="130" r="34" fill="#ff8a6a"/><path d="M40 265L180 120q20-14 40 0l140 145z" fill="#6a70b0"/><path d="M148 154L180 120q20-14 40 0l32 33-18-6-16 14-18-14-20 14z" fill="#fff"/></svg>');
-  const trozo = x => cosas_ ? `<g transform="translate(${x} 0)" font-size="64">${cosas_.map((c, i) => `<text x="${i * 120 + 20}" y="${i % 2 ? 255 : 275}">${c}</text>`).join('')}</g>` : `<g transform="translate(${x} 0)"><path d="M40 265v-80M100 265v-80M26 185h88M34 204h72" stroke="#e0342c" stroke-width="10" fill="none"/><path d="M214 265v-60" stroke="#6a4428" stroke-width="10"/><circle cx="214" cy="190" r="32" fill="#ffadc4"/><circle cx="192" cy="204" r="22" fill="#ffc6d8"/><circle cx="238" cy="204" r="22" fill="#ffc6d8"/><path d="M360 265v-70" stroke="#33294f" stroke-width="5"/><ellipse cx="360" cy="190" rx="15" ry="19" fill="#ff6a4a"/></g>`;
-  const calle = el(`<svg class="a" width="960" height="480" style="left:0;top:0;pointer-events:none">${trozo(0)}${trozo(480)}</svg>`);
-  calle.animate([{translate: '0 0'}, {translate: '-480px 0'}], {duration: 7000, iterations: Infinity});
-  const b = bichito(180, 80, 215, () => salta());
-  b.animate([{translate: '0 0', rotate: '-4deg'}, {translate: '0 -14px', rotate: '4deg'}], {duration: 260, iterations: Infinity, direction: 'alternate'});
-  const barra = el('<div class="a" style="left:140px;top:66px;width:200px;height:12px;border-radius:6px;background:#0004;overflow:hidden"><div style="height:100%;width:100%;background:#e0342c;transform-origin:left"></div></div>').firstChild;
-  barra.animate([{scale: '0 1'}, {scale: '1 1'}], {duration: 24000, fill: 'forwards'});
-  let yen = 0;
-  const OTROS = Object.keys(PETS).filter(f => f !== S.pet.fam);
-  const suelta = () => {
-    const k = Math.random(), tipo = k < .35 ? ['🪙', 5, '+5 ¥'] : k < .5 ? ['🎁', 20, '¡Un regalo! +20 ¥'] : k < .65 ? ['🌸', 0, 'いいにおい！ (¡Qué bien huele!)'] : k < .8 ? [EXTRA.caca[0], 2, 'Recogida. えらい！ +2 ¥'] : k < .9 ? ['🦋', 0, 'ちょうちょ！ (¡Una mariposa!)'] : [dibujo(azar(OTROS), 2, 90), 0, 'ともだち！ (¡Un amigo nuevo!)'];
-    const o = el(`<button class="a" style="left:480px;top:${tipo[0].startsWith('<svg viewBox="-18') ? 270 : 300 + Math.random() * 50}px;font-size:46px;line-height:1;padding:0;border:0;background:none;z-index:45">${tipo[0]}</button>`);
-    o.animate([{translate: '0 0'}, {translate: '-540px 0'}], {duration: 4200, fill: 'forwards'}).onfinish = () => o.remove();
-    o.onpointerdown = () => { o.remove(); const y = tipo[1] ? propina(tipo[1]) : 0; yen += y; if (!tipo[1]) { carino(6); salta(); } pop(); aviso(tipo[1] && !y ? 'Hoy ya no hay más monedas' : tipo[2], 1500); };
+  const abiertos = mapas(), sitio = n ?? abiertos, [, jp, es, , suelo] = SITIOS[sitio], max = aguante();
+  guardar();
+  P.style.background = suelo;
+  el('<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><path d="M20 170H460M20 255H460M20 337H460M135 110V420M240 110V420M345 110V420" stroke="#f4ead2" stroke-width="26" fill="none"/></svg>');
+  const barra = el('<div class="a" style="left:140px;top:66px;width:200px;height:12px;border-radius:6px;background:#0006;overflow:hidden"><div style="height:100%;background:#f6c063;transform-origin:left"></div></div>').firstChild;
+  el(`<div class="c" style="top:84px;pointer-events:none"><span class="chip" style="font-size:14px"><b>${jp}</b> · ${es}</span></div>`);
+  if (sitio > 0) boton('‹', 'left:86px;top:82px;width:44px;height:36px;padding:0;font-size:26px;line-height:30px', () => ir('paseo', sitio - 1));
+  if (sitio < abiertos) boton('›', 'left:350px;top:82px;width:44px;height:36px;padding:0;font-size:26px;line-height:30px', () => ir('paseo', sitio + 1));
+  const huecos = [...HUECOS].sort(() => Math.random() - .5);
+  const nodos = [['？', null], ['？', null], ['いぬ', 'perro'], ['みせ', 'tienda'], ['こうえん', 'parque']].map(([txt, que], k) => ({x: huecos[k][0], y: huecos[k][1], que, txt}));
+  const circulo = (x, y, txt, color) => el(`<div class="a" style="left:${x - 27}px;top:${y - 27}px;width:54px;height:54px;border-radius:50%;background:${color};border:3px solid #2a2014;color:#2a2014;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${txt.length > 3 ? 10 : txt.length > 1 ? 15 : 24}px;pointer-events:none">${txt}</div>`);
+  const linea = el('<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><polyline fill="none" stroke="#d6453c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>').firstChild;
+  const marcas = nodos.map(k => circulo(k.x, k.y, k.txt, '#fff3da'));
+  circulo(...CASA, 'うち', '#f6c063');
+  const zona = el('<div class="a" style="left:60px;top:122px;width:360px;height:274px;touch-action:none;z-index:30"></div>');
+  let ruta = null, dibujando = false;
+  const pinta = () => {
+    linea.setAttribute('points', ruta ? ruta.pts.join(' ') : '');
+    barra.style.scale = `${ruta ? Math.max(0, 1 - ruta.largo / max) : 1} 1`;
+    nodos.forEach((k, j) => marcas[j].style.background = ruta?.visto.includes(k) ? '#ff9a8a' : '#fff3da');
   };
-  cada(suelta, 1500);
-  luego(() => vuelve(yen), 24000);
-}, 'Un paseo de 24 segundos. Toca lo que aparece. Vuelve con sed y, los dos primeros del día, con algo que ha encontrado. Cuantos más paseos, más sitios.'];
+  dedo(zona, (x, y) => {
+    dibujando = Math.hypot(x - CASA[0], y - CASA[1]) < 60;
+    if (!dibujando) return aviso('Empieza a dibujar en tu casa (うち)', 1500);
+    ruta = {pts: [CASA], largo: 0, visto: []}; traza(ruta, x, y, nodos, max); pinta();
+  }, (x, y) => { if (dibujando) { traza(ruta, x, y, nodos, max); pinta(); } }, () => dibujando = false);
+  boton('¡Vamos!', 'left:180px;top:404px;width:120px;height:40px;background:#2a2014;z-index:40', () => {
+    if (!ruta || ruta.largo < 60) return aviso('Dibuja con el dedo por dónde vais a ir', 1800);
+    const paradas = ruta.visto.map(k => k.que || azar(SUCESOS));
+    camina(sitio, paradas.length ? paradas : [azar(SUCESOS)]);
+  });
+}, 'Dibuja la ruta desde casa. El aguante limita lo larga que es y crece paseando. En cada parada hay que hacer algo. Más amistad, más mapas.'];
 
 const PRUEBAS = {
   trucos: ['truco', 'Obediencia', k => ['Los jueces piden 3 trucos', 'Dibuja cada gesto antes de 6 s', `Gana con ${LIGA_MIN.trucos[k]} puntos de 30`]],
@@ -1814,13 +1917,13 @@ V.concurso = ['Concurso', tipo => {
 V.ficha = ['Ficha', () => {
   if (!nacido()) return;
   cabecera('きろく', 'juntos');
-  const p = S.pet.paseos || 0, sig = SITIOS[sitioDe(p) + 1];
+  const p = S.pet.paseos || 0, m = mapas(), sig = SITIOS[m + 1];
   const barra = v => `<span style="display:inline-block;width:110px;height:9px;border-radius:5px;background:#4a3518;vertical-align:middle"><span style="display:block;width:${v}%;height:100%;border-radius:5px;background:#f6c063"></span></span>`;
   const copas = t => '🏆'.repeat(ganadas(t)) || '—';
   const r = el('<div class="a" style="left:72px;top:72px;width:336px;display:flex;flex-direction:column;gap:6px"></div>');
   [`💗 Cariño ${barra(S.pet.carino || 0)}<br><small>aprende antes los trucos</small>`,
     `🎾 Agilidad ${barra(S.pet.agilidad || 0)}<br><small>coge más pelotas al vuelo</small>`,
-    `🌸 Paseos: ${p} · ${SITIOS[sitioDe(p)][2]}<br><small>${sig ? `${sig[2]} en ${sig[0] - p} paseos más` : 'todos los sitios abiertos'} · premios hoy ${TAMA.libre ? '∞' : `${Math.min(2, premiosHoy())} de 2`}</small>`,
+    `🌸 Paseos: ${p} · ${SITIOS[m][2]}<br><small>${sig ? `${sig[2]} con amistad ${sig[0]}` : 'todos los mapas abiertos'} · premios hoy ${TAMA.libre ? '∞' : `${Math.min(2, premiosHoy())} de 2`}</small>`,
     `🎓 Concurso de trucos: ${copas('trucos')}<br><small>${ganadas('trucos') === 4 ? 'maestro' : `toca ${LIGAS[liga('trucos')]}: ${LIGA_MIN.trucos[liga('trucos')]} puntos`}</small>`,
     `🏅 Concurso de pelota: ${copas('pelota')}<br><small>${ganadas('pelota') === 4 ? 'maestro' : `toca ${LIGAS[liga('pelota')]}: ${LIGA_MIN.pelota[liga('pelota')]} al vuelo de 5`}</small>`,
   ].forEach(t => el(`<div class="chip" style="font-size:14px;text-align:left;line-height:1.35">${t}</div>`, r));

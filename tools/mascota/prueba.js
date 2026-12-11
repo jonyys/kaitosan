@@ -9,7 +9,7 @@ ctx.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(R), tex
 ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
-  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca}); const sePremia');
+  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas}); const sePremia');
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -85,5 +85,12 @@ setImmediate(() => setImmediate(() => {
   anotaJuego('hanabi', 0);
   premia(500); S.mascotas = {A2: 1}; COSAS.slice(0, 20).forEach(c => S.tengo[c.id] = 1);
   GANADO.forEach((ya, i) => i !== 11 && assert.ok(ya(), 'sello ' + (i + 1) + ' no cae'));
+  // paseo: la ruta no pasa del aguante, apunta los sitios en orden y los mapas abiertos no se pierden
+  const {traza, mapas} = ctx.__t(), a = {x: 100, y: 0}, b = {x: 300, y: 0}, lejos = {x: 900, y: 0}, ruta = {pts: [[0, 0]], largo: 0, visto: []};
+  traza(ruta, 1000, 0, [b, lejos, a], 400);
+  assert.ok(ruta.largo >= 400 && ruta.largo < 408);
+  assert.deepStrictEqual(ruta.visto, [a, b]);
+  delete S.mapas; S.pet = {...NUEVA('A'), paseos: 16}; assert.strictEqual(mapas(), 2, 'conserva los mapas de antes');
+  premia(500); assert.strictEqual(mapas(), 3); S.pet = NUEVA('M'); assert.strictEqual(mapas(), 3);
   console.log('equilibrio ok');
 }));
