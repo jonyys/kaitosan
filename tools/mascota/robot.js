@@ -171,7 +171,7 @@ gana = (yen, amistad) => { if (yen > 0) window.KaitoSonido?.play('yen'); ganaAnt
 socket.on('yenes', d => { // clase terminada o práctica: la mascota ha estudiado
   TAMA.yen += d.cantidad || 0;
   if (!activo) return;
-  if (d.motivo === 'clase') { S.stats.estudio++; tarea('estudio'); guardar(); } else if (d.motivo === 'practica') cuida('estudio');
+  if (d.motivo === 'clase') { S.stats.estudio++; tarea('estudio'); guardar(); } else if (d.motivo === 'practica') tareaClase('estudio'); // cuenta para el sello, sin premio de clase por cada tarjeta
 });
 // si Kaito escucha, habla o da clase, se vuelve a la cara
 socket.on('estado', d => { if (d.estado !== 'idle' && pantalla !== 'cara') ir('cara'); });
