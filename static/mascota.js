@@ -1627,8 +1627,7 @@ V.juntos = ['Jugar juntos', () => {
   filaMenu('pelota', 'Pelota', `Agilidad ${S.pet.agilidad || 0}`, 148, () => ir('pelota'));
   filaMenu('truco', 'Trucos', `Dominados ${Object.keys(TRUCOS).filter(id => sabe(id) >= 100).length} de ${Object.keys(TRUCOS).length}`, 222, () => ir('trucos'));
   filaMenu('copa', 'Concursos', haCompetido() ? 'Hoy solo ensayos' : 'Puedes competir hoy', 296, () => ir('concurso'));
-  boton('Minijuegos', 'left:116px;top:376px;width:120px;font-size:14px', () => ir('juegos'));
-  boton('Ficha', 'left:244px;top:376px;width:120px;font-size:14px', () => ir('ficha'));
+  boton('Ficha', 'left:180px;top:376px;width:120px;font-size:14px', () => ir('ficha'));
 }, 'Enséñale trucos, tírale la pelota, sácale de paseo o llévale a un concurso.'];
 
 // el gesto de cada truco, dibujado
