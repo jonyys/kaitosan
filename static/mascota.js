@@ -1559,7 +1559,7 @@ function trae(i) {
   if (m.guardada !== new Date().toDateString()) m.hoy = {}; // los cuidados de otro día no cuentan hoy
   delete m.guardada; S.pet = m; guardar(); ir('mascota'); aviso(`ただいま！ ${nombreDe(m)} ha vuelto`, 3000);
 }
-const cortina = (html = '', z = 980) => el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af7;z-index:${z};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;color:#fff3da;text-align:center">${html}</div>`);
+const cortina = (html = '', z = 980) => el(`<div class="a" style="left:-30px;top:-30px;width:540px;height:540px;padding:30px;box-sizing:border-box;background:#15100af7;z-index:${z};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;color:#fff3da;text-align:center">${html}</div>`);
 const filaDe = v => el('<div style="display:flex;gap:12px;justify-content:center"></div>', v);
 const tecla = (donde, t, css, f) => { const b = el(`<button style="min-width:120px;height:48px;padding:0 18px;font-size:16px;font-weight:800;${css}">${t}</button>`, donde); b.onclick = e => { e.stopPropagation(); pop(); f(); }; return b; };
 const grande = (m, px) => dibujo(m.fam, forma(m), px).replace('<svg ', `<svg style="width:${px}px;height:${px}px;flex:none" `);
@@ -1595,9 +1595,9 @@ function ponNombre(m, fin) {
 }
 // el día que se hace adulta, se despide
 function despedida() {
-  const m = S.pet, v = cortina(`${grande(m, 170)}<div style="font-size:24px;font-weight:800">いってらっしゃい！</div><div style="width:320px;font-size:16px;line-height:1.4">${nombreDe(m)} ya es mayor y se va a vivir a Japón.<br><small style="opacity:.75">Puedes traerle de vuelta desde Colección</small></div>`), r = filaDe(v);
-  tecla(r, 'Nombre', '', () => ponNombre(m, () => { v.remove(); despedida(); }));
-  tecla(r, 'Adiós', ORO, () => { v.remove(); viajeAJapon(m); });
+  const m = S.pet, v = cortina(`${grande(m, 160)}<div style="font-size:24px;font-weight:800">おめでとう！</div><div style="width:330px;font-size:16px;line-height:1.4">${nombreDe(m)} ya es mayor y puede independizarse e irse a vivir a Japón.<br><small style="opacity:.75">Si se va, podrás traerle de vuelta desde Colección.</small></div>`), r = filaDe(v);
+  tecla(r, 'Seguir conmigo', ORO, () => { delete m.parte; guardar(); v.remove(); });
+  tecla(r, 'Irse a Japón', '', () => { v.remove(); viajeAJapon(m); });
 }
 // el avión de la despedida: se despide con la mano, sube con sus maletas por la escalerilla y despega hacia Japón
 const AVION = `<svg viewBox="0 0 260 110" width="220" height="93" style="display:block;overflow:visible"><defs><linearGradient id="av-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1f5fa"/><stop offset="1" stop-color="#cfd9e6"/></linearGradient></defs>
@@ -1620,10 +1620,11 @@ const MALETA = (cuerpo, banda, ancho) => `<svg viewBox="0 0 48 44" width="${anch
 function viajeAJapon(m) {
   m.ciudad ||= azar(CIUDADES); // la que se dice en la escena es a la que va
   let acabado = false;
-  const esc = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;z-index:985;overflow:hidden;background:linear-gradient(#ffcf9a,#9ccbf0 60%,#cfe8fa);pointer-events:auto;opacity:0"></div>`);
-  esc.animate([{opacity: 0}, {opacity: 1}], {duration: 500, fill: 'forwards'});
-  el('<div class="a" style="left:0;top:366px;width:480px;height:120px;background:#6b6f78"></div>', esc);
-  el('<div class="a" style="left:0;top:410px;width:480px;height:6px;background:repeating-linear-gradient(90deg,#fff3da 0 34px,transparent 34px 68px)"></div>', esc);
+  const fondo = el(`<div class="a" style="left:-30px;top:-30px;width:540px;height:540px;z-index:985;overflow:hidden;background:linear-gradient(#ffcf9a,#9ccbf0 60%,#cfe8fa);pointer-events:auto;opacity:0"></div>`);
+  const esc = el('<div class="a" style="left:30px;top:30px;width:480px;height:480px"></div>', fondo); // dentro, las mismas coordenadas de siempre
+  fondo.animate([{opacity: 0}, {opacity: 1}], {duration: 500, fill: 'forwards'});
+  el('<div class="a" style="left:-30px;top:366px;width:540px;height:180px;background:#6b6f78"></div>', esc);
+  el('<div class="a" style="left:-30px;top:410px;width:540px;height:6px;background:repeating-linear-gradient(90deg,#fff3da 0 34px,transparent 34px 68px)"></div>', esc);
   [[30, 70, 1], [300, 120, .8], [150, 190, .6]].forEach(([x, y, k], n) => el(`<div class="a" style="left:${x}px;top:${y}px;scale:${k}">${NUBE}</div>`, esc).animate([{translate: '0 0'}, {translate: '-140px 0'}], {duration: 10000 + n * 800, fill: 'forwards'}));
   const aviso1 = el('<div class="c" style="top:64px;font-size:26px;font-weight:800;color:#3a2a10;opacity:0;text-shadow:0 0 8px #fff">いってらっしゃい！</div>', esc);
   const aviso2 = el(`<div class="c" style="top:100px;font-size:16px;color:#3a2a10;opacity:0">${nombreDe(m)} se va a vivir a ${ciudadDe(m)}</div>`, esc);
@@ -1634,9 +1635,9 @@ function viajeAJapon(m) {
   esc.append(yo.n);
   const fin = () => {
     if (acabado) return; acabado = true;
-    esc.animate([{opacity: 1}, {opacity: 0}], {duration: 400, fill: 'forwards'}).onfinish = () => { jubila(); S.pet = null; guardar(); ir('huevos'); };
+    fondo.animate([{opacity: 1}, {opacity: 0}], {duration: 400, fill: 'forwards'}).onfinish = () => { jubila(); S.pet = null; guardar(); ir('huevos'); };
   };
-  esc.onclick = fin; // tocar la pantalla salta la escena
+  fondo.onclick = fin; // tocar la pantalla salta la escena
   // 1. llega el avión y se despide con la mano, sin cortes, hasta el final
   avion.animate([{translate: '320px 0'}, {translate: '0 0'}], {duration: 1200, easing: 'ease-out', fill: 'forwards'});
   const suena = (n, a) => window.KaitoSonido?.play(n, a);
@@ -2751,7 +2752,7 @@ V.mascota[1] = (base => () => {
   // lo que se pulsa para salir: la puerta dibujada en la pared
   const puerta = el('<button class="a" aria-label="Salir" style="left:326px;top:108px;width:66px;height:154px;padding:0;background:none;border-radius:0"></button>', escena);
   puerta.onclick = () => { pop(); ir('menu'); };
-  const velo = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#0006;z-index:25"></div>');
+  const velo = el('<div class="a" style="left:-30px;top:-30px;width:540px;height:540px;background:#0006;z-index:25"></div>');
   const cajon = el('<div class="a cajon"><i style="position:absolute;left:218px;top:10px;width:44px;height:5px;border-radius:3px;background:#5a4020"></i></div>');
   const abre = si => { cajon.classList.toggle('abierto', si); velo.style.display = si ? '' : 'none'; };
   abre(false);
@@ -3133,7 +3134,7 @@ function lista() {
 function revisaSellos() {
   if (!activo) return;
   if (S.omikuji === 0 && !N().daikichi) { N().daikichi = 1; guardar(); }
-  if (!['cara', 'menu', 'mascota'].includes(pantalla) || hablando || window.kaitoJugando || document.querySelector('.face.sensei') || P.querySelector('[style*="z-index:980"]')) return;
+  if (!['cara', 'menu', 'mascota'].includes(pantalla) || hablando || window.kaitoJugando || document.querySelector('.face.sensei') || P.querySelector('[style*="z-index:98"], [style*="z-index:99"]')) return; // ni sobre una pregunta, el teclado o la despedida
   const i = GANADO.findIndex((ya, k) => !mios().some(g => g.i === k) && ya());
   if (i < 0) return;
   mios().push({i, f: hoy()}); guardar();

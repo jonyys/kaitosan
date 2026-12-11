@@ -319,7 +319,7 @@ function lista() {
 function revisaSellos() {
   if (!activo) return;
   if (S.omikuji === 0 && !N().daikichi) { N().daikichi = 1; guardar(); }
-  if (!['cara', 'menu', 'mascota'].includes(pantalla) || hablando || window.kaitoJugando || document.querySelector('.face.sensei') || P.querySelector('[style*="z-index:980"]')) return;
+  if (!['cara', 'menu', 'mascota'].includes(pantalla) || hablando || window.kaitoJugando || document.querySelector('.face.sensei') || P.querySelector('[style*="z-index:98"], [style*="z-index:99"]')) return; // ni sobre una pregunta, el teclado o la despedida
   const i = GANADO.findIndex((ya, k) => !mios().some(g => g.i === k) && ya());
   if (i < 0) return;
   mios().push({i, f: hoy()}); guardar();
