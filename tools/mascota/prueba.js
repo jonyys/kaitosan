@@ -102,9 +102,12 @@ setImmediate(() => setImmediate(() => {
   const {amistadDePaseo} = ctx.__t();
   S.pet = NUEVA('A');
   assert.strictEqual(String([amistadDePaseo(), amistadDePaseo(), amistadDePaseo(), S.pet.amistad]), '5,2,2,9', '5 el primero y 2 los demás');
-  const {atrapa} = ctx.__t();
-  assert.strictEqual(String([atrapa(1150, 0), atrapa(1400, 0), atrapa(1400, 100), atrapa(1380, 0, true), atrapa(null, 100), atrapa(100, 100)]), 'true,false,true,true,false,false', 'a tiempo, con agilidad o bandera hay más margen');
-  const {altura, choca} = ctx.__t();
-  assert.strictEqual(String([choca(0, altura(310, 0)), choca(0, altura(-1, 0)), choca(80, 0), altura(700, 0), altura(700, 100) > 0]), 'false,true,false,0,true', 'saltando a tiempo pasa; con agilidad el salto dura más');
+  const {atrapa, altura, choca} = ctx.__t();
+  assert.strictEqual(String([atrapa(1150, 0, .3), atrapa(1400, 0, .3), atrapa(1400, 100, .3), atrapa(1150, 0, .8), atrapa(1150, 75, .8), atrapa(null, 100, .1)]), 'true,false,true,false,true,false', 'a tiempo y dentro del alcance');
+  // un aro se pasa si el salto aguanta por encima lo que tarda en cruzarlo (36 px) en su categoría
+  const encima = (agi, pide) => { let n = 0, mejor = 0; for (let ms = 0; ms < 1000; ms++) { n = altura(ms, agi) >= pide ? n + 1 : 0; mejor = Math.max(mejor, n); } return mejor; };
+  [[46, 0, .17], [76, 25, .2], [99, 50, .23], [120, 75, .26]].forEach(([pide, agi, vel]) => assert.ok(encima(agi, pide) > 36 / vel + 40, `aro ${pide} posible con agilidad ${agi}`));
+  [76, 99, 120].forEach((pide, i) => assert.ok(encima([0, 25, 50][i], pide) < 36 / [.2, .23, .26][i], `aro ${pide} imposible sin entrenar`));
+  assert.strictEqual(String([choca(0, 0, 46), choca(30, 0, 46), choca(0, 50, 46)]), 'true,false,false');
   console.log('equilibrio ok');
 }));

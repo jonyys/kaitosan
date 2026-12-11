@@ -1736,12 +1736,15 @@ function resultado(tipo, puntos, texto) {
 }
 
 // atrapa al vuelo si tocas a tiempo; la agilidad (y apuntar a la bandera) ensanchan el margen
-const VUELO = 1150, margen = (agilidad, bandera) => 170 + agilidad * 1.5 + (bandera ? 70 : 0);
-const atrapa = (toque, agilidad, bandera) => toque !== null && Math.abs(toque - VUELO) <= margen(agilidad, bandera);
+// la mascota pone el límite (hasta dónde llega, según su agilidad) y tú el momento
+const VUELO = 1150, margen = agilidad => 170 + agilidad * 1.5, alcance = agilidad => Math.min(1, .4 + agilidad * .006);
+const atrapa = (toque, agilidad, lejos) => toque !== null && lejos <= alcance(agilidad) && Math.abs(toque - VUELO) <= margen(agilidad);
+const METAS = [.25, .55, .7, .85], PIDE_AGILIDAD = [0, 25, 50, 75]; // por categoría: dónde está la bandera y qué agilidad hace falta
+const suelo = lejos => 330 - lejos * 140; // altura en pantalla donde cae
 function ayudaPelota() {
   const paso = (n, texto) => `<span style="display:flex;align-items:center;gap:10px;font-size:17px;width:300px"><b style="flex:none;width:30px;height:30px;line-height:30px;border-radius:15px;background:#f6c063;color:#2a2014;text-align:center">${n}</b>${texto}</span>`;
   const hoja = el(`<button class="a" style="left:0;top:0;width:480px;height:480px;border:0;border-radius:0;padding:0;background:#15100a;color:#fff3da;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:left">
-    ${paso(1, 'Lanza la pelota hacia arriba')}${paso(2, 'Toca cuando el aro se cierre')}${paso(3, '3 seguidas dan agilidad')}
+    ${paso(1, 'Lanza la pelota hacia arriba')}${paso(2, 'Toca cuando el aro se cierre')}${paso(3, '2 seguidas dan agilidad: llega más lejos')}
     <span style="font-size:16px;opacity:.8">Toca para jugar</span></button>`);
   tapa(hoja);
 }
@@ -1758,16 +1761,18 @@ V.pelota = ['Tirar la pelota', concurso => {
   const b = bichito(150, 165, 215, null);
   const pelota = el('<div class="a" style="left:210px;top:350px;width:60px;height:60px;line-height:0;touch-action:none;z-index:50"><svg viewBox="-30 -30 60 60" width="60" height="60"><circle r="28" fill="#e0342c" stroke="#8f1420" stroke-width="2"/><path d="M-28 0Q0-18 28 0Q0 18-28 0M0-28Q-18 0 0 28Q18 0 0-28" fill="none" stroke="#ffd45e" stroke-width="3"/><circle cx="-9" cy="-11" r="5" fill="#fff3da"/><circle r="4" fill="#fff3da"/></svg></div>');
   const marca = el('<div class="c" style="top:82px;pointer-events:none;display:flex;justify-content:center"></div>');
-  const diana = el('<div class="a" style="top:162px;line-height:0;pointer-events:none"><svg width="44" height="52" viewBox="0 0 44 52"><path d="M8 50V4" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/><path d="M10 5h30l-9 11 9 11H10Z" fill="#e0342c"/></svg></div>');
+  // en concurso, una línea con bandera a pasar; jugando, hasta dónde llega hoy
+  const meta = METAS[liga('pelota')], marcado = concurso ? meta : alcance(S.pet.agilidad || 0);
+  const linea = el(`<div class="a" style="left:70px;top:${suelo(marcado)}px;width:340px;border-top:4px dashed ${concurso ? '#e0342c' : '#fff3da'};opacity:.85;pointer-events:none"><span class="a" style="right:0;top:-24px;font-size:13px;font-weight:800;color:#2a2014;background:#fff3da;border-radius:99px;padding:1px 9px;white-space:nowrap">${concurso ? 'Pasa la línea' : 'Llega hasta aquí'}</span></div>`);
   let tiros = [], racha = 0; // cada tiro: true si la cogió al vuelo
-  let ini, vuela_ = false, n = 0, cogidas = 0, objetivo = 0;
+  let ini, vuela_ = false, n = 0, cogidas = 0;
   // en concurso, los cinco tiros; jugando no hay tandas: cuántas lleva al vuelo y la agilidad, que sube a la vista
   const pinta = () => {
     const bolas = [0, 1, 2, 3, 4].map(k => `<i style="width:22px;height:22px;border-radius:11px;border:3px solid #fff3da;background:${k >= tiros.length ? '#0004' : tiros[k] ? '#ffd45e' : '#e0342c'}"></i>`).join('');
     const dentro = concurso ? `<span style="display:flex;gap:6px">${bolas}</span><b style="font-size:14px">Atrapa ${LIGA_MIN.pelota[liga('pelota')]} al vuelo</b>`
       : `<span style="display:flex;align-items:center;gap:8px">${ico('pelota', 26)}<b style="font-size:22px">${cogidas}</b>${ico('aguante', 26)}${barraTruco(S.pet.agilidad || 0, 80)}</span>`;
     marca.innerHTML = `<span style="display:flex;flex-direction:column;align-items:center;gap:4px;background:#2a2014;border-radius:18px;padding:6px 14px">${dentro}</span>`;
-    objetivo = Math.random() * 200 - 100; diana.style.left = `${232 + objetivo}px`; diana.style.display = concurso ? '' : 'none';
+    if (!concurso) linea.style.top = `${suelo(alcance(S.pet.agilidad || 0))}px`;
   };
   // el estado final queda en el estilo (sin «fill: forwards», que en la Pi dejaba pintada la mascota donde acababa)
   const anima = (nodo, pasos, duration) => { const {offset, ...fin} = pasos.at(-1); Object.assign(nodo.style, fin); nodo.animate(pasos, {duration, easing: 'ease-out'}); };
@@ -1785,33 +1790,34 @@ V.pelota = ['Tirar la pelota', concurso => {
   };
   const lanza = (dx, lejos) => {
     vuela_ = true; son([400, 600, 900]);
-    const suelo = 295 - lejos * 55, bandera = concurso && Math.abs(dx - objetivo) < 55, cae = suelo - 380;
+    const aqui = suelo(lejos), llega = Math.min(lejos, alcance(S.pet.agilidad || 0)), hasta = suelo(llega), cae = aqui - 380, pie = hasta - 327, talla = .8 - llega * .22;
     anima(pelota, [{translate: '0 0', scale: 1, rotate: '0deg'}, {translate: `${dx * .55}px ${cae - 150}px`, scale: .65, offset: .5}, {translate: `${dx}px ${cae}px`, scale: .45, rotate: '720deg'}], VUELO + 200);
     // el aro se cierra justo cuando hay que tocar
-    aro.style.left = `${240 + dx}px`; aro.style.top = `${suelo + 8}px`; aro.style.display = '';
+    aro.style.left = `${240 + dx}px`; aro.style.top = `${aqui + 8}px`; aro.style.display = '';
     aro.animate([{scale: 3.2, opacity: .4}, {scale: 1, opacity: 1}], {duration: VUELO});
-    const corre = {translate: `${dx}px ${suelo - 327}px`, scale: .7};
-    luego(() => anima(b, [{translate: '0 0', scale: 1}, {translate: `${dx / 2}px ${(suelo - 327) / 2 - 22}px`, scale: .85}, corre], 800), 150);
+    const corre = {translate: `${dx}px ${pie}px`, scale: talla};
+    luego(() => anima(b, [{translate: '0 0', scale: 1}, {translate: `${dx / 2}px ${pie / 2 - 22}px`, scale: (1 + talla) / 2}, corre], 800), 150);
     let toque = null; const t0 = performance.now();
     const dedo_ = el('<div class="a" style="left:0;top:0;width:480px;height:480px;z-index:55;touch-action:none"></div>');
     dedo_.onpointerdown = () => { toque ??= performance.now() - t0; };
     luego(() => {
       dedo_.remove(); aro.style.display = 'none';
-      const alVuelo = atrapa(toque, S.pet.agilidad || 0, bandera);
+      // en concurso solo cuenta si además pasa la línea
+      const corto = lejos > llega, alVuelo = atrapa(toque, S.pet.agilidad || 0, lejos) && (!concurso || lejos >= meta);
       const boca = {translate: `${dx}px ${cae - (alVuelo ? 55 : 8)}px`, scale: .5};
       if (alVuelo) {
-        cogidas++; racha++; bien(); if (!concurso) propina(10);
+        cogidas++; racha++; bien(); if (!concurso) propina(lejos > .6 ? 20 : 10); // lejos vale más
         pegatina(racha > 1 ? `¡${racha} seguidas!` : '¡Al vuelo!', '#d9583f');
         aSuSitio(pelota); anima(pelota, [boca, boca], 1);
-        anima(b, [corre, {translate: `${dx}px ${suelo - 382}px`, scale: .75}, corre], 420);
-      } else { racha = 0; pegatina(toque === null ? 'Cayó al suelo' : toque < VUELO ? '¡Muy pronto!' : '¡Tarde!', '#6a5a48'); }
-      // la agilidad cuesta: 3 puntos por cada tres seguidas al vuelo
-      if (!concurso && alVuelo && racha % 3 === 0) { S.pet.agilidad = Math.min(100, (S.pet.agilidad || 0) + 3); pegatina(`${ico('aguante', 26)} +3 de agilidad`, '#3f86a8', 205); }
+        anima(b, [corre, {translate: `${dx}px ${pie - 55}px`, scale: talla + .05}, corre], 420);
+      } else { racha = 0; pegatina(corto ? '¡No llega!' : concurso && lejos < meta ? 'Muy corto' : toque === null ? 'Cayó al suelo' : toque < VUELO ? '¡Muy pronto!' : '¡Tarde!', '#6a5a48'); }
+      // 3 puntos de agilidad por cada dos seguidas al vuelo: 75 se alcanza con 50 cogidas
+      if (!concurso && alVuelo && racha % 2 === 0) { S.pet.agilidad = Math.min(100, (S.pet.agilidad || 0) + 3); pegatina(`${ico('aguante', 26)} +3 de agilidad`, '#3f86a8', 205); }
       // la trae a tus pies
       luego(() => {
         const mia = {translate: `${dx}px ${cae - 8}px`, scale: .5};
         anima(pelota, [alVuelo ? boca : mia, {translate: `${dx / 2}px ${cae / 2 - 20}px`, scale: .65}, {translate: '0 -34px', scale: .75}], 700);
-        anima(b, [corre, {translate: `${dx / 2}px ${(suelo - 327) / 2 - 18}px`, scale: .9}, {translate: '0 24px', scale: 1.12}], 700);
+        anima(b, [corre, {translate: `${dx / 2}px ${pie / 2 - 18}px`, scale: .95}, {translate: '0 24px', scale: 1.12}], 700);
       }, 500);
       luego(() => {
         aSuSitio(pelota); aSuSitio(b); salta(); pop(); tiros.push(alVuelo); n++; pinta();
@@ -1827,7 +1833,7 @@ V.pelota = ['Tirar la pelota', concurso => {
     lanza(Math.max(-140, Math.min(140, (x - ini[0]) * 1.8)), Math.min(1, (ini[1] - y) / 250));
   });
   if (!S.vioPelota) { S.vioPelota = 1; guardar(); ayudaPelota(); }
-}, 'Lanza la pelota y toca justo cuando el aro se cierre para que la atrape al vuelo. Cada tres seguidas sube la agilidad: con más, el margen es mayor y los paseos más largos.'];
+}, 'Lanza la pelota y toca justo cuando el aro se cierre para que la atrape al vuelo. Cada dos seguidas sube la agilidad: con más, el margen es mayor y los paseos más largos.'];
 
 /* ---- paseo como en Nintendogs: se dibuja la ruta en la cuadrícula y por el camino se ve lo que has elegido ---- */
 const SITIOS = [ // amistad que abre el mapa, nombre, lugar propio, suelo del mapa, cielo y césped, y ropa que se puede desenterrar (el índice es el de HALLAZGOS en el servidor)
@@ -2214,9 +2220,26 @@ V.paseo = ['Paseo', n => {
   });
 }, 'Dibuja la ruta desde casa: por donde pases es lo que veréis. El aguante limita lo larga que es y crece paseando. Más amistad, más mapas: desliza de lado para cambiar.'];
 
-// la agilidad alarga el salto; solo tropieza si pasa por la valla sin haber subido
-const salto = agilidad => 620 + agilidad * 2, altura = (desde, agilidad) => desde >= 0 && desde < salto(agilidad) ? 130 * Math.sin(Math.PI * desde / salto(agilidad)) : 0;
-const choca = (dx, alto) => Math.abs(dx) < 30 && alto < 46;
+// la agilidad decide lo alto que salta: los aros de las categorías altas no los pasa sin entrenar
+const salto = agilidad => 620 + agilidad * 2, cima = agilidad => 80 + agilidad * .9;
+const altura = (desde, agilidad) => desde >= 0 && desde < salto(agilidad) ? cima(agilidad) * Math.sin(Math.PI * desde / salto(agilidad)) : 0;
+const choca = (dx, alto, pide) => Math.abs(dx) < 18 && alto < pide;
+const ARO = [46, 76, 99, 120];
+const dib = (w, h, svg) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible">${svg}</svg>`;
+// gesto, nombre, y el dibujo con los pies en la línea del suelo
+const OBSTACULOS = {
+  valla: ['g_pata', 'Toca', () => [52, 62, '<path d="M8 60V8M44 60V8" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/><path d="M6 16h40M6 34h40" stroke="#fff3da" stroke-width="9"/><path d="M14 16h8M30 16h8M14 34h8M30 34h8" stroke="#d9583f" stroke-width="9"/>']],
+  aro: ['g_salta', 'Sube', k => { const h = ARO[k] + 40; return [60, h, `<path d="M30 ${h}V${h - ARO[k] + 14}" stroke="#8a5a34" stroke-width="8"/><ellipse cx="30" cy="${h - ARO[k] - 14}" rx="17" ry="28" fill="none" stroke="#d9583f" stroke-width="9"/><ellipse cx="30" cy="${h - ARO[k] - 14}" rx="17" ry="28" fill="none" stroke="#fff3da" stroke-width="9" stroke-dasharray="14 14"/>`]; }],
+  tunel: ['g_sienta', 'Baja', () => [110, 84, '<path d="M4 84V50Q4 6 55 6t51 44v34Z" fill="#3f86a8"/><path d="M26 10Q12 30 12 84M55 6v14M84 10q14 20 14 74" stroke="#fff3da" stroke-width="5" fill="none"/><path d="M24 84V56q0-28 31-28t31 28v28Z" fill="#1c3a4a"/>']],
+  slalom: ['g_baila', 'Zigzag', () => [120, 90, [10, 43, 76, 109].map((x, i) => `<path d="M${x} 90V8" stroke="${i % 2 ? '#fff3da' : '#d9583f'}" stroke-width="9" stroke-linecap="round"/><path d="M${x} 8h18l-6 8 6 8H${x}Z" fill="#ffd45e"/>`).join('')]],
+  mesa: ['g_quieto', 'Mantén', () => [104, 40, '<rect x="2" y="2" width="100" height="14" rx="6" fill="#f6c063" stroke="#8a5a34" stroke-width="4"/><path d="M16 16v24M88 16v24" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/>']],
+};
+ICO.g_quieto = '<circle cx="24" cy="24" r="19" fill="none" stroke="#f6c063" stroke-width="5"/><rect x="16" y="14" width="6" height="20" rx="3" fill="#f6c063"/><rect x="27" y="14" width="6" height="20" rx="3" fill="#f6c063"/>';
+function ayudaCarrera() {
+  const filas = Object.entries({Valla: 'valla', Aro: 'aro', 'Túnel': 'tunel', Slalom: 'slalom', Mesa: 'mesa'}).map(([nombre, k]) => `<span style="display:flex;align-items:center;gap:12px;width:250px">${ico(OBSTACULOS[k][0], 38)}<b style="font-size:19px;flex:1">${nombre}</b><span style="font-size:17px;color:#f6c063">${{valla: 'toca', aro: 'desliza arriba', tunel: 'desliza abajo', slalom: 'zigzag', mesa: 'mantén'}[k]}</span></span>`).join('');
+  const hoja = el(`<button class="a" style="left:0;top:0;width:480px;height:480px;border:0;border-radius:0;padding:0;background:#15100a;color:#fff3da;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:left">${filas}<span style="font-size:16px;opacity:.8">Toca para empezar</span></button>`);
+  tapa(hoja); return hoja;
+}
 V.obstaculos = ['Carrera de obstáculos', () => {
   if (!nacido()) return;
   if (haCompetido()) return ir('concurso');
@@ -2224,37 +2247,82 @@ V.obstaculos = ['Carrera de obstáculos', () => {
   fondo(PARQUE);
   cabecera('', 'concurso');
   $('.volver').style.zIndex = 60;
-  const k = liga('agilidad'), vel = [.2, .235, .27, .31][k], agi = S.pet.agilidad || 0;
-  const valla = '<svg width="52" height="62" viewBox="0 0 52 62"><path d="M8 60V8M44 60V8" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/><path d="M6 16h40M6 34h40" stroke="#fff3da" stroke-width="9"/><path d="M14 16h8M30 16h8M14 34h8M30 34h8" stroke="#d9583f" stroke-width="9"/></svg>';
-  let x = 560;
-  const vallas = Array.from({length: 8}, () => { const v = {x, n: el(`<div class="a" style="left:0;top:296px;line-height:0;pointer-events:none">${valla}</div>`), vista: false}; x += 300 + Math.random() * 150; return v; });
-  const b = bichito(130, 60, 235, null);
-  const marca = el('<div class="c" style="top:82px;pointer-events:none;display:flex;justify-content:center"></div>');
-  let hechas = 0, limpias = 0, desde = -1, reloj = -900, fin = false; // un respiro antes de arrancar
-  const pinta = () => marca.innerHTML = `<span style="display:flex;flex-direction:column;align-items:center;background:#2a2014;border-radius:18px;padding:6px 16px"><b style="font-size:20px">${limpias} de 8 limpias</b><small style="font-size:13px">Toca para saltar · gana con ${LIGA_MIN.agilidad[k]}</small></span>`;
-  pinta();
-  const toque = el('<div class="a" style="left:0;top:100px;width:480px;height:380px;z-index:55;touch-action:none"></div>');
-  toque.onpointerdown = () => { if (desde < 0 || reloj - desde >= salto(agi)) { desde = reloj; son([500, 800]); } };
-  bucle(dt => {
-    if (fin) return;
-    reloj += dt;
-    const alto = desde < 0 ? 0 : altura(reloj - desde, agi), trote = alto ? 0 : Math.abs(Math.sin(reloj / 90)) * 9;
-    b.style.translate = `0 ${-alto - trote}px`;
-    vallas.forEach(v => {
-      if (reloj < 0) return v.n.style.translate = `${v.x}px 0`;
-      v.x -= vel * dt; v.n.style.translate = `${v.x}px 0`;
-      const dx = v.x + 26 - 125; // distancia de la valla al centro de la mascota
-      if (!v.vista && choca(dx, alto)) { v.vista = 'mal'; v.n.style.rotate = '55deg'; mal(); }
-      if (v.vista !== true && dx < -30) { if (!v.vista) { limpias++; pop(); } v.vista = true; hechas++; pinta(); }
-    });
-    if (hechas === 8) { fin = true; luego(() => resultado('agilidad', limpias, `${limpias} de 8 vallas limpias`), 600); }
+  const k = liga('agilidad'), vel = [.17, .2, .23, .26][k], agi = S.pet.agilidad || 0, PISO = 352;
+  let x = 600;
+  const tipos = ['valla', 'valla', 'aro', 'aro', 'aro', 'tunel', 'slalom', 'mesa'].sort(() => Math.random() - .5);
+  const pista = tipos.map(tipo => {
+    const [gesto, , dibujo_] = OBSTACULOS[tipo], [w, h, svg] = dibujo_(k);
+    const n = el(`<div class="a" style="left:0;top:${PISO - h}px;width:${w}px;line-height:0;pointer-events:none;z-index:${tipo === 'tunel' || tipo === 'aro' ? 46 : 0}">${dib(w, h, svg)}<span class="a" style="left:${w / 2 - 25}px;top:-58px;width:50px;height:50px;border-radius:25px;background:#2a2014;display:flex;align-items:center;justify-content:center">${ico(gesto, 36)}</span></div>`);
+    const o = {tipo, x, w, n, estado: ''}; x += 330 + Math.random() * 90; return o;
   });
-}, 'Toca para saltar las vallas. Con más agilidad, el salto dura más.'];
+  const b = bichito(130, 60, 235, null); b.style.zIndex = 40; b.style.transformOrigin = '50% 82%';
+  const marca = el('<div class="c" style="top:78px;pointer-events:none;display:flex;justify-content:center;z-index:50"></div>');
+  const aviso_ = el('<div class="c" style="top:392px;pointer-events:none;display:flex;justify-content:center;z-index:50"></div>');
+  let hechas = 0, limpias = 0, desde = -1, agacha = -1, reloj = -700, fin = false, para = null; // para: slalom o mesa en curso
+  const pinta = () => marca.innerHTML = `<span style="display:flex;flex-direction:column;align-items:center;background:#2a2014;border-radius:18px;padding:5px 16px"><b style="font-size:20px">${limpias} de 8 limpias</b><small style="font-size:13px">Gana con ${LIGA_MIN.agilidad[k]}${PIDE_AGILIDAD[k] ? ` · pide agilidad ${PIDE_AGILIDAD[k]}` : ''}</small></span>`;
+  pinta();
+  const chapa = (texto, color = '#2a2014') => aviso_.innerHTML = texto ? `<b style="font-size:21px;background:${color};color:#fff3da;border:3px solid #fff3da;border-radius:99px;padding:3px 20px">${texto}</b>` : '';
+  const cierra = (o, bien_) => { // el obstáculo queda juzgado
+    if (o.estado) return;
+    o.estado = bien_ ? 'bien' : 'mal'; hechas++;
+    if (bien_) { limpias++; pop(); } else { mal(); o.n.style.rotate = '12deg'; }
+    chapa(bien_ ? '¡Bien!' : 'Fallo', bien_ ? '#5a8a4a' : '#a8372c'); luego(() => chapa(''), 600);
+    pinta();
+  };
+  // gestos: toque y arriba saltan, abajo agacha, zigzag para el slalom; la mesa pide dejar el dedo
+  let pts = [], pulsado = false;
+  const zona = el('<div class="a" style="left:0;top:100px;width:480px;height:380px;z-index:55;touch-action:none"></div>');
+  dedo(zona, (px, py) => { pts = [[px, py]]; pulsado = true; }, (px, py) => pts.push([px, py]), () => {
+    pulsado = false;
+    const g = gestoDe(pts);
+    if (para) { if (para.tipo === 'slalom' && g === 'baila') para.hecho ??= 0; return; } // repetir el zigzag no lo reinicia
+    if (g === 'sienta') { agacha = reloj; son([300, 200]); return; }
+    if ((g === 'pata' || g === 'salta') && (desde < 0 || reloj - desde >= salto(agi))) { desde = reloj; son([500, 800]); }
+  });
+  const ayuda = S.vioCarrera ? null : ayudaCarrera();
+  S.vioCarrera = 1; guardar();
+  boton('?', 'left:108px;top:36px;width:40px;height:40px;padding:0;font-size:20px;font-weight:800;border-radius:50%;z-index:60', () => { ayudaRef = ayudaCarrera(); });
+  let ayudaRef = ayuda;
+  bucle(dt => {
+    if (fin || ayudaRef?.isConnected) return; // la ayuda para la carrera
+    reloj += dt;
+    const alto = desde < 0 ? 0 : altura(reloj - desde, agi), bajo = agacha >= 0 && reloj - agacha < 900;
+    let bx = 0;
+    if (para) {
+      para.t += dt;
+      if (para.tipo === 'slalom') {
+        if (para.hecho !== null) { para.hecho += dt; bx = Math.sin(para.hecho / 70) * 40; if (para.hecho > 700) { cierra(para.o, true); para = null; } }
+        else if (para.t > 3000) { cierra(para.o, false); para = null; }
+      } else { // mesa: hay que aguantar el dedo
+        para.hecho = pulsado ? para.hecho + dt : 0;
+        if (para.hecho) chapa(`Quieta… ${Math.min(100, Math.round(para.hecho / 12))} %`);
+        if (para.hecho >= 1200) { cierra(para.o, true); para = null; }
+        else if (para.t > 4000) { cierra(para.o, false); para = null; }
+      }
+    }
+    const trote = alto || para ? 0 : Math.abs(Math.sin(reloj / 90)) * 9;
+    b.style.translate = `${bx}px ${-alto - trote - (para?.tipo === 'mesa' ? 36 : 0)}px`; // en la mesa, subida encima
+    b.style.scale = bajo && !alto ? '1.12 .55' : '1';
+    pista.forEach(o => {
+      if (!para && reloj > 0) o.x -= vel * dt;
+      o.n.style.translate = `${o.x}px 0`;
+      if (o.estado === 'visto') return;
+      const dx = o.x + o.w / 2 - 125; // del centro del obstáculo al de la mascota
+      if ((o.tipo === 'slalom' || o.tipo === 'mesa') && !o.estado && !para && dx < (o.tipo === 'mesa' ? 4 : 70)) {
+        para = {tipo: o.tipo, o, t: 0, hecho: o.tipo === 'mesa' ? 0 : null}; desde = -1;
+        chapa(o.tipo === 'mesa' ? 'Mantén el dedo' : 'Haz un zigzag');
+      }
+      if (!o.estado && (o.tipo === 'valla' && choca(dx, alto, 46) || o.tipo === 'aro' && choca(dx, alto, ARO[k]) || o.tipo === 'tunel' && Math.abs(dx) < 40 && !(bajo && !alto))) cierra(o, false);
+      if (dx < -70) { if (!o.estado) cierra(o, true); o.estado = 'visto'; }
+    });
+    if (hechas === 8) { fin = true; chapa(''); luego(() => resultado('agilidad', limpias, `${limpias} de 8 obstáculos limpios`), 900); }
+  });
+}, 'Cada obstáculo pide su gesto: la valla un toque, el aro deslizar arriba, el túnel abajo, el slalom un zigzag y en la mesa mantener el dedo. Con más agilidad salta más alto.'];
 
 const PRUEBAS = {
   trucos: ['truco', 'Obediencia', k => ['Los jueces piden 3 trucos', 'Dibuja cada gesto antes de 6 s', `Gana con ${LIGA_MIN.trucos[k]} puntos de 30`]],
-  pelota: ['pelota', 'Pelota', k => ['5 lanzamientos', 'Toca cuando se cierre el aro', `Gana si atrapa ${LIGA_MIN.pelota[k]} al vuelo`]],
-  agilidad: ['aguante', 'Obstáculos', k => ['8 vallas seguidas', 'Toca para saltar', `Gana con ${LIGA_MIN.agilidad[k]} limpias`]],
+  pelota: ['pelota', 'Pelota', k => [PIDE_AGILIDAD[k] ? `Pide agilidad ${PIDE_AGILIDAD[k]}` : '5 lanzamientos', 'Pasa la línea y toca', `Gana si atrapa ${LIGA_MIN.pelota[k]} al vuelo`]],
+  agilidad: ['aguante', 'Obstáculos', k => [PIDE_AGILIDAD[k] ? `Pide agilidad ${PIDE_AGILIDAD[k]}` : '8 obstáculos', 'Cada uno con su gesto', `Gana con ${LIGA_MIN.agilidad[k]} limpios`]],
 };
 V.concurso = ['Concurso', tipo => {
   if (!nacido()) return;
@@ -2314,7 +2382,7 @@ V.ficha = ['Ficha', () => {
     ['amistad', 'Amistad', `Nivel ${nivel()} de ${NIVEL_MAX}${barra(amistad())}`, 'amistad'],
     ['aguante', 'Aguante', `Rutas más largas${barra(aguante() / 9)}`, 'paseo'],
     ['carino', 'Cariño', `Aprende antes los trucos${barra(S.pet.carino || 0)}`, 'trucos'],
-    ['pelota', 'Agilidad', `Atrapa mejor y pasea más${barra(S.pet.agilidad || 0)}`, 'pelota'],
+    ['pelota', 'Agilidad', `Llega y salta más lejos${barra(S.pet.agilidad || 0)}`, 'pelota'],
   ].forEach(([ic, titulo, nota, va], i) => filaMenu(ic, titulo, nota, 82 + i * 76, () => ir(va)));
 }, 'Cómo está tu mascota y para qué sirve cada cosa.'];
 
