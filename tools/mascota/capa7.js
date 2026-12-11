@@ -193,15 +193,15 @@ V.mascota[1] = (base => () => {
   // si algo le falta mucho, o se le antoja algo, lo dice en el sitio del nombre
   const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
   const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
-  texto(dice ? `<span class="chip">${dice}</span>` : m.nombre || (m.nace ? nombreDe(m) : 'たまご'), dice ? 10 : 15, 'font-size:19px;font-weight:800');
+  // tocar el nombre lo cambia
+  const rotulo = texto(`<button aria-label="Cambiar nombre" style="height:32px;padding:0 24px;background:none;font:inherit">${dice ? `<span class="chip">${dice}</span>` : m.nombre || (m.nace ? nombreDe(m) : 'たまご')}</button>`, 9, 'font-size:19px;font-weight:800;line-height:1.2');
+  rotulo.firstElementChild.onclick = () => { pop(); ponNombre(m, () => ir('mascota')); };
   const adulta = m.forma !== null;
-  const lapiz = el('<button class="a" aria-label="Cambiar nombre" style="left:340px;top:12px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px">✏️</button>', cajon);
-  lapiz.onclick = () => { pop(); ponNombre(m, () => ir('mascota')); };
   if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
     if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 41, 'display:flex;justify-content:center;gap:5px');
     const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['juntos'], estudio: null};
-    const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Entrenar', estudio: 'Estudiar'};
+    const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Actividades', estudio: 'Estudiar'};
     const BARRA = {comida: 'hambre', bebida: 'sed'};
     const rejilla = el('<div class="a" style="left:75px;top:80px;width:330px;display:grid;grid-template-columns:repeat(3,110px);row-gap:6px"></div>', cajon);
     // hecho hoy = verde; el anillo es cuánto le queda
@@ -217,7 +217,7 @@ V.mascota[1] = (base => () => {
   const abajo = el(`<div class="a" style="left:0;top:${m.nace ? 272 : 80}px;width:480px;display:flex;justify-content:center;gap:8px"></div>`, cajon);
   const pildora = (t, f) => el(`<button style="height:34px;padding:0 12px;font:600 13px/1 system-ui,sans-serif;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)">${t}</button>`, abajo).onclick = () => { pop(); f(); };
   pildora('🛠 Decorar', () => { entraDeco = true; ir('cuarto', 'muebles'); });
-  if (adulta) pildora('Nuevo huevo', () => creciendo() ? aviso(`Antes tiene que hacerse mayor ${nombreDe(creciendo())}, que está en Japón`, 3500) : pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => ir('huevos')));
+  if (adulta && !creciendo()) pildora('Nuevo huevo', () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => ir('huevos')));
 
   // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
   let ini = null, dy = 0;

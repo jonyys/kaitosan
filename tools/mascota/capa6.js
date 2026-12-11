@@ -123,7 +123,7 @@ const TRUCOS = {
 const carino = n => { S.pet.carino = Math.min(100, (S.pet.carino || 0) + n); guardar(); };
 const sabe = id => S.pet.trucos?.[id] || 0;
 const nacido = () => { if (S.pet?.nace) return true; ir('mascota'); if (S.pet) aviso('Primero tiene que nacer'); return false; };
-const alJugar = () => carino(4);
+const alJugar = () => { carino(4); cuida('truco'); }; // trucos, pelota, paseo y concurso: lo de «Actividades» del día
 // la pelota y el paseo no tienen fin: entre los dos pagan como mucho TOPE_PROPINA al día. Devuelve lo cobrado
 const TOPE_PROPINA = 60;
 function propina(n) {
@@ -202,9 +202,9 @@ Object.assign(ICO, {
 // una fila de menú: icono propio, nombre y cómo está hoy
 const filaMenu = (icono, titulo, nota, top, f) => boton(`${ico(icono, 46)}<span style="line-height:1.2"><b>${titulo}</b><br><small style="opacity:.75">${nota}</small></span>`, `left:70px;top:${top}px;width:340px;height:66px;display:flex;align-items:center;gap:14px;text-align:left;padding:0 22px;border:2px solid #aa8d5f;background:#2a2014;font-size:19px`, f);
 
-V.juntos = ['Entrenar', () => {
+V.juntos = ['Actividades', () => {
   if (!nacido()) return;
-  cabecera('れんしゅう', 'mascota');
+  cabecera('かつどう', 'mascota');
   filaMenu('paseo', 'Paseo', SITIOS[mapas()][1], 74, () => ir('paseo'));
   filaMenu('pelota', 'Pelota', `Agilidad ${S.pet.agilidad || 0}`, 148, () => ir('pelota'));
   filaMenu('truco', 'Trucos', `Dominados ${Object.keys(TRUCOS).filter(id => sabe(id) >= 100).length} de ${Object.keys(TRUCOS).length}`, 222, () => ir('trucos'));
