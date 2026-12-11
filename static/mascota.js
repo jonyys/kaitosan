@@ -1612,7 +1612,7 @@ const AVION = `<svg viewBox="0 0 260 110" width="220" height="93" style="display
   <rect x="56" y="38" width="22" height="34" rx="5" fill="#243b55" stroke="#8aa0b8" stroke-width="2"/><rect x="60" y="42" width="14" height="26" rx="3" fill="#3f6a9a"/>
   <path d="M104 62L176 76H156L92 66Z" fill="#dce4ee" stroke="#9fb0c4" stroke-width="1.4"/>
   <path d="M132 76Q124 84 132 92H162Q176 84 162 76Z" fill="#e6edf5" stroke="#9fb0c4" stroke-width="1.6"/><ellipse cx="132" cy="84" rx="4" ry="8" fill="#5b6b80"/><path d="M130 79l4 10M134 79l-4 10" stroke="#aebccd" stroke-width="1"/>
-  <path d="M50 74H84V78H50Z" fill="#8a98aa"/><path d="M52 76L22 102M80 76L50 102" stroke="#8a98aa" stroke-width="2.4" stroke-linecap="round"/><path d="M62 82L36 92M71 88L46 98M56 78L27 98" stroke="#aebccd" stroke-width="1.4"/>
+  <g class="tren" style="transform-box:fill-box;transform-origin:50% 0"><path d="M50 74H84V78H50Z" fill="#8a98aa"/><path d="M52 76L22 102M80 76L50 102" stroke="#8a98aa" stroke-width="2.4" stroke-linecap="round"/><path d="M62 82L36 92M71 88L46 98M56 78L27 98" stroke="#aebccd" stroke-width="1.4"/></g>
   <g class="tren" style="transform-box:fill-box;transform-origin:50% 0"><path d="M222 76V96" stroke="#6b7a8c" stroke-width="3"/><circle cx="222" cy="100" r="6" fill="#2b2f36"/><circle cx="222" cy="100" r="2.4" fill="#aab4c2"/></g>
   <g class="tren" style="transform-box:fill-box;transform-origin:50% 0"><path d="M118 76V96" stroke="#6b7a8c" stroke-width="3"/><circle cx="118" cy="100" r="7" fill="#2b2f36"/><circle cx="118" cy="100" r="2.8" fill="#aab4c2"/><circle cx="131" cy="100" r="7" fill="#2b2f36"/><circle cx="131" cy="100" r="2.8" fill="#aab4c2"/></g></svg>`;
 const NUBE = '<svg viewBox="0 0 80 30" width="80" height="30"><path d="M10 26a9 9 0 019-10 12 12 0 0122 2 8 8 0 018 8z M44 26a8 8 0 018-8 10 10 0 0118 3 6 6 0 016 5z" fill="#fff" opacity=".85"/></svg>';
@@ -1635,6 +1635,7 @@ function viajeAJapon(m) {
   esc.append(yo.n);
   const fin = () => {
     if (acabado) return; acabado = true;
+    [...P.children].forEach(n => { if (n !== fondo) n.style.visibility = 'hidden'; }); // el cuarto, con ella dentro, ya no debe asomar
     fondo.animate([{opacity: 1}, {opacity: 0}], {duration: 400, fill: 'forwards'}).onfinish = () => { jubila(); S.pet = null; guardar(); ir('huevos'); };
   };
   fondo.onclick = fin; // tocar la pantalla salta la escena
