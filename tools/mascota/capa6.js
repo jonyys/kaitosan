@@ -214,7 +214,7 @@ const premiosHoy = () => S.pet.paseoDia?.dia === new Date().toDateString() ? S.p
 async function vuelve(yen) {
   const antes = S.pet.paseos || 0, sitio = sitioDe(antes), hechos = premiosHoy(), premio = TAMA.libre || hechos < 2;
   const ropa = premio && !S.tengo[SITIOS[sitio][5]] && Math.random() < .25 ? SITIOS[sitio][5] : null;
-  S.pet.paseos = antes + 1; if (premio) S.pet.paseoDia = {dia: new Date().toDateString(), n: hechos + 1};
+  S.pet.paseos = antes + 1; N().paseos++; if (premio) S.pet.paseoDia = {dia: new Date().toDateString(), n: hechos + 1};
   if (ropa) S.tengo[ropa] = 1;
   alJugar(); guardar();
   const e = await pide('/tamagotchi/paseo', {sitio, premio: premio && !ropa ? 1 : 0}).catch(() => ({}));
@@ -318,6 +318,6 @@ V.mascota[1] = (base => () => {
   b.addEventListener('pointerup', () => ult = null);
   b.addEventListener('pointermove', e => {
     if (!ult) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
-    if (andado > 70) { andado = 0; S.pet.mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
+    if (andado > 70) { andado = 0; S.pet.mimos++; N().mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
   });
 })(V.mascota[1]);

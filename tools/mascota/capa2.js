@@ -300,78 +300,22 @@ V.hanabi[1] = () => {
 };
 
 /* ---------- libreta de sellos ---------- */
-const TEMPLOS = [
-  ['浅草寺','せんそうじ · とうきょう','<path d="M0-30c14 10 22 22 12 36h-24c-10-14-2-26 12-36zM-26 14c8 14 44 14 52 0M-14 6C-34 4-36-12-30-18c4 12 12 16 22 14M14 6c20-2 22-18 16-24-4 12-12 16-22 14"/>'],
-  ['箱根神社','はこねじんじゃ · はこね','<path d="M-30 6q15-14 30 0t30 0M-30 20q15-14 30 0t30 0M-14-8q-8-8 0-16t0-14M14-8q-8-8 0-16t0-14"/>'],
-  ['熱田神宮','あつたじんぐう · なごや','<path d="M0-30L8-8l24 2-18 15 6 23L0 20l-20 12 6-23-18-15 24-2z"/>'],
-  ['清水寺','きよみずでら · きょうと','<path d="M-32-4L0-28l32 24M-22-8v22h44V-8M-30 14h60M-20 14v18M0 14v18M20 14v18"/>'],
-  ['東大寺','とうだいじ · なら','<circle r="14"/><path d="M-12-14q12-20 24 0M-26 26q4-20 26-12 22-8 26 12zM-34-6a34 34 0 0168 0"/>'],
-  ['住吉大社','すみよしたいしゃ · おおさか','<path d="M-30 20c0-52 60-52 60 0M-30 20h60M-12-13v33M12-13v33"/>'],
-  ['伏見稲荷','ふしみいなり · きょうと','<path d="M-30-18q30 8 60 0M-24-6h48M-18-12v34M18-12v34"/>'],
-];
 const KN = ['','一','二','三','四','五','六','七','八','九'];
 const kn = n => n < 10 ? KN[n] : (n < 20 ? '' : KN[n / 10 | 0]) + '十' + KN[n % 10];
 const hoy = () => { const d = new Date(); return `令和${kn(d.getFullYear() - 2018)}年${kn(d.getMonth() + 1)}月${kn(d.getDate())}日`; };
-const ruido = i => { const x = Math.sin(i * 99.7) * 43758.5; return x - Math.floor(x); };
-const DEFSL = `<defs><filter id="k-tinta" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="m"/><feTurbulence type="fractalNoise" baseFrequency=".5 .09" seed="9" result="f"/><feColorMatrix in="f" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.85" result="s"/><feComposite in="m" in2="s" operator="in"/></filter><filter id="k-sello"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.1" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter></defs>`;
-function columna(x, y, txt, fs, k, id, paso = 1) {
-  const L = [...txt], alto = L.length * fs * paso;
-  return `<clipPath id="${id}"><rect x="${x - fs}" y="${y - fs}" width="${fs * 2}" height="${(alto + fs * .35) * k}"/></clipPath><g clip-path="url(#${id})"><g filter="url(#k-tinta)" fill="#120c06" style="font-family:'Yuji Boku','Yu Mincho',serif">` +
-    L.map((ch, i) => { const s = fs * (.94 + ruido(i + fs) * .14), dx = (ruido(i * 3 + x) - .5) * fs * .09; return `<g transform="translate(${x + dx} ${y + i * fs * paso}) rotate(${(ruido(i * 7 + y) - .5) * 7}) skewX(-4)"><text font-size="${s}" text-anchor="middle" stroke="#120c06" stroke-width="${fs * .022}">${ch}</text></g>`; }).join('') + '</g></g>';
-}
-function pagina(i, t) { // t de 0 a 100: primero escribe y al final cae el sello, ENCIMA de la tinta
-  const [nom, , dib] = TEMPLOS[i], tr = (a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-  const k1 = tr(2, 12), k2 = tr(12, 50), k3 = tr(50, 62), k4 = tr(62, 70), baja = tr(76, 84), sube = tr(90, 100);
-  let s = `<svg width="480" height="480" viewBox="0 0 480 480" class="a" style="left:0;top:0;pointer-events:none;transform:scale(.91)">${DEFSL}<rect x="82" y="44" width="316" height="392" rx="3" fill="#fbf4e4" stroke="#c9ad74" stroke-width="2"/>`;
-  const fs = nom.length > 3 ? 84 : 108;
-  s += columna(352, 98, '奉拝', 46, k1, 'k-a') + columna(240, nom.length > 3 ? 122 : 142, nom, fs, k2, 'k-b', .98) + columna(118, 76, hoy(), 27, k3, 'k-c', 1.03) + columna(352, 330, '海斗', 44, k4, 'k-d');
-  if (baja >= 1) s += `<g transform="translate(240 226) rotate(-4)" opacity=".82" filter="url(#k-sello)"><rect x="-68" y="-68" width="136" height="136" rx="12" fill="#d8341f2e" stroke="#cf2f1c" stroke-width="9"/><rect x="-56" y="-56" width="112" height="112" rx="6" fill="none" stroke="#cf2f1c" stroke-width="2.5"/><g fill="none" stroke="#cf2f1c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -4) scale(1.25)">${dib}</g></g>
-    <g transform="translate(352 248) rotate(3)" opacity=".9" filter="url(#k-sello)"><rect x="-21" y="-21" width="42" height="42" rx="4" fill="#cf2f1c"/><text y="-2" font-size="18" text-anchor="middle" fill="#fbf4e4">参</text><text y="16" font-size="18" text-anchor="middle" fill="#fbf4e4">拝</text></g>`;
-  if (k2 > 0 && k2 < 1) { const y = 100 + k2 * 310, x = 240 + Math.sin(k2 * 28) * 38; s += `<g transform="translate(${x} ${y}) rotate(36)"><path d="M0 0c-16-14-13-34-6-46h12c7 12 10 32-6 46z" fill="#120c06"/><rect x="-9" y="-62" width="18" height="18" fill="#d9a441"/><rect x="-9" y="-230" width="18" height="170" rx="9" fill="#b98a4a"/></g>`; }
-  if (t >= 72 && t < 100) { const y = 226 - 220 * (1 - baja * baja) - 300 * sube * sube; s += `<g transform="translate(240 ${y})"><rect x="-70" y="26" width="140" height="38" rx="8" fill="#a8733c" stroke="#6b4226" stroke-width="3"/><path d="M-22 26c9-26-24-38-24-74 0-26 20-46 46-46s46 20 46 46c0 36-33 48-24 74z" fill="#c9924f" stroke="#6b4226" stroke-width="3"/></g>`; }
-  return s + '</svg>';
-}
 const brocado = `<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><defs><pattern id="k-bro" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 17a17 17 0 0134 0M-17 34a17 17 0 0134 0M17 34a17 17 0 0134 0" fill="none" stroke="#e0b45a" stroke-width="1.4" opacity=".55"/><circle cx="17" cy="15" r="3" fill="#e0b45a" opacity=".5"/></pattern></defs><g transform="rotate(-3 240 240)"><rect x="152" y="96" width="190" height="270" rx="6" fill="#fbf4e4"/><rect x="138" y="86" width="190" height="270" rx="6" fill="#7a1f2b"/><rect x="138" y="86" width="190" height="270" rx="6" fill="url(#k-bro)"/><rect x="196" y="110" width="74" height="200" fill="#fbf4e4" stroke="#e0b45a" stroke-width="3"/><g font-size="34" text-anchor="middle" fill="#120c06" style="font-family:'Yuji Boku',serif"><text x="233" y="152">御</text><text x="233" y="190">朱</text><text x="233" y="228">印</text><text x="233" y="266">帳</text></g></g></svg>`;
-function paginaViva(i) {
-  const n = el('<div></div>');
-  let t = 0, ult = -1;
-  bucle(dt => { t = Math.min(100, t + dt / 55); const k = Math.floor(t); if (k !== ult) { ult = k; n.innerHTML = pagina(i, k); if (k === 84) { son([150, 110], 'triangle'); bien(); } } });
-}
-V.sellos[1] = (arg) => {
-  S.libro ??= 2; P.style.background = '#2c2013';
-  if (arg === undefined) { // tapa y encargos
-    P.insertAdjacentHTML('afterbegin', brocado);
-    el(`<div class="c" style="top:34px;font-size:17px;color:#f6c063">${S.libro} sellos · ごしゅいんちょう</div>`);
-    boton('Abrir', 'left:100px;top:368px;width:130px;background:#f6c063;color:#3a2a10', () => S.libro ? ir('sellos', S.libro - 1) : aviso('Aún no hay sellos'));
-    boton('Encargos', 'left:250px;top:368px;width:130px', () => ir('sellos', 'encargos'));
-    return boton('Volver', '', () => ir('menu'), 'volver');
-  }
-  if (arg === 'encargos') {
-    cabecera('きょうの おねがい', 'sellos');
-    [['te','Darle un té','comida'],['juego','Jugar a algo','juegos'],['estudio','Estudiar japonés','']].forEach(([id, t, dest], i) =>
-      boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${130 + i * 64}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso(COMO_ESTUDIAR, 3500)));
-    return el('<div class="c" style="top:336px;font-size:14px">Los tres = un sello nuevo</div>');
-  }
-  const nuevo = typeof arg === 'object', i = nuevo ? arg.n : arg;
-  if (nuevo) paginaViva(i % 7); else el(pagina(i % 7, 100));
-  el(`<div class="c" style="top:440px;font-size:13px;pointer-events:none">${TEMPLOS[i % 7][1]}</div>`);
-  boton('✕', 'left:222px;top:5px;width:36px;height:34px;padding:0', () => ir('sellos'));
-  if (i > 0) boton('◀', 'left:24px;top:222px;padding:8px 12px', () => ir('sellos', i - 1));
-  if (i < S.libro - 1) boton('▶', 'left:414px;top:222px;padding:8px 12px', () => ir('sellos', i + 1));
-};
-V.sellos[2] = 'Abre la libreta y pasa las páginas. «Probar sello» (abajo) enseña cómo se firma y se sella.';
-function nuevoSello() {
-  S.libro = (S.libro ?? 2) + 1;
-  if (S.libro % 7 === 0) S.dorada++;
-  guardar(); ir('sellos', {n: S.libro - 1});
-}
 function tarea(id) {
   if (S.hechas[id]) return;
-  S.hechas[id] = 1; guardar();
-  if (['te','juego','estudio'].every(k => S.hechas[k])) { aviso('💮 ¡Encargos hechos!', 2000); const yo = vivo; setTimeout(() => nuevoSello(), 2600); }
+  S.hechas[id] = 1;
+  if (['te','juego','estudio'].every(k => S.hechas[k])) {
+    S.encargos = (S.encargos || 0) + 1;
+    if (S.encargos % 7 === 0) { S.dorada++; aviso('🌟 ¡7 días de encargos! Tirada dorada', 3000); } else aviso('💮 ¡Encargos hechos!', 2500);
+    bien();
+  }
+  guardar();
 }
 addEventListener('message', ({data}) => {
-  if (data?.cmd === 'sello') nuevoSello();
+  if (data?.cmd === 'sello') { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) { mios().push({i: k, f: hoy()}); ir('sellos', {n: mios().length - 1}); } }
   if (data?.cmd === 'todo') { COSAS.forEach(c => S.tengo[c.id] = 1); guardar(); ir(pantalla); aviso('¡Tienes todo!'); }
 });
 document.fonts?.load('60px "Yuji Boku"', '奉拝浅草寺');

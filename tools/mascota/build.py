@@ -41,7 +41,6 @@ cambia("set: v => { TAMA.yen = v; }", "set: v => { mueveYenes(v - TAMA.yen); TAM
 # se empieza de cero, sin lo que la demo traía de ejemplo
 cambia("sellos:2,", "sellos:0,")
 cambia("amistad:12,", "amistad:0,")
-js = js.replace("S.libro ?? 2", "S.libro ?? 0").replace("S.libro ??= 2", "S.libro ??= 0").replace("?? 2) >= 7", "?? 0) >= 7")
 cambia("Mañana hay otra (usa «Pasar un día»)", "Mañana hay otra")
 # la cara se queda como esté puesta (claro/oscuro) si no hay fondo ganado
 cambia("document.documentElement.style.setProperty('--cara-fondo', f || '#15100a');",

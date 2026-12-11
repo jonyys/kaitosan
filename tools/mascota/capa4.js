@@ -126,7 +126,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
       ficha(o, `Comprar · ${o.precio} ¥`, async () => {
         const res = await (await window.fetch('/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
         sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
-        gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); aviso(`${o.jp}を かいました！`, 1500); });
+        N().gasto = (N().gasto || 0) + o.precio; guardar(); gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); aviso(`${o.jp}を かいました！`, 1500); });
       });
     };
   });

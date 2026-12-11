@@ -9,7 +9,7 @@ ctx.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(R), tex
 ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
-  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe}); const sePremia');
+  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego}); const sePremia');
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -62,5 +62,21 @@ setImmediate(() => setImmediate(() => {
   // pelota y paseo: 60 ¥ al día
   S.propina = null; TAMA.libre = false;
   assert.strictEqual([25, 25, 25, 25].reduce((t, n) => t + propina(n), 0), 60);
+  // goshuin: 20 hojas, ninguna ganada de cero, y cada una cae con lo suyo
+  const {GANADO, GOSHUIN, COSAS, anotaJuego} = ctx.__t();
+  assert.strictEqual(GOSHUIN('令和').length, 20);
+  assert.strictEqual(GANADO.length, 20);
+  Object.assign(S, {pet: NUEVA('A'), n: {}, goshuin: [], encargos: 0, omikuji: null, mascotas: {}, tengo: {}, stats: {comida: 0, juego: 0, estudio: 0}});
+  TAMA.estudios = ['2026-01-01', '2026-01-02', '2026-01-04', '2026-01-05', '2026-01-06'];
+  const nuevoAnio = new Date().getMonth() === 0 && new Date().getDate() <= 3;
+  GANADO.forEach((ya, i) => assert.ok(!ya() || (i === 11 && nuevoAnio), 'sello ' + (i + 1) + ' ganado sin hacer nada'));
+  S.encargos = 1; S.stats = {comida: 30, juego: 0, estudio: 10};
+  TAMA.estudios = [1, 2, 3, 4, 5].map(d => '2026-03-0' + d);
+  Object.assign(S.n, {paseos: 5, gasto: 1000, daikichi: 1, banos: 10, mimos: 30});
+  for (const j of ['karuta', 'kingyo', 'taiko', 'ufo']) anotaJuego(j, 3);
+  for (let i = 0; i < 10; i++) anotaJuego('janken', 1);
+  anotaJuego('hanabi', 0);
+  premia(500); S.mascotas = {A2: 1}; COSAS.slice(0, 20).forEach(c => S.tengo[c.id] = 1);
+  GANADO.forEach((ya, i) => i !== 11 && assert.ok(ya(), 'sello ' + (i + 1) + ' no cae'));
   console.log('equilibrio ok');
 }));

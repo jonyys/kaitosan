@@ -898,78 +898,22 @@ V.hanabi[1] = () => {
 };
 
 /* ---------- libreta de sellos ---------- */
-const TEMPLOS = [
-  ['浅草寺','せんそうじ · とうきょう','<path d="M0-30c14 10 22 22 12 36h-24c-10-14-2-26 12-36zM-26 14c8 14 44 14 52 0M-14 6C-34 4-36-12-30-18c4 12 12 16 22 14M14 6c20-2 22-18 16-24-4 12-12 16-22 14"/>'],
-  ['箱根神社','はこねじんじゃ · はこね','<path d="M-30 6q15-14 30 0t30 0M-30 20q15-14 30 0t30 0M-14-8q-8-8 0-16t0-14M14-8q-8-8 0-16t0-14"/>'],
-  ['熱田神宮','あつたじんぐう · なごや','<path d="M0-30L8-8l24 2-18 15 6 23L0 20l-20 12 6-23-18-15 24-2z"/>'],
-  ['清水寺','きよみずでら · きょうと','<path d="M-32-4L0-28l32 24M-22-8v22h44V-8M-30 14h60M-20 14v18M0 14v18M20 14v18"/>'],
-  ['東大寺','とうだいじ · なら','<circle r="14"/><path d="M-12-14q12-20 24 0M-26 26q4-20 26-12 22-8 26 12zM-34-6a34 34 0 0168 0"/>'],
-  ['住吉大社','すみよしたいしゃ · おおさか','<path d="M-30 20c0-52 60-52 60 0M-30 20h60M-12-13v33M12-13v33"/>'],
-  ['伏見稲荷','ふしみいなり · きょうと','<path d="M-30-18q30 8 60 0M-24-6h48M-18-12v34M18-12v34"/>'],
-];
 const KN = ['','一','二','三','四','五','六','七','八','九'];
 const kn = n => n < 10 ? KN[n] : (n < 20 ? '' : KN[n / 10 | 0]) + '十' + KN[n % 10];
 const hoy = () => { const d = new Date(); return `令和${kn(d.getFullYear() - 2018)}年${kn(d.getMonth() + 1)}月${kn(d.getDate())}日`; };
-const ruido = i => { const x = Math.sin(i * 99.7) * 43758.5; return x - Math.floor(x); };
-const DEFSL = `<defs><filter id="k-tinta" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="m"/><feTurbulence type="fractalNoise" baseFrequency=".5 .09" seed="9" result="f"/><feColorMatrix in="f" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.85" result="s"/><feComposite in="m" in2="s" operator="in"/></filter><filter id="k-sello"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.1" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter></defs>`;
-function columna(x, y, txt, fs, k, id, paso = 1) {
-  const L = [...txt], alto = L.length * fs * paso;
-  return `<clipPath id="${id}"><rect x="${x - fs}" y="${y - fs}" width="${fs * 2}" height="${(alto + fs * .35) * k}"/></clipPath><g clip-path="url(#${id})"><g filter="url(#k-tinta)" fill="#120c06" style="font-family:'Yuji Boku','Yu Mincho',serif">` +
-    L.map((ch, i) => { const s = fs * (.94 + ruido(i + fs) * .14), dx = (ruido(i * 3 + x) - .5) * fs * .09; return `<g transform="translate(${x + dx} ${y + i * fs * paso}) rotate(${(ruido(i * 7 + y) - .5) * 7}) skewX(-4)"><text font-size="${s}" text-anchor="middle" stroke="#120c06" stroke-width="${fs * .022}">${ch}</text></g>`; }).join('') + '</g></g>';
-}
-function pagina(i, t) { // t de 0 a 100: primero escribe y al final cae el sello, ENCIMA de la tinta
-  const [nom, , dib] = TEMPLOS[i], tr = (a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-  const k1 = tr(2, 12), k2 = tr(12, 50), k3 = tr(50, 62), k4 = tr(62, 70), baja = tr(76, 84), sube = tr(90, 100);
-  let s = `<svg width="480" height="480" viewBox="0 0 480 480" class="a" style="left:0;top:0;pointer-events:none;transform:scale(.91)">${DEFSL}<rect x="82" y="44" width="316" height="392" rx="3" fill="#fbf4e4" stroke="#c9ad74" stroke-width="2"/>`;
-  const fs = nom.length > 3 ? 84 : 108;
-  s += columna(352, 98, '奉拝', 46, k1, 'k-a') + columna(240, nom.length > 3 ? 122 : 142, nom, fs, k2, 'k-b', .98) + columna(118, 76, hoy(), 27, k3, 'k-c', 1.03) + columna(352, 330, '海斗', 44, k4, 'k-d');
-  if (baja >= 1) s += `<g transform="translate(240 226) rotate(-4)" opacity=".82" filter="url(#k-sello)"><rect x="-68" y="-68" width="136" height="136" rx="12" fill="#d8341f2e" stroke="#cf2f1c" stroke-width="9"/><rect x="-56" y="-56" width="112" height="112" rx="6" fill="none" stroke="#cf2f1c" stroke-width="2.5"/><g fill="none" stroke="#cf2f1c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -4) scale(1.25)">${dib}</g></g>
-    <g transform="translate(352 248) rotate(3)" opacity=".9" filter="url(#k-sello)"><rect x="-21" y="-21" width="42" height="42" rx="4" fill="#cf2f1c"/><text y="-2" font-size="18" text-anchor="middle" fill="#fbf4e4">参</text><text y="16" font-size="18" text-anchor="middle" fill="#fbf4e4">拝</text></g>`;
-  if (k2 > 0 && k2 < 1) { const y = 100 + k2 * 310, x = 240 + Math.sin(k2 * 28) * 38; s += `<g transform="translate(${x} ${y}) rotate(36)"><path d="M0 0c-16-14-13-34-6-46h12c7 12 10 32-6 46z" fill="#120c06"/><rect x="-9" y="-62" width="18" height="18" fill="#d9a441"/><rect x="-9" y="-230" width="18" height="170" rx="9" fill="#b98a4a"/></g>`; }
-  if (t >= 72 && t < 100) { const y = 226 - 220 * (1 - baja * baja) - 300 * sube * sube; s += `<g transform="translate(240 ${y})"><rect x="-70" y="26" width="140" height="38" rx="8" fill="#a8733c" stroke="#6b4226" stroke-width="3"/><path d="M-22 26c9-26-24-38-24-74 0-26 20-46 46-46s46 20 46 46c0 36-33 48-24 74z" fill="#c9924f" stroke="#6b4226" stroke-width="3"/></g>`; }
-  return s + '</svg>';
-}
 const brocado = `<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><defs><pattern id="k-bro" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 17a17 17 0 0134 0M-17 34a17 17 0 0134 0M17 34a17 17 0 0134 0" fill="none" stroke="#e0b45a" stroke-width="1.4" opacity=".55"/><circle cx="17" cy="15" r="3" fill="#e0b45a" opacity=".5"/></pattern></defs><g transform="rotate(-3 240 240)"><rect x="152" y="96" width="190" height="270" rx="6" fill="#fbf4e4"/><rect x="138" y="86" width="190" height="270" rx="6" fill="#7a1f2b"/><rect x="138" y="86" width="190" height="270" rx="6" fill="url(#k-bro)"/><rect x="196" y="110" width="74" height="200" fill="#fbf4e4" stroke="#e0b45a" stroke-width="3"/><g font-size="34" text-anchor="middle" fill="#120c06" style="font-family:'Yuji Boku',serif"><text x="233" y="152">御</text><text x="233" y="190">朱</text><text x="233" y="228">印</text><text x="233" y="266">帳</text></g></g></svg>`;
-function paginaViva(i) {
-  const n = el('<div></div>');
-  let t = 0, ult = -1;
-  bucle(dt => { t = Math.min(100, t + dt / 55); const k = Math.floor(t); if (k !== ult) { ult = k; n.innerHTML = pagina(i, k); if (k === 84) { son([150, 110], 'triangle'); bien(); } } });
-}
-V.sellos[1] = (arg) => {
-  S.libro ??= 0; P.style.background = '#2c2013';
-  if (arg === undefined) { // tapa y encargos
-    P.insertAdjacentHTML('afterbegin', brocado);
-    el(`<div class="c" style="top:34px;font-size:17px;color:#f6c063">${S.libro} sellos · ごしゅいんちょう</div>`);
-    boton('Abrir', 'left:100px;top:368px;width:130px;background:#f6c063;color:#3a2a10', () => S.libro ? ir('sellos', S.libro - 1) : aviso('Aún no hay sellos'));
-    boton('Encargos', 'left:250px;top:368px;width:130px', () => ir('sellos', 'encargos'));
-    return boton('Volver', '', () => ir('menu'), 'volver');
-  }
-  if (arg === 'encargos') {
-    cabecera('きょうの おねがい', 'sellos');
-    [['te','Darle un té','comida'],['juego','Jugar a algo','juegos'],['estudio','Estudiar japonés','']].forEach(([id, t, dest], i) =>
-      boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${130 + i * 64}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso(COMO_ESTUDIAR, 3500)));
-    return el('<div class="c" style="top:336px;font-size:14px">Los tres = un sello nuevo</div>');
-  }
-  const nuevo = typeof arg === 'object', i = nuevo ? arg.n : arg;
-  if (nuevo) paginaViva(i % 7); else el(pagina(i % 7, 100));
-  el(`<div class="c" style="top:440px;font-size:13px;pointer-events:none">${TEMPLOS[i % 7][1]}</div>`);
-  boton('✕', 'left:222px;top:5px;width:36px;height:34px;padding:0', () => ir('sellos'));
-  if (i > 0) boton('◀', 'left:24px;top:222px;padding:8px 12px', () => ir('sellos', i - 1));
-  if (i < S.libro - 1) boton('▶', 'left:414px;top:222px;padding:8px 12px', () => ir('sellos', i + 1));
-};
-V.sellos[2] = 'Abre la libreta y pasa las páginas. «Probar sello» (abajo) enseña cómo se firma y se sella.';
-function nuevoSello() {
-  S.libro = (S.libro ?? 0) + 1;
-  if (S.libro % 7 === 0) S.dorada++;
-  guardar(); ir('sellos', {n: S.libro - 1});
-}
 function tarea(id) {
   if (S.hechas[id]) return;
-  S.hechas[id] = 1; guardar();
-  if (['te','juego','estudio'].every(k => S.hechas[k])) { aviso('💮 ¡Encargos hechos!', 2000); const yo = vivo; setTimeout(() => nuevoSello(), 2600); }
+  S.hechas[id] = 1;
+  if (['te','juego','estudio'].every(k => S.hechas[k])) {
+    S.encargos = (S.encargos || 0) + 1;
+    if (S.encargos % 7 === 0) { S.dorada++; aviso('🌟 ¡7 días de encargos! Tirada dorada', 3000); } else aviso('💮 ¡Encargos hechos!', 2500);
+    bien();
+  }
+  guardar();
 }
 addEventListener('message', ({data}) => {
-  if (data?.cmd === 'sello') nuevoSello();
+  if (data?.cmd === 'sello') { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) { mios().push({i: k, f: hoy()}); ir('sellos', {n: mios().length - 1}); } }
   if (data?.cmd === 'todo') { COSAS.forEach(c => S.tengo[c.id] = 1); guardar(); ir(pantalla); aviso('¡Tienes todo!'); }
 });
 document.fonts?.load('60px "Yuji Boku"', '奉拝浅草寺');
@@ -993,7 +937,7 @@ document.body.insertAdjacentHTML('beforeend', "<svg width=\"0\" height=\"0\" sty
 MENU.mascota = `<svg viewBox="-4 6 136 118" width="1em" height="1em">${PETS.A.f[1]}</svg>`;
 // lo que pide cada familia para su forma épica, además de 8 días perfectos de 10
 const PIDE = {
-  A: ['el sello de Fushimi Inari (7 páginas)', () => (S.libro ?? 0) >= 7],
+  A: ['el sello de Fushimi Inari (gastar 1.000 ¥)', () => S.goshuin?.some(g => g.i === 4)],
   B: ['estudiar 9 de los 10 días', m => m.estudio >= 9],
   C: ['ver los fuegos artificiales', m => m.visto.hanabi],
   D: ['salir a pasear 3 veces', m => (m.paseos || 0) >= 3],
@@ -1092,7 +1036,7 @@ V.mascota = ['Mi mascota', () => {
       if (m.toques >= 3) { m.nace = true; guardar(); setTimeout(() => { ir('mascota'); destello(); aviso('うまれた！ (¡Ha nacido!)', 2600); }, 480); }
       return;
     }
-    m.mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
+    m.mimos++; N().mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
   };
   if (yo) {
     if (nivel() >= 2 && !duerme()) luego(() => yo.hace('saluda'), 400); // con amistad, te saluda al entrar
@@ -1117,7 +1061,7 @@ addEventListener('message', ({data}) => {
   if (!S.pet) return ir('huevos');
   if (c === 'perfecto' && S.pet.nace && S.pet.forma === null) {
     CUIDADOS.forEach(([k]) => cuida(k)); S.sucio = 0;
-    const v = S.pet.visto; v.hanabi = v.omikuji = 1; S.pet.paseos = Math.max(S.pet.paseos || 0, 3); S.pet.mimos = Math.max(S.pet.mimos, 7); if (S.pet.fam === 'A') S.libro = Math.max(S.libro ?? 0, 7);
+    const v = S.pet.visto; v.hanabi = v.omikuji = 1; S.pet.paseos = Math.max(S.pet.paseos || 0, 3); S.pet.mimos = Math.max(S.pet.mimos, 7); if (S.pet.fam === 'A' && !S.goshuin?.some(g => g.i === 4)) (S.goshuin ||= []).push({i: 4, f: hoy()});
   }
   const paso = pasaDia(); ir('mascota');
   if (paso) { destello(); aviso({nace: 'うまれた！ (¡Ha nacido!)', crece: '¡Ha crecido!', adulto: S.pet.forma === 4 ? '★ ¡FORMA ÉPICA! ★' : S.pet.forma === 3 ? '¡Forma rara!' : '¡Ya es adulto!'}[paso], 3200); }
@@ -1251,7 +1195,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
       ficha(o, `Comprar · ${o.precio} ¥`, async () => {
         const res = await (await window.fetch('/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
         sincroniza(res); sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
-        gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); aviso(`${o.jp}を かいました！`, 1500); });
+        N().gasto = (N().gasto || 0) + o.precio; guardar(); gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); aviso(`${o.jp}を かいました！`, 1500); });
       });
     };
   });
@@ -1353,7 +1297,7 @@ V.bano[1] = () => {
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 55) { k.v--; k.n.style.opacity = k.v / 7; } });
     if (m.length && m.every(k => k.v <= 0)) {
       for (let i = 0; i < 6; i++) setTimeout(() => pompa(80 + Math.random() * 320, 240 + Math.random() * 170, 30 + Math.random() * 60), i * 70);
-      fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); yo?.base('mimo'); yo?.pon('bano', 3000); gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
+      fin_ = true; S.sucio = 0; S.limpio = Date.now(); N().banos = (N().banos || 0) + 1; cuida('limpio'); yo?.base('mimo'); yo?.pon('bano', 3000); gana(10, 4); bien(); aviso('ぴかぴか！ ✨ (¡Reluciente!)', 3000);
       for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, e = el(`<svg class="a" width="40" height="40" viewBox="-15 -15 30 30" style="left:220px;top:205px;pointer-events:none">${estrella(0, 0, 14, i % 2 ? '#fff' : '#ffd45e')}</svg>`); e.animate([{translate: '0 0', opacity: 1}, {translate: `${Math.cos(a) * (130 + i % 3 * 35)}px ${Math.sin(a) * (130 + i % 3 * 35)}px`, opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => e.remove(); }
     }
   };
@@ -1729,7 +1673,7 @@ const premiosHoy = () => S.pet.paseoDia?.dia === new Date().toDateString() ? S.p
 async function vuelve(yen) {
   const antes = S.pet.paseos || 0, sitio = sitioDe(antes), hechos = premiosHoy(), premio = TAMA.libre || hechos < 2;
   const ropa = premio && !S.tengo[SITIOS[sitio][5]] && Math.random() < .25 ? SITIOS[sitio][5] : null;
-  S.pet.paseos = antes + 1; if (premio) S.pet.paseoDia = {dia: new Date().toDateString(), n: hechos + 1};
+  S.pet.paseos = antes + 1; N().paseos++; if (premio) S.pet.paseoDia = {dia: new Date().toDateString(), n: hechos + 1};
   if (ropa) S.tengo[ropa] = 1;
   alJugar(); guardar();
   const e = await pide('/tamagotchi/paseo', {sitio, premio: premio && !ropa ? 1 : 0}).catch(() => ({}));
@@ -1833,7 +1777,7 @@ V.mascota[1] = (base => () => {
   b.addEventListener('pointerup', () => ult = null);
   b.addEventListener('pointermove', e => {
     if (!ult) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
-    if (andado > 70) { andado = 0; S.pet.mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
+    if (andado > 70) { andado = 0; S.pet.mimos++; N().mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
   });
 })(V.mascota[1]);
 /* ============ el muñeco articulado: los trucos de verdad ============ */
@@ -2072,10 +2016,184 @@ V.mascota[2] += ' Desliza desde abajo para abrir el cajón con sus cosas.';
 // arrastrar con el dedo no selecciona texto ni «coge» dibujos (el táctil de la Pi llega como un ratón)
 P.addEventListener('pointerdown', e => e.preventDefault());
 ['selectstart', 'dragstart'].forEach(t => P.addEventListener(t, e => e.preventDefault()));
+/* ============ los 20 goshuin: cada uno se gana de una manera, una sola vez ============ */
+// dibujo, nombre y cómo se consigue; la fecha es la del día en que cayó
+const GOSHUIN = (hoy => {
+const rnd=i=>{const x=Math.sin(i*99.7)*43758.5;return x-Math.floor(x)};
+const R='#d63a22',O='#bb8a1e',I='#2b4a8c',P='#d4567e',V='#3d7a52',K='#0e0a08';
+const F={z:"'Zhi Mang Xing','Yuji Syuku'",l:"'Liu Jian Mao Cao','Zhi Mang Xing','Yuji Syuku'",b:"'Yuji Boku'",m:"'Yuji Mai'",s:"'Yuji Syuku'"};
+// columna de pincel: cabe siempre en [y0,y1]
+const col=(x,y0,y1,txt,max,f='z',seed=1)=>{const L=[...txt],fs=Math.min(max,(y1-y0)/(L.length*.94)),paso=fs*.94,y=y0+((y1-y0)-paso*L.length)/2+fs*.84;
+ return `<g class="ti" filter="url(#g-tinta)" fill="${K}" stroke="${K}" font-family="${F[f]}" text-anchor="middle">`+L.map((c,i)=>{const s=fs*([1.06,.9,1,.94][i%4]);return `<g transform="translate(${x+(rnd(i*3+seed)-.5)*fs*.12} ${y+i*paso}) rotate(${(rnd(i*7+seed)-.5)*9}) skewX(-7)"><text font-size="${s}" stroke-width="${fs*(f=='z'||f=='l'?.016:.008)}">${c}</text></g>`}).join('')+'</g>'};
+const sello=(s,o=.84)=>`<g class="se" filter="url(#g-sello)" opacity="${o}">${s}</g>`;
+const tx=(x,y,c,s,color)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${color}" font-family="Shippori Mincho B1" font-weight="800">${c}</text>`;
+const casillas=(x,y,w,h,cols,color)=>{const n=cols.length,cw=w/n;return cols.map((c,j)=>{const L=[...c],ch=h/L.length;return L.map((k,i)=>`<g transform="translate(${x+w-cw*(j+.5)} ${y+ch*(i+.5)}) scale(${cw/25} ${ch/25})">${tx(0,8.4,k,23,color)}</g>`).join('')}).join('')};
+const cuad=(x,y,l,cols,c=R,lleno=false)=>sello(`<rect x="${x}" y="${y}" width="${l}" height="${l}" rx="4" fill="${lleno?c:'none'}" stroke="${c}" stroke-width="${l/17}"/>`+casillas(x+l*.07,y+l*.07,l*.86,l*.86,cols,lleno?'#fff':c));
+const alto=(x,y,w,h,txt,c=R)=>sello(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="3"/>`+casillas(x+3,y+3,w-6,h-6,[txt],c));
+// grupo centrado en (x,y) para los emblemas, dibujados en un radio de 70
+const em=(x,y,e,c=R,s=1,w=5)=>sello(`<g transform="translate(${x} ${y}) scale(${s})" color="${c}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${e}</g>`);
+const o=(r,x=0,y=0,w)=>`<circle cx="${x}" cy="${y}" r="${r}"${w?` stroke-width="${w}"`:''}/>`;
+const p=d=>`<path d="${d}"/>`;
+const rot=(n,s)=>Array.from({length:n},(_,k)=>`<g transform="rotate(${k*360/n})">${s}</g>`).join('');
+const linterna=o(72,0,0,6)+p('M-22-46h44M-22 46h44M-26-40C-52-20-52 20-26 40M26-40C52-20 52 20 26 40M0-40v80M-38-18h76M-38 18h76M0-46v-14M0 46v16');
+const ciruelo=rot(5,o(30,0,-40)+o(23,0,-40,2))+o(11)+rot(5,p('M0-12v-14'));
+const olas=o(66)+rot(8,p('M-26-72q8-20 26-12 12 8 2 16-9 5-11-4'))+p('M0-34L30 18h-60zM-15-8h30L0 18z');
+const torii=o(74,0,0,6)+p('M-52-30q52 12 104 0M-40-8h80M-30-26v70M30-26v70');
+const hoja=rot(3,p('M0-8C-32-18-44-52-26-70c10 6 20 8 26-4 6 12 16 10 26 4 18 18 6 52-26 62zM0-12v-46M0-30l-18-16M0-30l18-16'))+o(80,0,0,7);
+const campana=p('M-34 40C-30-10-26-52 0-52S30-10 34 40zM-42 40h84M0-52v-16M-10-70h20M-30 8h60')+o(10,0,56)+o(78,0,0,4);
+const abanico=p('M0 56L-68-12A90 90 0 0168-12zM0 56L-40-38M0 56V-50M0 56L40-38M-46 8q46-34 92 0');
+const rueda=o(72,0,0,9)+o(20)+rot(8,p('M0-20V-68')+o(7,0,-82));
+const onda=rot(4,'')+[0,1,2].map(k=>p(`M${-72+k*6} ${-18+k*28}q18-22 36 0t36 0t36 0t36 0`)).join('')+o(80,0,0,6);
+const gato=p('M-44 40c-18-34-8-66 8-70l2-26 20 20q14-4 28 0l20-20 2 26c16 4 26 36 8 70zM-24-6q8-8 16 0M8-6q8-8 16 0M-6 12l6 6 6-6M-52 8h24M28 8h24')+o(76,0,0,6);
+const tomoe=o(70,0,0,7)+rot(3,`<path d="M0-8c34-8 56 16 52 40C44 8 28 8 16 14 0 22-16 10 0-8z" fill="currentColor" stroke="none"/>`);
+const grulla=p('M-66-20L-6 6 0-58 14 8l54-34-28 50-26 12-40-4zM14 36l-12 30M-6 6l20 2')+o(80,0,0,4);
+const nudo=p('M0-6C-30-46-74-34-62-4S-20 20 0-6C30-46 74-34 62-4S20 20 0-6zM0-6l-34 62M0-6l34 62')+o(12,0,-6);
+const ciervo=p('M-20 20q20 22 40 0l8-30q-28-20-56 0zM-8 6h1M7 6h1M-24-12q-26-6-30-24 24 2 32 14M24-12q26-6 30-24-24 2-32 14M-14-22C-22-46-34-48-42-66M-26-48l-18 2M14-22c8-24 20-26 28-44M26-48l18 2')+o(80,0,0,5);
+const flor=rot(8,p('M0-24C-22-40-20-68 0-70s22 30 0 46'))+o(18)+o(80,0,0,3);
+const pez=p('M-50 0Q-10-48 40-4L68-30q-6 30 0 60L40 4Q-10 48-50 0zM-30-8h1M-8-24q14 24 0 48')+o(80,0,0,6);
+const huella=`<g fill="currentColor" stroke="none"><ellipse cy="24" rx="30" ry="26"/>${o(13,-38,-10)}${o(14,-14,-34)}${o(14,16,-34)}${o(13,40,-10)}</g>`+o(76,0,0,5);
+const monte=o(74,0,0,6)+p('M-60 34L-16-34q8-8 16 4 10-10 18 0L62 34zM-30-14l12 12 12-10 12 12 12-14')+o(12,38,-38);
+const estrella=p('M0-70L16-22h52L26 8l16 50L0 28-42 58-26 8-68-22h52z')+o(84,0,0,3);
+// pintura a tinta negra (como los goshuin ilustrados)
+const pinta=(x,y,d,s=1,w=5)=>`<g class="pt" filter="url(#g-tinta)" transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+const maneki=p('M-30 40c-14-30-4-48 6-54-16-12-12-34-8-46l16 14q16-8 32 0l16-14c4 14 6 34-8 46 14 12 18 40 6 54zM-14-22q6-6 12 0M4-22q6-6 12 0M0-14v6M30-8q18-8 14-30-16-4-18 12M-34 40h70');
+const zorro=p('M-6 34c-26-6-26-36-10-50l-12-34 20 16q10-4 20 0l20-16-12 34c14 16 10 44-10 50zM-6-12h1M14-12h1M2 6l4 4 4-4M-14 34q-40 4-34-34 6 22 28 16');
+const dragon=p('M-48 44c-18-40 40-26 40-52s-34-8-22-30 52-28 62-2 0 40 20 52M20-44l10-22M40-40l22-14M30-24h1M44-14q18-2 22 12M-40 28q-20 4-26 18');
+const espada=p('M-30 56L22-52q8-16 20-22-2 14-8 28L-18 62M-44 44l40 20M-24 54l-18 34M-42 88q-14 8-10 20M-42 88q6 14-2 24');
+const corzo=`<path fill="${K}" stroke-width="2" d="M-34-26q-10 2-24 12 2 10 16 8l10-2q6 14 10 30-8 18-6 28l-4 34h8l8-32 6-2-2 34h8l6-36q14 4 26 0l8 12-2 26h8l6-30-4-14q10-12 6-24l8-12q-14-2-20 6-22-8-44 0-6-20-8-34l6-10q-10 2-14 4z"/><path d="M-30-34q-4-18-18-28M-40-52l-16-2M-44-58l2-14M-20-34q10-16 8-32M-14-50l12-10M-12-60l-6-14"/>`;
+const daruma=o(46,0,4,8)+p('M-26-10q26-26 52 0-4 26-26 26t-26-26zM-14-6h1M13-6h1M-18 8q18 12 36 0M-22 34q22 12 44 0');
+const hoho=(x=232,f='z')=>col(x,16,120,'奉拝',40,f,3), fec=(x=30,f='z')=>col(x,30,340,hoy,28,f,7);
+const L=[
+ // 1 clásico, linterna
+ [em(132,150,linterna)+hoho()+fec()+col(136,34,350,'聖観世音',92,'z',11)+cuad(196,296,52,['浅草','寺印']),'浅草寺','Los 3 encargos, 1ª vez'],
+ [em(132,180,ciruelo,P,1,6)+hoho(232,'m')+fec(30,'m')+col(134,30,350,'太宰府',112,'z',13)+cuad(188,290,60,['天満','宮印'],R,true),'太宰府天満宮','Estudiar 5 días seguidos'],
+ // 3 dos columnas grandes y buey en sello
+ [em(132,186,rueda,I,.95,5)+col(172,18,360,'学業成就',92,'b',17)+col(94,60,360,'北野天満宮',58,'z',19)+fec(26,'s')+alto(214,20,34,92,'奉拝')+cuad(196,300,54,['北野','之印']),'北野天満宮','10 clases terminadas'],
+ [em(132,196,olas,R,.95)+em(132,48,o(30)+p('M0-20l18 30h-36zM-9-5H9L0 10z'),R,1,3)+hoho()+fec()+col(132,86,368,'弁財天',104,'z',23)+alto(204,262,38,104,'江島神社'),'江島神社','Salir a pasear 5 veces'],
+ // 5 zorro pintado
+ [em(150,120,torii,R,1.05,7)+col(96,20,350,'稲荷大神',86,'z',29)+hoho(232)+col(232,130,250,'伏見',44,'m',31)+pinta(190,310,zorro,1.15)+fec(28),'伏見稲荷大社','Gastar 1.000 ¥ en la tienda'],
+ [em(132,150,ciervo,V,.95)+col(132,16,368,'盧舎那仏',100,'l',37)+hoho(232,'s')+fec(30,'s')+cuad(14,304,60,['東大','寺印']),'東大寺','3 ★ en el karuta'],
+ // 7 cuatro sellos pequeños en rombo
+ [[[132,92,'住'],[198,172,'吉'],[66,172,'大'],[132,252,'社']].map(([x,y,k])=>em(x,y,o(36,0,0,5)+tx(0,13,k,38,I).replace('<text','<text stroke="none"'),I)).join('')+col(132,40,340,'住吉大社',76,'z',41)+hoho()+fec()+pinta(200,330,p('M-50 20q16-30 34-6t34-8 36-4M-46 34q20-18 40 0t44-6'),1),'住吉大社','3 ★ pescando peces'],
+ [em(132,170,abanico,R,1.25)+col(142,20,360,'大悲閣',118,'l',43)+hoho()+fec()+col(60,230,366,'清水寺',44,'z',47)+cuad(194,300,56,['音羽','山印']),'清水寺','Sacar 大吉 en el omikuji'],
+ // 9 dragón
+ [em(76,86,tomoe,R,.7,6)+col(178,18,360,'熱田神宮',82,'b',53)+pinta(112,232,espada,1.15,6)+col(240,20,110,'奉拝',32,'s',55)+col(28,150,368,hoy,22,'s',57)+cuad(196,306,56,['熱田','宮印']),'熱田神宮','3 ★ con el taiko'],
+ [em(132,130,monte,I,1.1)+col(132,128,372,'箱根神社',74,'z',59)+hoho()+fec()+em(214,320,onda,I,.45,7),'箱根神社','Bañar a la mascota 10 veces'],
+ // 11 gato dorado
+ [em(132,126,gato,O,1.05)+col(132,212,372,'眠り猫',66,'b',61)+hoho()+fec()+col(228,200,360,'東照宮',46,'z',63)+cuad(46,310,48,['日光','山印']),'日光東照宮','10 victorias al janken'],
+ [em(132,66,grulla,O,.65,6)+cuad(70,140,124,['明治','神宮'],R)+col(132,108,370,'明治神宮',82,'z',67)+hoho()+fec()+em(220,310,flor,O,.45,7),'明治神宮','Entrar en Año Nuevo'],
+ [em(132,160,campana,R,1.15)+col(132,30,356,'祇園社',108,'z',71)+hoho(232,'m')+fec(30,'m')+em(48,330,rot(5,o(10,0,-16,4))+o(5),P,1)+em(216,48,rot(8,p('M0-10V-30')),V,.9)+alto(206,270,36,96,'八坂神社'),'八坂神社','Ver los fuegos artificiales'],
+ // 14 maneki pintado, texto a un lado
+ [em(94,110,huella,P,.85,6)+col(176,14,290,'招福',128,'l',73)+pinta(86,262,maneki,1.4,5)+col(30,18,170,'奉拝',34,'z',75)+col(242,210,372,'今戸神社',30,'s',77)+cuad(172,306,56,['今戸','神社']),'今戸神社','Acariciarla 30 veces'],
+ [em(132,176,nudo,P,1.2,7)+col(132,28,352,'縁結び',104,'z',79)+hoho()+fec()+cuad(190,296,60,['氷川','神社'],P),'川越氷川神社','Amistad nivel 5'],
+ [em(132,166,rot(2,p('M-8-64q-46 8-46 66 0 40 34 56-18-30-10-56 6-22 28-26-14-18 4-40z')),R,1.15,5)+em(132,166,o(86),R,1,6)+col(132,24,360,'八幡宮',116,'b',83)+hoho(232,'s')+fec(30,'s')+col(228,200,360,'鶴岡',50,'z',85),'鶴岡八幡宮','Criarla hasta adulta'],
+ // 17 papel con pan de oro
+ [sello(Array.from({length:70},(_,i)=>`<rect x="${rnd(i)*264}" y="${rnd(i+9)*380}" width="${3+rnd(i+3)*9}" height="${3+rnd(i+5)*9}" fill="#d9a82c" transform="rotate(${rnd(i+7)*90} ${rnd(i)*264} ${rnd(i+9)*380})"/>`).join(''),.7)+cuad(84,142,96,['舎利','殿印'])+col(132,24,356,'舎利殿',112,'z',89)+hoho()+fec()+col(232,230,366,'金閣寺',40,'m',91),'金閣寺','20 objetos en el álbum'],
+ [em(132,232,torii,R,1.05,8)+col(132,12,262,'厳島神社',72,'l',97)+hoho(236)+fec(28)+pinta(132,332,[0,1,2].map(k=>p(`M${-110+k*14} ${k*18}q20-14 40 0t40 0t40 0t40 0t40 0`)).join(''),1,4),'厳島神社','3 ★ en la grúa UFO'],
+ // 19 el más grande: máxima amistad
+ [em(132,190,estrella,O,1.35,4)+cuad(82,140,100,['出雲','大社'],R,true)+col(196,14,368,'出雲大社',100,'z',101)+col(78,60,330,'大国主大神',48,'z',103)+col(26,20,130,'奉拝',30,'z',105)+col(26,150,370,hoy,22,'z',107),'出雲大社','Amistad nivel 10'],
+ [em(132,70,hoja,V,.55,7)+pinta(128,262,corzo,1.02,5)+col(222,30,350,'春日大社',64,'z',109)+col(40,30,200,'奉拝',44,'m',111)+col(40,220,370,'神鹿',50,'b',113)+cuad(180,318,48,['春日','之印']),'春日大社','Darle de comer 30 veces'],
+];
+return L;
+});
+const FILTROS = `<defs><filter id="g-tinta" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="m"/><feTurbulence type="fractalNoise" baseFrequency=".25 .025" seed="9" result="f"/><feColorMatrix in="f" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.6" result="s"/><feComposite in="m" in2="s" operator="in"/></filter><filter id="g-sello" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="d"/><feDisplacementMap in="SourceGraphic" in2="d" scale="3.5" result="m"/><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.45" result="a"/><feComposite in="m" in2="a" operator="in"/></filter></defs>`;
+
+const N = () => (S.n ||= {});
+const mios = () => (S.goshuin ||= []);
+// lo de antes: las páginas que ya hubiera cuentan como días de encargos, y lo apuntado en la mascota no se pierde
+S.encargos ??= S.libro || 0;
+N().paseos ??= S.pet?.paseos || 0; N().mimos ??= S.pet?.mimos || 0; N().hanabi ??= S.pet?.visto?.hanabi || 0;
+const racha = dias => { let n = 0, ant = -9; return [...(dias || [])].sort().some(d => { const t = Date.parse(d) / 864e5; n = t - ant === 1 ? n + 1 : 1; ant = t; return n >= 5; }); };
+const tres = j => N().tres?.[j];
+// en el mismo orden que GOSHUIN
+const GANADO = [
+  () => S.encargos >= 1, () => racha(TAMA.estudios), () => S.stats.estudio >= 10, () => N().paseos >= 5, () => N().gasto >= 1000,
+  () => tres('karuta'), () => tres('kingyo'), () => N().daikichi, () => tres('taiko'), () => N().banos >= 10,
+  () => N().janken >= 10, () => { const d = new Date(); return d.getMonth() === 0 && d.getDate() <= 3; }, () => N().hanabi,
+  () => N().mimos >= 30, () => S.pet && nivel() >= 5, () => Object.keys(S.mascotas || {}).length > 0,
+  () => COSAS.filter(c => S.tengo[c.id]).length >= 20, () => tres('ufo'), () => S.pet && nivel() >= NIVEL_MAX, () => S.stats.comida >= 30,
+];
+function anotaJuego(juego, estrellas) {
+  if (estrellas >= 3) (N().tres ||= {})[juego] = 1;
+  if (estrellas && juego === 'janken') N().janken = (N().janken || 0) + 1;
+  if (juego === 'hanabi') N().hanabi = 1;
+  guardar();
+}
+
+const SELLADOR = '<svg width="140" height="170" viewBox="-70 -110 140 180"><rect x="-70" y="26" width="140" height="38" rx="8" fill="#a8733c" stroke="#6b4226" stroke-width="3"/><path d="M-22 26c9-26-24-38-24-74 0-26 20-46 46-46s46 20 46 46c0 36-33 48-24 74z" fill="#c9924f" stroke="#6b4226" stroke-width="3"/></svg>';
+function hojaGoshuin(n, viva) {
+  const {i, f} = mios()[n], [dib, nombre] = GOSHUIN(f)[i];
+  const h = el(`<svg class="a" width="264" height="380" viewBox="0 0 264 380" style="left:108px;top:44px;background:#fefdf9;border-radius:3px;overflow:hidden;pointer-events:none">${FILTROS}${dib}</svg>`);
+  el(`<div class="c" style="top:436px;font-size:13px;pointer-events:none">${nombre}</div>`);
+  if (!viva) return;
+  // primero se escribe, letra a letra, y al final cae el sello: solo opacidad y translate (la Pi)
+  const tinta = [...h.querySelectorAll('.ti > g, .pt')], sellos = [...h.querySelectorAll('.se')];
+  [...tinta, ...sellos].forEach(g => g.style.opacity = 0);
+  tinta.forEach((g, k) => luego(() => g.style.opacity = '', 300 + k * 110));
+  const fin_ = 500 + tinta.length * 110;
+  luego(() => {
+    const s = el(`<div class="a" style="left:170px;top:110px;pointer-events:none">${SELLADOR}</div>`);
+    s.animate([{translate: '0 -330px'}, {translate: '0 0'}], {duration: 420, easing: 'ease-in'});
+    luego(() => { sellos.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); bien(); s.animate([{translate: '0 0'}, {translate: '0 -460px'}], {duration: 600, delay: 150}).onfinish = () => s.remove(); }, 430);
+  }, fin_);
+}
+
+// da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
+function revisaSellos() {
+  if (!activo) return;
+  if (S.omikuji === 0 && !N().daikichi) { N().daikichi = 1; guardar(); }
+  if (!['cara', 'menu', 'mascota'].includes(pantalla) || hablando || window.kaitoJugando || document.querySelector('.face.sensei') || P.querySelector('[style*="z-index:980"]')) return;
+  const i = GANADO.findIndex((ya, k) => !mios().some(g => g.i === k) && ya());
+  if (i < 0) return;
+  mios().push({i, f: hoy()}); guardar();
+  ir('sellos', {n: mios().length - 1});
+  luego(() => ir('cara'), 20000);
+}
+setInterval(revisaSellos, 4000);
+
+V.sellos[1] = arg => {
+  P.style.background = '#2c2013';
+  const hay = mios().length;
+  if (arg === undefined) { // tapa
+    P.insertAdjacentHTML('afterbegin', brocado);
+    el(`<div class="c" style="top:34px;font-size:17px;color:#f6c063">${hay} de 20</div>`);
+    boton('Abrir', 'left:70px;top:368px;width:104px;background:#f6c063;color:#3a2a10', () => hay ? ir('sellos', hay - 1) : aviso('Aún no hay sellos'));
+    boton('Cómo', 'left:188px;top:368px;width:104px', () => ir('sellos', 'como0'));
+    boton('Encargos', 'left:306px;top:368px;width:104px', () => ir('sellos', 'encargos'));
+    return boton('Volver', '', () => ir('menu'), 'volver');
+  }
+  if (arg === 'encargos') {
+    cabecera('きょうの おねがい', 'sellos');
+    [['te','Darle un té','comida'],['juego','Jugar a algo','juegos'],['estudio','Estudiar japonés','']].forEach(([id, t, dest], i) =>
+      boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${130 + i * 64}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso(COMO_ESTUDIAR, 3500)));
+    return el(`<div class="c" style="top:336px;font-size:14px">7 días completos = tirada dorada (${S.encargos % 7}/7)</div>`);
+  }
+  if (String(arg).startsWith('como')) { // la lista, de cinco en cinco
+    const pg = +arg.slice(4), todos = GOSHUIN(hoy());
+    cabecera('', 'sellos');
+    todos.slice(pg * 5, pg * 5 + 5).forEach(([, nombre, como], k) => {
+      const si = mios().some(g => g.i === pg * 5 + k);
+      el(`<div class="chip a" style="left:80px;top:${92 + k * 58}px;width:320px;box-sizing:border-box;font-size:13px;text-align:left;line-height:1.4">${si ? '✅' : '⬜'} <b>${nombre}</b><br>${como}</div>`);
+    });
+    boton('◀', 'left:150px;top:396px;width:60px', () => ir('sellos', 'como' + (pg + 3) % 4));
+    el(`<div class="c" style="top:404px;font-size:14px;pointer-events:none">${pg + 1} / 4</div>`);
+    return boton('▶', 'left:270px;top:396px;width:60px', () => ir('sellos', 'como' + (pg + 1) % 4));
+  }
+  const nuevo = typeof arg === 'object', n = nuevo ? arg.n : arg;
+  hojaGoshuin(n, nuevo);
+  boton('✕', 'left:222px;top:1px;width:36px;height:32px;padding:0', () => ir('sellos'));
+  if (n > 0) boton('◀', 'left:24px;top:222px;padding:8px 12px', () => ir('sellos', n - 1));
+  if (n < hay - 1) boton('▶', 'left:414px;top:222px;padding:8px 12px', () => ir('sellos', n + 1));
+};
+V.sellos[2] = 'Cada sello se gana de una manera, una sola vez. «Cómo» enseña las veinte.';
+document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Shippori+Mincho+B1:wght@800&display=swap">');
+// las fuentes japonesas van a trozos: se piden ya las letras de los sellos para que la primera hoja no salga con otra
+const LETRAS = GOSHUIN(hoy()).map(g => g[0].replace(/<[^>]*>/g, '')).join('') + '〇一二三四五六七八九十';
+setTimeout(() => ['Zhi Mang Xing', 'Liu Jian Mao Cao', 'Yuji Boku', 'Yuji Mai', 'Yuji Syuku'].forEach(f => document.fonts?.load(`60px "${f}"`, LETRAS)), 2000);
 
 /* ============ enganche con el robot ============ */
 const pide = (ruta, datos) => fetch(ruta, {method: 'POST', body: new URLSearchParams(datos)}).then(r => r.json());
-function mueveYenes(n) { if (n) pide('/mascota/yenes', {n}).catch(() => {}); }
+function mueveYenes(n) { if (n < 0) N().gasto = (N().gasto || 0) - n; if (n) pide('/mascota/yenes', {n}).catch(() => {}); }
 function sincroniza(e) {
   if (e.objetos) TAMA.objetos = e.objetos;
   if (e.yenes !== undefined) TAMA.yen = e.yenes;
@@ -2186,7 +2304,7 @@ fin = async (juego, puntos, texto) => {
   const yo = vivo, estrellas = Math.max(0, Math.min(3, puntos));
   const d = await pide('/tamagotchi/jugar', {juego, estrellas}).catch(() => ({}));
   sincroniza(d);
-  if (d.ok) window.demoJugado(); // ya suma la amistad y lo apunta: aquí se sumaba otra vez
+  if (d.ok) { anotaJuego(juego, estrellas); window.demoJugado(); } // ya suma la amistad y lo apunta: aquí se sumaba otra vez
   if (yo !== vivo) return;
   estrellas ? bien() : mal();
   const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) + '☆'.repeat(3 - estrellas)}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);

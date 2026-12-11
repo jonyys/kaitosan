@@ -1,4 +1,4 @@
-# la cría: los dibujos (epicas.py + rig.py + nuevos.py) y capa3.js…capa7.js, antes del arranque
+# la cría: los dibujos (epicas.py + rig.py + nuevos.py) y capa3.js…capa8.js, antes del arranque
 ns = {}
 exec(R(S + '/epicas.py'), ns)
 
@@ -30,7 +30,7 @@ pieza = lambda r: {k: (v if k == 'tipo' else pref(v)) for k, v in r.items()}
 RIG = {f: [pieza(r) for r in l] for f, l in ns['RIG'].items()}
 BEBES = {f: pieza(r) for f, r in ns['BEBES'].items()}
 mdefs = pref(ns['DEFS'].replace('id="', 'id="m-'))
-c3 = ''.join(R(f'{S}/capa{n}.js') for n in '34567')
+c3 = ''.join(R(f'{S}/capa{n}.js') for n in '345678')
 for marca, dato in (('RIG', RIG), ('BEBES', BEBES), ('PETS', PETS), ('MDEFS', mdefs)):
     c3 = c3.replace(f'%{marca}%', json.dumps(dato, ensure_ascii=False))
 i = js.rindex("ir('cara');")

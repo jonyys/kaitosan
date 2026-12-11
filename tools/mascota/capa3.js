@@ -17,7 +17,7 @@ document.body.insertAdjacentHTML('beforeend', %MDEFS%);
 MENU.mascota = `<svg viewBox="-4 6 136 118" width="1em" height="1em">${PETS.A.f[1]}</svg>`;
 // lo que pide cada familia para su forma épica, además de 8 días perfectos de 10
 const PIDE = {
-  A: ['el sello de Fushimi Inari (7 páginas)', () => (S.libro ?? 2) >= 7],
+  A: ['el sello de Fushimi Inari (gastar 1.000 ¥)', () => S.goshuin?.some(g => g.i === 4)],
   B: ['estudiar 9 de los 10 días', m => m.estudio >= 9],
   C: ['ver los fuegos artificiales', m => m.visto.hanabi],
   D: ['salir a pasear 3 veces', m => (m.paseos || 0) >= 3],
@@ -116,7 +116,7 @@ V.mascota = ['Mi mascota', () => {
       if (m.toques >= 3) { m.nace = true; guardar(); setTimeout(() => { ir('mascota'); destello(); aviso('うまれた！ (¡Ha nacido!)', 2600); }, 480); }
       return;
     }
-    m.mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
+    m.mimos++; N().mimos++; guardar(); bien(); vuela('💗', 240, 160); yo.pon('mimo');
   };
   if (yo) {
     if (nivel() >= 2 && !duerme()) luego(() => yo.hace('saluda'), 400); // con amistad, te saluda al entrar
@@ -141,7 +141,7 @@ addEventListener('message', ({data}) => {
   if (!S.pet) return ir('huevos');
   if (c === 'perfecto' && S.pet.nace && S.pet.forma === null) {
     CUIDADOS.forEach(([k]) => cuida(k)); S.sucio = 0;
-    const v = S.pet.visto; v.hanabi = v.omikuji = 1; S.pet.paseos = Math.max(S.pet.paseos || 0, 3); S.pet.mimos = Math.max(S.pet.mimos, 7); if (S.pet.fam === 'A') S.libro = Math.max(S.libro ?? 2, 7);
+    const v = S.pet.visto; v.hanabi = v.omikuji = 1; S.pet.paseos = Math.max(S.pet.paseos || 0, 3); S.pet.mimos = Math.max(S.pet.mimos, 7); if (S.pet.fam === 'A' && !S.goshuin?.some(g => g.i === 4)) (S.goshuin ||= []).push({i: 4, f: hoy()});
   }
   const paso = pasaDia(); ir('mascota');
   if (paso) { destello(); aviso({nace: 'うまれた！ (¡Ha nacido!)', crece: '¡Ha crecido!', adulto: S.pet.forma === 4 ? '★ ¡FORMA ÉPICA! ★' : S.pet.forma === 3 ? '¡Forma rara!' : '¡Ya es adulto!'}[paso], 3200); }
