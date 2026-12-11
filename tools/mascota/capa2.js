@@ -57,7 +57,7 @@ V.bano[1] = () => {
 MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
 // calcado del inicio de Ajustes (templates/ajustes.html): mismo fondo, casillas de cristal y flecha de volver
 V.menu[1] = () => {
-  const op = [['mascota','Mascota'],['juegos','Juegos'],['amistad','Amistad'],['tienda','Tienda'],['gacha','Gachapón'],['omikuji','Suerte'],['album','Álbum'],['armario','Armario'],['sellos','Sellos']];
+  const op = [['mascota','Mascota'],['juegos','Juegos'],['coleccion','Colección'],['tienda','Tienda'],['gacha','Gachapón'],['omikuji','Suerte'],['album','Álbum'],['armario','Armario'],['sellos','Sellos']];
   el('<div class="a menu-fondo"></div>');
   const r = el('<div class="a" style="left:84px;top:74px;width:312px;display:grid;grid-template-columns:repeat(3,100px);gap:6px"></div>');
   op.forEach(([id, n]) => el(`<button class="menu-it">${MENU[id]}<span>${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
@@ -97,11 +97,6 @@ const fila = (top, alto) => {
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => r.addEventListener(t, () => x0 = null));
   r.addEventListener('click', e => { if (movido) { movido = false; e.stopPropagation(); } }, true); // arrastrar no pone el objeto
   return r;
-};
-const celda = (r, html, sel, f) => {
-  const b = el(`<button class="it" style="flex:none;width:60px;height:60px;font-size:46px;line-height:1;${sel ? 'background:#f6c063' : ''}">${html}</button>`, r);
-  [b, ...b.querySelectorAll('*')].forEach(x => x.style.touchAction = 'none');
-  b.onclick = f; return b;
 };
 const ROPA = [['gorro','Cabeza'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
 // el armario es un cajón como el de la comida: la cara sube y se encoge para que se vea todo lo puesto
@@ -151,7 +146,7 @@ const ALFOMBRAS = {
   daruma: ['Daruma', '<ellipse rx="90" ry="45" fill="#e04b32"/><ellipse rx="56" ry="28" fill="#fff3e4"/><ellipse cx="-20" cy="-2" rx="9" ry="6" fill="#2a1a0e"/><ellipse cx="20" cy="-2" rx="9" ry="6" fill="#2a1a0e"/>'],
   rayas: ['Azul', '<path d="M0-48L96 0 0 48-96 0z" fill="#4f93c0"/><path d="M0-34L68 0 0 34-68 0z" fill="none" stroke="#fff3da" stroke-width="7"/><path d="M0-17L34 0 0 17-34 0z" fill="#fff3da"/>'],
 };
-let elegido = null;
+let elegido = null, entraDeco = false; // entraDeco: el cajón de decorar sube solo al llegar, no en cada toque
 const SALA0 = () => ({pared:'sakura', suelo:'tatami', alfombra:'rosa', cosas:[{id:'bonsai', i:0, j:4}, {id:'ventana', x:150, y:150}]});
 const TW = 190 / 6, TH = 95 / 6;
 const celdaXY = (i, j) => [240 + (i - j) * TW, 185 + (i + j + 1) * TH];
@@ -173,7 +168,9 @@ V.cuarto[1] = (estado, fondo) => {
     <path d="M50 280L240 185 430 280M240 185V55" fill="none" stroke="#7a5430" stroke-width="5"/><path d="M50 280v10L240 385l190-95v-10L240 375z" fill="#6b4528"/>
     <g transform="translate(240 280)">${ALFOMBRAS[sala.alfombra][1]}</g>${PUERTA}
     ${h < 6 || h >= 20 ? '<path d="M240 185L430 280 240 375 50 280zM50 280V150L240 55l190 95v130L240 185z" fill="#10184055"/>' : ''}</svg>`);
-  const papelera = [240, 405];
+  // al decorar, el cuarto sube y se encoge como la cara en el armario; sala = coordenadas de dentro
+  const K = .8, DX = 48, DY = 8, aSala = (x, y) => edita ? [(x - DX) / K, (y - DY) / K] : [x, y];
+  let capa = null;
   const pinta = (k) => {
     const c = cosa(k.id); if (!c) return;
     const pared = c.tipo === 'pared';
@@ -185,11 +182,11 @@ V.cuarto[1] = (estado, fondo) => {
     coloca();
     if (!edita) { n.onclick = () => { n.animate([{translate: '0 0'}, {translate: '0 -14px'}, {translate: '0 0'}], 350); pop(); aviso(c.jp, 1200); }; return; }
     let ini, movido;
-    dedo(n, (x, y) => { ini = [x, y]; movido = false; n.style.zIndex = 900; }, (x, y) => {
+    dedo(n, (x, y) => { ini = [x, y]; movido = false; n.style.zIndex = 900; capa.style.zIndex = 960; }, (px, py) => { const [x, y] = [px, py];
       if (Math.hypot(x - ini[0], y - ini[1]) < 6 && !movido) return; movido = true;
-      n.style.left = x - 36 + 'px'; n.style.top = y - 40 + 'px';
-    }, (x, y) => {
-      if (movido && y > 380) { sala.cosas.splice(sala.cosas.indexOf(k), 1); n.remove(); mal(); }
+      const [sx, sy] = aSala(x, y); n.style.left = sx - 36 + 'px'; n.style.top = sy - 40 + 'px';
+    }, (px, py) => { const [x, y] = aSala(px, py); capa.style.zIndex = 0;
+      if (movido && py > 322) { sala.cosas.splice(sala.cosas.indexOf(k), 1); guardar(); mal(); ir('cuarto', 'muebles'); return; }
       else if (movido) {
         if (pared) { k.x = Math.max(85, Math.min(395, x)); const base = 185 + Math.abs(k.x - 240) * .5; k.y = Math.max(base - 100, Math.min(base - 30, y)); }
         else [k.i, k.j] = aCelda(x, y + 18);
@@ -200,19 +197,26 @@ V.cuarto[1] = (estado, fondo) => {
   };
   sala.cosas.forEach(pinta);
   if (!edita) return;
-  [['muebles','Muebles'],['pared','Paredes'],['suelo','Suelo'],['alfombra','Alfombra']].forEach(([t, n], i) =>
-    boton(n, `left:${138 + (i % 2) * 104}px;top:${i < 2 ? 22 : 54}px;width:100px;padding:4px 0;font-size:13px;z-index:950;${t === tab ? 'background:#f6c063;color:#3a2a10' : ''}`, () => ir('cuarto', t)));
-  const r = fila(388, 52); r.style.zIndex = 950;
-  const mini = (r, html, sel, f) => { const b = celda(r, html, sel, f); b.style.width = b.style.height = '50px'; b.style.fontSize = '38px'; };
+  capa = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none;z-index:0;transform-origin:0 0;transform:translate(${DX}px,${DY}px) scale(${K})"></div>`);
+  capa.append(...[...P.children].filter(n => n !== capa));
+  const c = el('<div class="a arm-cajon" style="z-index:900"><i></i></div>'), tabs = el('<div class="arm-tabs"></div>', c);
+  [['muebles','Muebles'],['pared','Paredes'],['suelo','Suelo'],['alfombra','Alfombra']].forEach(([t, n]) =>
+    el(`<button class="${t === tab ? 'on' : ''}">${n}</button>`, tabs).onclick = () => { pop(); ir('cuarto', t); });
+  const r = fila(376, 72); r.classList.add('arm-fila'); r.style.zIndex = 950;
+  const mini = (html, sel, f) => {
+    const b = el(`<button class="arm-obj ${sel ? 'on' : ''}">${html}</button>`, r);
+    [b, ...b.querySelectorAll('*')].forEach(n => n.style.touchAction = 'none');
+    b.onclick = f;
+  };
   if (tab === 'muebles') {
     const libres = COSAS.filter(c => S.tengo[c.id] && ['mueble','figura','pared'].includes(c.tipo) && !sala.cosas.some(k => k.id === c.id));
-    if (!libres.length) el('<span style="font-size:13px;white-space:nowrap">Todo puesto · gana más en el gachapón</span>', r);
-    libres.forEach(c => mini(r, c.ic, elegido === c.id, () => { elegido = c.id; pop(); ir('cuarto', 'muebles'); aviso(c.tipo === 'pared' ? 'Toca la pared donde lo quieres' : 'Toca el suelo donde lo quieres', 2500); }));
+    if (!libres.length) el('<div class="c" style="top:394px;z-index:950"><span class="chip">Todo puesto · gana más en el gachapón</span></div>');
+    libres.forEach(c => mini(c.ic, elegido === c.id, () => { elegido = c.id; pop(); ir('cuarto', 'muebles'); aviso(c.tipo === 'pared' ? 'Toca la pared donde lo quieres' : 'Toca el suelo donde lo quieres', 2500); }));
     // el mueble elegido se coloca donde toques
     P.onpointerdown = e => {
       if (!elegido || e.target !== P) return;
-      const c = cosa(elegido), [x, y] = xy(e);
-      if (y > 378 || y < 55) return;
+      const c = cosa(elegido), [px, py] = xy(e), [x, y] = aSala(px, py);
+      if (py > 320 || y < 55) return;
       if (c.tipo === 'pared') { const k = {id: c.id, x: Math.max(85, Math.min(395, x))}, base = 185 + Math.abs(k.x - 240) * .5; k.y = Math.max(base - 100, Math.min(base - 30, y)); sala.cosas.push(k); }
       else { const [i, j] = aCelda(x, y); sala.cosas.push({id: c.id, i, j}); }
       elegido = null; guardar(); pop(); ir('cuarto', 'muebles');
@@ -223,14 +227,16 @@ V.cuarto[1] = (estado, fondo) => {
       const muestra = tab === 'alfombra' ? `<svg viewBox="-100 -60 200 120" width="1em" height="1em">${def[1] || '<path d="M-60-40L60 40M60-40L-60 40" stroke="#888" stroke-width="12"/>'}</svg>`
         : `<svg viewBox="0 0 60 60" width="1em" height="1em"><defs>${pat('m-' + tab + id, def[1], def[2], def[3])}</defs><rect width="60" height="60" rx="10" fill="url(#m-${tab + id})"/></svg>`;
       const si = S.tengo[GRUPOS[tab][0] + '-' + id];
-      mini(r, si ? muestra : `<span style="position:relative;line-height:1"><span style="opacity:.3">${muestra}</span><span style="position:absolute;left:0;right:0;top:6px;font-size:22px;text-align:center">🔒</span></span>`, sala[tab] === id, () => { if (!si) return aviso('Se gana en el gachapón o en las clases', 2600); sala[tab] = id; guardar(); pop(); ir('cuarto', tab); });
+      mini(si ? muestra : `<span style="position:relative;line-height:1"><span style="opacity:.3">${muestra}</span><span style="position:absolute;left:0;right:0;top:6px;font-size:22px;text-align:center">🔒</span></span>`, sala[tab] === id, () => { if (!si) return aviso('Se gana en el gachapón o en las clases', 2600); sala[tab] = id; guardar(); pop(); ir('cuarto', tab); });
     });
   }
   // la lista sigue donde estaba al elegir o colocar algo
   r.scrollLeft = DESPL[tab] || 0; r.addEventListener('scroll', () => DESPL[tab] = r.scrollLeft);
-  boton('✓ Listo', 'left:190px;top:444px;width:100px;padding:4px 0;z-index:950;background:#9be08e;color:#173a10', () => ir('cuarto'));
+  boton('', '', () => ir('mascota'), 'volver');
+  if (entraDeco) [c, r].forEach(n => n.animate([{translate: '0 170px'}, {translate: '0 0'}], {duration: 420, easing: 'cubic-bezier(.2,1.2,.35,1)'}));
+  entraDeco = false;
 };
-V.cuarto[2] = 'Pulsa Decorar: toca un mueble de la fila y luego el sitio donde lo quieres. Arrastra los puestos por la cuadrícula, tócalos para girarlos y bájalos del todo para guardarlos.';
+V.cuarto[2] = 'Pulsa Decorar: toca un mueble de la fila y luego el sitio donde lo quieres. Arrastra los puestos por la cuadrícula, tócalos para girarlos y bájalos al cajón para guardarlos.';
 
 /* ---------- fuegos artificiales de verdad ---------- */
 V.hanabi[1] = () => {

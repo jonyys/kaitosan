@@ -5,7 +5,7 @@ const lee = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r; }
 let GUARDADO, INICIO;
 try { [GUARDADO, INICIO] = await Promise.all([lee('/mascota/guardado').then(r => r.text()), lee('/tamagotchi/estado').then(r => r.json())]); }
 catch (e) { return console.warn('mascota: sin servidor', e); } // sin lo guardado no se arranca: se pisaría
-document.head.insertAdjacentHTML('beforeend', '<style>' + "#demo{--crema:#fff3da;--tinta:#3a2a10}\n#demo button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}\n#demo button:active{transform:scale(.95)}\n#demo button:focus-visible{outline:2px solid var(--miel)}\n#demo button.on{background:var(--miel);color:var(--tinta)}\n#demo button:disabled{opacity:.4}\n#demo .a{position:absolute}\n#demo .c{position:absolute;left:0;width:480px;text-align:center}\n#demo h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}\n#demo .volver{position:absolute;left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:60!important}\n#demo .volver::after{content:'';position:absolute;inset:-10px}\n#demo .big{font-size:20px;padding:10px 22px}\n#demo .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}\n#demo .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}\n#demo .it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}\n#demo .it small{position:absolute;bottom:1px;right:6px;font-size:13px}\n#demo .sombra{filter:brightness(0) invert(.25)}\n#demo #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}\n#demo #aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}\n#demo .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}\n@keyframes sube{to{transform:translateY(-90px);opacity:0}}\n@keyframes bote{50%{transform:translateY(-10px)}}\n@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}\n#demo .fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}\n#demo textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}\n#demo{position:fixed;left:0;top:0;width:480px;height:480px;border-radius:50%;overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 \"M PLUS Rounded 1c\",system-ui,sans-serif;touch-action:none}\n#demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}\n#demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}\n#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}\n#demo.sobre{pointer-events:auto}\n#demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}\n.acc{position:absolute;pointer-events:none;z-index:4;line-height:0}\n.acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}\n.acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}\n/* la mascota: caras (ojos y boca según cómo está) y adornos */\n.oj-f,.oj-d,.bo-d{display:none}\nsvg.feliz .oj-a,svg.dormido .oj-a,svg.dormido .bo-a{display:none}\nsvg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}\n.pet .oj-a{transform-box:fill-box;transform-origin:center}\n.pet.medio .oj-a{transform:scaleY(.55)}\n.pet.parpadea .oj-a{transform:scaleY(.08)}\n.ala{transform-box:fill-box;transform-origin:100% 80%;animation:p-ala .8s ease-in-out infinite}\n.ala.der{transform-origin:0 80%}\n.pet.dormido .ala{animation-duration:2.6s}\n@keyframes p-ala{50%{transform:scaleX(.55)}}\n.ola{animation:p-ola 2.4s linear infinite}\n.al-reves{animation-direction:reverse;animation-duration:3.1s}\n@keyframes p-ola{to{translate:-44px 0}}\n/* la cara de Kaito tiene su propio .fx con opacity:0 y ocultaba moscas, manchas, zZz y notas */\n.pet .fx{opacity:1}\n.pet .fx *{transform-box:fill-box;transform-origin:center}\n.pet .fx text{fill:#fff3da;stroke:#6a3f28;stroke-width:4px;paint-order:stroke}\n.pet .sube{animation:p-sube 1.8s ease-out infinite;opacity:0}\n@keyframes p-sube{15%{opacity:1}100%{opacity:0;translate:0 -46px}}\n.pet .cae{animation:p-cae 1.1s ease-in infinite;opacity:0}\n@keyframes p-cae{20%{opacity:1}100%{opacity:0;translate:0 26px}}\n.pet .zumba{animation:p-zumba 1.6s ease-in-out infinite}\n@keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}\n.pet .late{animation:p-late 1.2s ease-in-out infinite}\n@keyframes p-late{50%{scale:1.14}}\n/* el cajón de la mascota, como el de la cara */\n.cajon{left:0;top:222px;width:480px;height:300px;border-radius:46px 46px 0 0;border-top:1.5px solid #3a2a14;background:#15100a;box-shadow:0 -14px 36px #0008;z-index:30;translate:0 110%;transition:translate .26s cubic-bezier(.5,0,.75,0)}\n#demo .cajon{pointer-events:auto}\n.cajon.abierto{translate:0 0;transition:translate .55s cubic-bezier(.2,1.3,.35,1)}\n#demo .cajon.tirando{transition:none}\n#demo{-webkit-user-select:none;user-select:none}\n/* el menú: calcado del inicio de Ajustes. Los --cristal y --blobs los pone _kiosko.html (también en tema claro) */\n#demo .menu-fondo{inset:0;background:var(--blobs,none),var(--bg,#15100a)}\n#demo .menu-it{width:100px;height:100px;padding:6px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 12px/1.15 \"M PLUS Rounded 1c\",Nunito,\"Segoe UI\",system-ui,sans-serif;color:var(--text,#fff);background:var(--cristal,rgba(255,255,255,.07));border:1px solid var(--cristal-borde,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 var(--brillo-borde,rgba(255,255,255,.14));transition:background .15s ease,transform .1s ease}\n#demo .menu-it svg{width:32px;height:32px;pointer-events:none}\n#demo .menu-it:active{background:var(--border,#3a2a14);transform:scale(.96)}\n#demo .menu-atras{position:absolute;left:214px;top:406px;width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border-fuerte,#5a4020);border-radius:50%;background:var(--surface-2,#261c10);color:var(--rosa-tinta,#f6c063)}\n#demo .menu-atras svg{width:24px;height:24px;pointer-events:none}\n#demo .menu-atras:active{background:var(--border,#3a2a14)}\nhtml.en-armario #face{scale:.62;translate:0 -70px!important;transition:scale .35s,translate .35s}\n#demo .arm-cajon{left:0;top:322px;width:480px;height:170px;border-radius:46px 46px 0 0;border-top:1.5px solid var(--border,#3a2a14);background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55)}\n#demo .arm-cajon>i{position:absolute;left:218px;top:9px;width:44px;height:5px;border-radius:3px;background:#5a4020}\n#demo .arm-tabs{position:absolute;left:80px;top:20px;width:320px;height:34px;display:flex;border-radius:17px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020);box-sizing:border-box}\n#demo .arm-tabs button{flex:1;padding:0;border:0;border-radius:14px;background:none;color:var(--text-soft,#b99a68);font:600 12.5px/1 system-ui,sans-serif}\n#demo .arm-tabs button.on{background:var(--rosa-accion,#e0a44d);color:var(--on-acc,#15100a)}\n#demo .arm-fila{left:90px!important;width:300px!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);align-items:center;gap:10px!important}\n#demo .arm-obj{flex:none;width:60px;height:60px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:42px;line-height:1;border:1.5px solid var(--cristal-borde,rgba(255,255,255,.14));background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)}\n#demo .arm-obj.on{background:var(--rosa-accion,#e0a44d);border-color:var(--rosa-accion,#e0a44d)}\n" + '</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>' + "#demo{--crema:#fff3da;--tinta:#3a2a10}\n#demo button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}\n#demo button:active{transform:scale(.95)}\n#demo button:focus-visible{outline:2px solid var(--miel)}\n#demo button.on{background:var(--miel);color:var(--tinta)}\n#demo button:disabled{opacity:.4}\n#demo .a{position:absolute}\n#demo .c{position:absolute;left:0;width:480px;text-align:center}\n#demo h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}\n#demo .volver{position:absolute;left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:60!important}\n#demo .volver::after{content:'';position:absolute;inset:-10px}\n#demo .big{font-size:20px;padding:10px 22px}\n#demo .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}\n#demo .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}\n#demo .it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}\n#demo .it small{position:absolute;bottom:1px;right:6px;font-size:13px}\n#demo .sombra{filter:brightness(0) invert(.25)}\n#demo #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}\n#demo #aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}\n#demo .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}\n@keyframes sube{to{transform:translateY(-90px);opacity:0}}\n@keyframes bote{50%{transform:translateY(-10px)}}\n@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}\n#demo .fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}\n#demo textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}\n#demo{position:fixed;left:0;top:0;width:480px;height:480px;border-radius:50%;overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 \"M PLUS Rounded 1c\",system-ui,sans-serif;touch-action:none}\n#demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}\n#demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}\n#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}\n#demo.sobre{pointer-events:auto}\n#demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}\n.acc{position:absolute;pointer-events:none;z-index:4;line-height:0}\n.acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}\n.acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}\n/* la mascota: caras (ojos y boca según cómo está) y adornos */\n.oj-f,.oj-d,.bo-d{display:none}\nsvg.feliz .oj-a,svg.dormido .oj-a,svg.dormido .bo-a{display:none}\nsvg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}\n.pet .oj-a{transform-box:fill-box;transform-origin:center}\n.pet.medio .oj-a{transform:scaleY(.55)}\n.pet.parpadea .oj-a{transform:scaleY(.08)}\n.ala{transform-box:fill-box;transform-origin:100% 80%;animation:p-ala .8s ease-in-out infinite}\n.ala.der{transform-origin:0 80%}\n.pet.dormido .ala{animation-duration:2.6s}\n@keyframes p-ala{50%{transform:scaleX(.55)}}\n.ola{animation:p-ola 2.4s linear infinite}\n.al-reves{animation-direction:reverse;animation-duration:3.1s}\n@keyframes p-ola{to{translate:-44px 0}}\n/* la cara de Kaito tiene su propio .fx con opacity:0 y ocultaba moscas, manchas, zZz y notas */\n.pet .fx{opacity:1}\n.pet .fx *{transform-box:fill-box;transform-origin:center}\n.pet .fx text{fill:#fff3da;stroke:#6a3f28;stroke-width:4px;paint-order:stroke}\n.pet .sube{animation:p-sube 1.8s ease-out infinite;opacity:0}\n@keyframes p-sube{15%{opacity:1}100%{opacity:0;translate:0 -46px}}\n.pet .cae{animation:p-cae 1.1s ease-in infinite;opacity:0}\n@keyframes p-cae{20%{opacity:1}100%{opacity:0;translate:0 26px}}\n.pet .zumba{animation:p-zumba 1.6s ease-in-out infinite}\n@keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}\n.pet .late{animation:p-late 1.2s ease-in-out infinite}\n@keyframes p-late{50%{scale:1.14}}\n/* el cajón de la mascota, como el de la cara */\n.cajon{left:0;top:150px;width:480px;height:370px;border-radius:46px 46px 0 0;border-top:1.5px solid #3a2a14;background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55);z-index:30;translate:0 110%;transition:translate .26s cubic-bezier(.5,0,.75,0)}\n#demo .cajon{pointer-events:auto}\n.cajon.abierto{translate:0 0;transition:translate .55s cubic-bezier(.2,1.3,.35,1)}\n#demo .cajon.tirando{transition:none}\n#demo{-webkit-user-select:none;user-select:none}\n/* el menú: calcado del inicio de Ajustes. Los --cristal y --blobs los pone _kiosko.html (también en tema claro) */\n#demo .menu-fondo{inset:0;background:var(--blobs,none),var(--bg,#15100a)}\n#demo .menu-it{width:100px;height:100px;padding:6px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 12px/1.15 \"M PLUS Rounded 1c\",Nunito,\"Segoe UI\",system-ui,sans-serif;color:var(--text,#fff);background:var(--cristal,rgba(255,255,255,.07));border:1px solid var(--cristal-borde,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 var(--brillo-borde,rgba(255,255,255,.14));transition:background .15s ease,transform .1s ease}\n#demo .menu-it svg{width:32px;height:32px;pointer-events:none}\n#demo .menu-it:active{background:var(--border,#3a2a14);transform:scale(.96)}\n#demo .menu-atras{position:absolute;left:214px;top:406px;width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border-fuerte,#5a4020);border-radius:50%;background:var(--surface-2,#261c10);color:var(--rosa-tinta,#f6c063)}\n#demo .menu-atras svg{width:24px;height:24px;pointer-events:none}\n#demo .menu-atras:active{background:var(--border,#3a2a14)}\nhtml.en-armario #face{scale:.62;translate:0 -70px!important;transition:scale .35s,translate .35s}\n#demo .arm-cajon{left:0;top:322px;width:480px;height:170px;border-radius:46px 46px 0 0;border-top:1.5px solid var(--border,#3a2a14);background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55)}\n#demo .arm-cajon>i{position:absolute;left:218px;top:9px;width:44px;height:5px;border-radius:3px;background:#5a4020}\n#demo .arm-tabs{position:absolute;left:80px;top:20px;width:320px;height:34px;display:flex;border-radius:17px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020);box-sizing:border-box}\n#demo .arm-tabs button{flex:1;padding:0;border:0;border-radius:14px;background:none;color:var(--text-soft,#b99a68);font:600 12.5px/1 system-ui,sans-serif}\n#demo .arm-tabs button.on{background:var(--rosa-accion,#e0a44d);color:var(--on-acc,#15100a)}\n#demo .arm-fila{left:90px!important;width:300px!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);align-items:center;gap:10px!important}\n#demo .arm-obj{flex:none;width:60px;height:60px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:42px;line-height:1;border:1.5px solid var(--cristal-borde,rgba(255,255,255,.14));background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)}\n#demo .arm-obj.on{background:var(--rosa-accion,#e0a44d);border-color:var(--rosa-accion,#e0a44d)}\n" + '</style>');
 document.body.insertAdjacentHTML('beforeend', '<div id="demo" aria-hidden="true"></div>');
 const CAT = INICIO.catalogo, TAMA = {objetos: INICIO.objetos, yen: INICIO.yenes, espera: INICIO.espera, hambre: INICIO.hambre, sed: INICIO.sed, libre: INICIO.libre, estudios: INICIO.estudios};
 let activo = !!INICIO.activo, tGuarda;
@@ -666,7 +666,7 @@ V.bano[1] = () => {
 MENU.tienda = '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:middle"><rect x="10" y="26" width="44" height="30" rx="4" fill="#fff3da"/><rect x="26" y="36" width="12" height="20" rx="2" fill="#8a5a2b"/><path d="M6 14h52v12a6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0 6.5 6.5 0 0 1-13 0z" fill="#d9583f"/><path d="M19 14h13v12a6.5 6.5 0 0 1-13 0zm26 0h13v12a6.5 6.5 0 0 1-13 0z" fill="#fffaf0"/></svg>';
 // calcado del inicio de Ajustes (templates/ajustes.html): mismo fondo, casillas de cristal y flecha de volver
 V.menu[1] = () => {
-  const op = [['mascota','Mascota'],['juegos','Juegos'],['amistad','Amistad'],['tienda','Tienda'],['gacha','Gachapón'],['omikuji','Suerte'],['album','Álbum'],['armario','Armario'],['sellos','Sellos']];
+  const op = [['mascota','Mascota'],['juegos','Juegos'],['coleccion','Colección'],['tienda','Tienda'],['gacha','Gachapón'],['omikuji','Suerte'],['album','Álbum'],['armario','Armario'],['sellos','Sellos']];
   el('<div class="a menu-fondo"></div>');
   const r = el('<div class="a" style="left:84px;top:74px;width:312px;display:grid;grid-template-columns:repeat(3,100px);gap:6px"></div>');
   op.forEach(([id, n]) => el(`<button class="menu-it">${MENU[id]}<span>${n}</span></button>`, r).onclick = () => { pop(); ir(id); });
@@ -706,11 +706,6 @@ const fila = (top, alto) => {
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => r.addEventListener(t, () => x0 = null));
   r.addEventListener('click', e => { if (movido) { movido = false; e.stopPropagation(); } }, true); // arrastrar no pone el objeto
   return r;
-};
-const celda = (r, html, sel, f) => {
-  const b = el(`<button class="it" style="flex:none;width:60px;height:60px;font-size:46px;line-height:1;${sel ? 'background:#f6c063' : ''}">${html}</button>`, r);
-  [b, ...b.querySelectorAll('*')].forEach(x => x.style.touchAction = 'none');
-  b.onclick = f; return b;
 };
 const ROPA = [['gorro','Cabeza'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
 // el armario es un cajón como el de la comida: la cara sube y se encoge para que se vea todo lo puesto
@@ -760,7 +755,7 @@ const ALFOMBRAS = {
   daruma: ['Daruma', '<ellipse rx="90" ry="45" fill="#e04b32"/><ellipse rx="56" ry="28" fill="#fff3e4"/><ellipse cx="-20" cy="-2" rx="9" ry="6" fill="#2a1a0e"/><ellipse cx="20" cy="-2" rx="9" ry="6" fill="#2a1a0e"/>'],
   rayas: ['Azul', '<path d="M0-48L96 0 0 48-96 0z" fill="#4f93c0"/><path d="M0-34L68 0 0 34-68 0z" fill="none" stroke="#fff3da" stroke-width="7"/><path d="M0-17L34 0 0 17-34 0z" fill="#fff3da"/>'],
 };
-let elegido = null;
+let elegido = null, entraDeco = false; // entraDeco: el cajón de decorar sube solo al llegar, no en cada toque
 const SALA0 = () => ({pared:'sakura', suelo:'tatami', alfombra:'rosa', cosas:[{id:'bonsai', i:0, j:4}, {id:'ventana', x:150, y:150}]});
 const TW = 190 / 6, TH = 95 / 6;
 const celdaXY = (i, j) => [240 + (i - j) * TW, 185 + (i + j + 1) * TH];
@@ -782,7 +777,9 @@ V.cuarto[1] = (estado, fondo) => {
     <path d="M50 280L240 185 430 280M240 185V55" fill="none" stroke="#7a5430" stroke-width="5"/><path d="M50 280v10L240 385l190-95v-10L240 375z" fill="#6b4528"/>
     <g transform="translate(240 280)">${ALFOMBRAS[sala.alfombra][1]}</g>${PUERTA}
     ${h < 6 || h >= 20 ? '<path d="M240 185L430 280 240 375 50 280zM50 280V150L240 55l190 95v130L240 185z" fill="#10184055"/>' : ''}</svg>`);
-  const papelera = [240, 405];
+  // al decorar, el cuarto sube y se encoge como la cara en el armario; sala = coordenadas de dentro
+  const K = .8, DX = 48, DY = 8, aSala = (x, y) => edita ? [(x - DX) / K, (y - DY) / K] : [x, y];
+  let capa = null;
   const pinta = (k) => {
     const c = cosa(k.id); if (!c) return;
     const pared = c.tipo === 'pared';
@@ -794,11 +791,11 @@ V.cuarto[1] = (estado, fondo) => {
     coloca();
     if (!edita) { n.onclick = () => { n.animate([{translate: '0 0'}, {translate: '0 -14px'}, {translate: '0 0'}], 350); pop(); aviso(c.jp, 1200); }; return; }
     let ini, movido;
-    dedo(n, (x, y) => { ini = [x, y]; movido = false; n.style.zIndex = 900; }, (x, y) => {
+    dedo(n, (x, y) => { ini = [x, y]; movido = false; n.style.zIndex = 900; capa.style.zIndex = 960; }, (px, py) => { const [x, y] = [px, py];
       if (Math.hypot(x - ini[0], y - ini[1]) < 6 && !movido) return; movido = true;
-      n.style.left = x - 36 + 'px'; n.style.top = y - 40 + 'px';
-    }, (x, y) => {
-      if (movido && y > 380) { sala.cosas.splice(sala.cosas.indexOf(k), 1); n.remove(); mal(); }
+      const [sx, sy] = aSala(x, y); n.style.left = sx - 36 + 'px'; n.style.top = sy - 40 + 'px';
+    }, (px, py) => { const [x, y] = aSala(px, py); capa.style.zIndex = 0;
+      if (movido && py > 322) { sala.cosas.splice(sala.cosas.indexOf(k), 1); guardar(); mal(); ir('cuarto', 'muebles'); return; }
       else if (movido) {
         if (pared) { k.x = Math.max(85, Math.min(395, x)); const base = 185 + Math.abs(k.x - 240) * .5; k.y = Math.max(base - 100, Math.min(base - 30, y)); }
         else [k.i, k.j] = aCelda(x, y + 18);
@@ -809,19 +806,26 @@ V.cuarto[1] = (estado, fondo) => {
   };
   sala.cosas.forEach(pinta);
   if (!edita) return;
-  [['muebles','Muebles'],['pared','Paredes'],['suelo','Suelo'],['alfombra','Alfombra']].forEach(([t, n], i) =>
-    boton(n, `left:${138 + (i % 2) * 104}px;top:${i < 2 ? 22 : 54}px;width:100px;padding:4px 0;font-size:13px;z-index:950;${t === tab ? 'background:#f6c063;color:#3a2a10' : ''}`, () => ir('cuarto', t)));
-  const r = fila(388, 52); r.style.zIndex = 950;
-  const mini = (r, html, sel, f) => { const b = celda(r, html, sel, f); b.style.width = b.style.height = '50px'; b.style.fontSize = '38px'; };
+  capa = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none;z-index:0;transform-origin:0 0;transform:translate(${DX}px,${DY}px) scale(${K})"></div>`);
+  capa.append(...[...P.children].filter(n => n !== capa));
+  const c = el('<div class="a arm-cajon" style="z-index:900"><i></i></div>'), tabs = el('<div class="arm-tabs"></div>', c);
+  [['muebles','Muebles'],['pared','Paredes'],['suelo','Suelo'],['alfombra','Alfombra']].forEach(([t, n]) =>
+    el(`<button class="${t === tab ? 'on' : ''}">${n}</button>`, tabs).onclick = () => { pop(); ir('cuarto', t); });
+  const r = fila(376, 72); r.classList.add('arm-fila'); r.style.zIndex = 950;
+  const mini = (html, sel, f) => {
+    const b = el(`<button class="arm-obj ${sel ? 'on' : ''}">${html}</button>`, r);
+    [b, ...b.querySelectorAll('*')].forEach(n => n.style.touchAction = 'none');
+    b.onclick = f;
+  };
   if (tab === 'muebles') {
     const libres = COSAS.filter(c => S.tengo[c.id] && ['mueble','figura','pared'].includes(c.tipo) && !sala.cosas.some(k => k.id === c.id));
-    if (!libres.length) el('<span style="font-size:13px;white-space:nowrap">Todo puesto · gana más en el gachapón</span>', r);
-    libres.forEach(c => mini(r, c.ic, elegido === c.id, () => { elegido = c.id; pop(); ir('cuarto', 'muebles'); aviso(c.tipo === 'pared' ? 'Toca la pared donde lo quieres' : 'Toca el suelo donde lo quieres', 2500); }));
+    if (!libres.length) el('<div class="c" style="top:394px;z-index:950"><span class="chip">Todo puesto · gana más en el gachapón</span></div>');
+    libres.forEach(c => mini(c.ic, elegido === c.id, () => { elegido = c.id; pop(); ir('cuarto', 'muebles'); aviso(c.tipo === 'pared' ? 'Toca la pared donde lo quieres' : 'Toca el suelo donde lo quieres', 2500); }));
     // el mueble elegido se coloca donde toques
     P.onpointerdown = e => {
       if (!elegido || e.target !== P) return;
-      const c = cosa(elegido), [x, y] = xy(e);
-      if (y > 378 || y < 55) return;
+      const c = cosa(elegido), [px, py] = xy(e), [x, y] = aSala(px, py);
+      if (py > 320 || y < 55) return;
       if (c.tipo === 'pared') { const k = {id: c.id, x: Math.max(85, Math.min(395, x))}, base = 185 + Math.abs(k.x - 240) * .5; k.y = Math.max(base - 100, Math.min(base - 30, y)); sala.cosas.push(k); }
       else { const [i, j] = aCelda(x, y); sala.cosas.push({id: c.id, i, j}); }
       elegido = null; guardar(); pop(); ir('cuarto', 'muebles');
@@ -832,14 +836,16 @@ V.cuarto[1] = (estado, fondo) => {
       const muestra = tab === 'alfombra' ? `<svg viewBox="-100 -60 200 120" width="1em" height="1em">${def[1] || '<path d="M-60-40L60 40M60-40L-60 40" stroke="#888" stroke-width="12"/>'}</svg>`
         : `<svg viewBox="0 0 60 60" width="1em" height="1em"><defs>${pat('m-' + tab + id, def[1], def[2], def[3])}</defs><rect width="60" height="60" rx="10" fill="url(#m-${tab + id})"/></svg>`;
       const si = S.tengo[GRUPOS[tab][0] + '-' + id];
-      mini(r, si ? muestra : `<span style="position:relative;line-height:1"><span style="opacity:.3">${muestra}</span><span style="position:absolute;left:0;right:0;top:6px;font-size:22px;text-align:center">🔒</span></span>`, sala[tab] === id, () => { if (!si) return aviso('Se gana en el gachapón o en las clases', 2600); sala[tab] = id; guardar(); pop(); ir('cuarto', tab); });
+      mini(si ? muestra : `<span style="position:relative;line-height:1"><span style="opacity:.3">${muestra}</span><span style="position:absolute;left:0;right:0;top:6px;font-size:22px;text-align:center">🔒</span></span>`, sala[tab] === id, () => { if (!si) return aviso('Se gana en el gachapón o en las clases', 2600); sala[tab] = id; guardar(); pop(); ir('cuarto', tab); });
     });
   }
   // la lista sigue donde estaba al elegir o colocar algo
   r.scrollLeft = DESPL[tab] || 0; r.addEventListener('scroll', () => DESPL[tab] = r.scrollLeft);
-  boton('✓ Listo', 'left:190px;top:444px;width:100px;padding:4px 0;z-index:950;background:#9be08e;color:#173a10', () => ir('cuarto'));
+  boton('', '', () => ir('mascota'), 'volver');
+  if (entraDeco) [c, r].forEach(n => n.animate([{translate: '0 170px'}, {translate: '0 0'}], {duration: 420, easing: 'cubic-bezier(.2,1.2,.35,1)'}));
+  entraDeco = false;
 };
-V.cuarto[2] = 'Pulsa Decorar: toca un mueble de la fila y luego el sitio donde lo quieres. Arrastra los puestos por la cuadrícula, tócalos para girarlos y bájalos del todo para guardarlos.';
+V.cuarto[2] = 'Pulsa Decorar: toca un mueble de la fila y luego el sitio donde lo quieres. Arrastra los puestos por la cuadrícula, tócalos para girarlos y bájalos al cajón para guardarlos.';
 
 /* ---------- fuegos artificiales de verdad ---------- */
 V.hanabi[1] = () => {
@@ -2594,32 +2600,32 @@ V.mascota[1] = (base => () => {
   abre(false);
   velo.onclick = () => abre(false);
   const texto = (t, top, css = '') => el(`<div class="c" style="top:${top}px;${css}">${t}</div>`, cajon);
-  const pon = (donde, html, css, nombre, f) => { const b = el(`<button style="position:relative;flex:none;padding:0;border-radius:50%;line-height:0;${css}">${html}</button>`, donde); b.setAttribute('aria-label', nombre); b.onclick = () => { pop(); f(); }; return b; };
-  const fila = top => el(`<div class="a" style="left:0;top:${top}px;width:480px;display:flex;justify-content:center;align-items:center;gap:8px"></div>`, cajon);
-  texto(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', 22, 'font-size:19px;font-weight:800');
+  // si algo le falta mucho, o se le antoja algo, lo dice en el sitio del nombre
+  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
+  const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
+  texto(dice ? `<span class="chip">${dice}</span>` : m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', dice ? 10 : 15, 'font-size:19px;font-weight:800');
   const adulta = m.forma !== null;
   if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-    if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
-    const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
-    const BARRA = {comida: 'hambre', bebida: 'sed'}, cuidados = fila(76);
-    cuidados.style.gap = '10px';
+    if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 41, 'display:flex;justify-content:center;gap:5px');
+    const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['juntos'], estudio: null};
+    const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Juntos', estudio: 'Estudiar'};
+    const BARRA = {comida: 'hambre', bebida: 'sed'};
+    const rejilla = el('<div class="a" style="left:75px;top:80px;width:330px;display:grid;grid-template-columns:repeat(3,110px);row-gap:6px"></div>', cajon);
     // hecho hoy = verde; el anillo es cuánto le queda
-    CUIDADOS.forEach(([k, , txt]) => {
+    CUIDADOS.forEach(([k]) => {
       const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
-      const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
-      pon(cuidados, ico(k, 40) + anillo, `width:60px;height:60px;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, txt + (si ? ' (hecho)' : ''), () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]));
+      const borde = v === null ? `border:1.5px solid ${si ? '#9fd08a' : 'var(--cristal-borde,#5a4020)'};` : '';
+      const anillo = v === null ? '' : `<svg width="68" height="68" viewBox="0 0 72 72" style="position:absolute;left:0;top:0;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
+      const b = el(`<button style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;background:none;border-radius:20px"><span style="position:relative;box-sizing:border-box;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;line-height:0;background:${si ? '#5a8a4a' : 'radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)'};${borde}">${ico(k === 'truco' ? 'pata' : k, 42)}${anillo}</span><span style="font-size:15px;font-weight:700;line-height:1.2">${NOMBRE[k]}</span></button>`, rejilla);
+      b.setAttribute('aria-label', NOMBRE[k] + (si ? ' (hecho)' : ''));
+      b.onclick = () => { pop(); k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]); };
     });
   }
-  const otros = fila(m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
-  if (m.nace) pon(otros, ico('pata', 30), chico, 'Jugar juntos', () => ir('juntos'));
-  pon(otros, ico('album', 32), chico, 'Álbum', () => ir('coleccion'));
-  pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
-  if (adulta) pon(otros, 'Nuevo huevo', 'height:48px;border-radius:99px;padding:0 18px;line-height:1', 'Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
-  // si algo le falta mucho, o se le antoja algo, lo dice
-  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
-  const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
-  if (dice) texto(`<span class="chip">${dice}</span>`, 208);
+  const abajo = el(`<div class="a" style="left:0;top:${m.nace ? 276 : 80}px;width:480px;display:flex;justify-content:center;gap:10px"></div>`, cajon);
+  const pildora = (t, f) => el(`<button style="height:36px;padding:0 20px;font:600 13px/1 system-ui,sans-serif;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)">${t}</button>`, abajo).onclick = () => { pop(); f(); };
+  pildora('🛠 Decorar', () => { entraDeco = true; ir('cuarto', 'muebles'); });
+  if (adulta) pildora('Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
 
   // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
   let ini = null, dy = 0;
@@ -2636,6 +2642,7 @@ V.mascota[1] = (base => () => {
     ini = null;
   };
 })(V.mascota[1]);
+MENU.coleccion = `<svg viewBox="0 0 48 48" width="1em" height="1em" style="vertical-align:middle">${ICO.album}</svg>`;
 V.mascota[2] += ' Desliza desde abajo para abrir el cajón con sus cosas.';
 
 // arrastrar con el dedo no selecciona texto ni «coge» dibujos (el táctil de la Pi llega como un ratón)
@@ -3048,11 +3055,15 @@ V.juegos[1] = () => {
   cabecera('あそぶ');
   const hoy = TAMA.libre ? null : juegosHoy();
   if (hoy) el(`<div class="c" style="top:60px;font-size:14px">Hoy quiere jugar a ${hoy.length === 4 ? 'estos cuatro' : 'estos tres'}</div>`);
-  const r = el(`<div class="a" style="left:52px;top:${hoy ? 170 : 86}px;width:376px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>`);
-  CAT.filter(o => o.mini && (!hoy || hoy.includes(o.id))).forEach(o => {
+  // las mismas casillas de cristal que el menú principal; con pocos juegos, a su tamaño
+  const lista = CAT.filter(o => o.mini && (!hoy || hoy.includes(o.id))), pocos = lista.length <= 4, lado = pocos ? 100 : 90;
+  const ancho = !pocos ? 378 : lista.length === 4 ? 206 : 312;
+  el('<div class="a menu-fondo" style="z-index:-1"></div>');
+  const r = el(`<div class="a" style="left:${240 - ancho / 2}px;top:${!pocos ? 250 - Math.ceil(lista.length / 4) * 48 : lista.length === 4 ? 136 : 170}px;width:${ancho}px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>`);
+  lista.forEach(o => {
     const nuevo = NUEVOS.includes(o.id);
     const ic = o.id === 'janken' ? `<span style="line-height:0">${mano(1, 46)}</span>` : DIBUJO[o.id] ? `<svg viewBox="0 0 64 64" width="46" height="46">${DIBUJO[o.id]}</svg>` : nuevo ? `<span style="font-size:32px;line-height:1">${ICONO[o.id]}</span>` : `<svg viewBox="0 0 64 64" width="38" height="38"><use href="#o-${o.id}"/></svg>`;
-    el(`<button class="it" style="width:88px;height:90px;flex-direction:column;gap:2px;padding:2px;line-height:1.1;${TAMA.espera?.[o.id] ? 'opacity:.4' : ''}">${ic}<span style="font-size:10px">${o.jp}</span></button>`, r).onclick = () => {
+    el(`<button class="menu-it" style="width:${lado}px;height:${lado}px;${TAMA.espera?.[o.id] ? 'opacity:.4' : ''}">${ic}<span style="white-space:nowrap;font-size:${Math.min(12, 86 / o.jp.length)}px">${o.jp}</span></button>`, r).onclick = () => {
       if (descansa(o.id)) return;
       // el mismo sonido de entrada en los once (los de la cara ya lo tocan al empezar)
       if (nuevo) { window.KaitoSonido?.play('juegoInicio'); return ir(o.id); }

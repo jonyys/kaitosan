@@ -58,11 +58,15 @@ V.juegos[1] = () => {
   cabecera('あそぶ');
   const hoy = TAMA.libre ? null : juegosHoy();
   if (hoy) el(`<div class="c" style="top:60px;font-size:14px">Hoy quiere jugar a ${hoy.length === 4 ? 'estos cuatro' : 'estos tres'}</div>`);
-  const r = el(`<div class="a" style="left:52px;top:${hoy ? 170 : 86}px;width:376px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>`);
-  CAT.filter(o => o.mini && (!hoy || hoy.includes(o.id))).forEach(o => {
+  // las mismas casillas de cristal que el menú principal; con pocos juegos, a su tamaño
+  const lista = CAT.filter(o => o.mini && (!hoy || hoy.includes(o.id))), pocos = lista.length <= 4, lado = pocos ? 100 : 90;
+  const ancho = !pocos ? 378 : lista.length === 4 ? 206 : 312;
+  el('<div class="a menu-fondo" style="z-index:-1"></div>');
+  const r = el(`<div class="a" style="left:${240 - ancho / 2}px;top:${!pocos ? 250 - Math.ceil(lista.length / 4) * 48 : lista.length === 4 ? 136 : 170}px;width:${ancho}px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>`);
+  lista.forEach(o => {
     const nuevo = NUEVOS.includes(o.id);
     const ic = o.id === 'janken' ? `<span style="line-height:0">${mano(1, 46)}</span>` : DIBUJO[o.id] ? `<svg viewBox="0 0 64 64" width="46" height="46">${DIBUJO[o.id]}</svg>` : nuevo ? `<span style="font-size:32px;line-height:1">${ICONO[o.id]}</span>` : `<svg viewBox="0 0 64 64" width="38" height="38"><use href="#o-${o.id}"/></svg>`;
-    el(`<button class="it" style="width:88px;height:90px;flex-direction:column;gap:2px;padding:2px;line-height:1.1;${TAMA.espera?.[o.id] ? 'opacity:.4' : ''}">${ic}<span style="font-size:10px">${o.jp}</span></button>`, r).onclick = () => {
+    el(`<button class="menu-it" style="width:${lado}px;height:${lado}px;${TAMA.espera?.[o.id] ? 'opacity:.4' : ''}">${ic}<span style="white-space:nowrap;font-size:${Math.min(12, 86 / o.jp.length)}px">${o.jp}</span></button>`, r).onclick = () => {
       if (descansa(o.id)) return;
       // el mismo sonido de entrada en los once (los de la cara ya lo tocan al empezar)
       if (nuevo) { window.KaitoSonido?.play('juegoInicio'); return ir(o.id); }

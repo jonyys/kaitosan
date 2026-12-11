@@ -190,32 +190,32 @@ V.mascota[1] = (base => () => {
   abre(false);
   velo.onclick = () => abre(false);
   const texto = (t, top, css = '') => el(`<div class="c" style="top:${top}px;${css}">${t}</div>`, cajon);
-  const pon = (donde, html, css, nombre, f) => { const b = el(`<button style="position:relative;flex:none;padding:0;border-radius:50%;line-height:0;${css}">${html}</button>`, donde); b.setAttribute('aria-label', nombre); b.onclick = () => { pop(); f(); }; return b; };
-  const fila = top => el(`<div class="a" style="left:0;top:${top}px;width:480px;display:flex;justify-content:center;align-items:center;gap:8px"></div>`, cajon);
-  texto(m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', 22, 'font-size:19px;font-weight:800');
+  // si algo le falta mucho, o se le antoja algo, lo dice en el sitio del nombre
+  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
+  const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
+  texto(dice ? `<span class="chip">${dice}</span>` : m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', dice ? 10 : 15, 'font-size:19px;font-weight:800');
   const adulta = m.forma !== null;
   if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
-    if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
-    const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
-    const BARRA = {comida: 'hambre', bebida: 'sed'}, cuidados = fila(76);
-    cuidados.style.gap = '10px';
+    if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 41, 'display:flex;justify-content:center;gap:5px');
+    const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['juntos'], estudio: null};
+    const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Juntos', estudio: 'Estudiar'};
+    const BARRA = {comida: 'hambre', bebida: 'sed'};
+    const rejilla = el('<div class="a" style="left:75px;top:80px;width:330px;display:grid;grid-template-columns:repeat(3,110px);row-gap:6px"></div>', cajon);
     // hecho hoy = verde; el anillo es cuánto le queda
-    CUIDADOS.forEach(([k, , txt]) => {
+    CUIDADOS.forEach(([k]) => {
       const si = m.hoy[k] || (k === 'limpio' && !S.sucio), v = BARRA[k] ? TAMA[BARRA[k]] : null;
-      const anillo = v === null ? '' : `<svg width="72" height="72" viewBox="0 0 72 72" style="position:absolute;left:-9px;top:-9px;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
-      pon(cuidados, ico(k, 40) + anillo, `width:60px;height:60px;background:${si ? '#5a8a4a' : '#3a2a16'};border:3px solid ${si ? '#9fd08a' : '#aa8d5f'}`, txt + (si ? ' (hecho)' : ''), () => k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]));
+      const borde = v === null ? `border:1.5px solid ${si ? '#9fd08a' : 'var(--cristal-borde,#5a4020)'};` : '';
+      const anillo = v === null ? '' : `<svg width="68" height="68" viewBox="0 0 72 72" style="position:absolute;left:0;top:0;rotate:-90deg;pointer-events:none"><circle cx="36" cy="36" r="33" fill="none" stroke="#ffffff22" stroke-width="5"/><circle cx="36" cy="36" r="33" fill="none" stroke="${v < 30 ? '#d9583f' : '#f6c063'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v * 2.073} 207.3"/></svg>`;
+      const b = el(`<button style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;background:none;border-radius:20px"><span style="position:relative;box-sizing:border-box;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;line-height:0;background:${si ? '#5a8a4a' : 'radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)'};${borde}">${ico(k === 'truco' ? 'pata' : k, 42)}${anillo}</span><span style="font-size:15px;font-weight:700;line-height:1.2">${NOMBRE[k]}</span></button>`, rejilla);
+      b.setAttribute('aria-label', NOMBRE[k] + (si ? ' (hecho)' : ''));
+      b.onclick = () => { pop(); k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]); };
     });
   }
-  const otros = fila(m.nace ? 152 : 70), chico = 'width:48px;height:48px;font-size:20px';
-  if (m.nace) pon(otros, ico('pata', 30), chico, 'Jugar juntos', () => ir('juntos'));
-  pon(otros, ico('album', 32), chico, 'Álbum', () => ir('coleccion'));
-  pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
-  if (adulta) pon(otros, 'Nuevo huevo', 'height:48px;border-radius:99px;padding:0 18px;line-height:1', 'Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
-  // si algo le falta mucho, o se le antoja algo, lo dice
-  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
-  const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
-  if (dice) texto(`<span class="chip">${dice}</span>`, 208);
+  const abajo = el(`<div class="a" style="left:0;top:${m.nace ? 276 : 80}px;width:480px;display:flex;justify-content:center;gap:10px"></div>`, cajon);
+  const pildora = (t, f) => el(`<button style="height:36px;padding:0 20px;font:600 13px/1 system-ui,sans-serif;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)">${t}</button>`, abajo).onclick = () => { pop(); f(); };
+  pildora('🛠 Decorar', () => { entraDeco = true; ir('cuarto', 'muebles'); });
+  if (adulta) pildora('Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
 
   // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
   let ini = null, dy = 0;
@@ -232,6 +232,7 @@ V.mascota[1] = (base => () => {
     ini = null;
   };
 })(V.mascota[1]);
+MENU.coleccion = `<svg viewBox="0 0 48 48" width="1em" height="1em" style="vertical-align:middle">${ICO.album}</svg>`;
 V.mascota[2] += ' Desliza desde abajo para abrir el cajón con sus cosas.';
 
 // arrastrar con el dedo no selecciona texto ni «coge» dibujos (el táctil de la Pi llega como un ratón)
