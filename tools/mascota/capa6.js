@@ -554,23 +554,27 @@ V.paseo = ['Paseo', n => {
   const casa = dibuja({lugar: 'casa', x: CASA[0], y: CASA[1]});
   const aqui = () => casa.animate([{scale: 1}, {scale: 1.35}, {scale: 1}], {duration: 450, iterations: 2}); // sin letras: salta la casa
   el(`<div class="c" style="top:28px;pointer-events:none;color:#2a2014;font-size:19px;font-weight:800">${nombre}</div>`);
-  const barra = el('<div class="a" style="left:160px;top:56px;width:160px;height:11px;border-radius:6px;background:#0006;overflow:hidden"><div style="height:100%;background:#f6c063;transform-origin:left"></div></div>').firstChild;
-  el('<div class="c" style="top:70px;pointer-events:none;font-size:12px;color:#2a2014;font-weight:800">Dibuja desde casa por donde quieras ir</div>');
+  const barra = el(`<div class="a" style="left:150px;top:52px;width:180px;height:17px;border-radius:9px;background:#0006;overflow:hidden;pointer-events:none"><div style="height:100%;background:#d9822b;transform-origin:left"></div><span class="a" style="left:0;top:0;width:100%;text-align:center;font-size:11px;line-height:17px;font-weight:800;color:#fff">Aguante · nivel ${(max - 390) / 30} de 17</span></div>`).firstChild;
+  el('<div class="c" style="top:72px;pointer-events:none;font-size:12px;color:#2a2014;font-weight:800">Dibuja desde casa por donde quieras ir</div>');
   // un punto por mapa abierto: se cambia deslizando de lado
   if (abiertos) el(`<div class="c" style="top:15px;pointer-events:none;line-height:8px">${SITIOS.slice(0, abiertos + 1).map((_, k) => `<i style="display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:4px;background:${k === sitio ? '#2a2014' : '#2a201455'}"></i>`).join('')}</div>`);
   const zona = el('<div class="a" style="left:0;top:90px;width:480px;height:320px;touch-action:none;z-index:30"></div>');
   let ruta = null, dibujando = false;
   const pinta = () => {
     linea.setAttribute('points', ruta ? ruta.pts.join(' ') : '');
-    barra.style.scale = `${ruta ? Math.max(0, 1 - ruta.largo / max) : 1} 1`;
+    barra.style.scale = `${Math.max(0, max - (ruta?.largo || 0)) / 900} 1`;
     nodos.forEach((k, j) => marcas[j].style.scale = ruta?.visto.includes(k) ? 1.25 : 1);
   };
   // desde casa se dibuja; desde cualquier otro sitio se arrastra el mapa
-  let desde = null;
+  let desde = null, telon = null;
   const hay = dx => dx < 0 ? sitio < abiertos : sitio > 0;
   dedo(zona, (x, y, e) => {
     dibujando = Math.hypot(x - CASA[0], y - CASA[1]) < 60;
-    if (!dibujando) return desde = e.clientX;
+    if (!dibujando) {
+      telon = P.cloneNode(false); telon.style.cssText += ';pointer-events:none;background:#15100a'; // el oscuro de los menús, igual en todos los mapas
+      P.before(telon);
+      return desde = e.clientX;
+    }
     ruta = {pts: [CASA], largo: 0, visto: []}; traza(ruta, x, y, nodos, max); pinta();
   }, (x, y, e) => {
     if (dibujando) { traza(ruta, x, y, nodos, max); return pinta(); }
@@ -580,11 +584,11 @@ V.paseo = ['Paseo', n => {
     if (dibujando) return dibujando = false;
     const dx = e.clientX - desde;
     P.style.translate = '';
-    if (Math.abs(dx) < 15) return aqui();
-    if (Math.abs(dx) < 80 || !hay(dx)) return;
+    const fuera = telon;
+    if (Math.abs(dx) < 80 || !hay(dx)) { fuera.remove(); return Math.abs(dx) < 15 && aqui(); }
     const lado = dx < 0 ? 1 : -1;
     ir('paseo', sitio + lado);
-    P.animate([{translate: `${lado * 480}px 0`}, {translate: '0 0'}], {duration: 250, easing: 'ease-out'});
+    P.animate([{translate: `${lado * 480}px 0`}, {translate: '0 0'}], {duration: 250, easing: 'ease-out'}).onfinish = () => fuera.remove();
   });
   boton('¡Vamos!', 'left:180px;top:412px;width:120px;height:40px;background:#2a2014;font-weight:800;z-index:40', () => {
     if (!ruta || ruta.largo < 60) return aqui();
