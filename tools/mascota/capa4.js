@@ -88,8 +88,9 @@ const CAPRICHOS = ['ebigohan', 'matcha'];
 const cerrado = o => CAPRICHOS.includes(o.id) && nivel() < 3;
 function ficha(o, texto, accion) {
   const v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;z-index:940"></div>');
-  const sube = Object.entries(o.sube).map(([k, n]) => `<div class="chip">${BENEFICIO[k][0]} ${BENEFICIO[k][1]} <b style="color:#9fd08a">+${n}</b> <small style="opacity:.7">${TAMA[k]} → ${Math.min(100, TAMA[k] + n)}</small></div>`).join('');
-  el(`<div class="a" style="left:80px;top:52px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="110" height="110" viewBox="0 0 64 64"><use href="#o-${o.id}"/></svg><div style="font-size:24px;font-weight:800">${o.jp}</div><div style="font-size:13px;opacity:.7">${o.es} · tienes ${TAMA.objetos[o.id] || 0}</div>${sube}</div>`, v);
+  // una tarjeta por cosa que sube: arriba cuánto, debajo de cuánto a cuánto, y la barra con el tramo ganado en verde
+  const sube = Object.entries(o.sube).map(([k, n]) => { const de = TAMA[k], a = Math.min(100, de + n); return `<div style="width:148px;box-sizing:border-box;padding:7px 12px 9px;border-radius:16px;background:#fff3da14;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:14px">${BENEFICIO[k][0]} ${BENEFICIO[k][1]} <b style="color:#9fd08a">+${n}</b></div><div style="font-size:19px;font-weight:800"><span style="opacity:.55">${de}</span> → ${a}</div><div style="width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#f6c063 ${de}%,#9fd08a ${de}% ${a}%,#fff3da26 ${a}%)"></div></div>`; }).join('');
+  el(`<div class="a" style="left:80px;top:52px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="110" height="110" viewBox="0 0 64 64"><use href="#o-${o.id}"/></svg><div style="font-size:24px;font-weight:800">${o.jp}</div><div style="font-size:13px;opacity:.7">${o.es} · tienes ${TAMA.objetos[o.id] || 0}</div><div style="display:flex;gap:8px;margin-top:2px">${sube}</div></div>`, v);
   const b = el(`<button class="a" style="left:150px;top:348px;width:180px;background:#f6c063;color:#3a2a10;font-weight:800">${texto}</button>`, v);
   b.onclick = () => { b.onclick = null; v.remove(); accion(); };
   el('<button class="a volver" aria-label="Cerrar">✕</button>', v).onclick = () => v.remove();

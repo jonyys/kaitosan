@@ -10,7 +10,9 @@ import math
 import re
 import random
 import time
+from datetime import datetime
 
+from core import system_settings
 from core.settings_store import settings_get, settings_set
 
 # Lo que baja cada hora (puntos de 0 a 100): hambre llega a 0 en un día, sed en 16 horas y ánimo en 2 días.
@@ -120,6 +122,23 @@ def animar(n: int = ANIMO_POR_CHARLA, ahora: float = None) -> None:
         print(f"⚠️ tamagotchi: no se pudo subir el ánimo: {ex}")
 
 
+# Dormida (de 23 a 8, como en la pantalla, o en el modo noche de Ajustes) casi no le entra hambre ni sed
+SUENO = 0.25
+
+
+def _horas_hambre(desde: float, hasta: float) -> float:
+    """Horas que cuentan para hambre y sed entre dos instantes: las dormidas solo un SUENO."""
+    noche, total = system_settings.noche_get(), 0.0
+    desde = max(desde, hasta - 7 * 86400)  # con una semana ya está todo a cero
+    while desde < hasta:
+        paso = min(900, hasta - desde)
+        d = datetime.fromtimestamp(desde + paso / 2)
+        dormida = d.hour >= 23 or d.hour < 8 or system_settings._en_franja(noche, d)
+        total += paso * (SUENO if dormida else 1)
+        desde += paso
+    return total / 3600
+
+
 def _cargar(ahora: float) -> dict:
     try:
         e = json.loads(settings_get("tamagotchi_estado") or "")
@@ -128,8 +147,9 @@ def _cargar(ahora: float) -> dict:
         e = {**INICIAL, "objetos": dict(INICIAL["objetos"]), "ultima": ahora}
         _guardar(e)  # el reloj arranca ya: si no, nunca pasaría el tiempo
     horas = max(0.0, (ahora - e.get("ultima", ahora)) / 3600)
+    despierta = _horas_hambre(ahora - horas * 3600, ahora)
     for k, por_hora in BAJADA_H.items():
-        e[k] = _acotar(e.get(k, 80) - por_hora * horas)
+        e[k] = _acotar(e.get(k, 80) - por_hora * (horas if k == "animo" else despierta))
     e["ultima"] = ahora
     e.setdefault("yenes", 0)
     hoy = time.strftime("%Y-%m-%d", time.localtime(ahora))

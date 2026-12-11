@@ -61,11 +61,27 @@ function pompa(x, y, d) {
   const vx = Math.random() * 60 - 30, sube = 70 + Math.random() * 110;
   b.animate([{translate: '0 0', scale: .2, opacity: 1}, {translate: `${vx}px ${-sube}px`, scale: 1, opacity: 1, offset: .85}, {translate: `${vx}px ${-sube}px`, scale: 1.3, opacity: 0}], {duration: 1100 + Math.random() * 600, easing: 'ease-out'}).onfinish = () => { pompas--; b.remove(); };
 }
+// frotar: roce de esponja (ruido filtrado, ida más aguda que vuelta) y de vez en cuando una pompa
+let ruido, ida = false;
+function frote() {
+  if (hablando) return; // igual que son(): mientras Kaito escucha o habla no suena nada
+  try {
+    ac ||= new AudioContext(); ac.resume();
+    if (!ruido) { ruido = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = ac.currentTime, o = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), hz = (ida = !ida) ? 2600 : 1700;
+    o.buffer = ruido; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(hz * .6, t); f.frequency.linearRampToValueAtTime(hz, t + .18);
+    g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.25, t + .06); g.gain.exponentialRampToValueAtTime(.001, t + .19);
+    o.connect(f).connect(g).connect(ac.destination); o.start(t);
+    clearTimeout(calla); calla = setTimeout(() => ac.suspend(), 500);
+    if (Math.random() < .3) { const p = ac.createOscillator(), v = ac.createGain(), hz2 = 350 + Math.random() * 300; p.frequency.setValueAtTime(hz2, t); p.frequency.exponentialRampToValueAtTime(hz2 * 2.5, t + .07); v.gain.setValueAtTime(.08, t); v.gain.exponentialRampToValueAtTime(.001, t + .08); p.connect(v).connect(ac.destination); p.start(t); p.stop(t + .09); }
+  } catch {}
+}
 V.bano[1] = () => {
   cabecera('おふろ');
   P.className = 'llena'; P.style.background = '#14303a';
   P.querySelector('.volver').onclick = () => ir('mascota');
   const yo = S.pet?.nace ? muneco(110, 105, 260, S.sucio ? 'sucio' : 'mimo') : null;
+  yo?.n.insertAdjacentHTML('beforeend', '<g transform="translate(0 10)">' + TINA + '</g>');
   const m = S.sucio ? manchasEn([[120,160],[345,300],[270,130],[170,350],[110,260],[345,190]]).map((n, i) => ({n, v: 7, x: [120,345,270,170,110,345][i], y: [160,300,130,350,260,190][i]})) : [];
   const esp = el(`<div class="a" style="left:195px;top:350px;pointer-events:none;z-index:900;line-height:0">${ESPONJA}</div>`);
   aviso(m.length ? 'Pasa la esponja por las cacas' : '¡Ya está limpio!');
@@ -75,7 +91,7 @@ V.bano[1] = () => {
     if (fin_ || performance.now() - ult < 200) return; ult = performance.now();
     const s = el(`<svg class="a" width="30" height="30" viewBox="-15 -15 30 30" style="left:${x - 45 + Math.random() * 60}px;top:${y - 45 + Math.random() * 60}px;pointer-events:none">${Math.random() < .5 ? estrella(0, 0, 13, '#fff6b0') : '<path d="M0-11Q8 2 7 5a7 7 0 01-14 0Q-8 2 0-11z" fill="#8fd8ff"/>'}</svg>`);
     s.animate([{translate: '0 0', opacity: 1, scale: 1}, {translate: `${Math.random() * 30 - 15}px 40px`, opacity: 0, scale: .4}], {duration: 600}).onfinish = () => s.remove();
-    son([240 + Math.random() * 120], 'triangle');
+    frote();
     pompa(x + Math.random() * 80 - 40, y + Math.random() * 40 - 20, 26 + Math.random() ** 2 * 56);
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 55) { k.v--; k.n.style.opacity = k.v / 7; } });
     if (m.length && m.every(k => k.v <= 0)) {

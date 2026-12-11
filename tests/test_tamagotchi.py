@@ -48,6 +48,14 @@ def test_ritmos_de_bajada():
     assert all(t.estado(B + 500 * H)[k] == 0 for k in ("hambre", "sed", "animo"))   # nunca baja de 0
 
 
+def test_dormida_casi_no_tiene_hambre():
+    ss.settings_set("tamagotchi_estado", "")
+    antes = t.estado(B + 15 * H)                          # el reloj arranca a las 23:00, con las barras llenas
+    e = t.estado(B + 24 * H)                              # las 8:00 del día siguiente
+    assert 8 <= antes["hambre"] - e["hambre"] <= 11 and 13 <= antes["sed"] - e["sed"] <= 15
+    assert antes["animo"] - e["animo"] >= 18              # el ánimo baja igual
+
+
 def test_comida_y_regalo():
     _de_cero()
     assert t.estado(B)["objetos"]["onigiri"] == 3
