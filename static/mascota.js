@@ -1538,6 +1538,11 @@ const TRUCOS = {
   pata: ['おて', 'La pata', '👆', 'Da un toque'], gira: ['まわれ', 'Gira', '🔄', 'Dibuja un círculo'],
   rueda: ['ごろん', 'Rueda', '↔️', 'Desliza de lado'], baila: ['おどって', 'Baila', '〰️', 'Zigzag de lado a lado'],
 };
+// cómo suena el nombre de cada truco, tal como lo transcribe Whisper
+const NOMBRE_OIDO = {sienta: /すわ|座|スワ|si[eé]nta/i, salta: /ジャンプ|じゃんぷ|跳|飛|jump|salta/i, pata: /おて|お手|オテ|pata/i, gira: /まわ|回|廻|マワ|gira/i, rueda: /ごろ|ゴロ|ころん|コロン|rueda/i, baila: /おど|踊|オド|baila/i};
+const oido = (texto, ids) => ids.find(id => NOMBRE_OIDO[id].test(texto));
+const oye = () => fetch('/mascota/oye', {method: 'POST'}).then(r => r.json()).then(r => r.texto || '');
+const micro = t => `<svg width="${t}" height="${t}" viewBox="0 0 48 48" style="pointer-events:none;vertical-align:middle"><rect x="17" y="4" width="14" height="26" rx="7" fill="#fff3da"/><path d="M10 22a14 14 0 0 0 28 0M24 36v8M16 44h16" fill="none" stroke="#f6c063" stroke-width="4" stroke-linecap="round"/></svg>`;
 const carino = n => { S.pet.carino = Math.min(100, (S.pet.carino || 0) + n); guardar(); };
 const sabe = id => S.pet.trucos?.[id] || 0;
 const nacido = () => { if (S.pet?.nace) return true; ir('mascota'); if (S.pet) aviso('Primero tiene que nacer'); return false; };
@@ -1643,8 +1648,22 @@ V.trucos = ['Enseñar trucos', () => {
   const letrero = el('<div class="c" style="top:80px;pointer-events:none;z-index:45"><span class="chip" style="font-size:14px">Haz un gesto sobre tu mascota</span></div>').firstChild;
   const dice = t => letrero.textContent = t;
   let ocupado = false;
-  zonaGestos(id => {
+  // tres pasos: el gesto, ponerle nombre con la voz (solo la primera vez) y el premio. Con nombre, también obedece de palabra
+  const llama = boton(`${micro(26)} Llámalo`, 'left:34px;top:200px;width:96px;z-index:60;font-size:13px', () => {
     if (ocupado) return;
+    ocupado = true; dice('Te escucho… di el nombre del truco');
+    oye().then(t => {
+      ocupado = false;
+      if (!llama.isConnected) return;
+      const id = oido(t, Object.keys(S.pet.voz || {}));
+      if (id) hacer(id); else { b.duda(); dice(t ? `He oído «${t}» y no sabe cuál es` : 'No he oído nada'); }
+    }).catch(() => { ocupado = false; dice('No puedo usar el micrófono'); });
+  });
+  llama.style.display = Object.keys(S.pet.voz || {}).length ? '' : 'none';
+  let paso = null; // el botón del paso que toca (nombrarlo o premiarlo)
+  const hacer = id => {
+    if (ocupado) return;
+    paso?.remove();
     if (dificil(id)) return dice('🔒 Truco difícil: amistad nivel 5');
     ocupado = true;
     const [jp, es] = TRUCOS[id]; di(jp);
@@ -1653,14 +1672,26 @@ V.trucos = ['Enseñar trucos', () => {
     b.hace(id); bien(); alJugar(); cuida('truco'); luego(() => ocupado = false, b.dura(id));
     const g = ganancia(id);
     if (!g) return dice(sabe(id) >= 100 ? `★ «${es}» ya lo domina` : g === null ? `Hoy ya aprende otros ${trucosDia()}: mañana este` : 'Por hoy ya ha aprendido bastante de este');
-    dice('¡Muy bien! Dale su premio para que aprenda');
-    const premio = boton('🍡 Premio', 'left:350px;top:200px;width:96px;z-index:60;background:#ffc6d8;color:#3a1020;font-size:13px', () => {
+    const darPremio = () => { dice('¡Muy bien! Dale su premio para que aprenda'); const premio = paso = boton('🍡 Premio', 'left:350px;top:200px;width:96px;z-index:60;background:#ffc6d8;color:#3a1020;font-size:13px', () => {
       premio.remove(); b.come(); const sube = leccion(id); if (!sube) return; carino(3); gana(2, 1); dibuja(); vuela('💗', 240, 160); pop();
       const queda = ganancia(id);
       dice(sabe(id) >= 100 ? `★ ¡Ha dominado «${es}»!` : `もぐもぐ… +${sube} %${queda ? '' : ' · por hoy ya está'}`);
     });
-    luego(() => premio.remove(), b.dura(id) + 2500);
-  });
+    luego(() => premio.remove(), b.dura(id) + 2500); };
+    if (S.pet.voz?.[id]) return darPremio();
+    let fallos = 0;
+    dice(`Ponle nombre: di «${jp}»`);
+    const nombra = paso = boton(`${micro(26)} Decirlo`, 'left:350px;top:200px;width:96px;z-index:60;font-size:13px', () => {
+      nombra.style.display = 'none'; ocupado = true; dice(`Te escucho… «${jp}»`);
+      const falla = msg => { if (!nombra.isConnected) return; if (++fallos < 2) { nombra.style.display = ''; return dice(msg); } nombra.remove(); darPremio(); };
+      oye().finally(() => ocupado = false).then(t => {
+        if (!nombra.isConnected) return;
+        if (!oido(t, [id])) return falla(t ? `He oído «${t}». Otra vez: «${jp}»` : `No te he oído. Di «${jp}»`);
+        nombra.remove(); (S.pet.voz ||= {})[id] = 1; guardar(); llama.style.display = ''; bien(); darPremio();
+      }).catch(() => falla('No puedo usar el micrófono'));
+    });
+  };
+  zonaGestos(hacer);
 }, 'Dibuja el gesto sobre la mascota. Solo aprende si al obedecer le das premio. Cada día, hasta un 30 % por truco y dos trucos distintos (tres desde amistad 5).'];
 
 const LIGAS = ['Principiante', 'Intermedio', 'Experto', 'Maestro'], PREMIO_LIGA = [40, 80, 150, 300];
@@ -1833,13 +1864,17 @@ function musicaDePaseo(sitio) { // suena mientras se esté de paseo; al salir de
   musica = setInterval(toca, 2000); toca();
 }
 
+// al cambiar de pantalla se corta también lo que ya estaba programado
+const irMusica = ir;
+ir = (n, a) => { clearInterval(musica); window.KaitoSonido?.calla?.(); irMusica(n, a); };
+
 const icoMoneda = '<svg width="1em" height="1em" viewBox="0 0 32 32"><use href="#i-moneda"/></svg>';
 function vuelve(botin) {
   clearInterval(musica);
   S.pet.paseos = (S.pet.paseos || 0) + 1; N().paseos++;
   alJugar(); const amistad = amistadDePaseo(); guardar(); ir('paseando'); bien();
   P.style.background = '#3a2a16';
-  const filas = [...botin.cosas, ...(botin.yen ? [[icoMoneda, `${botin.yen} yenes`]] : []), ...(botin.agilidad ? [['<svg width="1em" height="1em" viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="22" ry="11" fill="#ff8a3a"/><ellipse cx="24" cy="23" rx="12" ry="5" fill="#ffd45e"/></svg>', `+${botin.agilidad} de agilidad`]] : [])];
+  const filas = [...botin.cosas, ...(botin.yen ? [[icoMoneda, `${botin.yen} yenes`]] : []), ...(botin.agilidad ? [[ico('pelota', '1em'), `+${botin.agilidad} de agilidad`]] : [])];
   el('<div class="a" style="left:66px;top:66px;width:348px;height:344px;border-radius:30px;background:#fff4df"></div>');
   el('<div class="c" style="top:86px;color:#4a2c18;font-size:21px;font-weight:800">¡Ya estáis en casa!</div>');
   el(`<div class="c" style="top:116px;color:#8a5a34;font-size:14px">${ico('amistad', 18)} +${amistad} de amistad · ${filas.length ? 'Habéis traído' : 'Un paseo tranquilo'}</div>`);
@@ -1989,8 +2024,8 @@ const PARADAS = {
     [0, 1, 2].forEach(k => pone(boton('<svg width="50" height="50" viewBox="0 0 48 48" style="pointer-events:none"><path d="M10 18h28l3 24H7z" fill="#e0342c"/><path d="M17 20v-6q7-10 14 0v6" fill="none" stroke="#ffd45e" stroke-width="3"/><circle cx="24" cy="31" r="6" fill="#ffd45e"/></svg>', `left:${108 + k * 92}px;top:372px;width:80px;height:66px;padding:0;border-radius:18px;z-index:65`, () => { const n = cobra(azar([5, 10, 20])); cierra(true, n ? `¡Dentro había ${n} yenes!` : 'Dentro había un caramelo', n ? '' : 'Hoy ya no hay más monedas'); })));
   },
   parque({di2, cierra, pone, botin, b}) {
-    di2('¡A jugar en el parque!', 'Lanza el disco hacia arriba');
-    const d = pone(suelto('<ellipse cx="24" cy="24" rx="22" ry="10" fill="#ff8a3a"/><ellipse cx="24" cy="22" rx="12" ry="4" fill="#ffd45e"/>', 330, 390, 80));
+    di2('¡A jugar en el parque!', 'Lanza la pelota hacia arriba');
+    const d = pone(suelto(ICO.pelota, 330, 390, 64));
     let ini, lanzado = false;
     dedo(d, (x, y) => ini = y, null, (x, y) => {
       if (lanzado || ini - y < 40) return;
@@ -2108,7 +2143,7 @@ V.paseo = ['Paseo', n => {
 }, 'Dibuja la ruta desde casa: por donde pases es lo que veréis. El aguante limita lo larga que es y crece paseando. Más amistad, más mapas: desliza de lado para cambiar.'];
 
 const PRUEBAS = {
-  trucos: ['truco', 'Obediencia', k => ['Los jueces piden 3 trucos', 'Dibuja cada gesto antes de 6 s', `Gana con ${LIGA_MIN.trucos[k]} puntos de 30`]],
+  trucos: ['truco', 'Obediencia', k => ['Los jueces piden 3 trucos', 'Gesto o voz antes de 6 s', `Gana con ${LIGA_MIN.trucos[k]} puntos de 30`]],
   pelota: ['pelota', 'Pelota', k => ['5 lanzamientos', 'Apunta a la bandera', `Gana si atrapa ${LIGA_MIN.pelota[k]} al vuelo`]],
 };
 V.concurso = ['Concurso', tipo => {
@@ -2146,7 +2181,7 @@ V.concurso = ['Concurso', tipo => {
     }
     pide = azar(buenos); orden.textContent = TRUCOS[pide][0] + '！'; di(TRUCOS[pide][0]);
     anim = reloj.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: 6000, fill: 'forwards'}); const yo = ronda;
-    luego(() => { if (pide && ronda === yo) juzga(null); }, 6000);
+    anim.onfinish = () => { if (reloj.isConnected && pide && ronda === yo) juzga(null); }; // en pausa mientras escucha: no vence
   };
   const juzga = id => {
     if (!pide) return;
@@ -2157,9 +2192,22 @@ V.concurso = ['Concurso', tipo => {
     luego(siguiente, bienHecho ? b.dura(id) + 200 : 2600);
   };
   zonaGestos(juzga);
+  // los trucos con nombre también se pueden mandar de voz; el reloj se para mientras escucha
+  let oyendo = false;
+  if (Object.keys(S.pet.voz || {}).length) boton(`${micro(26)} Decirlo`, 'left:350px;top:200px;width:96px;z-index:60;font-size:13px', () => {
+    if (!pide || oyendo) return;
+    const yo = ronda; oyendo = true; anim.pause(); aviso('Te escucho…', 8000);
+    oye().then(t => {
+      oyendo = false;
+      if (!reloj.isConnected || !pide || ronda !== yo) return;
+      const id = oido(t, Object.keys(S.pet.voz));
+      if (id) { aviso(`«${TRUCOS[id][0]}»`, 1200); return juzga(id); }
+      aviso(t ? `He oído «${t}»` : 'No te he oído'); anim.play();
+    }).catch(() => { oyendo = false; if (reloj.isConnected && pide && ronda === yo) anim.play(); });
+  });
   compite();
   luego(siguiente, 700);
-}, 'Cuatro categorías: ganar una abre la siguiente. En trucos los jueces piden 3. Haz el gesto de cada uno antes de que se acabe el tiempo. Cuanto mejor lo sepa, más nota.'];
+}, 'Cuatro categorías: ganar una abre la siguiente. En trucos los jueces piden 3. Haz el gesto de cada uno, o dilo si ya tiene nombre, antes de que se acabe el tiempo. Cuanto mejor lo sepa, más nota.'];
 
 V.ficha = ['Ficha', logros => {
   if (!nacido()) return;

@@ -1,7 +1,7 @@
 // Sonidos de la cara: todo sintetizado con WebAudio (sin archivos). KaitoSonido.play("mordisco", i) / .gesto("feliz").
 // Volumen = el del menú de arriba (el de la voz). Se pueden silenciar solo estos sonidos en Ajustes > Sonido. En clase (cara .sensei) no suena nada salvo los yenes.
 (function () {
-  let ac, out;
+  let ac, out, destino, bus; // bus: la musiquita de paseo va aparte para poder cortarla en seco
   // Volumen del sistema (el del menú de arriba, el mismo que usa la voz): curva cuadrática como volumen_factor() de Python.
   // Se lee de /kiosko/config al cargar y cada 15 s (por si se cambia desde el panel); el menú avisa al instante con setSistema.
   let sis = 0; // hasta saber el volumen del sistema, en silencio
@@ -39,7 +39,7 @@
     g.gain.setValueAtTime(0.0001, s);
     g.gain.linearRampToValueAtTime(v, s + 0.008 + a);
     g.gain.exponentialRampToValueAtTime(0.0001, s + r);
-    os.connect(g); g.connect(out);
+    os.connect(g); g.connect(destino || out);
     os.start(s); os.stop(s + r + .05);
     fin = Math.max(fin, s + r + .05);
   }
@@ -54,7 +54,7 @@
     g.gain.setValueAtTime(0.0001, s);
     g.gain.linearRampToValueAtTime(v, s + (a || .003));
     g.gain.exponentialRampToValueAtTime(0.0001, s + d);
-    src.connect(f); f.connect(g); g.connect(out);
+    src.connect(f); f.connect(g); g.connect(destino || out);
     src.start(s);
     fin = Math.max(fin, s + d);
   }
@@ -186,12 +186,13 @@
     const callar = nombre === "cremallera";
     if (!callar && document.querySelector(".face.speaking, .face.thinking")) return;
     if (nombre !== "yen" && document.querySelector(".face.sensei")) return;
-    const suena = () => { try { init(); SONIDOS[nombre](arg); soltarAlAcabar(); } catch (e) { /* sin audio: la cara sigue */ } };
+    const suena = () => { try { init(); destino = null; if (nombre === "paseo") { if (!bus) { bus = ac.createGain(); bus.connect(out); } destino = bus; } SONIDOS[nombre](arg); soltarAlAcabar(); } catch (e) { /* sin audio: la cara sigue */ } };
     if (callar) setTimeout(suena, 150); else suena();
   }
 
   window.KaitoSonido = {
     play, init, nombres: Object.keys(SONIDOS),
+    calla() { if (bus) { bus.disconnect(); bus = null; } },
     gesto(g) { if (DE_GESTO[g]) play(DE_GESTO[g]); },
     // Lo que cambia en Ajustes llega por socket y se aplica al momento
     ajustes(d) { if (typeof d.volumen === "number") this.setSistema(d.volumen); if (typeof d.sonidos_cara === "boolean") mudo = !d.sonidos_cara; },

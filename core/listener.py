@@ -104,6 +104,32 @@ class VoiceListener:
             self._detector.reanudar()
         print(f"🔕 No molestar {'activado' if activo else 'desactivado'}")
 
+    def escuchar_palabra(self) -> str:
+        """Para los trucos de la mascota: graba lo que se diga y devuelve el texto, sin contestar."""
+        hecho, oido = threading.Event(), [""]
+
+        def oye():
+            try:
+                if self.state.get() != "idle":
+                    return
+                self.state.cambiar("listening")
+                try:
+                    archivo = self.recorder.record_vad(timeout_inicio_seg=4, al_nivel=self._emitir_nivel)
+                    if archivo:
+                        oido[0] = self.stt.transcribir(archivo, idioma="ja")
+                finally:
+                    self.state.cambiar("idle")
+            finally:
+                hecho.set()
+
+        # Con el detector escuchando, él tiene el micro: hay que pedirle que lo suelte
+        if self._detector.en_pausa():
+            oye()
+        else:
+            self._detector.disparar(oye)
+        hecho.wait(15)
+        return oido[0]
+
     def procesar_voz(self):
         """Punto de entrada público para un único ciclo (usado por /grabar)."""
         self._ciclo_voz()

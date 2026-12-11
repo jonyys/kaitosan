@@ -490,6 +490,13 @@ def mascota_yenes():
     return jsonify({"yenes": yenes})
 
 
+@app.route("/mascota/oye", methods=["POST"])
+def mascota_oye():
+    if not _solo_local():
+        abort(403)
+    return jsonify({"texto": voice_listener.escuchar_palabra()})
+
+
 @app.route("/mascota/palabras")
 def mascota_palabras():
     # las mismas que la página de vocabulario: el temario más lo añadido en clase

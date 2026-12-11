@@ -9,7 +9,7 @@ ctx.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(R), tex
 ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
-  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas, agenda, amistadDePaseo}); const sePremia');
+  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas, agenda, amistadDePaseo, oido}); const sePremia');
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -102,5 +102,8 @@ setImmediate(() => setImmediate(() => {
   const {amistadDePaseo} = ctx.__t();
   S.pet = NUEVA('A');
   assert.strictEqual(String([amistadDePaseo(), amistadDePaseo(), amistadDePaseo(), S.pet.amistad]), '5,2,2,9', '5 el primero y 2 los demás');
+  const {oido} = ctx.__t(), todos = ['sienta', 'salta', 'pata', 'gira', 'rueda', 'baila'];
+  assert.strictEqual(String(['おすわり。', 'ジャンプ！', 'お手', '回れ', 'ごろん', '踊って', 'こんにちは'].map(t => oido(t, todos))), 'sienta,salta,pata,gira,rueda,baila,', 'cada nombre, su truco');
+  assert.strictEqual(oido('おすわり', ['salta']), undefined, 'solo obedece a los que ya tienen nombre');
   console.log('equilibrio ok');
 }));
