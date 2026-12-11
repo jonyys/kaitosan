@@ -2582,6 +2582,172 @@ V.amistad[1] = () => {
   const r = el('<div class="a" style="left:72px;top:160px;width:336px;display:flex;flex-direction:column;gap:5px"></div>');
   Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${nivel() >= n ? '✅' : '🔒'} <b>${n}</b> · ${t}</div>`, r));
 };
+// ── la suerte: papeleta de santuario, y el premio que anuncia se da de verdad ──
+const SUERTES = [['大吉','だいきち','Gran suerte'],['吉','きち','Buena suerte'],['小吉','しょうきち','Pequeña suerte'],['凶','きょう','Mala suerte']];
+// 30 papeletas: [tipo, ねがい, まなび, ともだち]. Hay 5, 8, 9 y 8 de cada tipo (la mala sale casi tanto como la pequeña) y salen
+// de una bolsa: ninguna se repite hasta haber salido las 30. Cada texto, 17 letras como mucho (ancho del papel).
+const PAPELETAS = [
+  [0,'Se cumplirá','Hoy se te queda','Alguien te busca'],
+  [0,'Pídelo sin miedo','Todo encaja','Risas aseguradas'],
+  [0,'Llega antes','Memoria de oro','Gran compañía'],
+  [0,'El cielo ayuda','Hablarás de corrido','Te dan las gracias'],
+  [0,'Más de lo pedido','Oído muy fino','Reencuentro feliz'],
+  [1,'Va por buen camino','Una palabra nueva','Una buena charla'],
+  [1,'Llega pronto','Habla sin miedo','Saluda tú primero'],
+  [1,'Con ganas, sí','Repasar da fruto','Sonrisas en casa'],
+  [1,'Se abre una puerta','Pregunta y sabrás','Un plan entre dos'],
+  [1,'Buenas noticias','Hoy toca leer','Noticias de lejos'],
+  [1,'Confía en ti','Canta en japonés','Comparte la merienda'],
+  [1,'Sigue adelante','El kana sale solo','Te echan de menos'],
+  [1,'Un paso más','Escucha y repite','Un favor devuelto'],
+  [3,'Cambia de plan','Mañana saldrá','Mejor escuchar'],
+  [3,'No tengas prisa','Hoy cuesta más','Dale su espacio'],
+  [2,'Poco a poco','Una frase corta','Un mensaje amable'],
+  [2,'Casi lo tienes','Repasa lo de ayer','Un rato tranquilo'],
+  [2,'Algo pequeñito','Mira un cartel','Sonríe al vecino'],
+  [2,'Espera un poco','Di おはよう','Un té compartido'],
+  [2,'Si insistes, sí','Diez minutos bastan','Llama a casa'],
+  [2,'Una señal asoma','Lee despacio','Un cumplido tuyo'],
+  [2,'Mejor sencillo','Cuenta hasta diez','Kaito te mira'],
+  [2,'Paso corto, firme','Nombra lo que ves','Juega un rato'],
+  [2,'Llega sin prisa','Un error enseña','Da las gracias'],
+  [3,'Aplázalo un día','Apunta y repasa','Un rato a solas'],
+  [3,'Hoy no, mañana','Paso a paso','Escucha más'],
+  [3,'Con paciencia','Repite despacio','No discutas'],
+  [3,'Pide más pequeño','Descansa un poco','Un mimo ayuda'],
+  [3,'Aún está verde','Vuelve a lo básico','Pide perdón'],
+  [3,'Guarda fuerzas','Sin agobios','Habla bajito'],
+];
+const baraja = () => PAPELETAS.map((_, k) => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+// saca la siguiente de la bolsa; tras atar una mala suerte, la siguiente que no sea mala
+function saca() {
+  const vale = k => !S.atada || PAPELETAS[k][0] !== 3;
+  if (!S.bolsa?.length) S.bolsa = baraja();
+  if (!S.bolsa.some(vale)) S.bolsa.push(...baraja());
+  const k = S.bolsa.splice(S.bolsa.findIndex(vale), 1)[0];
+  delete S.atada;
+  return k;
+}
+function papeleta() {
+  $('#papeleta')?.remove();
+  const i = S.omikuji, o = SUERTES[i], mala = i === 3, n = S.papel ?? PAPELETAS.findIndex(p => p[0] === i);
+  const [fondo, raya, tinta] = mala ? ['#efeae0','#55504a','#3d3933'] : ['#fbf3e0','#c0392b','#c0392b'];
+  const t = (x, y, s, c, txt, extra = '') => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${extra}>${txt}</text>`;
+  const linea = (y, extra = '') => `<line x1="28" y1="${y}" x2="192" y2="${y}" stroke="${raya}" ${extra}/>`;
+  const augurios = ['ねがい', 'まなび', 'ともだち'].map((jp, k) => t(54, 218 + k * 36, 14, '#3a2a10', jp) + t(92, 218 + k * 36, 12, '#3a2a10', PAPELETAS[n][k + 1], 'text-anchor="start" font-family="sans-serif"')).join('');
+  const premio = mala ? (S.atada ? 'Atada: mañana irá mejor' : '') : S.premio || '';
+  const caja = el(`<div id="papeleta" class="a" style="left:130px;top:30px;width:220px;height:420px"><svg viewBox="0 0 220 420" width="220" height="420" style="font-family:'Yu Mincho','Noto Serif CJK JP',serif;text-anchor:middle">
+    <rect width="220" height="420" rx="4" fill="${fondo}"/><rect x="10" y="10" width="200" height="400" fill="none" stroke="${raya}" stroke-width="2"/><rect x="15" y="15" width="190" height="390" fill="none" stroke="${raya}" stroke-width=".7"/>
+    ${t(110, 40, 13, '#6b5430', 'かいと じんじゃ', 'letter-spacing="3"')}${t(110, 60, 12, '#6b5430', `だい ${n + 1} ばん`)}${linea(70)}
+    ${t(110, 130, 56, tinta, o[0], 'font-weight="700"')}${t(110, 160, 15, '#3a2a10', o[1])}${t(110, 179, 13, '#6b5430', o[2], 'font-family="sans-serif"')}${linea(190, 'stroke-dasharray="3 3"')}
+    ${augurios}${linea(322)}${premio.split('\n').map((l, k) => t(110, (premio.includes('\n') ? 343 : 350) + k * 17, 12, '#3a2a10', l, 'font-family="sans-serif" font-weight="700"')).join('')}
+    ${mala ? '' : `<circle cx="176" cy="381" r="17" fill="none" stroke="${raya}" stroke-width="2"/>${t(176, 387, 16, raya, '海')}`}
+  </svg></div>`);
+  if (mala && !S.atada) caja.append(boton('Atar al pino', 'left:35px;top:345px;width:150px;white-space:nowrap;background:#c0392b;color:#fff', () => atar(caja)));
+}
+const tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))); // cuánto va de un paso de la animación
+const suaviza = p => p * p * (3 - 2 * p);
+// una tira de papel que se va dibujando: el borde, el papel y la tinta
+const cinta = (clase, d, ancho = 20) => `<g class="${clase}" fill="none"><path d="${d}" stroke="#8d7c5c" stroke-width="${ancho + 3}"/><path d="${d}" stroke="#f7f1e1" stroke-width="${ancho}"/><path d="${d}" stroke="#c9b98f" stroke-width="1.5"/></g>`;
+const pinos = (x, y, g) => `<g transform="translate(${x} ${y}) rotate(${g})" stroke="#4f8a4c" stroke-width="3" stroke-linecap="round">${[-75,-55,-35,-15,5,25,45,65].map(a => `<path d="M0 0l${(34 * Math.sin(a / 57.3)).toFixed(1)} ${(-34 * Math.cos(a / 57.3)).toFixed(1)}"/>`).join('')}</g>`;
+function atar(caja) {
+  S.atada = 1; guardar(); pop();
+  caja.animate([{scale: 1}, {scale: '.09 .75'}], {duration: 460, easing: 'ease-in'}); // el papel se dobla en una tira
+  luego(() => {
+    caja.remove();
+    const otras = [[92,0],[134,6],[352,-5],[396,3]].map(([x, g]) => `<g transform="translate(${x} 178) rotate(${g})"><path d="M-6 2L-11 52M5 2L12 46" stroke="#cfc6ae" stroke-width="8" fill="none"/><ellipse rx="11" ry="13" fill="#e6dfca" stroke="#8d7c5c"/></g>`).join('');
+    const e = el(`<div class="a" style="left:0;top:0;width:480px;height:480px"><svg viewBox="0 0 480 480" width="480" height="480">
+      ${pinos(58,160,-60)}${pinos(120,152,-5)}${pinos(372,156,15)}${pinos(430,170,60)}${pinos(84,196,-140)}${pinos(404,200,135)}
+      <path d="M30 188C130 168 220 186 300 178S410 170 452 182" fill="none" stroke="#6b4426" stroke-width="20" stroke-linecap="round"/>
+      <path d="M40 183C140 165 220 181 300 173S400 166 444 176" fill="none" stroke="#8f6038" stroke-width="5" stroke-linecap="round"/>
+      ${otras}
+      <g class="nudo">
+        <g class="colas">${cinta('s4', 'M234 232C222 262 206 296 200 350')}${cinta('s5', 'M248 232C262 262 276 292 288 338')}</g>
+        ${cinta('s0', 'M104 120C150 128 200 150 224 168')}
+        ${cinta('s1', 'M221 162C219 190 226 212 262 236')}
+        ${cinta('s2', 'M262 162C264 190 254 214 220 236')}
+        ${cinta('s3', 'M254 224C282 232 270 260 240 258C208 256 204 228 232 222', 17)}${cinta('s6', 'M212 229C232 231 250 240 270 255', 17)}
+      </g></svg></div>`);
+    e.querySelectorAll('g[class^=s] path').forEach(p => { p.setAttribute('pathLength', 1); p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = 1; });
+    const pinta = (c, v) => e.querySelectorAll(`.${c} path`).forEach(p => { p.style.strokeDashoffset = 1 - v; p.style.opacity = v ? 1 : 0; });
+    const pasos = [['s0',0,350],['s1',350,700],['s2',800,1150],['s3',1250,1650],['s6',1650,1900],['s4',1850,2200],['s5',1950,2300]];
+    const suenan = [350, 1150, 1850]; let t = 0, fin_ = false;
+    bucle(dt => {
+      if (fin_) return;
+      t += dt;
+      pasos.forEach(([c, a, b]) => pinta(c, suaviza(tramo(t, a, b))));
+      pinta('s0', suaviza(tramo(t, 0, 350)) * (1 - tramo(t, 700, 1100))); // la punta que traía el papel se recoge
+      if (suenan.length && t > suenan[0]) { suenan.shift(); son([240, 320]); }
+      const aprieta = tramo(t, 2300, 2550), k = 1 + .18 * (1 - suaviza(aprieta));
+      e.querySelector('.nudo').setAttribute('transform', `translate(241 235) scale(${k}) translate(-241 -235)`);
+      if (aprieta === 1) e.querySelector('.colas').setAttribute('transform', `rotate(${(7 * Math.sin((t - 2550) / 130) * Math.max(0, 1 - (t - 2550) / 1100)).toFixed(2)} 241 232)`);
+      if (aprieta && !e.dataset.ya) { e.dataset.ya = 1; bien(); }
+      if (t > 3900) { fin_ = true; e.remove(); papeleta(); }
+    });
+  }, 430);
+}
+V.omikuji[1] = () => {
+  cabecera('おみくじ');
+  const muestra = () => { const h = P.querySelector('h2'); if (h) h.hidden = true; const x = P.querySelector('.volver'); x.style.zIndex = 5; x.style.setProperty('left', '362px', 'important'); x.style.setProperty('top', '62px', 'important'); papeleta(); };
+  if (S.omikuji !== null) return muestra();
+  const palo = n => `<rect x="-9" y="-78" width="18" height="156" rx="6" fill="#e8c98c" stroke="#8a5a2b" stroke-width="2"/><rect x="-9" y="-78" width="18" height="22" rx="6" fill="#c0392b"/><text y="14" font-size="14" font-weight="700" fill="#4a2c12" text-anchor="middle">${[...String(n)].map((c, k, l) => `<tspan x="0" y="${(k - (l.length - 1) / 2) * 17 + 8}">${c}</tspan>`).join('')}</text>`;
+  const e = el(`<button class="a" aria-label="Agitar la caja" style="left:0;top:90px;width:480px;height:370px;padding:0;background:none;border:0;border-radius:0"><svg viewBox="0 90 480 370" width="480" height="370" style="display:block">
+    <ellipse class="sombra" cx="240" cy="352" rx="82" ry="12" fill="#000" opacity=".35"/>
+    <g class="palo" opacity="0"></g>
+    <g class="bote">
+      <path d="M170 140L205 128V332L170 320Z" fill="#a8713c"/><path d="M205 128H275V332H205Z" fill="#d39a58"/><path d="M275 128L310 140V320L275 332Z" fill="#8c5a2d"/>
+      <path d="M170 140L205 128H275L310 140L275 153H205Z" fill="#e6b574" stroke="#8a5a2b" stroke-width="2"/><ellipse cx="240" cy="140" rx="13" ry="6" fill="#2b1a0c"/>
+      <path d="M170 164L205 153H275L310 164M170 300L205 311H275L310 300" fill="none" stroke="#c0392b" stroke-width="7"/>
+      <rect x="216" y="172" width="48" height="122" rx="4" fill="#fbf3e0" stroke="#c0392b" stroke-width="2"/>
+      <g font-size="22" font-weight="700" fill="#a82c1f" text-anchor="middle" style="font-family:'Yu Mincho','Noto Serif CJK JP',serif"><text x="240" y="199">お</text><text x="240" y="227">み</text><text x="240" y="255">く</text><text x="240" y="283">じ</text></g>
+    </g></svg></button>`);
+  const bote = e.querySelector('.bote'), p = e.querySelector('.palo'), sombra = e.querySelector('.sombra');
+  aviso('Toca la caja para agitarla', 3000);
+  e.onclick = () => {
+    e.onclick = null; $('#aviso')?.remove();
+    const golpes = [60, 260, 440, 600, 750, 880, 1000, 1110, 1210];
+    let t = 0, sale = null, fin_ = false;
+    // saca la papeleta cuando asoma el palito: salir antes no gasta la tirada
+    const saca_ = async () => {
+      const n = saca(), i = PAPELETAS[n][0];
+      const mima = i === 2 && S.pet?.nace; // sin cría no hay a quién mimar: cae un regalo
+      S.omikuji = i; S.papel = n; S.premio = ''; guardar(); p.innerHTML = palo(n + 1);
+      if (mima) { premia(1); S.premio = 'Kaito: +1 de amistad'; gesto('corazones'); }
+      else if (i < 3) {
+        const r = await pide('/tamagotchi/suerte', {tipo: i && 1}).catch(() => ({}));
+        sincroniza(r);
+        if (i === 0) S.premio = 'Práctica: yenes dobles hoy';
+        else if (r.obj) { const o = CAT.find(c => c.id === r.obj); S.premio = `Regalo: ${o?.es || r.obj}\n${o?.jp || ''}`; }
+      }
+      guardar();
+    };
+    bucle(dt => {
+      if (fin_) return;
+      t += dt;
+      if (golpes.length && t > golpes[0]) { golpes.shift(); son([180 + Math.random() * 120, 140], 'square'); }
+      // agitar cada vez más fuerte, volcar, y un par de sacudidas boca abajo
+      const fuerza = tramo(t, 0, 1200) * (1 - tramo(t, 1300, 1500)), vuelco = suaviza(tramo(t, 1350, 1850)), sacude = tramo(t, 1850, 2000) * (1 - tramo(t, 2150, 2300));
+      const giro = Math.sin(t / 55) * 20 * fuerza + vuelco * 180, dy = -Math.abs(Math.sin(t / 55)) * 26 * fuerza - vuelco * 46 + Math.sin(t / 30) * 7 * sacude;
+      bote.setAttribute('transform', `translate(0 ${dy.toFixed(1)}) rotate(${giro.toFixed(1)} 240 230)`);
+      sombra.setAttribute('rx', (82 + dy / 2).toFixed(1));
+      if (t > 2000 && !sale) { sale = saca_(); son([700, 520]); }
+      if (sale) { // asoma por el agujero, cae, rebota y se tumba
+        const asoma = suaviza(tramo(t, 2000, 2450)), cae = tramo(t, 2550, 2950), bota = Math.sin(Math.PI * tramo(t, 2950, 3250)) * 22;
+        const y = 196 + asoma * 100 + cae * cae * 100 - bota, g = suaviza(tramo(t, 2650, 3000)) * 90;
+        p.setAttribute('opacity', 1); p.setAttribute('transform', `translate(240 ${y.toFixed(1)}) rotate(${g.toFixed(1)})`);
+        if (cae === 1 && !e.dataset.ya) { e.dataset.ya = 1; son([300, 200]); aviso(`だい ${S.papel + 1} ばん`, 1300); }
+        const alza = suaviza(tramo(t, 3500, 4400)); // se levanta para que se lea
+        if (alza) p.setAttribute('transform', `translate(240 ${396 - alza * 166}) rotate(${90 - alza * 90}) scale(${1 + alza * .7})`);
+        bote.setAttribute('opacity', 1 - alza); sombra.setAttribute('opacity', .35 * (1 - alza));
+      }
+      e.style.opacity = 1 - tramo(t, 5100, 5700);
+      if (t > 5700) {
+        fin_ = true;
+        sale.then(() => { if (pantalla !== 'omikuji') return; e.remove(); $('#aviso')?.remove(); S.omikuji === 3 ? mal() : bien(); muestra(); $('#papeleta').animate([{opacity: 0, translate: '0 22px'}, {opacity: 1, translate: '0 0'}], {duration: 1400, easing: 'ease-out'}); di(SUERTES[S.omikuji][1]); });
+      }
+    });
+  };
+};
 alDia();
 enciende();
 

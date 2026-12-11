@@ -129,6 +129,17 @@ def test_bogavante_raro_y_mucho_mejor():
         o["sube"].get("hambre", 0) for k, o in t.OBJETOS.items() if k != "ebigohan")
 
 
+def test_suerte_del_omikuji():
+    _de_cero()
+    t.set_activo(True)
+    assert t.cobrar_practica(5) == 5
+    assert t.suerte(0) is None
+    assert t.cobrar_practica(5) == 10  # だいきち: dobles hoy
+    antes = t.estado()["objetos"]
+    obj = t.suerte(1)
+    assert t.estado()["objetos"][obj] == antes[obj] + 1
+
+
 def test_yenes_y_tienda():
     _de_cero()
     assert t.estado(B)["yenes"] == 500                                   # de inicio

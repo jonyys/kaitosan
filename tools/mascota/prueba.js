@@ -9,12 +9,19 @@ ctx.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(R), tex
 ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
-  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego}); const sePremia');
+  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca}); const sePremia');
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
 setImmediate(() => setImmediate(() => {
-  const {S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe} = ctx.__t();
+  const {S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, PAPELETAS, saca} = ctx.__t();
+  // omikuji: 30 distintas, repartidas como las probabilidades, y no se repiten hasta salir todas
+  assert.deepStrictEqual([0, 1, 2, 3].map(i => PAPELETAS.filter(p => p[0] === i).length), [5, 8, 9, 8]);
+  assert.strictEqual(new Set(PAPELETAS.map(p => p.slice(1).join())).size, 30);
+  assert.ok(PAPELETAS.every(p => p.slice(1).every(x => x.length <= 20)), 'texto demasiado largo');
+  S.bolsa = []; delete S.atada;
+  assert.strictEqual(new Set(Array.from({length: 30}, saca)).size, 30, 'repite antes de acabar la bolsa');
+  for (let k = 0; k < 60; k++) { S.atada = 1; assert.notStrictEqual(PAPELETAS[saca()][0], 3, 'mala suerte tras atar'); }
   // vida: diez días con `cuidados` cada uno; devuelve la forma de adulta
   const vida = (fam, cuidados, extra = {}) => {
     S.pet = {...NUEVA(fam), nace: true, ...extra}; S.sucio = 1;

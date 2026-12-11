@@ -304,11 +304,32 @@ def anotar_estudio(ahora: float = None) -> None:
         _guardar(e)
 
 
+def suerte(tipo: int, ahora: float = None):
+    """Premio del omikuji: 0 (だいきち) dobla hoy los yenes de la práctica; 1 (きち) regala una comida o
+    bebida y devuelve su clave. El resto lo aplica la pantalla de la mascota."""
+    if not activo() or tipo not in (0, 1):
+        return None
+    ahora = ahora or time.time()
+    e = _cargar(ahora)
+    obj = None
+    if tipo == 0:
+        e["doble"] = time.strftime("%Y-%m-%d", time.localtime(ahora))
+    else:
+        obj = random.choice(COMUNES)
+        e["objetos"][obj] = e["objetos"].get(obj, 0) + 1
+    _guardar(e)
+    return obj
+
+
 def cobrar_practica(calidad, ahora: float = None) -> int:
     try:
         if YENES_PRACTICA.get(int(calidad), 0):
             anotar_estudio(ahora)
-        return ganar_yenes(YENES_PRACTICA.get(int(calidad), 0), ahora)
+        n = YENES_PRACTICA.get(int(calidad), 0)
+        hoy = time.strftime("%Y-%m-%d", time.localtime(ahora or time.time()))
+        if n and activo() and _cargar(ahora or time.time()).get("doble") == hoy:
+            n *= 2  # salió だいきち en el omikuji
+        return ganar_yenes(n, ahora)
     except Exception as ex:  # noqa: BLE001 — la práctica nunca puede fallar por esto
         print(f"⚠️ tamagotchi: no se pudo cobrar la práctica: {ex}")
         return 0

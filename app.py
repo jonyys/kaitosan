@@ -525,6 +525,14 @@ def tamagotchi_jugar():
     return jsonify({"ok": bool(r) and not r.get("repetido"), "activo": tamagotchi.activo(), **(r or {}), **tamagotchi.estado()})
 
 
+@app.route("/tamagotchi/suerte", methods=["POST"])
+def tamagotchi_suerte():
+    if not _solo_local():
+        abort(403)
+    obj = tamagotchi.suerte(request.form.get("tipo", -1, type=int))
+    return jsonify({"obj": obj, **tamagotchi.estado()})
+
+
 @app.route("/tamagotchi/mimo", methods=["POST"])
 def tamagotchi_mimo():
     """Una caricia, un truco o un paseo en la pantalla de la mascota: le suben el ánimo."""
