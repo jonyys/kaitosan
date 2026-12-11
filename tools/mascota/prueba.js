@@ -9,7 +9,7 @@ ctx.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(R), tex
 ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
-  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas}); const sePremia');
+  .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas, agenda, amistadDePaseo}); const sePremia');
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -90,7 +90,17 @@ setImmediate(() => setImmediate(() => {
   traza(ruta, 1000, 0, [b, lejos, a], 400);
   assert.ok(ruta.largo >= 400 && ruta.largo < 408);
   assert.deepStrictEqual(ruta.visto, [a, b]);
+  assert.ok(a.en < b.en, 'cada sitio sabe a qué altura de la ruta está');
+  const {agenda} = ctx.__t();
+  const p = agenda([{lugar: 'santuario', en: 100}, {lugar: 'duda', en: 200}, {lugar: 'duda', en: 300}], 400);
+  assert.strictEqual(String(p.map(x => x.que).slice(0, 2)), 'santuario,regalo');
+  assert.ok(['caca', 'hueso'].includes(p[2].que));
+  assert.strictEqual(String(agenda([], 100).map(x => x.que)), 'regalo');
+  assert.strictEqual(String(agenda(['estanque', 'playa', 'montana', 'festival'].map((lugar, i) => ({lugar, en: i})), 4).map(x => x.que)), 'patos,conchas,eco,takoyaki');
   delete S.mapas; S.pet = {...NUEVA('A'), paseos: 16}; assert.strictEqual(mapas(), 2, 'conserva los mapas de antes');
   premia(500); assert.strictEqual(mapas(), 3); S.pet = NUEVA('M'); assert.strictEqual(mapas(), 3);
+  const {amistadDePaseo} = ctx.__t();
+  S.pet = NUEVA('A');
+  assert.strictEqual(String([amistadDePaseo(), amistadDePaseo(), S.pet.amistad]), 'true,false,1', 'un punto al día');
   console.log('equilibrio ok');
 }));
