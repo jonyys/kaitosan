@@ -6,6 +6,7 @@ Object.assign(PIDE, {
   I: ['paciencia: aprender un truco al máximo', m => Object.values(m.trucos || {}).some(v => v >= 100)],
   J: ['ganar un concurso de trucos (oro)', m => m.oro],
   L: ['jugar a la pelota 5 veces', m => (m.pelotas || 0) >= 5],
+  N: ['salir de paseo 10 veces', m => (m.paseos || 0) >= 10],
 });
 PIDE.F[0] = 'salir a pasear 5 veces'; PIDE.G[0] = 'acariciarle 7 veces';
 

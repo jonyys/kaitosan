@@ -20,6 +20,7 @@ ns.update(ojos=ojos, capas=capas, ojo=lambda x, y, *a, **kw: capas(k0(x, y, *a, 
 # el kyūbi dibuja sus propios ojos
 exec(R(S + '/rig.py').replace("o += p(f'M{k*5} 5Q", "o += capas(p(f'M{k*5} 5Q").replace("c(k*14.5, -3.5, 1.7, '#fff')", "c(k*14.5, -3.5, 1.7, '#fff'), [(k*17, -1, 9)])"), ns)
 exec(R(S + '/nuevos.py'), ns)
+exec(R(S + '/korso.py'), ns)
 
 pref = lambda t: t.replace('url(#', 'url(#m-')
 # de cada familia: nombres y huevo; el bebé y los adultos los monta capa3.js con las piezas del muñeco
