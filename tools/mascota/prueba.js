@@ -101,6 +101,6 @@ setImmediate(() => setImmediate(() => {
   premia(500); assert.strictEqual(mapas(), 3); S.pet = NUEVA('M'); assert.strictEqual(mapas(), 3);
   const {amistadDePaseo} = ctx.__t();
   S.pet = NUEVA('A');
-  assert.strictEqual(String([amistadDePaseo(), amistadDePaseo(), S.pet.amistad]), 'true,false,1', 'un punto al día');
+  assert.strictEqual(String([amistadDePaseo(), amistadDePaseo(), amistadDePaseo(), S.pet.amistad]), '5,2,2,9', '5 el primero y 2 los demás');
   console.log('equilibrio ok');
 }));

@@ -293,11 +293,10 @@ const FONDO = {
 const mapas = () => S.mapas = Math.max(S.mapas ?? [5, 15, 30].filter(p => (S.pet?.paseos || 0) >= p).length, SITIOS.filter(x => nivel() >= x[0]).length - 1);
 const premiosHoy = () => S.pet.paseoDia?.dia === new Date().toDateString() ? S.pet.paseoDia.n : 0;
 const CASA = [240, 362], HUECOS = [[135, 170], [240, 160], [345, 170], [105, 255], [240, 258], [375, 255], [135, 335], [345, 335]];
-// el primer paseo del día da un punto de amistad
+// pasear da amistad: 5 puntos el primer paseo del día y 2 cada uno de los demás
 function amistadDePaseo() {
-  const dia = new Date().toDateString();
-  if (S.pet.paseoAmistad === dia) return false;
-  S.pet.paseoAmistad = dia; premia(1); return true;
+  const dia = new Date().toDateString(), n = S.pet.paseoAmistad === dia ? 2 : 5;
+  S.pet.paseoAmistad = dia; premia(n); return n;
 }
 const aguante = () => 420 + Math.min(480, (S.pet.paseos || 0) * 30); // píxeles de ruta; crece paseando
 // añade un trozo a la ruta sin pasarse de lo que aguanta y apunta, en orden, los sitios por los que pasa y a qué altura
@@ -332,7 +331,7 @@ function vuelve(botin) {
   const filas = [...botin.cosas, ...(botin.yen ? [[icoMoneda, `${botin.yen} yenes`]] : []), ...(botin.agilidad ? [['<svg width="1em" height="1em" viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="22" ry="11" fill="#ff8a3a"/><ellipse cx="24" cy="23" rx="12" ry="5" fill="#ffd45e"/></svg>', `+${botin.agilidad} de agilidad`]] : [])];
   el('<div class="a" style="left:66px;top:66px;width:348px;height:344px;border-radius:30px;background:#fff4df"></div>');
   el('<div class="c" style="top:86px;color:#4a2c18;font-size:21px;font-weight:800">¡Ya estáis en casa!</div>');
-  el(`<div class="c" style="top:116px;color:#8a5a34;font-size:14px">${amistad ? '💗 +1 de amistad · ' : ''}${filas.length ? 'Habéis traído' : 'Un paseo tranquilo'}</div>`);
+  el(`<div class="c" style="top:116px;color:#8a5a34;font-size:14px">💗 +${amistad} de amistad · ${filas.length ? 'Habéis traído' : 'Un paseo tranquilo'}</div>`);
   const lista = el('<div class="a" style="left:96px;top:146px;width:288px;display:flex;flex-direction:column;gap:6px"></div>');
   filas.slice(0, 4).forEach(([ic, nombre], i) => el(`<div style="display:flex;align-items:center;gap:14px;height:42px;padding:0 16px;border-radius:14px;background:#f4e4c4;color:#4a2c18;font-weight:800"><span style="font-size:32px;line-height:0;width:40px;display:flex;justify-content:center">${ic}</span>${nombre}</div>`, lista)
     .animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {duration: 350, delay: 250 + i * 350, fill: 'backwards'}));
@@ -362,8 +361,11 @@ function camina(sitio, paradas, largo) {
   decorado('casa', fin);
 
   boton('', '', () => ir('juntos'), 'volver');
-  const barra = el('<div class="a" style="left:150px;top:44px;width:150px;height:10px;border-radius:5px;background:#0005;overflow:hidden"><div style="height:100%;background:#f6c063;transform-origin:left;scale:0 1"></div></div>').firstChild;
-  const rotulo = el('<div class="c" style="top:72px;pointer-events:none;z-index:70;transition:opacity .35s,translate .35s;opacity:0;translate:0 -10px"><span style="display:inline-block;max-width:370px;background:#2a2014;border-radius:20px;padding:7px 18px;font-weight:800"></span></div>');
+  const meta = fin - 190; // lo que hay que andar hasta casa
+  const barra = el('<div class="a" style="left:150px;top:44px;width:150px;height:10px;border-radius:5px;background:#0005"><div style="height:100%;border-radius:5px;background:#f6c063;transform-origin:left;scale:0 1"></div></div>');
+  sitios.forEach(p => el(`<i class="a" style="left:${(p.x - 300) / meta * 150 - 6}px;top:-1px;width:12px;height:12px;border-radius:6px;background:#fff4df;border:2px solid #d6453c"></i>`, barra));
+  const siguiente = el('<div class="c" style="top:58px;pointer-events:none"><span style="font-size:12px;font-weight:800;background:#0008;border-radius:99px;padding:1px 10px"></span></div>').firstChild;
+  const rotulo = el('<div class="c" style="top:80px;pointer-events:none;z-index:70;transition:opacity .35s,translate .35s;opacity:0;translate:0 -10px"><span style="display:inline-block;max-width:370px;background:#2a2014;border-radius:20px;padding:7px 18px;font-weight:800"></span></div>');
   const di2 = (titulo, sub = '') => { rotulo.style.opacity = titulo ? 1 : 0; rotulo.style.translate = titulo ? '0 0' : '0 -10px'; if (titulo) rotulo.firstChild.innerHTML = titulo + (sub ? `<br><span style="font-weight:400;font-size:13px;color:#f6c063">${sub}</span>` : ''); };
   const correa = el('<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><path fill="none" stroke="#d6453c" stroke-width="5" stroke-linecap="round"/><g transform="translate(404 410)"><rect x="-4" y="6" width="60" height="90" rx="22" fill="#f2c096" transform="rotate(-35)"/><circle r="19" fill="#f2c096"/><path d="M-12-6q12-6 24 0M-12 4q12-6 24 0" stroke="#c9926a" stroke-width="3" fill="none"/></g></svg>').firstChild;
   const b = bichito(150, 105, 235, null); b.style.pointerEvents = 'none';
@@ -407,7 +409,9 @@ function camina(sitio, paradas, largo) {
     const salto = parado ? 0 : -Math.abs(Math.sin(reloj / 130)) * 12, atras = -45 * tirando;
     b.style.translate = `${atras}px ${salto}px`; b.style.rotate = parado ? '0deg' : `${Math.sin(reloj / 130) * 4}deg`;
     correa.setAttribute('d', `M${190 + atras} ${342 + salto}Q300 ${tirando ? 385 : 430} 404 410`);
-    barra.style.scale = `${Math.min(1, s / (fin - 150))} 1`;
+    barra.firstChild.style.scale = `${Math.min(1, s / meta)} 1`;
+    const p = sitios[i], t = p ? `Siguiente: ${NOMBRES[p.lugar] || '?'}` : 'Siguiente: Casa';
+    if (siguiente.textContent !== t) siguiente.textContent = t;
   };
   musicaDePaseo(sitio); pinta();
   bucle(dt => {
@@ -418,7 +422,7 @@ function camina(sitio, paradas, largo) {
       s += VEL * dt / 1000;
       // se para con el lugar delante de ella
       if (p && s >= p.x - 300) { s = p.x - 300; i++; parada(p); }
-      else if (!p && s >= fin - 190) {
+      else if (!p && s >= meta) {
         acabado = true; di2('¡Hemos llegado a casa!');
         luego(async () => { if (!pedido) sincroniza(await pide('/tamagotchi/paseo', {sitio, premio: 0}).catch(() => ({}))); vuelve(botin); }, 1500);
       }
@@ -547,12 +551,13 @@ V.paseo = ['Paseo', n => {
   const linea = el('<svg class="a" width="480" height="480" style="left:0;top:0;pointer-events:none"><polyline fill="none" stroke="#e0342c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>').firstChild;
   const dibuja = ({lugar, x, y}) => el(`<div class="a" style="left:${x - 40}px;top:${y - 40}px;width:80px;line-height:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;transition:scale .2s">${lugarSVG(lugar, lugar === 'duda' ? 54 : 80)}${NOMBRES[lugar] ? `<span style="line-height:1.3;margin-top:-3px;padding:0 6px;border-radius:6px;background:#fff4df;border:1.5px solid #8a5a34;color:#4a2c18;font-size:12px;font-weight:800">${NOMBRES[lugar]}</span>` : ''}</div>`);
   const marcas = nodos.map(dibuja);
-  dibuja({lugar: 'casa', x: CASA[0], y: CASA[1]});
+  const casa = dibuja({lugar: 'casa', x: CASA[0], y: CASA[1]});
+  const aqui = () => casa.animate([{scale: 1}, {scale: 1.35}, {scale: 1}], {duration: 450, iterations: 2}); // sin letras: salta la casa
   el(`<div class="c" style="top:28px;pointer-events:none;color:#2a2014;font-size:19px;font-weight:800">${nombre}</div>`);
   const barra = el('<div class="a" style="left:160px;top:56px;width:160px;height:11px;border-radius:6px;background:#0006;overflow:hidden"><div style="height:100%;background:#f6c063;transform-origin:left"></div></div>').firstChild;
   el('<div class="c" style="top:70px;pointer-events:none;font-size:12px;color:#2a2014;font-weight:800">Dibuja desde casa por donde quieras ir</div>');
-  if (sitio > 0) boton('‹', 'left:92px;top:36px;width:42px;height:36px;padding:0;font-size:26px;line-height:30px', () => ir('paseo', sitio - 1));
-  if (sitio < abiertos) boton('›', 'left:346px;top:84px;width:42px;height:36px;padding:0;font-size:26px;line-height:30px', () => ir('paseo', sitio + 1));
+  if (sitio > 0) boton('‹', 'left:150px;top:24px;width:36px;height:32px;padding:0;font-size:26px;line-height:30px', () => ir('paseo', sitio - 1));
+  if (sitio < abiertos) boton('›', 'left:294px;top:24px;width:36px;height:32px;padding:0;font-size:26px;line-height:30px', () => ir('paseo', sitio + 1));
   const zona = el('<div class="a" style="left:50px;top:125px;width:380px;height:272px;touch-action:none;z-index:30"></div>');
   let ruta = null, dibujando = false;
   const pinta = () => {
@@ -562,11 +567,11 @@ V.paseo = ['Paseo', n => {
   };
   dedo(zona, (x, y) => {
     dibujando = Math.hypot(x - CASA[0], y - CASA[1]) < 60;
-    if (!dibujando) return aviso('Empieza a dibujar en tu casa', 1500);
+    if (!dibujando) return aqui();
     ruta = {pts: [CASA], largo: 0, visto: []}; traza(ruta, x, y, nodos, max); pinta();
   }, (x, y) => { if (dibujando) { traza(ruta, x, y, nodos, max); pinta(); } }, () => dibujando = false);
   boton('¡Vamos!', 'left:180px;top:412px;width:120px;height:40px;background:#2a2014;font-weight:800;z-index:40', () => {
-    if (!ruta || ruta.largo < 60) return aviso('Dibuja con el dedo por dónde vais a ir', 1800);
+    if (!ruta || ruta.largo < 60) return aqui();
     camina(sitio, agenda(ruta.visto, ruta.largo), ruta.largo);
   });
 }, 'Dibuja la ruta desde casa: por donde pases es lo que veréis. El aguante limita lo larga que es y crece paseando. Más amistad, más mapas.'];
