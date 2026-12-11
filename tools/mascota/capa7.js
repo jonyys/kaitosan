@@ -67,6 +67,8 @@ const ESTADOS = {
   duerme: [4200, 'dormido', t => { const r = .5 - .5 * Math.cos(t * Math.PI * 2); return {torso: [0, 12 - r, 0, 1.18 + .02 * r, .8 + .04 * r], cabeza: [-6, 20 - 2 * r, 13], bi: [-6, 12, 52, 1, .85], bd: [6, 12, -52, 1, .85], pi: [-12, 2, 78], pd: [12, 2, -78], cola: [-4, 8, 52]}; }, emo('z', 108, 44, 15, 'sube') + emo('z', 118, 32, 20, 'sube', .6) + emo('Z', 128, 18, 26, 'sube', 1.2)],
 };
 for (const [id, ojos] of [['sienta', ''], ['pata', 'feliz'], ['salta', 'feliz'], ['gira', ''], ['rueda', 'feliz'], ['baila', 'feliz'], ['saluda', ''], ['duda', '']]) ESTADOS[id] = [ANIMA[id][0], ojos, ANIMA[id][1], id === 'duda' ? emo('❓', 122, 26, 24, 'late') : ''];
+// despedida larga: la mano arriba todo el rato (dos saludos seguidos, sin volver a reposo entre uno y otro)
+ESTADOS.despide = [3700, 'feliz', t => { const l = k01(t, 0, .08) - k01(t, .92, 1), m = Math.sin(t * Math.PI * 14) * 20 * l; return {bd: [3 * l, -10 * l, -(128 + m) * l, 1 + .3 * l, 1], cabeza: [0, 0, -11 * l], cola: [0, 0, Math.sin(t * 12) * 18], todo: [0, -Math.abs(Math.sin(t * 9)) * 5 * l, 0]}; }, ''];
 
 // la mascota por piezas. `reposo` es lo que hace cuando no está haciendo otra cosa
 function muneco(x, y, px, reposo = 'reposo') {
@@ -213,7 +215,7 @@ V.mascota[1] = (base => () => {
   });
   casillas.push({nombre: 'Decorar', dibujo: ico('farol', 38), aro: true, f: () => { entraDeco = true; ir('cuarto', 'muebles'); }});
   if (adulta && !creciendo()) casillas.push({nombre: 'Huevo', aria: 'Nuevo huevo', dibujo: ico('huevo', 38), aro: true,
-    f: () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => ir('huevos'))});
+    f: () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => viajeAJapon(m))});
   const rejilla = el(`<div class="a" style="left:0;top:${adulta ? 66 : m.nace ? 80 : 70}px;width:480px;display:flex;flex-direction:column;align-items:center;row-gap:12px"></div>`, cajon);
   for (let n = 0; n < casillas.length; n += 4) {
     const fila_ = el('<div style="display:flex;gap:4px"></div>', rejilla);

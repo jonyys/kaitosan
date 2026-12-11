@@ -1596,8 +1596,70 @@ function ponNombre(m, fin) {
 // el día que se hace adulta, se despide
 function despedida() {
   const m = S.pet, v = cortina(`${grande(m, 170)}<div style="font-size:24px;font-weight:800">いってらっしゃい！</div><div style="width:320px;font-size:16px;line-height:1.4">${nombreDe(m)} ya es mayor y se va a vivir a Japón.<br><small style="opacity:.75">Puedes traerle de vuelta desde Colección</small></div>`), r = filaDe(v);
-  tecla(r, '✏️ Nombre', '', () => ponNombre(m, () => { v.remove(); despedida(); }));
-  tecla(r, 'Adiós 👋', ORO, () => { jubila(); S.pet = null; guardar(); ir('huevos'); });
+  tecla(r, 'Nombre', '', () => ponNombre(m, () => { v.remove(); despedida(); }));
+  tecla(r, 'Adiós', ORO, () => { v.remove(); viajeAJapon(m); });
+}
+// el avión de la despedida: se despide con la mano, sube con sus maletas por la escalerilla y despega hacia Japón
+const AVION = `<svg viewBox="0 0 260 110" width="220" height="93" style="display:block;overflow:visible"><defs><linearGradient id="av-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1f5fa"/><stop offset="1" stop-color="#cfd9e6"/></linearGradient></defs>
+  <ellipse cx="130" cy="106" rx="118" ry="4" fill="#0003"/>
+  <path d="M120 54L150 36H170L148 56Z" fill="#bcc8d6" stroke="#9fb0c4" stroke-width="1.2"/>
+  <path d="M30 48L8 8H36L62 44Z" fill="#e0342c" stroke="#a8201a" stroke-width="1.4"/><circle cx="30" cy="30" r="6" fill="#fff"/><circle cx="30" cy="30" r="3.2" fill="#e0342c"/>
+  <path d="M24 56L2 50H32L44 56Z" fill="#cfd9e6" stroke="#9fb0c4" stroke-width="1.2"/>
+  <path d="M14 56Q14 32 46 32H208Q250 34 257 54Q250 74 208 76H46Q14 76 14 56Z" fill="url(#av-c)" stroke="#b3c1d2" stroke-width="2"/>
+  <path d="M15 60H255" stroke="#2f6fb8" stroke-width="4"/><path d="M15 54H253" stroke="#e0342c" stroke-width="2.4"/>
+  ${[92, 106, 120, 134, 148, 162, 176, 190].map(x => `<rect x="${x}" y="41" width="9" height="11" rx="4" fill="#8fc4e8" stroke="#6a96b8" stroke-width="1.2"/>`).join('')}
+  <path d="M226 42H244Q252 46 254 53H226Z" fill="#7fb4dc" stroke="#5f8fb4" stroke-width="1.2"/><path d="M236 42V53" stroke="#5f8fb4" stroke-width="1.2"/>
+  <rect x="56" y="38" width="22" height="34" rx="5" fill="#243b55" stroke="#8aa0b8" stroke-width="2"/><rect x="60" y="42" width="14" height="26" rx="3" fill="#3f6a9a"/>
+  <path d="M104 62L176 76H156L92 66Z" fill="#dce4ee" stroke="#9fb0c4" stroke-width="1.4"/>
+  <path d="M132 76Q124 84 132 92H162Q176 84 162 76Z" fill="#e6edf5" stroke="#9fb0c4" stroke-width="1.6"/><ellipse cx="132" cy="84" rx="4" ry="8" fill="#5b6b80"/><path d="M130 79l4 10M134 79l-4 10" stroke="#aebccd" stroke-width="1"/>
+  <path d="M50 74H84V78H50Z" fill="#8a98aa"/><path d="M52 76L22 102M80 76L50 102" stroke="#8a98aa" stroke-width="2.4" stroke-linecap="round"/><path d="M62 82L36 92M71 88L46 98M56 78L27 98" stroke="#aebccd" stroke-width="1.4"/>
+  <g class="tren" style="transform-box:fill-box;transform-origin:50% 0"><path d="M222 76V96" stroke="#6b7a8c" stroke-width="3"/><circle cx="222" cy="100" r="6" fill="#2b2f36"/><circle cx="222" cy="100" r="2.4" fill="#aab4c2"/></g>
+  <g class="tren" style="transform-box:fill-box;transform-origin:50% 0"><path d="M118 76V96" stroke="#6b7a8c" stroke-width="3"/><circle cx="118" cy="100" r="7" fill="#2b2f36"/><circle cx="118" cy="100" r="2.8" fill="#aab4c2"/><circle cx="131" cy="100" r="7" fill="#2b2f36"/><circle cx="131" cy="100" r="2.8" fill="#aab4c2"/></g></svg>`;
+const NUBE = '<svg viewBox="0 0 80 30" width="80" height="30"><path d="M10 26a9 9 0 019-10 12 12 0 0122 2 8 8 0 018 8z M44 26a8 8 0 018-8 10 10 0 0118 3 6 6 0 016 5z" fill="#fff" opacity=".85"/></svg>';
+const MALETA = (cuerpo, banda, ancho) => `<svg viewBox="0 0 48 44" width="${ancho}" height="${ancho * 44 / 48}" style="display:block"><path d="M17 8V5Q17 2 20 2H28Q31 2 31 5V8" fill="none" stroke="#5a4020" stroke-width="3" stroke-linecap="round"/><rect x="3" y="8" width="42" height="32" rx="6" fill="${cuerpo}" stroke="#00000033" stroke-width="1.4"/><path d="M3 20H45" stroke="${banda}" stroke-width="3"/><rect x="9" y="22" width="30" height="3" rx="1.5" fill="#00000022"/><rect x="20" y="17" width="8" height="7" rx="2" fill="#f6c063" stroke="#a8700a" stroke-width="1"/><circle cx="35" cy="31" r="4" fill="#fff"/><circle cx="35" cy="31" r="2" fill="#e0342c"/><rect x="9" y="39" width="5" height="4" rx="1.5" fill="#2b2f36"/><rect x="34" y="39" width="5" height="4" rx="1.5" fill="#2b2f36"/><path d="M8 12q10-3 20-1" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35" fill="none"/></svg>`;
+function viajeAJapon(m) {
+  m.ciudad ||= azar(CIUDADES); // la que se dice en la escena es a la que va
+  let acabado = false;
+  const esc = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;z-index:985;overflow:hidden;background:linear-gradient(#ffcf9a,#9ccbf0 60%,#cfe8fa);pointer-events:auto;opacity:0"></div>`);
+  esc.animate([{opacity: 0}, {opacity: 1}], {duration: 500, fill: 'forwards'});
+  el('<div class="a" style="left:0;top:366px;width:480px;height:120px;background:#6b6f78"></div>', esc);
+  el('<div class="a" style="left:0;top:410px;width:480px;height:6px;background:repeating-linear-gradient(90deg,#fff3da 0 34px,transparent 34px 68px)"></div>', esc);
+  [[30, 70, 1], [300, 120, .8], [150, 190, .6]].forEach(([x, y, k], n) => el(`<div class="a" style="left:${x}px;top:${y}px;scale:${k}">${NUBE}</div>`, esc).animate([{translate: '0 0'}, {translate: '-140px 0'}], {duration: 10000 + n * 800, fill: 'forwards'}));
+  const aviso1 = el('<div class="c" style="top:64px;font-size:26px;font-weight:800;color:#3a2a10;opacity:0;text-shadow:0 0 8px #fff">いってらっしゃい！</div>', esc);
+  const aviso2 = el(`<div class="c" style="top:100px;font-size:16px;color:#3a2a10;opacity:0">${nombreDe(m)} se va a vivir a ${ciudadDe(m)}</div>`, esc);
+  const avion = el(`<div class="a" style="left:222px;top:278px;z-index:986">${AVION}</div>`, esc);
+  // las maletas, a su lado
+  const maletas = [[MALETA('#d9583f', '#a8341f', 46), 176, 330, 46, 42], [MALETA('#3f86a8', '#2b5a80', 36), 218, 342, 36, 33]].map(([svg, x, y, w, h]) => ({n: el(`<div class="a" style="left:${x}px;top:${y}px;z-index:988">${svg}</div>`, esc), c: [x + w / 2, y + h / 2]}));
+  const yo = muneco(40, 215, 190); yo.n.style.zIndex = 987;
+  esc.append(yo.n);
+  const fin = () => {
+    if (acabado) return; acabado = true;
+    esc.animate([{opacity: 1}, {opacity: 0}], {duration: 400, fill: 'forwards'}).onfinish = () => { jubila(); S.pet = null; guardar(); ir('huevos'); };
+  };
+  esc.onclick = fin; // tocar la pantalla salta la escena
+  // 1. llega el avión y se despide con la mano, sin cortes, hasta el final
+  avion.animate([{translate: '320px 0'}, {translate: '0 0'}], {duration: 1200, easing: 'ease-out', fill: 'forwards'});
+  const suena = (n, a) => window.KaitoSonido?.play(n, a);
+  suena('llegada'); // la musiquita de fondo, hasta que se acaba la escena (al cambiar de pantalla se corta sola)
+  clearInterval(musica); let compas = 0; luego(() => { musica = setInterval(() => suena('despedida', compas++), 2000); suena('despedida', compas++); }, 700);
+  yo.pon('despide', 3700, true);
+  aviso1.animate([{opacity: 0}, {opacity: 1}], {duration: 600, delay: 400, fill: 'forwards'}); aviso2.animate([{opacity: 0}, {opacity: 1}], {duration: 600, delay: 700, fill: 'forwards'});
+  // 2. primero suben las maletas, una tras otra, por la escalerilla; después sube ella
+  const PUERTA = [272, 322], PIE = [236, 340], MEDIO = [254, 331];
+  const sube = (n, c, e, dur, retraso, saltitos) => {
+    const pasos = [[c[0], c[1], 1, 0], [PIE[0], PIE[1] - (c[1] > 330 ? 0 : 20), e[0], .4], [MEDIO[0], MEDIO[1], e[1], .75], [PUERTA[0], PUERTA[1], e[2], .94]];
+    const kf = pasos.map(([x, y, sc, o], k) => ({translate: `${x - c[0]}px ${y - c[1] - (saltitos && k && k < 3 ? 7 : 0)}px`, rotate: saltitos ? `${k % 2 ? -7 : 7}deg` : '0deg', scale: sc, opacity: 1, offset: o}));
+    return n.animate([...kf, {translate: `${PUERTA[0] - c[0]}px ${PUERTA[1] - c[1]}px`, rotate: '0deg', scale: e[2], opacity: 0, offset: 1}], {duration: dur, delay: retraso, fill: 'both'}); // solo se difumina ya dentro de la puerta
+  };
+  luego(() => { suena('ding'); sube(maletas[0].n, maletas[0].c, [.85, .65, .5], 1500, 0, true); sube(maletas[1].n, maletas[1].c, [.85, .65, .5], 1400, 900, true); }, 3800);
+  luego(() => { yo.pon('contento', 2900, true); sube(yo.n, [135, 310], [.72, .4, .15], 2800, 0, false); }, 6100);
+  // 3. se recoge el tren y despega
+  luego(() => {
+    aviso1.textContent = '日本へ！'; suena('despegue'); luego(() => suena('tren'), 700);
+    avion.animate([{translate: '0 0', rotate: '0deg', scale: 1}, {translate: '80px 0', rotate: '0deg', offset: .38, easing: 'ease-in'}, {translate: '170px -50px', rotate: '-8deg', offset: .5}, {translate: '340px -300px', rotate: '-16deg', scale: .5}], {duration: 3200, easing: 'ease-in', fill: 'forwards'});
+    avion.querySelectorAll('.tren').forEach(t => t.animate([{transform: 'scaleY(1)', opacity: 1}, {transform: 'scaleY(.05)', opacity: 0}], {duration: 500, delay: 700, easing: 'ease-in', fill: 'forwards'}));
+  }, 9300);
+  luego(fin, 12600);
 }
 V.mascota[1] = (base => () => { base(); if (pantalla === 'mascota' && S.pet?.parte) despedida(); })(V.mascota[1]);
 function postal(i) {
@@ -2570,6 +2632,8 @@ const ESTADOS = {
   duerme: [4200, 'dormido', t => { const r = .5 - .5 * Math.cos(t * Math.PI * 2); return {torso: [0, 12 - r, 0, 1.18 + .02 * r, .8 + .04 * r], cabeza: [-6, 20 - 2 * r, 13], bi: [-6, 12, 52, 1, .85], bd: [6, 12, -52, 1, .85], pi: [-12, 2, 78], pd: [12, 2, -78], cola: [-4, 8, 52]}; }, emo('z', 108, 44, 15, 'sube') + emo('z', 118, 32, 20, 'sube', .6) + emo('Z', 128, 18, 26, 'sube', 1.2)],
 };
 for (const [id, ojos] of [['sienta', ''], ['pata', 'feliz'], ['salta', 'feliz'], ['gira', ''], ['rueda', 'feliz'], ['baila', 'feliz'], ['saluda', ''], ['duda', '']]) ESTADOS[id] = [ANIMA[id][0], ojos, ANIMA[id][1], id === 'duda' ? emo('❓', 122, 26, 24, 'late') : ''];
+// despedida larga: la mano arriba todo el rato (dos saludos seguidos, sin volver a reposo entre uno y otro)
+ESTADOS.despide = [3700, 'feliz', t => { const l = k01(t, 0, .08) - k01(t, .92, 1), m = Math.sin(t * Math.PI * 14) * 20 * l; return {bd: [3 * l, -10 * l, -(128 + m) * l, 1 + .3 * l, 1], cabeza: [0, 0, -11 * l], cola: [0, 0, Math.sin(t * 12) * 18], todo: [0, -Math.abs(Math.sin(t * 9)) * 5 * l, 0]}; }, ''];
 
 // la mascota por piezas. `reposo` es lo que hace cuando no está haciendo otra cosa
 function muneco(x, y, px, reposo = 'reposo') {
@@ -2716,7 +2780,7 @@ V.mascota[1] = (base => () => {
   });
   casillas.push({nombre: 'Decorar', dibujo: ico('farol', 38), aro: true, f: () => { entraDeco = true; ir('cuarto', 'muebles'); }});
   if (adulta && !creciendo()) casillas.push({nombre: 'Huevo', aria: 'Nuevo huevo', dibujo: ico('huevo', 38), aro: true,
-    f: () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => ir('huevos'))});
+    f: () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => viajeAJapon(m))});
   const rejilla = el(`<div class="a" style="left:0;top:${adulta ? 66 : m.nace ? 80 : 70}px;width:480px;display:flex;flex-direction:column;align-items:center;row-gap:12px"></div>`, cajon);
   for (let n = 0; n < casillas.length; n += 4) {
     const fila_ = el('<div style="display:flex;gap:4px"></div>', rejilla);

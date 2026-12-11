@@ -44,7 +44,7 @@
     fin = Math.max(fin, s + r + .05);
   }
   // Ruido filtrado (soplos, crujidos, golpes)
-  function n(d, fq, { v = .5, w = 0, q = 1, tipo = "bandpass", to = fq, a = 0 } = {}) {
+  function n(d, fq, { v = .5, w = 0, q = 1, tipo = "bandpass", to = fq, a = 0, lineal = false } = {}) {
     const s = ac.currentTime + w, b = ac.createBuffer(1, Math.ceil(ac.sampleRate * d), ac.sampleRate), x = b.getChannelData(0);
     for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
     const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -53,7 +53,7 @@
     f.frequency.exponentialRampToValueAtTime(to, s + d);
     g.gain.setValueAtTime(0.0001, s);
     g.gain.linearRampToValueAtTime(v, s + (a || .003));
-    g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+    if (lineal) g.gain.linearRampToValueAtTime(0.0001, s + d); else g.gain.exponentialRampToValueAtTime(0.0001, s + d); // lineal: se apaga despacio, como los motores
     src.connect(f); f.connect(g); g.connect(destino || out);
     src.start(s);
     fin = Math.max(fin, s + d);
@@ -104,6 +104,24 @@
       if (p % 2) n(.04, 6000, { v: .08, q: 1, tipo: "highpass" });
       const f = [587, 0, 659, 784, 880, 0, 784, 0, 880, 988, 880, 784, 659, 0, 587, 0, 784, 0, 880, 988, 1175, 0, 988, 880, 784, 880, 659, 784, 587, 0, 0, 0][((k % 32) + 32) % 32];
       if (k >= 0 && f) { t(f, .25, { v: .17, a: .02, r: .3, tipo: "triangle" }); t(f * 2, .2, { v: .025, a: .03 }); } // flauta
+    },
+    // Despedida de la mascota que se va a Japón: musiquita suave de koto (pentatónica), cuatro compases de 2 s; k = compás
+    despedida(k = 0) {
+      const c = ((k % 4) + 4) % 4;
+      const mel = [[659, 784, 880, 784, 659, 523, 587, 659], [659, 784, 659, 587, 523, 587, 659, 0], [784, 880, 784, 659, 587, 659, 784, 880], [784, 659, 587, 523, 587, 659, 523, 0]][c];
+      mel.forEach((f, i) => { if (f) { t(f, .5, { v: .17, a: .01, r: .62, tipo: "triangle", w: i * .25 }); t(f * 2, .2, { v: .03, w: i * .25, r: .25 }); } });
+      t([131, 110, 147, 131][c], 1.9, { v: .11, a: .08, r: 1.9 }); t([196, 165, 220, 196][c], 1.9, { v: .05, a: .1, r: 1.9, w: .02 });
+    },
+    // El avión que llega rodando por la pista, y el aviso de que se sube
+    llegada() { n(1.5, 1900, { v: .8, q: .7, to: 350, a: .05 }); t(250, 1.4, { tipo: "sawtooth", v: .04, to: 110, r: 1.4 }); },
+    ding() { t(1175, .55, { v: .22, r: .7 }); t(880, .8, { v: .22, w: .38, r: .9 }); },
+    // El tren de aterrizaje que se recoge: zumbido de motor y golpe seco al encajar
+    tren() { t(280, .5, { tipo: "sawtooth", v: .05, to: 140, r: .5 }); n(.12, 700, { v: .35, tipo: "lowpass", to: 150 }); t(110, .14, { tipo: "square", v: .3, to: 55, r: .16, w: .5 }); n(.1, 400, { v: .3, tipo: "lowpass", to: 120, w: .5 }); },
+    // Despegue: los motores van subiendo, con el rugido grave y el silbido de turbina
+    despegue() {
+      n(3.6, 260, { v: 1.3, q: .8, to: 2800, a: 1.6, lineal: true });
+      n(3.8, 500, { v: .8, tipo: "lowpass", q: .6, to: 1000, a: 1.2, lineal: true });
+      t(80, 3.4, { tipo: "sawtooth", v: .1, to: 260, r: 3.4, a: 1.4 }); t(1200, 3, { v: .03, to: 3200, r: 3, a: 1.6, tipo: "triangle" });
     },
     // Musiquita de paseo, una por mapa (0 barrio, 1 playa, 2 montaña, 3 festival): cuatro compases; k = compás (uno cada 2 s)
     paseo([sitio, k] = [0, 0]) {
@@ -186,7 +204,7 @@
     const callar = nombre === "cremallera";
     if (!callar && document.querySelector(".face.speaking, .face.thinking")) return;
     if (nombre !== "yen" && document.querySelector(".face.sensei")) return;
-    const suena = () => { try { init(); destino = null; if (nombre === "paseo") { if (!bus) { bus = ac.createGain(); bus.connect(out); } destino = bus; } SONIDOS[nombre](arg); soltarAlAcabar(); } catch (e) { /* sin audio: la cara sigue */ } };
+    const suena = () => { try { init(); destino = null; if (nombre === "paseo" || nombre === "despedida") { if (!bus) { bus = ac.createGain(); bus.connect(out); } destino = bus; } SONIDOS[nombre](arg); soltarAlAcabar(); } catch (e) { /* sin audio: la cara sigue */ } };
     if (callar) setTimeout(suena, 150); else suena();
   }
 
