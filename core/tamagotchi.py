@@ -1,4 +1,4 @@
-"""Modo tamagotchi: Kaito tiene hambre, ánimo y sed que bajan con las horas.
+"""Modo tamagotchi: Kaito tiene hambre y sed que bajan con las horas.
 
 Comida y bebida (todo japonés) se ganan terminando una clase (y 1 de regalo cada día) o se compran en la
 tienda con yenes; los yenes se ganan con las clases y con la práctica de japonés. Los juguetes no se gastan.
@@ -15,10 +15,9 @@ from datetime import datetime
 from core import system_settings
 from core.settings_store import settings_get, settings_set
 
-# Lo que baja cada hora (puntos de 0 a 100): hambre llega a 0 en un día, sed en 16 horas y ánimo en 2 días.
+# Lo que baja cada hora (puntos de 0 a 100): hambre llega a 0 en un día y sed en 16 horas.
 # Nunca se muere, solo se pone mustio.
-BAJADA_H = {"hambre": 100 / 24, "animo": 100 / 48, "sed": 100 / 16}
-ANIMO_POR_CHARLA = 3  # cada vez que se le habla
+BAJADA_H = {"hambre": 100 / 24, "sed": 100 / 16}
 PROB_BOGAVANTE_CLASE = 0.03  # el plato raro: casi solo se compra
 
 # Lo que sube (o baja: jugar cansa) cada objeto y lo que cuesta en la tienda (yenes).
@@ -26,32 +25,32 @@ PROB_BOGAVANTE_CLASE = 0.03  # el plato raro: casi solo se compra
 OBJETOS = {
     # comida
     "onigiri": {"cat": "comida", "es": "Onigiri", "jp": "おにぎり", "precio": 30, "sube": {"hambre": 30}},
-    "dango": {"cat": "comida", "es": "Dango", "jp": "だんご", "precio": 40, "sube": {"animo": 20, "hambre": 10}},
-    "tamagoyaki": {"cat": "comida", "es": "Tamagoyaki", "jp": "たまごやき", "precio": 50, "sube": {"hambre": 25, "animo": 5}},
+    "dango": {"cat": "comida", "es": "Dango", "jp": "だんご", "precio": 40, "sube": {"hambre": 10}},
+    "tamagoyaki": {"cat": "comida", "es": "Tamagoyaki", "jp": "たまごやき", "precio": 50, "sube": {"hambre": 25}},
     "takoyaki": {"cat": "comida", "es": "Takoyaki", "jp": "たこやき", "precio": 50, "sube": {"hambre": 30}},
     "ramen": {"cat": "comida", "es": "Ramen", "jp": "ラーメン", "precio": 50, "sube": {"hambre": 45}},
     "ebigohan": {"cat": "comida", "es": "Arroz con bogavante", "jp": "いせえびごはん", "precio": 150,
-                 "sube": {"hambre": 100, "animo": 30, "sed": 20}},
+                 "sube": {"hambre": 100, "sed": 20}},
     # bebida
     "ocha": {"cat": "bebida", "es": "Té verde", "jp": "おちゃ", "precio": 20, "sube": {"sed": 40}},
     "mugicha": {"cat": "bebida", "es": "Té de cebada", "jp": "むぎちゃ", "precio": 20, "sube": {"sed": 40}},
     "mizu": {"cat": "bebida", "es": "Agua", "jp": "みず", "precio": 10, "sube": {"sed": 35}},
-    "ramune": {"cat": "bebida", "es": "Ramune", "jp": "ラムネ", "precio": 40, "sube": {"sed": 30, "animo": 10}},
-    "matcha": {"cat": "bebida", "es": "Matcha", "jp": "まっちゃ", "precio": 60, "sube": {"sed": 30, "animo": 8}},
+    "ramune": {"cat": "bebida", "es": "Ramune", "jp": "ラムネ", "precio": 40, "sube": {"sed": 30}},
+    "matcha": {"cat": "bebida", "es": "Matcha", "jp": "まっちゃ", "precio": 60, "sube": {"sed": 30}},
     # juegos
-    "temari": {"cat": "juego", "es": "Temari", "jp": "てまり", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    "koma": {"cat": "juego", "es": "Peonza", "jp": "こま", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    # "mini": se juega de verdad (minijuego en la cara); el ánimo que se ve es el máximo, con 3 estrellas
-    "kendama": {"cat": "juego", "es": "Kendama", "jp": "けんだま", "mini": True, "sube": {"animo": 25, "hambre": -5, "sed": -5}},
-    "mirada": {"cat": "juego", "es": "¿Hacia dónde?", "jp": "どっち？", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    "origami": {"cat": "juego", "es": "Grulla de papel", "jp": "おりづる", "mini": True, "sube": {"animo": 25, "hambre": -3, "sed": -3}},
+    "temari": {"cat": "juego", "es": "Temari", "jp": "てまり", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    "koma": {"cat": "juego", "es": "Peonza", "jp": "こま", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    # "mini": se juega de verdad (minijuego en la cara)
+    "kendama": {"cat": "juego", "es": "Kendama", "jp": "けんだま", "mini": True, "sube": {"hambre": -5, "sed": -5}},
+    "mirada": {"cat": "juego", "es": "¿Hacia dónde?", "jp": "どっち？", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    "origami": {"cat": "juego", "es": "Grulla de papel", "jp": "おりづる", "mini": True, "sube": {"hambre": -3, "sed": -3}},
     # los de la pantalla de la mascota (static/mascota.js)
-    "kingyo": {"cat": "juego", "es": "Pescar peces", "jp": "きんぎょすくい", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    "ufo": {"cat": "juego", "es": "Garra UFO", "jp": "UFOキャッチャー", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    "hanabi": {"cat": "juego", "es": "Fuegos artificiales", "jp": "はなび", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    "taiko": {"cat": "juego", "es": "Tambor", "jp": "たいこ", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    "janken": {"cat": "juego", "es": "Piedra, papel, tijera", "jp": "じゃんけん", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
-    "karuta": {"cat": "juego", "es": "Karuta", "jp": "かるた", "mini": True, "sube": {"animo": 25, "hambre": -4, "sed": -4}},
+    "kingyo": {"cat": "juego", "es": "Pescar peces", "jp": "きんぎょすくい", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    "ufo": {"cat": "juego", "es": "Garra UFO", "jp": "UFOキャッチャー", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    "hanabi": {"cat": "juego", "es": "Fuegos artificiales", "jp": "はなび", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    "taiko": {"cat": "juego", "es": "Tambor", "jp": "たいこ", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    "janken": {"cat": "juego", "es": "Piedra, papel, tijera", "jp": "じゃんけん", "mini": True, "sube": {"hambre": -4, "sed": -4}},
+    "karuta": {"cat": "juego", "es": "Karuta", "jp": "かるた", "mini": True, "sube": {"hambre": -4, "sed": -4}},
 }
 def palabras_karuta(items) -> list:
     """[[kana, significado]] para la karuta a partir de {jp, reading, meaning}: solo kana (nunca kanji), que
@@ -69,15 +68,14 @@ def palabras_karuta(items) -> list:
 
 
 MINIJUEGOS = [k for k, o in OBJETOS.items() if o.get("mini")]
-ANIMO_ESTRELLAS = {0: .12, 1: .4, 2: .72, 3: 1.0}  # parte del ánimo máximo según las estrellas (participar siempre da algo)
 # Límite de los minijuegos: el mismo no se repite hasta pasada una hora (cuáles se ofrecen cada día lo decide la
-# pantalla de la mascota). Sus yenes tienen además un tope diario (el ánimo ya lo tiene: 100).
+# pantalla de la mascota). Sus yenes tienen además un tope diario.
 ESPERA_MISMO_JUEGO_S = 3600
 YENES_ESTRELLAS = {0: 0, 1: 3, 2: 6, 3: 10}  # cada ronda ganada paga
 TOPE_YENES_JUEGO_DIA = 50
 GASTABLES = [k for k, o in OBJETOS.items() if o["cat"] != "juego"]
 COMUNES = [k for k in GASTABLES if k != "ebigohan"]  # lo que sale al azar (regalo diario, clases)
-INICIAL = {"hambre": 80, "animo": 80, "sed": 80, "yenes": 500,
+INICIAL = {"hambre": 80, "sed": 80, "yenes": 500,
            "objetos": {k: 3 for k in COMUNES}}
 
 
@@ -110,18 +108,6 @@ def _acotar(v) -> float:
     return max(0.0, min(100.0, v))
 
 
-def animar(n: int = ANIMO_POR_CHARLA, ahora: float = None) -> None:
-    """Hablarle le sube el ánimo. No hace nada con el modo apagado y nunca rompe una conversación."""
-    try:
-        if not activo():
-            return
-        e = _cargar(ahora or time.time())
-        e["animo"] = _acotar(e["animo"] + n)
-        _guardar(e)
-    except Exception as ex:  # noqa: BLE001
-        print(f"⚠️ tamagotchi: no se pudo subir el ánimo: {ex}")
-
-
 # Dormida (de 23 a 8, como en la pantalla, o en el modo noche de Ajustes) casi no le entra hambre ni sed
 SUENO = 0.25
 
@@ -149,7 +135,7 @@ def _cargar(ahora: float) -> dict:
     horas = max(0.0, (ahora - e.get("ultima", ahora)) / 3600)
     despierta = _horas_hambre(ahora - horas * 3600, ahora)
     for k, por_hora in BAJADA_H.items():
-        e[k] = _acotar(e.get(k, 80) - por_hora * (horas if k == "animo" else despierta))
+        e[k] = _acotar(e.get(k, 80) - por_hora * despierta)
     e["ultima"] = ahora
     e.setdefault("yenes", 0)
     hoy = time.strftime("%Y-%m-%d", time.localtime(ahora))
@@ -209,7 +195,7 @@ def dar(objeto: str, ahora: float = None):
 
 
 def jugar(juego: str, estrellas: int, ahora: float = None):
-    """Resultado de un minijuego (0 a 3 estrellas): sube el ánimo según cómo se ha jugado, cansa un
+    """Resultado de un minijuego (0 a 3 estrellas): cansa un
     poco (hambre y sed) y cada estrella da yenes hasta el tope del día. None si apagado o no es un minijuego;
     {"repetido": True, ...} si ese juego se jugó hace menos de una
     hora (no cambia nada); si no, {sube, premio, tope}. Sin claves de estado(): la ruta junta las dos cosas."""
@@ -224,8 +210,8 @@ def jugar(juego: str, estrellas: int, ahora: float = None):
         e["ult_juego"] = {**e.get("ult_juego", {}), juego: ahora}
     sube = {}
     for stat, n in OBJETOS[juego]["sube"].items():
-        sube[stat] = round(n * ANIMO_ESTRELLAS[estrellas]) if n > 0 else n
-        e[stat] = _acotar(e[stat] + sube[stat])
+        sube[stat] = n
+        e[stat] = _acotar(e[stat] + n)
     maximo = YENES_ESTRELLAS[estrellas]
     libre = ilimitado()  # sin tope y sin gastar el del día
     yenes = maximo if libre else max(0, min(maximo, TOPE_YENES_JUEGO_DIA - e.get("yenes_dia", 0)))

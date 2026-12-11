@@ -179,22 +179,11 @@
   .nec-fx { position: absolute; opacity: 0; transition: opacity .6s; pointer-events: none; }
   .nec-gota { width: 20px; right: 5%; top: 16%; }
   .nec-gota svg { width: 100%; display: block; }
-  .nec-nubarron { width: 76px; left: 50%; margin-left: -38px; top: -17%; }
-  .nec-nubarron svg { width: 100%; display: block; fill: #7d7f8c; }
-  .nec-nubarron i { position: absolute; top: 30px; width: 3px; height: 11px; border-radius: 2px; background: #9fd8ff; opacity: 0; }
-  .nec-nubarron i:nth-of-type(1) { left: 22px; } .nec-nubarron i:nth-of-type(2) { left: 37px; animation-delay: .35s !important; } .nec-nubarron i:nth-of-type(3) { left: 52px; animation-delay: .7s !important; }
   .nec-gu { left: -9%; top: 70%; font: 800 26px/1 "M PLUS Rounded 1c", system-ui, sans-serif; color: #fff3da; white-space: nowrap;
     text-shadow: 0 2px 0 #8a5a1e, 0 0 10px rgba(0, 0, 0, .6); }
   .face.idle:not(.sensei):not([class*="gesto-"]).nec-sed .nec-gota { opacity: 1; animation: necGota 2.6s ease-in infinite; }
-  .face.idle:not(.sensei):not([class*="gesto-"]).nec-animo .nec-nubarron { opacity: 1; animation: necNube 3s ease-in-out infinite; }
-  .face.idle:not(.sensei):not([class*="gesto-"]).nec-animo .nec-nubarron i { animation: necLluvia 1.05s linear infinite; }
   .face.idle:not(.sensei):not([class*="gesto-"]).nec-hambre .nec-gu { opacity: 1; animation: necGu 3.6s ease-in-out infinite; }
-  .face.nec-urge .nec-fx, .face.nec-urge .nec-nubarron i { animation-duration: 1.6s !important; }
-  .face.nec-urge .nec-nubarron i { animation-duration: .7s !important; }
-  .face.nec-urge .nec-nubarron svg { fill: #5d5f6c; }
   @keyframes necGota { 0% { opacity: 0; transform: translateY(-6px) scale(.4); } 15% { opacity: 1; transform: translateY(0) scale(1); } 70% { opacity: 1; transform: translateY(26px) scale(1, 1.1); } 100% { opacity: 0; transform: translateY(36px) scale(.8); } }
-  @keyframes necNube { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-  @keyframes necLluvia { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(30px); } }
   @keyframes necGu { 0% { opacity: 0; transform: scale(.4) rotate(-14deg); } 10% { opacity: 1; transform: scale(1.1) rotate(-14deg); }
     16%, 28% { transform: scale(1) rotate(-8deg) translateX(-3px); } 22%, 34% { transform: scale(1) rotate(-18deg) translateX(3px); } 45% { opacity: 1; transform: scale(1) rotate(-12deg) translateY(-6px); } 58%, 100% { opacity: 0; transform: scale(.9) rotate(-12deg) translateY(-14px); } }
 </style>
@@ -345,7 +334,6 @@
   <div class="anillos">
     <div class="anillo" data-stat="sed" style="--c:#7cc8f0"><div class="aro"><svg viewBox="0 0 44 44"><circle class="pista" cx="22" cy="22" r="18"/><circle class="valor" cx="22" cy="22" r="18"/></svg><svg class="ico" viewBox="0 0 64 64"><use href="#i-gota"/></svg></div>Sed</div>
     <div class="anillo" data-stat="hambre" style="--c:#f2b25c"><div class="aro"><svg viewBox="0 0 44 44"><circle class="pista" cx="22" cy="22" r="18"/><circle class="valor" cx="22" cy="22" r="18"/></svg><svg class="ico" viewBox="0 0 64 64"><use href="#o-onigiri"/></svg></div>Hambre</div>
-    <div class="anillo" data-stat="animo" style="--c:#f58fae"><div class="aro"><svg viewBox="0 0 44 44"><circle class="pista" cx="22" cy="22" r="18"/><circle class="valor" cx="22" cy="22" r="18"/></svg><svg class="ico" viewBox="0 0 64 64"><use href="#i-corazon"/></svg></div>Ánimo</div>
   </div>
   <div class="tabs">
     <span class="marca"></span>
@@ -364,8 +352,7 @@
     const cajon = $("mascotaDrawer"), fondo = $("mascotaFondo"), lista = $("mascotaObjs"), pie = $("mascotaPie"), capa = $("mascotaFx");
     const bolsa = $("mascotaBolsa"), yenEl = $("mascotaYenes"), marca = cajon.querySelector(".marca"), nube = $("necesidad");
     const CATS = ["comida", "bebida", "juego", "tienda"];
-    const STAT = { sed: { nombre: "sed", c: "#7cc8f0", ico: "i-gota" }, hambre: { nombre: "hambre", c: "#f2b25c", ico: "o-onigiri" },
-      animo: { nombre: "ánimo", c: "#f58fae", ico: "i-corazon" } };
+    const STAT = { sed: { nombre: "sed", c: "#7cc8f0", ico: "i-gota" }, hambre: { nombre: "hambre", c: "#f2b25c", ico: "o-onigiri" } };
     const PISTA = { comida: "Arrastra la comida hasta su boca", bebida: "Arrastra la bebida hasta su boca",
       juego: "Arrastra un juguete hasta Kaito", tienda: "Toca algo para comprarlo" };
     // Colores de las migas y de las gotas de cada cosa
@@ -533,16 +520,14 @@
     }
 
     // ── Lo que más le falta (por debajo de 50 empieza a notarse; a 0 es el máximo) ──
-    const NEC = { sed: { icono: "o-mizu", gesto: "seco", cat: "bebida" }, hambre: { icono: "o-onigiri", gesto: "tripa", cat: "comida" },
-      animo: { icono: "o-temari", gesto: "aburrido", cat: "juego" } };
+    const NEC = { sed: { icono: "o-mizu", gesto: "seco", cat: "bebida" }, hambre: { icono: "o-onigiri", gesto: "tripa", cat: "comida" } };
     face.querySelector(".cara-fx").insertAdjacentHTML("beforeend",
       `<span class="nec-fx nec-gota"><svg viewBox="0 0 40 56"><path fill="#9fd8ff" d="M20 2 C 26 18 38 28 38 38 C 38 48 30 54 20 54 C 10 54 2 48 2 38 C 2 28 14 18 20 2 Z"/><ellipse cx="13" cy="38" rx="4" ry="7" fill="#fff" opacity=".7"/></svg></span>` +
-      `<span class="nec-fx nec-nubarron"><svg viewBox="0 0 76 36"><circle cx="20" cy="22" r="12"/><circle cx="38" cy="16" r="16"/><circle cx="57" cy="22" r="12"/><rect x="20" y="20" width="37" height="14" rx="7"/></svg><i></i><i></i><i></i></span>` +
       `<span class="nec-fx nec-gu">ぐぅ〜</span>`);
     function necesidad(e) {
       let tipo = null, nivel = 0;
       if ({{ 'true' if es_kiosko else 'false' }} || document.documentElement.classList.contains("mascota-on")) e = { ...e, activo: false }; // en el robot los cuidados son de la mascota (que carga más tarde)
-      if (e.activo) for (const k of ["sed", "hambre", "animo"]) {
+      if (e.activo) for (const k of ["sed", "hambre"]) {
         const n = Math.max(0, Math.min(1, (50 - (e[k] ?? 100)) / 50));
         if (n > nivel) { nivel = n; tipo = k; }
       }

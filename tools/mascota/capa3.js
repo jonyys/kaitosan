@@ -60,7 +60,7 @@ function bichito(px, x, y, f) {
 // cómo está ahora mismo: lo que se le ve hacer cuando nadie le toca
 // de 23:00 a 8:00 sale dormida; es solo el dibujo, se puede hacer todo igual
 const duerme = (h = new Date().getHours()) => noche || h >= 23 || h < 8;
-const comoEsta = () => duerme() ? 'duerme' : S.sucio ? 'sucio' : TAMA.hambre < 30 ? 'hambre' : TAMA.sed < 30 ? 'sed' : TAMA.animo < 30 ? 'aburrido' : 'reposo';
+const comoEsta = () => duerme() ? 'duerme' : S.sucio ? 'sucio' : TAMA.hambre < 30 ? 'hambre' : TAMA.sed < 30 ? 'sed' : 'reposo';
 const cuida = k => { const m = S.pet; if (!m || !m.nace || m.hoy[k]) return; m.hoy[k] = 1; if (k === 'estudio') m.estudio++; premia(1); guardar(); };
 
 function destello() { const d = el('<div class="a" style="inset:0;background:#fff;z-index:990;pointer-events:none;transition:opacity 1.2s"></div>'); requestAnimationFrame(() => requestAnimationFrame(() => d.style.opacity = 0)); setTimeout(() => d.remove(), 1400); son([523, 659, 784, 1046, 1318]); }

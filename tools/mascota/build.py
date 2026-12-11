@@ -79,7 +79,7 @@ try {{ [GUARDADO, INICIO] = await Promise.all([lee('/mascota/guardado').then(r =
 catch (e) {{ return console.warn('mascota: sin servidor', e); }} // sin lo guardado no se arranca: se pisaría
 document.head.insertAdjacentHTML('beforeend', '<style>' + {json.dumps(estilo, ensure_ascii=False)} + '</style>');
 document.body.insertAdjacentHTML('beforeend', '<div id="demo" aria-hidden="true"></div>');
-const CAT = INICIO.catalogo, TAMA = {{objetos: INICIO.objetos, yen: INICIO.yenes, espera: INICIO.espera, hambre: INICIO.hambre, sed: INICIO.sed, animo: INICIO.animo, libre: INICIO.libre, estudios: INICIO.estudios}};
+const CAT = INICIO.catalogo, TAMA = {{objetos: INICIO.objetos, yen: INICIO.yenes, espera: INICIO.espera, hambre: INICIO.hambre, sed: INICIO.sed, libre: INICIO.libre, estudios: INICIO.estudios}};
 let activo = !!INICIO.activo, tGuarda;
 {js}
 }})();

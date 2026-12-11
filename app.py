@@ -533,15 +533,6 @@ def tamagotchi_suerte():
     return jsonify({"obj": obj, **tamagotchi.estado()})
 
 
-@app.route("/tamagotchi/mimo", methods=["POST"])
-def tamagotchi_mimo():
-    """Una caricia, un truco o un paseo en la pantalla de la mascota: le suben el ánimo."""
-    if not _solo_local():
-        abort(403)
-    tamagotchi.animar()
-    return jsonify({"activo": tamagotchi.activo(), **tamagotchi.estado()})
-
-
 @app.route("/tamagotchi/paseo", methods=["POST"])
 def tamagotchi_paseo():
     """Fin de un paseo en la pantalla de la mascota: sed y, los dos primeros del día, un hallazgo."""

@@ -83,7 +83,7 @@ function gasta(precio, cifra, destino, fin) {
 }
 
 // la ficha de una comida o bebida: qué es, lo que sube (y a cuánto lo deja) y el botón de dar o comprar
-const BENEFICIO = {hambre: ['🍙', 'Hambre'], sed: ['💧', 'Sed'], animo: ['💗', 'Ánimo']};
+const BENEFICIO = {hambre: ['🍙', 'Hambre'], sed: ['💧', 'Sed']};
 const CAPRICHOS = ['ebigohan', 'matcha'];
 const cerrado = o => CAPRICHOS.includes(o.id) && nivel() < 3;
 function ficha(o, texto, accion) {

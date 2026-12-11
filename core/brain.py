@@ -86,7 +86,6 @@ class Brain:
         """Devuelve siempre (respuesta, lento_extra). Marca el turno para el
         filtro de alucinación de Whisper (ver transcribir_para_turno)."""
         self.asunto_cerrado = False
-        tamagotchi.animar()  # hablarle le sube el ánimo (si el modo está activo)
         try:
             return self._responder(mensaje, pron_contexto=pron_contexto, on_frase=on_frase)
         finally:

@@ -35,7 +35,7 @@ const TRUCOS = {
 const carino = n => { S.pet.carino = Math.min(100, (S.pet.carino || 0) + n); guardar(); };
 const sabe = id => S.pet.trucos?.[id] || 0;
 const nacido = () => { if (S.pet?.nace) return true; ir('mascota'); if (S.pet) aviso('Primero tiene que nacer'); return false; };
-const alJugar = () => { carino(4); mimo(); };
+const alJugar = () => carino(4);
 // la pelota y el paseo no tienen fin: entre los dos pagan como mucho TOPE_PROPINA al día. Devuelve lo cobrado
 const TOPE_PROPINA = 60;
 function propina(n) {
@@ -892,6 +892,6 @@ V.mascota[1] = (base => () => {
   b.addEventListener('pointerup', () => ult = null);
   b.addEventListener('pointermove', e => {
     if (!ult) return; const q = xy(e); andado += Math.hypot(q[0] - ult[0], q[1] - ult[1]); ult = q;
-    if (andado > 70) { andado = 0; S.pet.mimos++; N().mimos++; carino(2); mimo(); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
+    if (andado > 70) { andado = 0; S.pet.mimos++; N().mimos++; carino(2); vuela('💗', q[0], q[1]); son([520, 620]); b.animate([{scale: 1}, {scale: '1.05 .96'}, {scale: 1}], {duration: 200}); }
   });
 })(V.mascota[1]);

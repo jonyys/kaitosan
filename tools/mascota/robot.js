@@ -6,7 +6,7 @@ function sincroniza(e) {
   if (e.objetos) TAMA.objetos = e.objetos;
   if (e.yenes !== undefined) TAMA.yen = e.yenes;
   if (e.espera) TAMA.espera = e.espera;
-  for (const k of ['hambre', 'sed', 'animo', 'libre', 'estudios']) if (e[k] !== undefined) TAMA[k] = e[k];
+  for (const k of ['hambre', 'sed', 'libre', 'estudios']) if (e[k] !== undefined) TAMA[k] = e[k];
   if (e.activo !== undefined && !!e.activo !== activo) { activo = !!e.activo; enciende(); }
 }
 function enciende() {
@@ -14,9 +14,6 @@ function enciende() {
   P.style.display = activo ? '' : 'none';
   ir('cara');
 }
-// caricias, trucos y paseos le suben el ánimo (como mucho una vez cada pocos segundos)
-let ultMimo = 0;
-function mimo() { if (Date.now() - ultMimo < 4000) return; ultMimo = Date.now(); pide('/tamagotchi/mimo', {}).then(sincroniza).catch(() => {}); }
 // cada día la mascota elige a qué quiere jugar: 3 juegos (4 desde amistad nivel 8)
 function juegosHoy() {
   const hoy = new Date().toDateString(), todos = CAT.filter(o => o.mini).map(o => o.id);
@@ -129,8 +126,8 @@ function alDia() {
   const ahora = Date.now(), hoy = new Date().toDateString();
   const estudiado = f => { if ((TAMA.estudios || []).includes(new Date(f).toLocaleDateString('sv'))) cuida('estudio'); };
   let cambia = false;
-  // se ensucia 8 h después de quedar limpia
-  const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 8 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
+  // se ensucia 20 h después de quedar limpia
+  const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 20 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
   // la amistad era una para todas: la que había se queda con la mascota de ahora
   if (S.pet && S.pet.amistad === undefined) { S.pet.amistad = S.amistad || 0; cambia = true; }
   if (S.pet && nivel() >= NIVEL_MAX && !S.tengo.corona) { S.tengo.corona = 1; cambia = true; } // por si ya llegaba con los puntos de antes

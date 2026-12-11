@@ -198,7 +198,7 @@ V.mascota[1] = (base => () => {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
     if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
     const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['trucos'], estudio: null};
-    const BARRA = {comida: 'hambre', bebida: 'sed', juego: 'animo'}, cuidados = fila(76);
+    const BARRA = {comida: 'hambre', bebida: 'sed'}, cuidados = fila(76);
     cuidados.style.gap = '10px';
     // hecho hoy = verde; el anillo es cuánto le queda
     CUIDADOS.forEach(([k, , txt]) => {
@@ -213,7 +213,7 @@ V.mascota[1] = (base => () => {
   pon(otros, '🛠', chico, 'Decorar', () => ir('cuarto', 'muebles'));
   if (adulta) pon(otros, 'Nuevo huevo', 'height:48px;border-radius:99px;padding:0 18px;line-height:1', 'Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
   // si algo le falta mucho, o se le antoja algo, lo dice
-  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた'], ['animo', '🎏', 'あそぼう']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
+  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
   const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
   if (dice) texto(`<span class="chip">${dice}</span>`, 208);
 

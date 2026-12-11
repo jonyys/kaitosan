@@ -38,14 +38,13 @@ def test_apagado_no_hace_nada():
 
 
 def test_ritmos_de_bajada():
-    # de 100 a 0: hambre en un día, sed en 16 horas y ánimo en 2 días
+    # de 100 a 0: hambre en un día y sed en 16 horas
     assert round(100 / t.BAJADA_H["hambre"]) == 24
     assert round(100 / t.BAJADA_H["sed"]) == 16
-    assert round(100 / t.BAJADA_H["animo"]) == 48
     _de_cero()
     e = t.estado(B + 6 * H)
     assert e["hambre"] == round(80 - 6 * 100 / 24) and e["sed"] == round(80 - 6 * 100 / 16)
-    assert all(t.estado(B + 500 * H)[k] == 0 for k in ("hambre", "sed", "animo"))   # nunca baja de 0
+    assert all(t.estado(B + 500 * H)[k] == 0 for k in ("hambre", "sed"))   # nunca baja de 0
 
 
 def test_dormida_casi_no_tiene_hambre():
@@ -53,7 +52,6 @@ def test_dormida_casi_no_tiene_hambre():
     antes = t.estado(B + 15 * H)                          # el reloj arranca a las 23:00, con las barras llenas
     e = t.estado(B + 24 * H)                              # las 8:00 del día siguiente
     assert 8 <= antes["hambre"] - e["hambre"] <= 11 and 13 <= antes["sed"] - e["sed"] <= 15
-    assert antes["animo"] - e["animo"] >= 18              # el ánimo baja igual
 
 
 def test_comida_y_regalo():
@@ -74,21 +72,21 @@ def test_juegos_no_se_gastan_y_cansan():
     _de_cero()
     assert t.dar("kendama", B) and t.dar("kendama", B) and "kendama" not in t.estado(B)["objetos"]
     e = t.estado(B)
-    assert e["animo"] == 100 and e["hambre"] == 70 and e["sed"] == 70   # 80 +20 +20 (tope 100) / 80 -5 -5
+    assert e["hambre"] == 70 and e["sed"] == 70   # 80 +20 +20 (tope 100) / 80 -5 -5
 
 
 def test_minijuegos():
     _de_cero()
-    ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "animo": 0, "ultima": B}))
+    ss.settings_set("tamagotchi_estado", json.dumps({**t.estado(B), "ultima": B}))
     assert t.jugar("onigiri", 3, B) is None and t.jugar("nada", 3, B) is None   # solo los minijuegos
-    r = t.jugar("kendama", 0, B)                                                # perder da poco, nunca baja
-    assert r["sube"]["animo"] == 3 and r["premio"] == 0
-    assert t.estado(B)["animo"] == 3 and t.estado(B)["hambre"] == 75
+    r = t.jugar("kendama", 0, B)                                                # perder cansa igual
+    assert r["sube"] == {"hambre": -5, "sed": -5} and r["premio"] == 0
+    assert t.estado(B)["hambre"] == 75
     y = t.estado(B)["yenes"]
     r = t.jugar("mirada", 3, B)                                                 # 3 estrellas: todo y yenes
-    assert r["sube"]["animo"] == 25 and r["premio"] == t.YENES_ESTRELLAS[3]
+    assert r["premio"] == t.YENES_ESTRELLAS[3]
     assert t.estado(B)["yenes"] == y + t.YENES_ESTRELLAS[3]
-    assert t.jugar("koma", 99, B)["sube"]["animo"] == 25                       # estrellas fuera de rango: tope 3
+    assert t.jugar("koma", 99, B)["premio"] == t.YENES_ESTRELLAS[3]             # estrellas fuera de rango: tope 3
     assert t.YENES_ESTRELLAS[1] == 3 and t.YENES_ESTRELLAS[0] == 0           # ganar una ronda ya paga
     t.set_activo(False)
     assert t.jugar("kendama", 3, B) is None
@@ -124,7 +122,7 @@ def test_bogavante_raro_y_mucho_mejor():
     assert t.estado(B)["yenes"] == 1250
     assert t.dar("ebigohan", B)
     e = t.estado(B)
-    assert e["hambre"] == 100 and e["animo"] == 100 and e["sed"] == 100   # todo sube hasta el tope
+    assert e["hambre"] == 100 and e["sed"] == 100   # todo sube hasta el tope
     assert t.OBJETOS["ebigohan"]["sube"]["hambre"] > 2 * max(
         o["sube"].get("hambre", 0) for k, o in t.OBJETOS.items() if k != "ebigohan")
 
@@ -161,17 +159,6 @@ def test_yenes_y_tienda():
     assert next(o for o in t.estado(B)["catalogo"] if o["id"] == "onigiri")["sube"] == {"hambre": 30}
 
 
-def test_hablarle_sube_el_animo():
-    _de_cero()
-    t.animar(3, B)
-    assert t.estado(B)["animo"] == 83
-    t.animar(50, B)
-    assert t.estado(B)["animo"] == 100
-    t.set_activo(False)
-    t.animar(3, B)  # apagado: no hace nada
-    t.set_activo(True)
-
-
 def test_apagado_se_congela():
     _de_cero()
     t.ganar_yenes(70, B)
@@ -179,7 +166,7 @@ def test_apagado_se_congela():
     t.set_activo(False, B + 10 * H)
     t.set_activo(True, B + 200 * H)    # 190 h apagado: no cuentan
     despues = t.estado(B + 200 * H)
-    assert all(despues[k] == antes[k] for k in ("hambre", "sed", "animo", "yenes")), (antes, despues)
+    assert all(despues[k] == antes[k] for k in ("hambre", "sed", "yenes")), (antes, despues)
     assert t.estado(B + 212 * H)["hambre"] < antes["hambre"]   # encendido, vuelve a bajar
 
 
