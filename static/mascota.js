@@ -1538,11 +1538,6 @@ const TRUCOS = {
   pata: ['おて', 'La pata', '👆', 'Da un toque'], gira: ['まわれ', 'Gira', '🔄', 'Dibuja un círculo'],
   rueda: ['ごろん', 'Rueda', '↔️', 'Desliza de lado'], baila: ['おどって', 'Baila', '〰️', 'Zigzag de lado a lado'],
 };
-// cómo suena el nombre de cada truco, tal como lo transcribe Whisper
-const NOMBRE_OIDO = {sienta: /すわ|座|スワ|si[eé]nta/i, salta: /ジャンプ|じゃんぷ|跳|飛|jump|salta/i, pata: /おて|お手|オテ|pata/i, gira: /まわ|回|廻|マワ|gira/i, rueda: /ごろ|ゴロ|ころん|コロン|rueda/i, baila: /おど|踊|オド|baila/i};
-const oido = (texto, ids) => ids.find(id => NOMBRE_OIDO[id].test(texto));
-const oye = () => fetch('/mascota/oye', {method: 'POST'}).then(r => r.json()).then(r => r.texto || '');
-const micro = t => `<svg width="${t}" height="${t}" viewBox="0 0 48 48" style="pointer-events:none;vertical-align:middle"><rect x="17" y="4" width="14" height="26" rx="7" fill="#fff3da"/><path d="M10 22a14 14 0 0 0 28 0M24 36v8M16 44h16" fill="none" stroke="#f6c063" stroke-width="4" stroke-linecap="round"/></svg>`;
 const carino = n => { S.pet.carino = Math.min(100, (S.pet.carino || 0) + n); guardar(); };
 const sabe = id => S.pet.trucos?.[id] || 0;
 const nacido = () => { if (S.pet?.nace) return true; ir('mascota'); if (S.pet) aviso('Primero tiene que nacer'); return false; };
@@ -1651,81 +1646,50 @@ Object.assign(ICO, {
 });
 const barraTruco = (v, ancho) => `<span style="display:block;width:${ancho}px;height:7px;border-radius:4px;background:#4a3518"><span style="display:block;width:${v}%;height:100%;border-radius:4px;background:#f6c063"></span></span>`;
 
-// primero se elige el truco; la clase es otra pantalla que guía paso a paso
-V.trucos = ['Enseñar trucos', id => {
+// la clase: la mascota libre para cualquier truco. Sin textos fijos: lo que haya que saber está en el «?»
+function ayudaTrucos() {
+  const filas = Object.entries(TRUCOS).map(([k, [jp, es]]) => {
+    const no = dificil(k);
+    return `<span style="display:flex;align-items:center;gap:8px;width:165px;${no ? 'opacity:.5' : ''}">${ico(no ? 'candado' : 'g_' + k, 36)}<span style="line-height:1.25"><b style="font-size:18px">${es}</b><br><small style="font-size:14px;opacity:.8">${no ? 'Amistad 5' : jp}</small>${no ? '' : barraTruco(sabe(k), 90)}</span></span>`;
+  }).join('');
+  const hoja = el(`<button class="a" style="left:0;top:0;width:480px;height:480px;border:0;border-radius:50%;padding:0;background:#15100af7;color:#fff3da;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+    <b style="font-size:20px">Haz el gesto y dale premio</b>
+    <span style="display:grid;grid-template-columns:165px 165px;gap:16px 14px;text-align:left">${filas}</span>
+    <span style="font-size:16px;opacity:.8">Toca para jugar</span></button>`);
+  hoja.onclick = () => hoja.remove();
+}
+
+V.trucos = ['Enseñar trucos', () => {
   if (!nacido()) return;
-  cabecera(id ? TRUCOS[id][0] : 'げい', id ? 'trucos' : 'juntos');
-  if (!id) {
-    Object.entries(TRUCOS).forEach(([k, [jp, es]], i) => {
-      const no = dificil(k), s = sabe(k);
-      boton(`${ico(no ? 'candado' : 'g_' + k, 32)}<b style="font-size:15px">${es}</b><small style="font-size:11px;opacity:.75">${no ? 'Amistad nivel 5' : jp}</small>${no ? '' : barraTruco(s, 104)}`,
-        `left:${80 + i % 2 * 164}px;top:${80 + (i / 2 | 0) * 101}px;width:156px;height:95px;border-radius:24px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2;background:#2a2014;border:2px solid ${s >= 100 ? '#ffd45e' : '#aa8d5f'};${no ? 'opacity:.5' : ''}`,
-        () => no ? aviso('Se abre con amistad nivel 5') : ir('trucos', k));
-    });
-    const quedan = Math.max(0, trucosDia() - Object.keys(clase()).length);
-    return el(`<div class="c" style="top:392px;font-size:12px;opacity:.8">${quedan ? `Hoy puede aprender ${quedan}` : 'Hoy ya ha dado clase'}</div>`);
-  }
-  const [jp, es, , como] = TRUCOS[id], b = muneco(100, 104, 280);
-  el(`<div class="c" style="top:52px;gap:2px;display:flex;flex-direction:column;align-items:center;pointer-events:none"><b style="font-size:17px">${es}</b>${barraTruco(sabe(id), 160)}</div>`);
-  const barra = P.lastElementChild;
-  // 1 el gesto · 2 el nombre (solo la primera vez) · 3 el premio
-  const pasos = el('<div class="c" style="top:90px;display:flex;justify-content:center;gap:6px;pointer-events:none"></div>');
-  const marca = n => pasos.innerHTML = ['Gesto', 'Nombre', 'Premio'].map((x, i) => `<span style="font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px;background:${i === n ? '#f6c063' : '#0007'};color:${i === n ? '#2a2014' : '#fff3da'}">${i + 1} ${x}</span>`).join('');
-  const letrero = el('<div class="c" style="top:352px;pointer-events:none;z-index:45"><span class="chip" style="font-size:13px"></span></div>').firstChild;
-  const dice = t => letrero.textContent = t;
-  const abajo = 'left:170px;top:392px;width:140px;height:46px;z-index:60;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;';
-  const pista = el(`<div class="a" style="left:52px;top:210px;line-height:0;pointer-events:none">${ico('g_' + id, 54)}</div>`);
-  pista.animate([{scale: 1, opacity: 1}, {scale: 1.18, opacity: .6}, {scale: 1, opacity: 1}], {duration: 1400, iterations: Infinity});
-  let ocupado = false, paso = null; // paso: el botón del paso que toca
-  const empieza = () => {
-    paso?.remove(); paso = null; marca(0); dice(`${como} sobre tu mascota`); pista.style.display = '';
-    llama.style.display = S.pet.voz?.[id] ? 'flex' : 'none';
-  };
-  const llama = boton(`${micro(24)} Llámalo`, abajo, () => {
-    if (ocupado) return;
-    ocupado = true; dice(`Te escucho… «${jp}»`);
-    oye().then(t => {
-      ocupado = false;
-      if (!llama.isConnected) return;
-      if (oido(t, [id])) hacer(id); else { b.duda(); dice(t ? `He oído «${t}»` : 'No he oído nada'); }
-    }).catch(() => { ocupado = false; dice('No puedo usar el micrófono'); });
-  });
-  const hacer = g => {
-    if (ocupado) return;
-    if (g !== id) return dice(g && TRUCOS[g] ? `Ese es otro: ${como.toLowerCase()}` : `${como} sobre tu mascota`);
-    empieza(); ocupado = true; di(jp);
-    el(`<div class="c" style="top:122px;font-size:34px;pointer-events:none;animation:bote .5s 1">${jp}！</div>`).animate([{opacity: 1}, {opacity: 1, offset: .7}, {opacity: 0}], {duration: 1400, fill: 'forwards'}).onfinish = e => e.target.effect.target.remove();
-    if (Math.random() > .35 + sabe(id) / 160 + (S.pet.carino || 0) / 500) return b.duda(), luego(() => ocupado = false, 1500), dice('Aún no lo entiende. ¡Insiste!');
+  cabecera('げい', 'juntos');
+  const b = muneco(90, 96, 300);
+  boton('?', 'left:108px;top:36px;width:40px;height:40px;padding:0;font-size:20px;font-weight:800;border-radius:50%;z-index:60', ayudaTrucos);
+  // arriba solo sale el truco que acaba de hacer y cuánto lo sabe
+  const placa = el('<div class="c" style="top:76px;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px"></div>');
+  const muestra = id => placa.innerHTML = `<b style="font-size:20px">${TRUCOS[id][1]}</b>${barraTruco(sabe(id), 150)}`;
+  const abajo = 'left:160px;top:384px;width:160px;height:54px;z-index:60;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;';
+  let ocupado = false, paso = null; // paso: el botón del premio, mientras está
+  const libre = () => { paso?.remove(); paso = null; };
+  const hacer = id => {
+    if (ocupado || !TRUCOS[id]) return;
+    libre();
+    if (dificil(id)) return b.duda(); // no lo sabe hacer: pone cara de duda y ya
+    ocupado = true; $('#aviso')?.remove();
+    const [jp, es] = TRUCOS[id]; di(jp); muestra(id);
+    el(`<div class="c" style="top:130px;font-size:34px;pointer-events:none;animation:bote .5s 1">${jp}！</div>`).animate([{opacity: 1}, {opacity: 1, offset: .7}, {opacity: 0}], {duration: 1400, fill: 'forwards'}).onfinish = e => e.target.effect.target.remove();
+    if (Math.random() > .35 + sabe(id) / 160 + (S.pet.carino || 0) / 500) return b.duda(), luego(() => ocupado = false, 1500);
     b.hace(id); bien(); alJugar(); cuida('truco'); luego(() => ocupado = false, b.dura(id));
-    const sube0 = ganancia(id);
-    if (!sube0) return dice(sabe(id) >= 100 ? `Ya domina «${es}»` : sube0 === null ? `Hoy ya aprende otros ${trucosDia()}: mañana este` : 'Por hoy ya ha aprendido bastante de este');
-    llama.style.display = 'none'; pista.style.display = 'none';
-    const darPremio = () => {
-      marca(2); dice('¡Muy bien! Dale su premio');
-      const premio = paso = boton(`${ico('dango', 24)} Premio`, abajo + 'background:#ffc6d8;color:#3a1020', () => {
-        premio.remove(); paso = null; b.come(); const sube = leccion(id); if (!sube) return empieza(); carino(3); gana(2, 1); vuela(ico('carino', 34), 240, 160); pop();
-        barra.lastElementChild.firstElementChild.style.width = `${sabe(id)}%`;
-        empieza();
-        dice(sabe(id) >= 100 ? `¡Ha dominado «${es}»!` : `もぐもぐ… +${sube} %${ganancia(id) ? '' : ' · por hoy ya está'}`);
-      });
-      luego(() => { if (paso === premio) empieza(); }, b.dura(id) + 4000);
-    };
-    if (S.pet.voz?.[id]) return darPremio();
-    let fallos = 0;
-    marca(1); dice(`Ponle nombre: di «${jp}»`);
-    const nombra = paso = boton(`${micro(24)} Decirlo`, abajo, () => {
-      nombra.style.display = 'none'; ocupado = true; dice(`Te escucho… «${jp}»`);
-      const falla = msg => { if (!nombra.isConnected) return; if (++fallos < 2) { nombra.style.display = 'flex'; return dice(msg); } nombra.remove(); darPremio(); };
-      oye().finally(() => ocupado = false).then(t => {
-        if (!nombra.isConnected) return;
-        if (!oido(t, [id])) return falla(t ? `He oído «${t}». Otra vez: «${jp}»` : `No te he oído. Di «${jp}»`);
-        nombra.remove(); (S.pet.voz ||= {})[id] = 1; guardar(); bien(); darPremio();
-      }).catch(() => falla('No puedo usar el micrófono'));
+    if (!ganancia(id)) return; // por hoy no aprende más: lo hace y ya
+    const premio = paso = boton(`${ico('dango', 30)} Premio`, abajo + 'background:#ffc6d8;color:#3a1020', () => {
+      b.come(); const sube = leccion(id); libre(); if (!sube) return;
+      carino(3); gana(2, 1); vuela(ico('carino', 34), 240, 160); pop(); muestra(id);
+      aviso(sabe(id) >= 100 ? `¡Ha dominado «${es}»!` : `+${sube} %`);
     });
+    luego(() => { if (paso === premio) libre(); }, b.dura(id) + 5000);
   };
-  empieza();
   zonaGestos(hacer);
-}, 'Elige un truco y haz su gesto sobre la mascota; ponle nombre con la voz y dale su premio. Más cariño, antes lo entiende.'];
+  if (!S.vioTrucos) { S.vioTrucos = 1; guardar(); ayudaTrucos(); }
+}, 'Haz un gesto sobre tu mascota para pedirle un truco y dale su premio para que aprenda. El «?» enseña los gestos.'];
 
 const LIGAS = ['Principiante', 'Intermedio', 'Experto', 'Maestro'], PREMIO_LIGA = [40, 80, 150, 300];
 const LIGA_MIN = {trucos: [18, 22, 25, 28], pelota: [1, 2, 3, 4]}; // puntos de 30 y pelotas al vuelo de 5
@@ -2176,7 +2140,7 @@ V.paseo = ['Paseo', n => {
 }, 'Dibuja la ruta desde casa: por donde pases es lo que veréis. El aguante limita lo larga que es y crece paseando. Más amistad, más mapas: desliza de lado para cambiar.'];
 
 const PRUEBAS = {
-  trucos: ['truco', 'Obediencia', k => ['Los jueces piden 3 trucos', 'Gesto o voz antes de 6 s', `Gana con ${LIGA_MIN.trucos[k]} puntos de 30`]],
+  trucos: ['truco', 'Obediencia', k => ['Los jueces piden 3 trucos', 'Dibuja cada gesto antes de 6 s', `Gana con ${LIGA_MIN.trucos[k]} puntos de 30`]],
   pelota: ['pelota', 'Pelota', k => ['5 lanzamientos', 'Apunta a la bandera', `Gana si atrapa ${LIGA_MIN.pelota[k]} al vuelo`]],
 };
 V.concurso = ['Concurso', tipo => {
@@ -2214,7 +2178,7 @@ V.concurso = ['Concurso', tipo => {
     }
     pide = azar(buenos); orden.textContent = TRUCOS[pide][0] + '！'; di(TRUCOS[pide][0]);
     anim = reloj.animate([{scale: '1 1'}, {scale: '0 1'}], {duration: 6000, fill: 'forwards'}); const yo = ronda;
-    anim.onfinish = () => { if (reloj.isConnected && pide && ronda === yo) juzga(null); }; // en pausa mientras escucha: no vence
+    anim.onfinish = () => { if (reloj.isConnected && pide && ronda === yo) juzga(null); };
   };
   const juzga = id => {
     if (!pide) return;
@@ -2225,22 +2189,9 @@ V.concurso = ['Concurso', tipo => {
     luego(siguiente, bienHecho ? b.dura(id) + 200 : 2600);
   };
   zonaGestos(juzga);
-  // los trucos con nombre también se pueden mandar de voz; el reloj se para mientras escucha
-  let oyendo = false;
-  if (Object.keys(S.pet.voz || {}).length) boton(`${micro(26)} Decirlo`, 'left:350px;top:200px;width:96px;z-index:60;font-size:13px', () => {
-    if (!pide || oyendo) return;
-    const yo = ronda; oyendo = true; anim.pause(); aviso('Te escucho…', 8000);
-    oye().then(t => {
-      oyendo = false;
-      if (!reloj.isConnected || !pide || ronda !== yo) return;
-      const id = oido(t, Object.keys(S.pet.voz));
-      if (id) { aviso(`«${TRUCOS[id][0]}»`, 1200); return juzga(id); }
-      aviso(t ? `He oído «${t}»` : 'No te he oído'); anim.play();
-    }).catch(() => { oyendo = false; if (reloj.isConnected && pide && ronda === yo) anim.play(); });
-  });
   compite();
   luego(siguiente, 700);
-}, 'Cuatro categorías: ganar una abre la siguiente. En trucos los jueces piden 3. Haz el gesto de cada uno, o dilo si ya tiene nombre, antes de que se acabe el tiempo. Cuanto mejor lo sepa, más nota.'];
+}, 'Cuatro categorías: ganar una abre la siguiente. En trucos los jueces piden 3. Haz el gesto de cada uno antes de que se acabe el tiempo. Cuanto mejor lo sepa, más nota.'];
 
 V.ficha = ['Ficha', () => {
   if (!nacido()) return;
