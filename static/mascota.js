@@ -976,6 +976,7 @@ ICO.truco = '<path d="M24 5l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#
 // la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; y 3 más con cinco; cada 10, un nivel, y en los pares tirada dorada
 const PREMIOS = {2: 'Te saluda cuando entras a verla', 3: 'Caprichos en la tienda: bogavante y matcha', 5: 'Trucos difíciles: rueda y baila', 8: 'Elige un cuarto juego al día', 10: 'La corona, que solo se consigue así'};
 function premia(n) {
+  if (!S.pet) return;
   const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
     const oro = L % 2 === 0; if (oro) S.dorada++; if (L === NIVEL_MAX) S.tengo.corona = 1;
@@ -1013,7 +1014,7 @@ function pasaDia() {
   if (m.dias.length >= 10) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
     m.forma = perfectos >= 8 && PIDE[m.fam][1](m) ? 4 : buenos >= 7 ? 3 : 2;
-    (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto';
+    (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto'; m.parte = true; // se va a Japón en cuanto la veas
   }
   guardar(); return paso;
 }
@@ -1522,11 +1523,97 @@ Object.assign(PIDE, {
 });
 PIDE.F[0] = 'salir a pasear 5 veces'; PIDE.G[0] = 'acariciarle 7 veces';
 
+// no hay huevo nuevo mientras quede alguna creciendo, aquí o en Japón
+const creciendo = () => [S.pet, ...(S.casa || [])].find(m => m && m.forma === null);
 V.huevos[1] = () => {
   cabecera('たまご', S.pet ? 'mascota' : 'menu');
+  const peque = creciendo();
+  if (peque) {
+    const i = (S.casa || []).indexOf(peque);
+    el(`<div class="c" style="top:90px;line-height:0">${dibujo(peque.fam, forma(peque), 170)}</div>`);
+    el(`<div class="c" style="top:280px"><div style="width:320px;margin:0 auto;font-size:17px;line-height:1.4">Antes del próximo huevo, ${nombreDe(peque)} tiene que hacerse mayor</div></div>`);
+    boton(i < 0 ? 'Ir a su cuarto' : `Traer a ${nombreDe(peque)}`, 'left:120px;top:350px;width:240px;height:48px;font-size:16px;font-weight:800;background:#f6c063;color:#3a2a10', () => i < 0 ? ir('mascota') : trae(i));
+    return;
+  }
   const r = el('<div class="a" style="left:65px;top:96px;width:350px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px"></div>');
-  Object.keys(PETS).forEach(f => el(`<button class="it" style="width:66px;height:86px;flex-direction:column;line-height:1;padding:0">${dibujo(f, 0, 56)}<span style="font-size:10px">${PETS[f].n[2].replace('Ciervo de Nara', 'Ciervo')}</span></button>`, r).onclick = () => { S.pet = NUEVA(f); guardar(); pop(); ir('mascota'); });
+  Object.keys(PETS).forEach(f => el(`<button class="it" style="width:66px;height:86px;flex-direction:column;line-height:1;padding:0">${dibujo(f, 0, 56)}<span style="font-size:10px">${PETS[f].n[2].replace('Ciervo de Nara', 'Ciervo')}</span></button>`, r).onclick = () => { jubila(); S.pet = NUEVA(f); guardar(); pop(); ir('mascota'); ponNombre(S.pet); });
 };
+/* ---------- los nombres y Japón: al hacerse adultas se van a vivir allí; desde la lista se las puede traer ---------- */
+const nombreDe = m => m.nombre || PETS[m.fam].n[forma(m)];
+const CIUDADES = ['Tokio', 'Kioto', 'Osaka', 'Nara', 'Hokkaidō', 'Okinawa', 'Hiroshima', 'Kamakura'];
+const VIDA = ['pasea entre los templos', 'come ramen en un puesto', 'mira los cerezos', 'se baña en un onsen', 'toma el tren bala', 'saluda en el santuario', 'prueba un mochi', 'duerme en un tatami', 'va al festival', 'mira el monte Fuji'];
+// lo que hace hoy: cambia cada día y no es lo mismo para todas
+const hoyHace = (m, i) => VIDA[(Math.floor(Date.now() / 864e5) + m.fam.charCodeAt(0) + i * 3) % VIDA.length];
+const ciudadDe = m => m.ciudad || CIUDADES[m.fam.charCodeAt(0) % CIUDADES.length];
+function jubila() {
+  if (!S.pet) return;
+  const m = {...S.pet, guardada: new Date().toDateString(), ciudad: S.pet.ciudad || azar(CIUDADES)};
+  delete m.parte; (S.casa ||= []).push(m);
+}
+function trae(i) {
+  const [m] = S.casa.splice(i, 1); jubila();
+  if (m.guardada !== new Date().toDateString()) m.hoy = {}; // los cuidados de otro día no cuentan hoy
+  delete m.guardada; S.pet = m; guardar(); ir('mascota'); aviso(`ただいま！ ${nombreDe(m)} ha vuelto`, 3000);
+}
+const cortina = (html = '', z = 980) => el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100af7;z-index:${z};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;color:#fff3da;text-align:center">${html}</div>`);
+const filaDe = v => el('<div style="display:flex;gap:12px;justify-content:center"></div>', v);
+const tecla = (donde, t, css, f) => { const b = el(`<button style="min-width:120px;height:48px;padding:0 18px;font-size:16px;font-weight:800;${css}">${t}</button>`, donde); b.onclick = e => { e.stopPropagation(); pop(); f(); }; return b; };
+const grande = (m, px) => dibujo(m.fam, forma(m), px).replace('<svg ', `<svg style="width:${px}px;height:${px}px;flex:none" `);
+const ORO = 'background:#f6c063;color:#3a2a10';
+function pregunta(texto, si) {
+  const v = cortina(`<div style="width:340px;font-size:20px;line-height:1.4">${texto}</div>`, 995), r = filaDe(v);
+  tecla(r, 'No', '', () => v.remove());
+  tecla(r, 'Sí', ORO, () => { v.remove(); si(); });
+}
+// el robot no tiene teclado: este es el suyo
+function ponNombre(m, fin) {
+  let t = (m.nombre || '').toUpperCase();
+  const v = cortina('', 990), bonito = () => t.trim() ? t.trim()[0] + t.trim().slice(1).toLowerCase() : '';
+  v.style.justifyContent = 'flex-start';
+  el('<div style="font-size:18px;margin-top:34px">¿Cómo se llama?</div>', v);
+  const caja = el('<div style="width:220px;height:38px;line-height:38px;border-radius:12px;background:#2a2014;font-size:22px;font-weight:800"></div>', v);
+  const pinta = () => caja.textContent = bonito() || '…';
+  // como el de un móvil: QWERTY, con la Ñ y el borrar en su sitio
+  const r = el('<div style="display:flex;flex-direction:column;align-items:center;gap:6px"></div>', v);
+  ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM⌫'].forEach(letras => {
+    const linea = el('<div style="display:flex;gap:4px"></div>', r);
+    [...letras].forEach(k => el(`<button style="width:${k === '⌫' ? 60 : 37}px;height:50px;padding:0;border-radius:9px;font-size:18px;font-weight:800">${k}</button>`, linea).onclick = e => {
+      e.stopPropagation(); pop();
+      if (k === '⌫') t = t.slice(0, -1); else if (t.length < 10) t += k;
+      pinta();
+    });
+  });
+  const abajo = filaDe(v);
+  const cierra = () => { v.remove(); fin?.(); };
+  tecla(abajo, 'Ahora no', 'min-width:104px;height:42px', cierra);
+  tecla(abajo, 'Vale', `min-width:104px;height:42px;${ORO}`, () => { if (bonito()) m.nombre = bonito(); else delete m.nombre; guardar(); cierra(); });
+  pinta();
+}
+// el día que se hace adulta, se despide
+function despedida() {
+  const m = S.pet, v = cortina(`${grande(m, 170)}<div style="font-size:24px;font-weight:800">いってらっしゃい！</div><div style="width:320px;font-size:16px;line-height:1.4">${nombreDe(m)} ya es mayor y se va a vivir a Japón.<br><small style="opacity:.75">Puedes traerle de vuelta desde Colección</small></div>`), r = filaDe(v);
+  tecla(r, '✏️ Nombre', '', () => ponNombre(m, () => { v.remove(); despedida(); }));
+  tecla(r, 'Adiós 👋', ORO, () => { jubila(); S.pet = null; guardar(); ir('huevos'); });
+}
+V.mascota[1] = (base => () => { base(); if (pantalla === 'mascota' && S.pet?.parte) despedida(); })(V.mascota[1]);
+function postal(i) {
+  const m = S.casa[i], v = cortina(`${grande(m, 140)}<div style="font-size:24px;font-weight:800">${nombreDe(m)}</div><div style="width:320px;font-size:15px;line-height:1.4">Vive en ${ciudadDe(m)}<br><small style="opacity:.75">Hoy ${hoyHace(m, i)}</small></div>`);
+  tecla(filaDe(v), 'Traer a casa', `min-width:252px;${ORO}`, () => trae(i));
+  const r = filaDe(v);
+  tecla(r, '✏️ Nombre', '', () => ponNombre(m, () => { v.remove(); ir('casa', Math.floor(i / 6)); postal(i); }));
+  tecla(r, 'Despedir', '', () => pregunta(`¿Despedirte de ${nombreDe(m)} para siempre?<br><small style="opacity:.75">No podrá volver</small>`, () => { S.casa.splice(i, 1); guardar(); ir('casa'); }));
+  tecla(v, 'Volver', 'height:36px;min-width:100px;font-size:14px', () => v.remove());
+}
+V.casa = ['En Japón', (pag = 0) => {
+  cabecera('にほん', 'coleccion');
+  const casa = S.casa || [], paginas = Math.max(1, Math.ceil(casa.length / 6));
+  pag = Math.min(pag, paginas - 1);
+  if (!casa.length) el('<div class="c" style="top:220px"><span class="chip">Todavía no hay nadie en Japón</span></div>');
+  const r = el('<div class="a" style="left:75px;top:96px;width:330px;display:grid;grid-template-columns:repeat(3,104px);gap:9px"></div>');
+  casa.slice(pag * 6, pag * 6 + 6).forEach((m, k) => el(`<button class="menu-it" style="width:104px;height:120px">${grande(m, 78)}<span>${nombreDe(m)}</span></button>`, r).onclick = () => { pop(); postal(pag * 6 + k); });
+  if (paginas > 1) boton('▶', 'left:210px;top:370px;width:60px;height:44px;padding:0', () => ir('casa', (pag + 1) % paginas));
+}, 'Tus mascotas viven en Japón. Toca una para ver qué hace, traerla, ponerle nombre o despedirte.'];
+
 V.coleccion[1] = (pag = 0) => {
   cabecera('ずかん', 'mascota');
   const fams = Object.keys(PETS), hay = Object.keys(S.mascotas || {}).length;
@@ -1537,6 +1624,7 @@ V.coleccion[1] = (pag = 0) => {
     el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
   }));
   boton('▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', (pag + 1) % Math.ceil(fams.length / 6)));
+  boton(`🗾 En Japón${S.casa?.length ? ` (${S.casa.length})` : ''}`, 'left:150px;top:420px;width:180px;height:36px;padding:0;font-size:14px', () => ir('casa'));
 };
 
 /* ============ juntos: como en Nintendogs ============ */
@@ -2604,8 +2692,10 @@ V.mascota[1] = (base => () => {
   // si algo le falta mucho, o se le antoja algo, lo dice en el sitio del nombre
   const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
   const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
-  texto(dice ? `<span class="chip">${dice}</span>` : m.nace ? PETS[m.fam].n[m.forma ?? etapa(m)] : 'たまご', dice ? 10 : 15, 'font-size:19px;font-weight:800');
+  texto(dice ? `<span class="chip">${dice}</span>` : m.nombre || (m.nace ? nombreDe(m) : 'たまご'), dice ? 10 : 15, 'font-size:19px;font-weight:800');
   const adulta = m.forma !== null;
+  const lapiz = el('<button class="a" aria-label="Cambiar nombre" style="left:340px;top:12px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px">✏️</button>', cajon);
+  lapiz.onclick = () => { pop(); ponNombre(m, () => ir('mascota')); };
   if (m.nace) {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
     if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 41, 'display:flex;justify-content:center;gap:5px');
@@ -2623,10 +2713,10 @@ V.mascota[1] = (base => () => {
       b.onclick = () => { pop(); k === 'estudio' ? aviso(COMO_ESTUDIAR, 3500) : ir(...IR[k]); };
     });
   }
-  const abajo = el(`<div class="a" style="left:0;top:${m.nace ? 276 : 80}px;width:480px;display:flex;justify-content:center;gap:10px"></div>`, cajon);
-  const pildora = (t, f) => el(`<button style="height:36px;padding:0 20px;font:600 13px/1 system-ui,sans-serif;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)">${t}</button>`, abajo).onclick = () => { pop(); f(); };
+  const abajo = el(`<div class="a" style="left:0;top:${m.nace ? 272 : 80}px;width:480px;display:flex;justify-content:center;gap:8px"></div>`, cajon);
+  const pildora = (t, f) => el(`<button style="height:34px;padding:0 12px;font:600 13px/1 system-ui,sans-serif;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)">${t}</button>`, abajo).onclick = () => { pop(); f(); };
   pildora('🛠 Decorar', () => { entraDeco = true; ir('cuarto', 'muebles'); });
-  if (adulta) pildora('Nuevo huevo', () => { S.pet = null; guardar(); ir('huevos'); });
+  if (adulta) pildora('Nuevo huevo', () => creciendo() ? aviso(`Antes tiene que hacerse mayor ${nombreDe(creciendo())}, que está en Japón`, 3500) : pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => ir('huevos')));
 
   // se abre tirando desde abajo y se cierra tirando hacia abajo (sigue al dedo)
   let ini = null, dy = 0;

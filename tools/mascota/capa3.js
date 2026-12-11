@@ -41,6 +41,7 @@ ICO.truco = '<path d="M24 5l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#
 // la amistad: 1 punto por cuidado del día y 4 más si sale perfecto; y 3 más con cinco; cada 10, un nivel, y en los pares tirada dorada
 const PREMIOS = {2: 'Te saluda cuando entras a verla', 3: 'Caprichos en la tienda: bogavante y matcha', 5: 'Trucos difíciles: rueda y baila', 8: 'Elige un cuarto juego al día', 10: 'La corona, que solo se consigue así'};
 function premia(n) {
+  if (!S.pet) return;
   const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
     const oro = L % 2 === 0; if (oro) S.dorada++; if (L === NIVEL_MAX) S.tengo.corona = 1;
@@ -78,7 +79,7 @@ function pasaDia() {
   if (m.dias.length >= 10) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
     m.forma = perfectos >= 8 && PIDE[m.fam][1](m) ? 4 : buenos >= 7 ? 3 : 2;
-    (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto';
+    (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto'; m.parte = true; // se va a Japón en cuanto la veas
   }
   guardar(); return paso;
 }
