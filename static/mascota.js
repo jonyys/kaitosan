@@ -1743,12 +1743,11 @@ const CAMINO = [
   [], // el barrio ya va lleno con su calle
   [palmera, '<path d="M130 190V92" stroke="#7a5332" stroke-width="7"/><path d="M62 104Q130 30 198 104Q160 88 130 104Q100 88 62 104Z" fill="#4f93e0"/><ellipse cx="182" cy="182" rx="24" ry="9" fill="#e0342c"/>',
     '<path d="M70 100h120l-24 28H94Z" fill="#b5483c"/><path d="M130 100V30l45 62Z" fill="#fff"/>', palmera],
-  ['<path d="M0 190L110 30q14-18 28 0L260 190Z" fill="#7a82b8"/><path d="M86 66l24-36q14-18 28 0l26 36-20-8-20 16-18-14Z" fill="#fff"/>', pino(80, 1.2) + pino(180), pino(130, 1.4),
-    '<path d="M40 190q10-52 70-52t80 28q30 0 36 24Z" fill="#9a948c"/>' + pino(200, .8)],
+  [],
   [],
 ];
 
-// calle llena detrás del barrio y del festival: una tira de 520×200 que se repite
+// paisaje lleno detrás del barrio, la montaña y el festival: una tira de 520×200 que se repite
 const casaJP = (x, w, h, pared) => {
   const y = 200 - h;
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${pared}"/><path d="M${x - 8} ${y + 6}Q${x + 6} ${y - 4} ${x + 14} ${y - 22}H${x + w - 14}Q${x + w - 6} ${y - 4} ${x + w + 8} ${y + 6}Z" fill="#46525e"/><path d="M${x + 12} ${y - 22}H${x + w - 12}" stroke="#2c353e" stroke-width="6" stroke-linecap="round"/>`
@@ -1763,7 +1762,14 @@ const cordel = (x1, x2) => { // faroles colgados de un cordel entre dos postes
   const m = (x1 + x2) / 2;
   return `<path d="M${x1} 24Q${m} 76 ${x2} 24" stroke="#caa46a" stroke-width="3" fill="none"/>` + [.17, .39, .61, .83].map(k => farol(x1 + (x2 - x1) * k, 24 + 104 * k * (1 - k) + 14)).join('');
 };
+const abeto = (x, k, c) => `<path transform="translate(${x} 200) scale(${k})" d="M-6 0v-22h12v22ZM-36-18L0-72 36-18ZM-30-48L0-100 30-48ZM-22-80L0-122 22-80Z" fill="${c}"/>`;
 const FONDO = {
+  2: // montaña y bosque: cordillera nevada y dos filas de abetos, con matas, rocas y setas delante
+    '<path d="M-20 200L70 62q10-14 20 0L180 200ZM150 200L262 32q14-18 28 0L405 200ZM360 200L440 80q10-14 20 0L540 200Z" fill="#8a93c4"/><path d="M60 78l10-16q10-14 20 0l11 17-11-4-9 8-9-8ZM248 53l14-21q14-18 28 0l14 21-14-5-14 12-13-12ZM430 94l10-14q10-14 20 0l10 15-10-4-10 8-9-8Z" fill="#fff"/>'
+    + Array.from({length: 13}, (_, i) => abeto(i * 40 + 12, .78 + (i % 3) * .1, '#6a9a72')).join('')
+    + [24, 92, 150, 236, 318, 372, 452].map((x, i) => abeto(x, [1.1, .8, 1.25, .9, 1.15, .75, 1.05][i], i % 2 ? '#3f7a4c' : '#2f6440')).join('')
+    + [60, 120, 196, 276, 344, 412, 492].map((x, i) => i % 3 === 1 ? `<path d="M${x - 24} 200q4-26 24-26t30 26Z" fill="#9a948c"/>` : `<g fill="#4f8a48"><circle cx="${x - 12}" cy="194" r="12"/><circle cx="${x + 4}" cy="188" r="15"/><circle cx="${x + 18}" cy="195" r="10"/></g>`).join('')
+    + [180, 395].map(x => `<rect x="${x - 3}" y="188" width="6" height="12" fill="#fff4df"/><path d="M${x - 11} 190q11-20 22 0Z" fill="#e0342c"/>`).join(''),
   0: // barrio japonés: casas de teja, tiendas con noren, máquina de bebidas, tapia, cerezo y postes de la luz
     casaJP(0, 118, 104, '#e9d9b8') + reja(16, 118, 40, 34) + noren(64, 148, 46, '#2f4f7a', 'ゆ') + '<rect x="68" y="178" width="38" height="22" fill="#5a3a22"/>'
     + casaJP(128, 104, 142, '#b98a5a') + reja(140, 72, 80, 30) + noren(142, 136, 76, '#a8372c', 'ラーメン') + reja(146, 166, 68, 34) + farol(134, 146)
