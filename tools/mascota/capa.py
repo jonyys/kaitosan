@@ -40,7 +40,17 @@ function abreCajon() {
 }
 ''')
 
-corta("function ir(nombre, arg) {", "function cabecera(", r'''function ir(nombre, arg) {
+corta("function ir(nombre, arg) {", "function cabecera(", r'''// pantallas por las que se ha pasado, para que la ✕ deshaga el camino; las de paso no se apuntan
+const rastro = [], DE_PASO = ['paseando'];
+function ir(nombre, arg) {
+  if (volviendo) {
+    volviendo = false;
+    const i = rastro.findIndex(r => r[0] === pantalla);
+    if (i > 0 && nombre !== pantalla) [nombre, arg] = rastro[i - 1]; // si la ✕ sube un nivel dentro de la misma, se respeta
+  }
+  const k = rastro.findIndex(r => r[0] === nombre);
+  if (k >= 0) rastro.length = k;
+  if (!DE_PASO.includes(nombre)) rastro.push([nombre, arg]);
   vivo++; timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
   pantalla = nombre; P.innerHTML = ''; P.onpointerdown = P.onpointermove = P.onpointerup = null; P.style.background = '';
   P.className = nombre === 'cara' ? '' : ['armario','bano'].includes(nombre) ? 'sobre' : 'llena';

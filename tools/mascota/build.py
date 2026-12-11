@@ -65,7 +65,8 @@ for line in css.split('\n'):
         scoped.append(','.join('#demo ' + s for s in sel.split(',')) + '{' + rest)
     elif line.startswith('@keyframes'):
         scoped.append(line)
-estilo = '\n'.join(scoped) + R(S + '/capa.css')
+# los dos colores del :root de la demo que usan los carteles; sin ellos el aviso salía sin fondo
+estilo = '#demo{--crema:#fff3da;--tinta:#3a2a10}\n' + '\n'.join(scoped) + R(S + '/capa.css')
 
 js = js.replace('💴', '<svg width="22" height="22" viewBox="0 0 32 32" style="vertical-align:-5px"><use href="#i-moneda"/></svg>')
 

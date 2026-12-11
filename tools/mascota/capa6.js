@@ -103,6 +103,8 @@ function zonaGestos(alHacer) {
 }
 
 Object.assign(ICO, {
+  hecho: '<circle cx="24" cy="24" r="19" fill="#5a8a4a"/><path d="M14 25l7 7 14-15" fill="none" stroke="#fff3da" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  candado: '<path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#aa8d5f" stroke-width="5"/><rect x="10" y="21" width="28" height="21" rx="5" fill="#f6c063"/><circle cx="24" cy="30" r="3" fill="#4a3518"/><path d="M24 31v5" stroke="#4a3518" stroke-width="3" stroke-linecap="round"/>',
   amistad: '<path d="M24 43C10 33 4 26 4 17c0-7 5-11 11-11 4 0 7 2 9 5 2-3 5-5 9-5 6 0 11 4 11 11 0 9-6 16-20 26z" fill="#f07a8a"/><g fill="#fff3da"><ellipse cx="24" cy="26" rx="7" ry="5.5"/><circle cx="15" cy="20" r="2.8"/><circle cx="21" cy="15" r="2.8"/><circle cx="28" cy="15" r="2.8"/><circle cx="33" cy="20" r="2.8"/></g>',
   aguante: '<path d="M10 14h12l5 10 13 5c4 2 4 6 3 9H10z" fill="#3f86a8"/><path d="M10 36h33v3c0 2-1 3-3 3H13c-2 0-3-1-3-3z" fill="#fff3da"/><path d="M22 24l7-3M25 28l7-3" stroke="#fff3da" stroke-width="2.5" stroke-linecap="round"/><path d="M2 20h5M1 28h6M3 36h4" stroke="#f6c063" stroke-width="3" stroke-linecap="round"/>',
   carino: '<path d="M24 20c-9-6-12-9-12-13 0-3 2-5 5-5 3 0 5 1 7 4 2-3 4-4 7-4 3 0 5 2 5 5 0 4-3 7-12 13z" fill="#f07a8a"/><g fill="#f4c9a0"><rect x="9" y="25" width="6" height="14" rx="3"/><rect x="16" y="22" width="6" height="16" rx="3"/><rect x="23" y="22" width="6" height="16" rx="3"/><rect x="30" y="25" width="6" height="14" rx="3"/><path d="M9 33h27l6-4c3-1 5 2 3 4l-9 11c-2 2-4 3-7 3H19c-6 0-10-5-10-11z"/></g>',
@@ -665,7 +667,7 @@ V.ficha = ['Ficha', logros => {
     ['truco', 'Concurso de trucos', concurso('trucos', n => `${n} puntos`), 'concurso'],
     ['copa', 'Concurso de pelota', concurso('pelota', n => `${n} al vuelo`), 'concurso'],
   ] : [
-    ['amistad', 'Amistad', `Nivel ${nivel()} de ${NIVEL_MAX}${barra(amistad())}`, 'paseo'],
+    ['amistad', 'Amistad', `Nivel ${nivel()} de ${NIVEL_MAX}${barra(amistad())}`, 'amistad'],
     ['aguante', 'Aguante', `Rutas más largas${barra(aguante() / 9)}`, 'paseo'],
     ['carino', 'Cariño', `Aprende antes los trucos${barra(S.pet.carino || 0)}`, 'trucos'],
     ['pelota', 'Agilidad', `Coge más pelotas al vuelo${barra(S.pet.agilidad || 0)}`, 'pelota'],

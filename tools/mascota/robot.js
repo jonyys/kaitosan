@@ -186,11 +186,11 @@ if (dormirse) window.kaitoDormirse = f => { if (pantalla !== 'cara') ir('cara');
 // ── la amistad, con lo que de verdad da ──
 V.amistad[1] = () => {
   cabecera('なかよし');
-  el(`<div class="c" style="top:60px;font-size:34px">💗 ${nivel()}</div>`);
+  el(`<div class="c" style="top:60px;font-size:34px">${ico('amistad', 36)} ${nivel()}</div>`);
   el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${nivel() < NIVEL_MAX ? amistad() % 10 * 10 : 100}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
   el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">${nivel() < NIVEL_MAX ? `Faltan ${10 - amistad() % 10} puntos · en los niveles pares, tirada dorada` : '¡Nivel máximo!'}</div>`);
   const r = el('<div class="a" style="left:72px;top:160px;width:336px;display:flex;flex-direction:column;gap:5px"></div>');
-  Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${nivel() >= n ? '✅' : '🔒'} <b>${n}</b> · ${t}</div>`, r));
+  Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${ico(nivel() >= n ? 'hecho' : 'candado', 16)} <b>${n}</b> · ${t}</div>`, r));
 };
 // ── la suerte: papeleta de santuario, y el premio que anuncia se da de verdad ──
 const SUERTES = [['大吉','だいきち','Gran suerte'],['吉','きち','Buena suerte'],['小吉','しょうきち','Pequeña suerte'],['凶','きょう','Mala suerte']];

@@ -251,7 +251,7 @@ def ganar(motivo: str = "clase", ahora: float = None):
 # Lo que puede traer de un paseo, según el sitio (parque, playa, santuario, festival)
 HALLAZGOS = (("mugicha", "mizu", "dango", "onigiri"), ("ramune", "takoyaki", "mugicha", "onigiri"),
              ("tamagoyaki", "ocha", "ramen", "dango"), ("takoyaki", "ramen", "ramune", "matcha", "ebigohan"))
-SED_PASEO = 20
+SED_PASEO = 8
 
 
 def paseo(sitio: int, premio: bool = True, ahora: float = None):
