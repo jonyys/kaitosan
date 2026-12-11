@@ -2965,13 +2965,26 @@ const dormirse = window.kaitoDormirse;
 if (dormirse) window.kaitoDormirse = f => { if (pantalla !== 'cara') ir('cara'); dormirse(f); };
 
 // ── la amistad, con lo que de verdad da ──
+Object.assign(ICO, {
+  saludo: '<g fill="#f4c9a0"><rect x="13" y="10" width="6" height="18" rx="3"/><rect x="20" y="6" width="6" height="20" rx="3"/><rect x="27" y="8" width="6" height="19" rx="3"/><rect x="34" y="13" width="6" height="16" rx="3"/><path d="M13 22h27v10c0 7-5 12-12 12h-2c-6 0-9-3-12-8l-8-11c-2-3 2-6 5-3l2 3z"/></g><path d="M4 10q3-5 8-6M5 17q1-2 3-3" fill="none" stroke="#f6c063" stroke-width="3" stroke-linecap="round"/>',
+  regalo: '<rect x="8" y="20" width="32" height="22" rx="3" fill="#d9583f"/><rect x="5" y="14" width="38" height="9" rx="3" fill="#f07a8a"/><rect x="21" y="14" width="6" height="28" fill="#ffd45e"/><path d="M24 14c-3-9-14-9-11-3 2 3 7 3 11 3zm0 0c3-9 14-9 11-3-2 3-7 3-11 3z" fill="#ffd45e"/>',
+  corona: '<path d="M6 36L4 14l11 9 9-15 9 15 11-9-2 22z" fill="#ffd45e" stroke="#c8861a" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="37" width="36" height="6" rx="2" fill="#c8861a"/><circle cx="24" cy="29" r="3.5" fill="#d9583f"/>',
+});
+const NIVELES = {2: ['saludo', 'Saludo'], 3: ['regalo', 'Caprichos'], 5: ['truco', 'Trucos difíciles'], 8: ['juego', 'Cuarto juego'], 10: ['corona', 'La corona']};
+const DETALLE = {2: 'Te saluda al entrar', 3: 'Bogavante y matcha', 5: 'Rueda y baila', 8: 'Un juego más al día', 10: 'Solo se consigue así'};
 V.amistad[1] = () => {
   cabecera('なかよし');
-  el(`<div class="c" style="top:60px;font-size:34px">${ico('amistad', 36)} ${nivel()}</div>`);
-  el(`<div class="a" style="left:130px;top:112px;width:220px;height:12px;border-radius:6px;background:#4a3518"><div style="width:${nivel() < NIVEL_MAX ? amistad() % 10 * 10 : 100}%;height:100%;border-radius:6px;background:#f6c063"></div></div>`);
-  el(`<div class="c" style="top:130px;font-size:12px;opacity:.8">${nivel() < NIVEL_MAX ? `Faltan ${10 - amistad() % 10} puntos · en los niveles pares, tirada dorada` : '¡Nivel máximo!'}</div>`);
-  const r = el('<div class="a" style="left:72px;top:160px;width:336px;display:flex;flex-direction:column;gap:5px"></div>');
-  Object.entries(PREMIOS).forEach(([n, t]) => el(`<div class="chip" style="font-size:13px;text-align:left;${nivel() >= n ? '' : 'opacity:.55'}">${ico(nivel() >= n ? 'hecho' : 'candado', 16)} <b>${n}</b> · ${t}</div>`, r));
+  const n = nivel(), tope = n >= NIVEL_MAX;
+  el(`<div class="c" style="top:56px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:24px;font-weight:800">${ico('amistad', 34)} Nivel ${n}</div>`);
+  el(`<div class="a" style="left:140px;top:98px;width:200px;height:10px;border-radius:5px;background:#4a3518"><div style="width:${tope ? 100 : amistad() % 10 * 10}%;height:100%;border-radius:5px;background:#f6c063"></div></div>`);
+  el(`<div class="c" style="top:112px;font-size:12px;opacity:.75">${tope ? 'Nivel máximo' : `Faltan ${10 - amistad() % 10} para el nivel ${n + 1}${n % 2 ? ' · con tirada dorada' : ''}`}</div>`);
+  Object.entries(NIVELES).forEach(([k, [ic, titulo]], i) => {
+    const si = n >= k;
+    el(`<div class="a" style="left:84px;top:${136 + i * 56}px;width:312px;height:51px;box-sizing:border-box;border-radius:99px;display:flex;align-items:center;gap:12px;padding:0 14px;background:${si ? '#2a2014' : '#1e170f'};border:2px solid ${si ? '#aa8d5f' : '#3a2e1c'}">
+      <span style="line-height:0;${si ? '' : 'filter:grayscale(1);opacity:.45'}">${ico(ic, 32)}</span>
+      <span style="flex:1;line-height:1.2;${si ? '' : 'opacity:.55'}"><b style="font-size:15px">${titulo}</b><br><small style="font-size:12px;opacity:.75">${DETALLE[k]}</small></span>
+      <span style="line-height:0;text-align:center">${si ? ico('hecho', 22) : `${ico('candado', 18)}<br><small style="font-size:10px;line-height:1.4;opacity:.7">Nivel ${k}</small>`}</span></div>`);
+  });
 };
 // ── la suerte: papeleta de santuario, y el premio que anuncia se da de verdad ──
 const SUERTES = [['大吉','だいきち','Gran suerte'],['吉','きち','Buena suerte'],['小吉','しょうきち','Pequeña suerte'],['凶','きょう','Mala suerte']];
