@@ -1081,17 +1081,6 @@ def mascotas_accion():
     socketio.emit("mascota_cmd", d)  # lo recoge la pantalla del robot
     return jsonify({"ok": True})
 
-@app.route("/mascotas/json", methods=["POST"])
-@login_requerido
-def mascotas_json():
-    """Sustituye el registro entero (editor avanzado); la pantalla lo vuelve a leer."""
-    dato = request.get_json(force=True, silent=True)
-    if not isinstance(dato, dict):
-        abort(400)
-    settings_set("mascota_guardado", json.dumps(dato, ensure_ascii=False))
-    socketio.emit("mascota_cmd", {"cmd": "recarga"})
-    return jsonify({"ok": True})
-
 @app.route("/mascotas/modo", methods=["POST"])
 @login_requerido
 def mascotas_modo():
