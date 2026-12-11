@@ -1555,14 +1555,12 @@ function propina(n) {
 const dificil = id => ['rueda', 'baila'].includes(id) && !(id === 'baila' && S.pet.fam === 'M') && nivel() < 5 && !sabe(id);
 
 // una lección es obedecer y darle premio. Las de un truco rinden cada vez menos: 30 % al día como mucho
-// (cuatro días de práctica), y solo se aprenden dos trucos distintos al día, tres desde amistad 5
+// (cuatro días de práctica). Se pueden practicar todos los trucos que se quiera
 const PASOS = [8, 7, 6, 4, 3, 2];
 const clase = () => { const dia = new Date().toDateString(); if (S.pet.clase?.dia !== dia) S.pet.clase = {dia, n: {}}; return S.pet.clase.n; };
-const trucosDia = () => nivel() >= 5 ? 3 : 2;
-// lo que subiría la siguiente lección: 0 = ya está por hoy, null = hoy ya está con otros trucos
+// lo que subiría la siguiente lección: 0 = ese ya está por hoy
 function ganancia(id) {
   const n = clase();
-  if (!TAMA.libre && !(id in n) && Object.keys(n).length >= trucosDia()) return null;
   return Math.min(TAMA.libre ? PASOS[0] : PASOS[n[id] || 0] || 0, 100 - sabe(id));
 }
 function leccion(id) {
@@ -1625,10 +1623,9 @@ const filaMenu = (icono, titulo, nota, top, f) => boton(`${ico(icono, 46)}<span 
 V.juntos = ['Jugar juntos', () => {
   if (!nacido()) return;
   cabecera('いっしょに', 'mascota');
-  const quedan = Math.max(0, trucosDia() - Object.keys(clase()).length);
   filaMenu('paseo', 'Paseo', SITIOS[mapas()][1], 74, () => ir('paseo'));
   filaMenu('pelota', 'Pelota', `Agilidad ${S.pet.agilidad || 0}`, 148, () => ir('pelota'));
-  filaMenu('truco', 'Trucos', quedan ? `Hoy puede aprender ${quedan}` : 'Hoy ya ha dado clase', 222, () => ir('trucos'));
+  filaMenu('truco', 'Trucos', `Dominados ${Object.keys(TRUCOS).filter(id => sabe(id) >= 100).length} de ${Object.keys(TRUCOS).length}`, 222, () => ir('trucos'));
   filaMenu('copa', 'Concursos', haCompetido() ? 'Hoy solo ensayos' : 'Puede competir hoy', 296, () => ir('concurso'));
   boton('Minijuegos', 'left:116px;top:376px;width:120px;font-size:14px', () => ir('juegos'));
   boton('Ficha', 'left:244px;top:376px;width:120px;font-size:14px', () => ir('ficha'));
@@ -1663,13 +1660,12 @@ function ayudaTrucos() {
   const filas = Object.entries(TRUCOS).map(([k, [jp, es]]) => {
     const no = dificil(k), g = no ? null : ganancia(k);
     // lo que le puede pasar hoy a cada truco
-    const hoy = sabe(k) >= 100 ? '¡Dominado!' : g ? `hoy +${g} %` : g === 0 ? 'ya está por hoy' : 'mañana';
+    const hoy = sabe(k) >= 100 ? '¡Dominado!' : g ? `hoy +${g} %` : 'ya está por hoy';
     return `<span style="display:flex;align-items:center;gap:8px;width:165px;${no ? 'opacity:.5' : ''}">${ico(no ? 'candado' : 'g_' + k, 36)}<span style="line-height:1.25"><b style="font-size:18px">${es}</b><br><small style="font-size:14px;opacity:.8">${no ? 'Amistad 5' : jp}</small>${no ? '' : barraTruco(sabe(k), 90) + `<small style="font-size:13px;font-weight:800;color:${g ? '#9fd08a' : '#c9b48a'}">${hoy}</small>`}</span></span>`;
   }).join('');
-  const quedan = Math.max(0, trucosDia() - Object.keys(clase()).length);
   const hoja = el(`<button class="a" style="left:0;top:0;width:480px;height:480px;border:0;border-radius:0;padding:0;background:#15100a;color:#fff3da;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px">
     <span style="display:flex;flex-direction:column;align-items:center;line-height:1.35"><b style="font-size:19px">Gesto y premio: así aprende</b>
-    <span style="font-size:15px;color:#f6c063">${trucosDia()} trucos distintos al día · ${quedan ? `quedan ${quedan}` : 'hoy ya están'}</span></span>
+    <span style="font-size:15px;color:#f6c063">Cada truco sube hasta 30 % al día</span></span>
     <span style="display:grid;grid-template-columns:165px 165px;gap:9px 14px;text-align:left">${filas}</span>
     <span style="font-size:14px;opacity:.8">Hacerlos puede siempre · toca para jugar</span></button>`);
   tapa(hoja);
@@ -1713,7 +1709,9 @@ const LIGA_MIN = {trucos: [18, 22, 25, 28], pelota: [1, 2, 3, 4], agilidad: [5, 
 const PREMIO_MAESTRO = {trucos: 'moqueta-estrella', pelota: 'tapiz-arcoiris'};
 const ganadas = tipo => S.pet.copa?.[tipo] || 0, liga = tipo => Math.min(3, ganadas(tipo));
 let ensayo = false; // se compite sin premio y sin gastar el turno del día
-const haCompetido = () => !ensayo && !TAMA.libre && S.pet.concursoDia === new Date().toDateString();
+// concursos sin tope solo el 11 de diciembre de 2026, a petición; mañana vuelve la regla de uno al día
+const DIA_SIN_TOPE = 'Fri Dec 11 2026';
+const haCompetido = () => !ensayo && !TAMA.libre && S.pet.concursoDia === new Date().toDateString() && S.pet.concursoDia !== DIA_SIN_TOPE;
 const compite = () => { if (ensayo) return; S.pet.concursoDia = new Date().toDateString(); guardar(); };
 // cómo ha ido el concurso, a pantalla completa; al tocar se vuelve a jugar juntos
 function tarjeta(icono, titulo, texto, chip, nota) {

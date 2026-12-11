@@ -52,11 +52,11 @@ setImmediate(() => setImmediate(() => {
   assert.strictEqual(diaMaximo(6), 9);
   assert.strictEqual(diaMaximo(5), 12);
 
-  // trucos: 30 % al día, dos distintos al día y cuatro días hasta el 100
+  // trucos: 30 % al día cada uno, sin límite de cuántos, y cuatro días hasta el 100
   S.pet = NUEVA('A'); TAMA.libre = false;
   while (leccion('sienta'));
   assert.strictEqual(sabe('sienta'), 30);
-  leccion('pata'); assert.strictEqual(ganancia('salta'), null, 'solo dos al día');
+  leccion('pata'); leccion('gira'); leccion('rueda'); assert.strictEqual(ganancia('salta'), 8, 'todos los que se quiera');
   for (let d = 2; d <= 4; d++) { S.pet.clase.dia = 'otro'; while (leccion('sienta')); }
   assert.strictEqual(sabe('sienta'), 100);
 
