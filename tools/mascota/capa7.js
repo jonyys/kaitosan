@@ -116,7 +116,6 @@ function muneco(x, y, px, reposo = 'reposo') {
     pon: juega,
     hace(id) {
       juega(id); const cx = x + px / 2, cy = y + px * .75;
-      if (id === 'pata') { const mano = el(`<div class="a" style="left:${cx + px * .16}px;top:${cy - 12}px;font-size:76px;line-height:1;pointer-events:none;z-index:47">🤚</div>`); mano.animate([{translate: '0 150px', rotate: '-30deg'}, {translate: '0 150px', offset: .14}, {translate: '0 0', rotate: '-60deg', offset: .34}, {translate: '0 -8px', offset: .5}, {translate: '0 6px', offset: .62}, {translate: '0 0', offset: .76}, {translate: '0 150px'}], {duration: ANIMA.pata[0]}).onfinish = () => mano.remove(); }
       if (id === 'baila') for (let n = 0; n < 8; n++) luego(() => flota(n % 2 ? '🎵' : '🎶', cx + (n % 2 ? 70 : -100), cy - 100), n * 360);
       if (id === 'salta') luego(() => { flota('💨', cx - 70, cy); flota('💨', cx + 40, cy); }, ANIMA.salta[0] * .72);
       if (id === 'sienta') luego(() => flota('✨', cx + 60, cy - 120), 600);
