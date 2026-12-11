@@ -102,15 +102,24 @@ function zonaGestos(alHacer) {
   return z;
 }
 
+Object.assign(ICO, {
+  paseo: '<path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5z" fill="#e9dfc2"/><path d="M12 34c4-12 12 2 16-8s6-6 8-10" fill="none" stroke="#d6453c" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="37" cy="14" r="4" fill="#d6453c"/>',
+  pelota: '<circle cx="24" cy="24" r="18" fill="#e0342c"/><path d="M6 24q18-11 36 0q-18 11-36 0M24 6q-11 18 0 36q11-18 0-36" fill="none" stroke="#ffd45e" stroke-width="2.5"/><circle cx="17" cy="16" r="3.5" fill="#fff3da"/>',
+  copa: '<path d="M14 8h20v10c0 8-4 13-10 13s-10-5-10-13z" fill="#ffd45e"/><path d="M14 12H7c0 8 4 11 9 11M34 12h7c0 8-4 11-9 11" fill="none" stroke="#ffd45e" stroke-width="3"/><path d="M24 30v7M15 41h18" stroke="#c8861a" stroke-width="5" stroke-linecap="round"/>',
+});
+// una fila de menú: icono propio, nombre y cómo está hoy
+const filaMenu = (icono, titulo, nota, top, f) => boton(`${ico(icono, 46)}<span style="line-height:1.2">${titulo}<br><small style="opacity:.75">${nota}</small></span>`, `left:70px;top:${top}px;width:340px;height:66px;display:flex;align-items:center;gap:14px;text-align:left;padding:0 22px;border:2px solid #aa8d5f;background:#2a2014;font-size:19px`, f);
+
 V.juntos = ['Jugar juntos', () => {
   if (!nacido()) return;
   cabecera('いっしょに', 'mascota');
-  const n = Math.round((S.pet.carino || 0) / 20);
-  el(`<div class="c" style="top:62px"><span class="chip">Cariño ${'💗'.repeat(n)}${'🤍'.repeat(5 - n)}</span></div>`);
-  [['trucos','🎓','Trucos'],['pelota','🎾','Pelota'],['paseo','🌸','Paseo'],['concurso','🏆','Concurso']].forEach(([id, ic, t], i) =>
-    boton(`<span style="font-size:48px">${ic}</span><br>${t}`, `left:${92 + (i % 2) * 154}px;top:${100 + (i / 2 | 0) * 120}px;width:142px;height:110px;border-radius:28px;padding:0`, () => ir(id)));
-  boton('Minijuegos', 'left:116px;top:344px;width:120px;font-size:14px', () => ir('juegos'));
-  boton('📋 Ficha', 'left:244px;top:344px;width:120px;font-size:14px', () => ir('ficha'));
+  const quedan = Math.max(0, trucosDia() - Object.keys(clase()).length);
+  filaMenu('paseo', 'Paseo', SITIOS[sitioDe(S.pet.paseos || 0)][2], 74, () => ir('paseo'));
+  filaMenu('pelota', 'Pelota', `agilidad ${S.pet.agilidad || 0}`, 148, () => ir('pelota'));
+  filaMenu('truco', 'Trucos', quedan ? `hoy puede aprender ${quedan}` : 'hoy ya ha dado clase', 222, () => ir('trucos'));
+  filaMenu('copa', 'Concursos', haCompetido() ? 'hoy solo ensayos' : 'puede competir hoy', 296, () => ir('concurso'));
+  boton('Minijuegos', 'left:116px;top:376px;width:120px;font-size:14px', () => ir('juegos'));
+  boton('Ficha', 'left:244px;top:376px;width:120px;font-size:14px', () => ir('ficha'));
 }, 'Enséñale trucos, tírale la pelota, sácale de paseo o llévale a un concurso.'];
 
 V.trucos = ['Enseñar trucos', () => {
@@ -147,14 +156,16 @@ const LIGAS = ['Principiante', 'Intermedio', 'Experto', 'Maestro'], PREMIO_LIGA 
 const LIGA_MIN = {trucos: [18, 22, 25, 28], pelota: [1, 2, 3, 4]}; // puntos de 30 y pelotas al vuelo de 5
 const PREMIO_MAESTRO = {trucos: 'moqueta-estrella', pelota: 'tapiz-arcoiris'};
 const ganadas = tipo => S.pet.copa?.[tipo] || 0, liga = tipo => Math.min(3, ganadas(tipo));
-const haCompetido = () => !TAMA.libre && S.pet.concursoDia === new Date().toDateString();
-const compite = () => { S.pet.concursoDia = new Date().toDateString(); guardar(); };
+let ensayo = false; // se compite sin premio y sin gastar el turno del día
+const haCompetido = () => !ensayo && !TAMA.libre && S.pet.concursoDia === new Date().toDateString();
+const compite = () => { if (ensayo) return; S.pet.concursoDia = new Date().toDateString(); guardar(); };
 // cómo ha ido (concurso o paseo), a pantalla completa; al tocar se vuelve a jugar juntos
 function tarjeta(icono, titulo, texto, chip, nota) {
   el(`<button class="a" style="left:0;top:0;width:480px;height:480px;border:0;background:#1a0c18;color:#fff3da;z-index:970;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><span style="font-size:130px;line-height:1">${icono}</span><span style="font-size:24px">${titulo}</span><span>${texto}</span><span class="chip">${chip}</span><small>${nota}</small><small style="opacity:.6">Toca para seguir</small></button>`).onclick = () => ir('juntos');
 }
 function resultado(tipo, puntos, texto) {
   const k = liga(tipo), gana_ = puntos >= LIGA_MIN[tipo][k], premio = gana_ ? PREMIO_LIGA[k] : 10;
+  if (ensayo) { gana_ ? bien() : mal(); return tarjeta(gana_ ? '👏' : '💪', 'Ensayo', texto, gana_ ? 'Así habría ganado' : 'Aún no llega', 'Sin premio y sin gastar el turno de hoy'); }
   let extra = '';
   if (gana_ && ganadas(tipo) < 4) {
     (S.pet.copa ||= {})[tipo] = k + 1;
@@ -177,7 +188,7 @@ V.pelota = ['Tirar la pelota', concurso => {
   const diana = el('<div class="a" style="top:130px;font-size:40px;pointer-events:none">🚩</div>');
   let ini, vuela_ = false, n = 0, cogidas = 0, objetivo = 0;
   const pinta = () => {
-    marca.textContent = concurso ? `${LIGAS[liga('pelota')]} · tiro ${Math.min(5, n + 1)} de 5 · al vuelo ${cogidas} (hacen falta ${LIGA_MIN.pelota[liga('pelota')]})` : `Lánzala hacia arriba · ${n}/5 · agilidad ${S.pet.agilidad || 0}`;
+    marca.textContent = concurso ? `${ensayo ? 'Ensayo' : LIGAS[liga('pelota')]} · tiro ${Math.min(5, n + 1)} de 5 · al vuelo ${cogidas} (hacen falta ${LIGA_MIN.pelota[liga('pelota')]})` : `Lánzala hacia arriba · ${n}/5 · agilidad ${S.pet.agilidad || 0}`;
     objetivo = Math.random() * 220 - 110; diana.style.left = `${220 + objetivo}px`; diana.style.display = concurso ? '' : 'none';
   };
   pinta();
@@ -251,27 +262,41 @@ V.paseo = ['Paseo', () => {
   luego(() => vuelve(yen), 24000);
 }, 'Un paseo de 24 segundos. Toca lo que aparece. Vuelve con sed y, los dos primeros del día, con algo que ha encontrado. Cuantos más paseos, más sitios.'];
 
+const PRUEBAS = {
+  trucos: ['truco', 'Obediencia', k => ['Los jueces piden 3 trucos', 'Dibuja cada gesto antes de 6 s', `Gana con ${LIGA_MIN.trucos[k]} puntos de 30`]],
+  pelota: ['pelota', 'Pelota', k => ['5 lanzamientos', 'Apunta a la bandera', `Gana si atrapa ${LIGA_MIN.pelota[k]} al vuelo`]],
+};
 V.concurso = ['Concurso', tipo => {
   if (!nacido()) return;
-  cabecera('コンテスト', tipo ? 'concurso' : 'juntos');
+  cabecera('コンテスト', !tipo ? 'juntos' : 'concurso');
   P.style.background = 'radial-gradient(circle at 50% 30%,#7a1c3a,#1a0c18 75%)';
+  const categoria = id => ganadas(id) === 4 ? 'Maestro' : LIGAS[liga(id)];
   if (!tipo) {
-    const ya = haCompetido();
-    [['trucos', '🎓', 'Trucos'], ['pelota', '🎾', 'Pelota']].forEach(([id, ic, t], i) =>
-      boton(`<span style="font-size:46px">${ic}</span><br>${t}<br><small>${ganadas(id) === 4 ? '🏆 Maestro' : LIGAS[liga(id)]}</small>`, `left:${92 + i * 154}px;top:130px;width:142px;height:140px;border-radius:28px;padding:0;${ya ? 'opacity:.45' : ''}`,
-        () => ya ? aviso('Hoy ya ha competido: vuelve mañana') : ir(id === 'pelota' ? 'pelota' : 'concurso', id === 'pelota' ? true : id)));
-    el(`<div class="c" style="top:300px"><span class="chip" style="font-size:14px">${ya ? 'Mañana puede volver a competir' : 'Una participación al día'}</span></div>`);
+    ensayo = false;
+    Object.entries(PRUEBAS).forEach(([id, [ic, t]], i) => filaMenu(ic, t, `${categoria(id)} ${'🏆'.repeat(ganadas(id))}`, 130 + i * 84, () => ir('concurso', {id})));
+    el(`<div class="c" style="top:320px"><span class="chip" style="font-size:14px">${haCompetido() ? 'Hoy ya ha competido: puedes ensayar' : 'Una competición al día'}</span></div>`);
+    return;
+  }
+  if (tipo.id) {
+    ensayo = false;
+    const {id} = tipo, [ic, t, reglas] = PRUEBAS[id], ya = haCompetido(), k = liga(id);
+    el(`<div class="c" style="top:76px">${ico(ic, 64)}<div style="font-size:20px">${t} · ${categoria(id)}</div></div>`);
+    el(`<div class="c" style="top:184px;font-size:15px;line-height:1.7">${reglas(k).join('<br>')}<br><span style="color:#ffd45e">Premio ${PREMIO_LIGA[k]} ¥</span></div>`);
+    const juega = e => { ensayo = e; id === 'pelota' ? ir('pelota', true) : ir('concurso', id); };
+    boton('Ensayar', 'left:104px;top:330px;width:128px;height:54px', () => juega(true));
+    boton(ya ? 'Mañana' : 'Competir', `left:248px;top:330px;width:128px;height:54px;background:#f6c063;color:#3a1020;${ya ? 'opacity:.45' : ''}`, () => ya ? aviso('Hoy ya ha competido: vuelve mañana') : juega(false));
     return;
   }
   if (haCompetido()) return ir('concurso');
   const buenos = Object.keys(TRUCOS).filter(id => sabe(id) >= 20);
+  if (!buenos.length && ensayo) buenos.push(...Object.keys(TRUCOS).filter(id => !dificil(id)));
   if (!buenos.length) { el('<div class="c" style="top:200px"><span class="chip">Enséñale antes algún truco (20 %)</span></div>'); return boton('Ir a Trucos', 'left:170px;top:260px;width:140px', () => ir('trucos')); }
   const b = muneco(110, 120, 260);
   const orden = el('<div class="c" style="top:92px;font-size:36px;pointer-events:none"></div>'), reloj = el('<div class="a" style="left:140px;top:68px;width:200px;height:10px;border-radius:5px;background:#ffd45e;transform-origin:left"></div>');
   let ronda = 0, total = 0, pide = null, anim;
   const siguiente = () => {
     if (ronda === 3) {
-      if (total >= 25) S.pet.oro = 1; // lo pide la forma épica de alguna especie
+      if (total >= 25 && !ensayo) S.pet.oro = 1; // lo pide la forma épica de alguna especie
       return resultado('trucos', total, `${total} de 30 puntos (hacían falta ${LIGA_MIN.trucos[liga('trucos')]})`);
     }
     pide = azar(buenos); orden.textContent = TRUCOS[pide][0] + '！'; di(TRUCOS[pide][0]);
