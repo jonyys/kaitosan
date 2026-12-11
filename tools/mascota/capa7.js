@@ -199,7 +199,7 @@ V.mascota[1] = (base => () => {
     // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
     if (!adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 41, 'display:flex;justify-content:center;gap:5px');
     const IR = {comida: ['comida', 'comida'], bebida: ['comida', 'bebida'], limpio: ['bano'], juego: ['juegos'], truco: ['juntos'], estudio: null};
-    const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Juntos', estudio: 'Estudiar'};
+    const NOMBRE = {comida: 'Comer', bebida: 'Beber', limpio: 'Bañar', juego: 'Jugar', truco: 'Entrenar', estudio: 'Estudiar'};
     const BARRA = {comida: 'hambre', bebida: 'sed'};
     const rejilla = el('<div class="a" style="left:75px;top:80px;width:330px;display:grid;grid-template-columns:repeat(3,110px);row-gap:6px"></div>', cajon);
     // hecho hoy = verde; el anillo es cuánto le queda
