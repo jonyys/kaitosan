@@ -104,6 +104,8 @@ ir = (n, a) => {
   const borde = '0 0 0 4px #aa8d5f, 0 -14px 40px #000';
   if (desdeCara) P.animate([{translate: '0 100%', boxShadow: borde}, {translate: '0 0', boxShadow: borde}], {duration: 480, easing: 'cubic-bezier(.2,.8,.25,1)'});
 };
+const irArmario = ir;
+ir = (n, a) => { document.documentElement.classList.toggle('en-armario', n === 'armario'); irArmario(n, a); };
 let acabada = -1;
 fin = async (juego, puntos, texto) => {
   if (acabada === vivo) return; // una partida acaba una sola vez: arrastrando, la red rota volvía a llamar aquí

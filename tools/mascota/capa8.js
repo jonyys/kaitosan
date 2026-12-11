@@ -312,7 +312,7 @@ function lista() {
     v = d / Math.max(8, ahora - agarre.t); agarre = {y, t: ahora}; pon(s + d);
   }, () => { if (performance.now() - agarre.t > 90) v = 0; agarre = null; });
   bucle(dt => { if (agarre || Math.abs(v) < .02) return; pon(s + v * dt); v *= Math.pow(.995, dt); }); // inercia
-  boton('✕', EQUIS, () => ir('sellos')).setAttribute('aria-label', 'Salir');
+  cierra('sellos');
 }
 
 // da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
@@ -328,16 +328,17 @@ function revisaSellos() {
 }
 setInterval(revisaSellos, 4000);
 
-const EQUIS = 'left:220px;top:20px;width:40px;height:34px;padding:0;z-index:30';
+// la misma ✕ de siempre, centrada arriba: a la derecha pisaba la libreta
+const cierra = a => { const b = boton('', '', () => ir(a), 'volver'); b.style.setProperty('left', '221px', 'important'); b.style.setProperty('top', '22px', 'important'); return b; };
 V.sellos[1] = arg => {
   P.style.background = '#2c2013';
   const hay = mios().length;
-  if (arg === undefined) { portada(); return boton('✕', EQUIS, () => ir('menu')).setAttribute('aria-label', 'Salir'); }
+  if (arg === undefined) { portada(); return cierra('menu'); }
   if (arg === 'como') return lista();
   if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
   else if (typeof arg === 'object') abre(arg.abre);
   else acordeon(arg);
-  boton('✕', EQUIS, () => ir('sellos')).setAttribute('aria-label', 'Salir');
+  cierra('sellos');
 };
 V.sellos[2] = 'Cada sello se gana de una manera, una sola vez. La interrogación enseña las veinte.';
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Shippori+Mincho+B1:wght@800&display=swap">');

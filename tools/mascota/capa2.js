@@ -104,16 +104,24 @@ const celda = (r, html, sel, f) => {
   b.onclick = f; return b;
 };
 const ROPA = [['gorro','Cabeza'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
-V.armario[1] = (tab = 'gorro', scroll = 0) => {
+// el armario es un cajón como el de la comida: la cara sube y se encoge para que se vea todo lo puesto
+V.armario[1] = (tab = 'gorro', scroll = 0, entra = true) => {
   viste();
-  ROPA.forEach(([t, n], i) => boton(n, `left:${i < 2 ? 151 + i * 92 : 90 + (i - 2) * 80}px;top:${i < 2 ? 26 : 58}px;width:${i < 2 ? 84 : 76}px;padding:4px 0;font-size:13px`, () => ir('armario', tab = t), t === tab ? 'on' : ''));
-  P.querySelectorAll('.on').forEach(b => { b.style.background = '#f6c063'; b.style.color = '#3a2a10'; });
-  const r = fila(356, 66), lista = COSAS.filter(c => S.tengo[c.id] && c.tipo === tab);
-  if (!lista.length) el('<div class="c" style="top:370px"><span class="chip">Aún no tienes: prueba el gachapón</span></div>');
-  lista.forEach(c => celda(r, c.ic, S.puesto[tab] === c.id, () => { S.puesto[tab] = S.puesto[tab] === c.id ? null : c.id; guardar(); pop(); gesto('feliz'); ir('armario', [tab, r.scrollLeft]); }));
-  boton('Volver', '', () => ir('menu'), 'volver');
+  const c = el('<div class="a arm-cajon"><i></i></div>'), tabs = el('<div class="arm-tabs"></div>', c);
+  ROPA.forEach(([t, n]) => el(`<button class="${t === tab ? 'on' : ''}">${n}</button>`, tabs).onclick = () => { pop(); ir('armario', [t, 0]); });
+  const r = fila(376, 72), lista = COSAS.filter(x => S.tengo[x.id] && x.tipo === tab);
+  r.classList.add('arm-fila');
+  if (!lista.length) el('<div class="c" style="top:394px"><span class="chip">Aún no tienes: prueba el gachapón</span></div>');
+  lista.forEach(x => {
+    const b = el(`<button class="arm-obj ${S.puesto[tab] === x.id ? 'on' : ''}">${x.ic}</button>`, r);
+    [b, ...b.querySelectorAll('*')].forEach(n => n.style.touchAction = 'none');
+    b.onclick = () => { S.puesto[tab] = S.puesto[tab] === x.id ? null : x.id; guardar(); pop(); gesto('feliz'); ir('armario', [tab, r.scrollLeft]); };
+  });
+  r.scrollLeft = scroll;
+  boton('', '', () => ir('menu'), 'volver');
+  if (entra) [c, r].forEach(n => n.animate([{translate: '0 170px'}, {translate: '0 0'}], {duration: 420, easing: 'cubic-bezier(.2,1.2,.35,1)'}));
 };
-V.armario[1] = (base => a => Array.isArray(a) ? (base(a[0]), P.querySelector('.fila').scrollLeft = a[1]) : base(a))(V.armario[1]);
+V.armario[1] = (base => a => Array.isArray(a) ? base(a[0], a[1], false) : base(a))(V.armario[1]);
 
 /* ---------- habitación decorable ---------- */
 const pat = (id, w, h, dentro, tr = '') => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${tr}>${dentro}</pattern>`;
