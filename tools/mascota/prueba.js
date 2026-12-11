@@ -66,11 +66,11 @@ setImmediate(() => setImmediate(() => {
   const {GANADO, GOSHUIN, COSAS, anotaJuego} = ctx.__t();
   assert.strictEqual(GOSHUIN('令和').length, 20);
   assert.strictEqual(GANADO.length, 20);
-  Object.assign(S, {pet: NUEVA('A'), n: {}, goshuin: [], encargos: 0, omikuji: null, mascotas: {}, tengo: {}, stats: {comida: 0, juego: 0, estudio: 0}});
+  Object.assign(S, {pet: NUEVA('A'), n: {}, goshuin: [], omikuji: null, mascotas: {}, tengo: {}, stats: {comida: 0, juego: 0, estudio: 0}});
   TAMA.estudios = ['2026-01-01', '2026-01-02', '2026-01-04', '2026-01-05', '2026-01-06'];
   const nuevoAnio = new Date().getMonth() === 0 && new Date().getDate() <= 3;
   GANADO.forEach((ya, i) => assert.ok(!ya() || (i === 11 && nuevoAnio), 'sello ' + (i + 1) + ' ganado sin hacer nada'));
-  S.encargos = 1; S.stats = {comida: 30, juego: 0, estudio: 10};
+  S.pet.hoy = {bebida: 1, juego: 1, estudio: 1}; S.stats = {comida: 30, juego: 0, estudio: 10};
   TAMA.estudios = [1, 2, 3, 4, 5].map(d => '2026-03-0' + d);
   Object.assign(S.n, {paseos: 5, gasto: 1000, daikichi: 1, banos: 10, mimos: 30});
   for (const j of ['karuta', 'kingyo', 'taiko', 'ufo']) anotaJuego(j, 3);

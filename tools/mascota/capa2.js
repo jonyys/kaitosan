@@ -303,16 +303,7 @@ V.hanabi[1] = () => {
 const KN = ['','一','二','三','四','五','六','七','八','九'];
 const kn = n => n < 10 ? KN[n] : (n < 20 ? '' : KN[n / 10 | 0]) + '十' + KN[n % 10];
 const hoy = () => { const d = new Date(); return `令和${kn(d.getFullYear() - 2018)}年${kn(d.getMonth() + 1)}月${kn(d.getDate())}日`; };
-function tarea(id) {
-  if (S.hechas[id]) return;
-  S.hechas[id] = 1;
-  if (['te','juego','estudio'].every(k => S.hechas[k])) {
-    S.encargos = (S.encargos || 0) + 1;
-    if (S.encargos % 7 === 0) { S.dorada++; aviso('🌟 ¡7 días de encargos! Tirada dorada', 3000); } else aviso('💮 ¡Encargos hechos!', 2500);
-    bien();
-  }
-  guardar();
-}
+function tarea() { guardar(); }
 addEventListener('message', ({data}) => {
   if (data?.cmd === 'sello') { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) { mios().push({i: k, f: hoy()}); ir('sellos', {n: mios().length - 1}); } }
   if (data?.cmd === 'todo') { COSAS.forEach(c => S.tengo[c.id] = 1); guardar(); ir(pantalla); aviso('¡Tienes todo!'); }

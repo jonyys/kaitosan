@@ -133,7 +133,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
 }, 'Toca algo para ver lo que da y comprarlo con los yenes de las clases, la práctica y los juegos.'];
 window.demoDado = o => {
   if (TAMA[o.cat === 'bebida' ? 'sed' : 'hambre'] >= 80) cuida(o.cat);
-  S.stats.comida++; if (o.id === 'ocha') tarea('te');
+  S.stats.comida++;
   if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('それ！ だいすき！ +50 ¥'), 900); } else gana(0, 2);
 
 };

@@ -194,7 +194,7 @@ V.armario = ['Armario', () => {
 
 V.comida = ['Comida', () => { ir('cara'); abreCajon(); }, 'Es el cajón real del robot.'];
 window.demoDado = (o) => {
-  S.stats.comida++; if (o.id === 'ocha') tarea('te');
+  S.stats.comida++;
   if (S.antojo === o.id) { S.antojo = null; setTimeout(() => { gana(50, 6); gesto('corazones'); aviso('それ！ だいすき！ +50 ¥'); if (pantalla === 'cara') ir('cara'); }, 3200); } else gana(0, 2);
 
 };
@@ -247,14 +247,14 @@ V.omikuji = ['Omikuji', () => {
   aviso('Toca la caja para agitarla', 3000);
 }, 'Una tirada gratis al día.'];
 
-V.sellos = ['Sellos y encargos', () => {
+V.sellos = ['Sellos', () => {
   cabecera('スタンプ');
   const r = el('<div class="rej" style="left:60px;top:70px;width:360px;height:130px;grid-template-columns:repeat(4,60px)"></div>');
   for (let i = 0; i < 7; i++) el(`<div class="it" style="width:60px;height:60px;border-radius:50%;${i < S.sellos ? 'background:#fff3da' : ''}">${i < S.sellos ? '💮' : i === 6 ? '🌟' : i + 1}</div>`, r);
   el('<div class="c" style="top:208px">Encargos de hoy</div>');
   [['te','🍵 Darle un té','comida'],['juego','🎮 Jugar a algo','juegos'],['estudio','📚 Estudiar japonés','']].forEach(([id, t, dest], i) =>
     boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${240 + i * 52}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso('Estudia con Kaito o practica desde el móvil', 3500)));
-}, 'Haz los tres encargos y cae un sello. 7 sellos dan una tirada dorada. Los sellos no se pierden.'];
+}, ''];
 
 V.amistad = ['Amistad y carácter', () => {
   cabecera('なかよし');
@@ -901,16 +901,7 @@ V.hanabi[1] = () => {
 const KN = ['','一','二','三','四','五','六','七','八','九'];
 const kn = n => n < 10 ? KN[n] : (n < 20 ? '' : KN[n / 10 | 0]) + '十' + KN[n % 10];
 const hoy = () => { const d = new Date(); return `令和${kn(d.getFullYear() - 2018)}年${kn(d.getMonth() + 1)}月${kn(d.getDate())}日`; };
-function tarea(id) {
-  if (S.hechas[id]) return;
-  S.hechas[id] = 1;
-  if (['te','juego','estudio'].every(k => S.hechas[k])) {
-    S.encargos = (S.encargos || 0) + 1;
-    if (S.encargos % 7 === 0) { S.dorada++; aviso('🌟 ¡7 días de encargos! Tirada dorada', 3000); } else aviso('💮 ¡Encargos hechos!', 2500);
-    bien();
-  }
-  guardar();
-}
+function tarea() { guardar(); }
 addEventListener('message', ({data}) => {
   if (data?.cmd === 'sello') { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) { mios().push({i: k, f: hoy()}); ir('sellos', {n: mios().length - 1}); } }
   if (data?.cmd === 'todo') { COSAS.forEach(c => S.tengo[c.id] = 1); guardar(); ir(pantalla); aviso('¡Tienes todo!'); }
@@ -966,7 +957,6 @@ function premia(n) {
     setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}!${oro ? ' Tirada dorada' : ''}`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
-const COMO_ESTUDIAR = 'Estudia con Kaito o practica desde el móvil';
 const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null, amistad: 0});
 const etapa = m => !m.nace ? 0 : m.dias.length < 2 ? 1 : 2;
 const dibujo = (fam, i, px) => `<svg viewBox="-18 -18 164 164" width="${px}" height="${px}" style="overflow:hidden;border-radius:50%">${PETS[fam].f[i]}</svg>`;
@@ -1201,7 +1191,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
 }, 'Toca algo para ver lo que da y comprarlo con los yenes de las clases, la práctica y los juegos.'];
 window.demoDado = o => {
   if (TAMA[o.cat === 'bebida' ? 'sed' : 'hambre'] >= 80) cuida(o.cat);
-  S.stats.comida++; if (o.id === 'ocha') tarea('te');
+  S.stats.comida++;
   if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('それ！ だいすき！ +50 ¥'), 900); } else gana(0, 2);
 
 };
@@ -2064,7 +2054,7 @@ const daruma=o(46,0,4,8)+p('M-26-10q26-26 52 0-4 26-26 26t-26-26zM-14-6h1M13-6h1
 const hoho=(x=232,f='z')=>col(x,16,120,'奉拝',40,f,3), fec=(x=30,f='z')=>col(x,30,340,hoy,28,f,7);
 const L=[
  // 1 clásico, linterna
- [em(132,150,linterna)+hoho()+fec()+col(136,34,350,'聖観世音',92,'z',11)+cuad(196,296,52,['浅草','寺印']),'浅草寺','Los 3 encargos, 1ª vez'],
+ [em(132,150,linterna)+hoho()+fec()+col(136,34,350,'聖観世音',92,'z',11)+cuad(196,296,52,['浅草','寺印']),'浅草寺','Darle de beber, jugar y estudiar el mismo día'],
  [em(132,180,ciruelo,P,1,6)+hoho(232,'m')+fec(30,'m')+col(134,30,350,'太宰府',112,'z',13)+cuad(188,290,60,['天満','宮印'],R,true),'太宰府天満宮','Estudiar 5 días seguidos'],
  // 3 dos columnas grandes y buey en sello
  [em(132,186,rueda,I,.95,5)+col(172,18,360,'学業成就',92,'b',17)+col(94,60,360,'北野天満宮',58,'z',19)+fec(26,'s')+alto(214,20,34,92,'奉拝')+cuad(196,300,54,['北野','之印']),'北野天満宮','10 clases terminadas'],
@@ -2102,14 +2092,12 @@ const ROMAJI = ['Sensō-ji', 'Dazaifu Tenmangū', 'Kitano Tenmangū', 'Enoshima 
 const rotulo = i => `${ROMAJI[i]} · ${GOSHUIN(hoy())[i][1]}`;
 const N = () => (S.n ||= {});
 const mios = () => (S.goshuin ||= []);
-// lo de antes: las páginas que ya hubiera cuentan como días de encargos, y lo apuntado en la mascota no se pierde
-S.encargos ??= S.libro || 0;
 N().paseos ??= S.pet?.paseos || 0; N().mimos ??= S.pet?.mimos || 0; N().hanabi ??= S.pet?.visto?.hanabi || 0;
 const racha = dias => { let n = 0, ant = -9; return [...(dias || [])].sort().some(d => { const t = Date.parse(d) / 864e5; n = t - ant === 1 ? n + 1 : 1; ant = t; return n >= 5; }); };
 const tres = j => N().tres?.[j];
 // en el mismo orden que GOSHUIN
 const GANADO = [
-  () => S.encargos >= 1, () => racha(TAMA.estudios), () => S.stats.estudio >= 10, () => N().paseos >= 5, () => N().gasto >= 1000,
+  () => ['bebida', 'juego', 'estudio'].every(k => S.pet?.hoy?.[k]), () => racha(TAMA.estudios), () => S.stats.estudio >= 10, () => N().paseos >= 5, () => N().gasto >= 1000,
   () => tres('karuta'), () => tres('kingyo'), () => N().daikichi, () => tres('taiko'), () => N().banos >= 10,
   () => N().janken >= 10, () => { const d = new Date(); return d.getMonth() === 0 && d.getDate() <= 3; }, () => N().hanabi,
   () => N().mimos >= 30, () => S.pet && nivel() >= 5, () => Object.keys(S.mascotas || {}).length > 0,
@@ -2284,7 +2272,6 @@ const TAPA = `<svg width="264" height="380" viewBox="0 0 264 380" style="display
 ${SAKURA(222, 52, 2.5, 12)}${SAKURA(188, 30, 1.5, -20)}${SAKURA(236, 98, 1.3, 40)}${SAKURA(52, 316, 2.7, -8)}${SAKURA(92, 346, 1.7, 30)}${SAKURA(34, 270, 1.2, 55)}${SAKURA(214, 330, 1.4, 15)}
 <g fill="#f2a0b8">${[[160, 60, 30], [236, 150, -40], [40, 214, 70], [140, 348, 10], [204, 286, -65], [48, 60, 25]].map(([x, y, g]) => `<path transform="translate(${x} ${y}) rotate(${g}) scale(1.3)" d="M0 6C-7 2-6-5-2-5L0-3l2-2c4 0 5 7-2 11z"/>`).join('')}</g>
 <rect x="100" y="66" width="68" height="226" fill="#fffaf0" stroke="#a87840" stroke-width="2"/><g font-size="38" text-anchor="middle" fill="#2a1a0e" style="font-family:'Yuji Boku','Yuji Syuku',serif">${[...'御朱印帳'].map((l, i) => `<text x="134" y="${114 + i * 50}">${l}</text>`).join('')}</g></svg>`;
-const EMA = '<svg viewBox="0 0 32 32" width="30" height="30" style="pointer-events:none;vertical-align:middle"><path d="M4 12L16 4l12 8v16H4z" fill="#e9c892" stroke="#8a5a24" stroke-width="2" stroke-linejoin="round"/><path d="M16 4V1" stroke="#c8342a" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18l3 3 5-6M20 19h4M9 25h15" fill="none" stroke="#8a2a14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function portada() {
   const hay = mios().length, tapa = el(`<button class="a" style="left:108px;top:52px;width:264px;height:380px;padding:0;border:0;background:none;line-height:0;scale:.84;box-shadow:6px 6px 0 #f3ead4, 0 10px 22px #0009;border-radius:6px 12px 12px 6px" aria-label="Abrir la libreta">${TAPA}</button>`);
@@ -2292,7 +2279,6 @@ function portada() {
   el(`<div class="c" style="top:420px;font-size:14px;color:#f6c063;pointer-events:none">${hay} de 20</div>`);
   const redondo = 'top:214px;width:52px;height:52px;padding:0;border-radius:50%;line-height:1';
   boton('?', `left:32px;${redondo};font-size:28px;font-weight:800`, () => ir('sellos', 'como')).setAttribute('aria-label', 'Cómo se consiguen');
-  boton(EMA, `left:396px;${redondo}`, () => ir('sellos', 'encargos')).setAttribute('aria-label', 'Encargos de hoy');
 }
 
 // la tapa gira sobre el lomo y debajo ya está la hoja
@@ -2354,12 +2340,6 @@ V.sellos[1] = arg => {
   P.style.background = '#2c2013';
   const hay = mios().length;
   if (arg === undefined) { portada(); return boton('✕', EQUIS, () => ir('menu')).setAttribute('aria-label', 'Salir'); }
-  if (arg === 'encargos') {
-    cabecera('きょうの おねがい', 'sellos');
-    [['te','Darle un té','comida'],['juego','Jugar a algo','juegos'],['estudio','Estudiar japonés','']].forEach(([id, t, dest], i) =>
-      boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${130 + i * 64}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso(COMO_ESTUDIAR, 3500)));
-    return el(`<div class="c" style="top:336px;font-size:14px">7 días completos = tirada dorada (${S.encargos % 7}/7)</div>`);
-  }
   if (arg === 'como') return lista();
   if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
   else if (typeof arg === 'object') abre(arg.abre);

@@ -285,7 +285,6 @@ V.comida = ['Comida', () => {
       const premio = S.antojo === i; S.stats.comida++;
       let k = 0; const t = setInterval(() => { fc(k % 2 ? 'come' : 'normal'); son([200 + k * 10], 'square'); if (++k > 5) { clearInterval(t); fc('feliz'); bien(); vuela('💗', 240, 260); } }, 220); timers.push(t);
       if (premio) { S.antojo = null; gana(50, 6); aviso('それ！ だいすき！ +50 ¥ (¡Justo eso!)', 3000); } else { gana(0, 2); aviso('おいしい！'); }
-      if (jp === 'おちゃ') tarea('te');
 
     });
   });
@@ -339,14 +338,14 @@ V.omikuji = ['Omikuji', () => {
   aviso('Toca la caja para agitarla', 3000);
 }, 'Una tirada gratis al día.'];
 
-V.sellos = ['Sellos y encargos', () => {
+V.sellos = ['Sellos', () => {
   cabecera('スタンプ');
   const r = el('<div class="rej" style="left:60px;top:70px;width:360px;height:130px;grid-template-columns:repeat(4,60px)"></div>');
   for (let i = 0; i < 7; i++) el(`<div class="it" style="width:60px;height:60px;border-radius:50%;${i < S.sellos ? 'background:#fff3da' : ''}">${i < S.sellos ? '💮' : i === 6 ? '🌟' : i + 1}</div>`, r);
   el('<div class="c" style="top:208px">Encargos de hoy</div>');
   [['te','🍵 Darle un té','comida'],['juego','🎮 Jugar a algo','juegos'],['estudio','📚 Estudiar japonés','']].forEach(([id, t, dest], i) =>
     boton(`${S.hechas[id] ? '✅' : '⬜'} ${t}`, `left:100px;top:${240 + i * 52}px;width:280px;text-align:left`, () => dest ? ir(dest) : aviso('Estudia con Kaito o practica desde el móvil', 3500)));
-}, 'Haz los tres encargos y cae un sello. 7 sellos dan una tirada dorada. Los sellos no se pierden.'];
+}, ''];
 
 V.amistad = ['Amistad y carácter', () => {
   cabecera('なかよし');
