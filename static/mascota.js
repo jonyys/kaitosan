@@ -962,7 +962,7 @@ function premia(n) {
   const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
     const oro = L % 2 === 0; if (oro) S.dorada++; if (L === NIVEL_MAX) S.tengo.corona = 1;
-    setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}!${oro ? ' Tirada dorada' : ''}`, 3500); }, 4300); // después de lo que esté pasando
+    setTimeout(() => { bien(); aviso(`${ico('amistad', 22)} ¡Amistad nivel ${L}!${oro ? ' Tirada dorada' : ''}`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
 const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null, amistad: 0});
@@ -1598,6 +1598,9 @@ function zonaGestos(alHacer) {
 }
 
 Object.assign(ICO, {
+  amistad: '<path d="M24 43C10 33 4 26 4 17c0-7 5-11 11-11 4 0 7 2 9 5 2-3 5-5 9-5 6 0 11 4 11 11 0 9-6 16-20 26z" fill="#f07a8a"/><g fill="#fff3da"><ellipse cx="24" cy="26" rx="7" ry="5.5"/><circle cx="15" cy="20" r="2.8"/><circle cx="21" cy="15" r="2.8"/><circle cx="28" cy="15" r="2.8"/><circle cx="33" cy="20" r="2.8"/></g>',
+  aguante: '<path d="M10 14h12l5 10 13 5c4 2 4 6 3 9H10z" fill="#3f86a8"/><path d="M10 36h33v3c0 2-1 3-3 3H13c-2 0-3-1-3-3z" fill="#fff3da"/><path d="M22 24l7-3M25 28l7-3" stroke="#fff3da" stroke-width="2.5" stroke-linecap="round"/><path d="M2 20h5M1 28h6M3 36h4" stroke="#f6c063" stroke-width="3" stroke-linecap="round"/>',
+  carino: '<path d="M24 20c-9-6-12-9-12-13 0-3 2-5 5-5 3 0 5 1 7 4 2-3 4-4 7-4 3 0 5 2 5 5 0 4-3 7-12 13z" fill="#f07a8a"/><g fill="#f4c9a0"><rect x="9" y="25" width="6" height="14" rx="3"/><rect x="16" y="22" width="6" height="16" rx="3"/><rect x="23" y="22" width="6" height="16" rx="3"/><rect x="30" y="25" width="6" height="14" rx="3"/><path d="M9 33h27l6-4c3-1 5 2 3 4l-9 11c-2 2-4 3-7 3H19c-6 0-10-5-10-11z"/></g>',
   paseo: '<path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5z" fill="#e9dfc2"/><path d="M12 34c4-12 12 2 16-8s6-6 8-10" fill="none" stroke="#d6453c" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="37" cy="14" r="4" fill="#d6453c"/>',
   pelota: '<circle cx="24" cy="24" r="18" fill="#e0342c"/><path d="M6 24q18-11 36 0q-18 11-36 0M24 6q-11 18 0 36q11-18 0-36" fill="none" stroke="#ffd45e" stroke-width="2.5"/><circle cx="17" cy="16" r="3.5" fill="#fff3da"/>',
   copa: '<path d="M14 8h20v10c0 8-4 13-10 13s-10-5-10-13z" fill="#ffd45e"/><path d="M14 12H7c0 8 4 11 9 11M34 12h7c0 8-4 11-9 11" fill="none" stroke="#ffd45e" stroke-width="3"/><path d="M24 30v7M15 41h18" stroke="#c8861a" stroke-width="5" stroke-linecap="round"/>',
@@ -1826,7 +1829,7 @@ function vuelve(botin) {
   const filas = [...botin.cosas, ...(botin.yen ? [[icoMoneda, `${botin.yen} yenes`]] : []), ...(botin.agilidad ? [['<svg width="1em" height="1em" viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="22" ry="11" fill="#ff8a3a"/><ellipse cx="24" cy="23" rx="12" ry="5" fill="#ffd45e"/></svg>', `+${botin.agilidad} de agilidad`]] : [])];
   el('<div class="a" style="left:66px;top:66px;width:348px;height:344px;border-radius:30px;background:#fff4df"></div>');
   el('<div class="c" style="top:86px;color:#4a2c18;font-size:21px;font-weight:800">¡Ya estáis en casa!</div>');
-  el(`<div class="c" style="top:116px;color:#8a5a34;font-size:14px">💗 +${amistad} de amistad · ${filas.length ? 'Habéis traído' : 'Un paseo tranquilo'}</div>`);
+  el(`<div class="c" style="top:116px;color:#8a5a34;font-size:14px">${ico('amistad', 18)} +${amistad} de amistad · ${filas.length ? 'Habéis traído' : 'Un paseo tranquilo'}</div>`);
   const lista = el('<div class="a" style="left:96px;top:146px;width:288px;display:flex;flex-direction:column;gap:6px"></div>');
   filas.slice(0, 4).forEach(([ic, nombre], i) => el(`<div style="display:flex;align-items:center;gap:14px;height:42px;padding:0 16px;border-radius:14px;background:#f4e4c4;color:#4a2c18;font-weight:800"><span style="font-size:32px;line-height:0;width:40px;display:flex;justify-content:center">${ic}</span>${nombre}</div>`, lista)
     .animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {duration: 350, delay: 250 + i * 350, fill: 'backwards'}));
@@ -2049,15 +2052,15 @@ V.paseo = ['Paseo', n => {
   const casa = dibuja({lugar: 'casa', x: CASA[0], y: CASA[1]});
   const aqui = () => casa.animate([{scale: 1}, {scale: 1.35}, {scale: 1}], {duration: 450, iterations: 2}); // sin letras: salta la casa
   el(`<div class="c" style="top:28px;pointer-events:none;color:#2a2014;font-size:19px;font-weight:800">${nombre}</div>`);
-  const barra = el(`<div class="a" style="left:150px;top:52px;width:180px;height:17px;border-radius:9px;background:#0006;overflow:hidden;pointer-events:none"><div style="height:100%;background:#d9822b;transform-origin:left"></div><span class="a" style="left:0;top:0;width:100%;text-align:center;font-size:11px;line-height:17px;font-weight:800;color:#fff">Aguante · nivel ${(max - 390) / 30} de 17</span></div>`).firstChild;
-  el('<div class="c" style="top:72px;pointer-events:none;font-size:12px;color:#2a2014;font-weight:800">Dibuja desde casa por donde quieras ir</div>');
+  const barra = el('<div class="a" style="left:160px;top:56px;width:160px;height:11px;border-radius:6px;background:#0006;overflow:hidden"><div style="height:100%;background:#f6c063;transform-origin:left"></div></div>').firstChild;
+  el('<div class="c" style="top:70px;pointer-events:none;font-size:12px;color:#2a2014;font-weight:800">Dibuja desde casa por donde quieras ir</div>');
   // un punto por mapa abierto: se cambia deslizando de lado
   if (abiertos) el(`<div class="c" style="top:15px;pointer-events:none;line-height:8px">${SITIOS.slice(0, abiertos + 1).map((_, k) => `<i style="display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:4px;background:${k === sitio ? '#2a2014' : '#2a201455'}"></i>`).join('')}</div>`);
   const zona = el('<div class="a" style="left:0;top:90px;width:480px;height:320px;touch-action:none;z-index:30"></div>');
   let ruta = null, dibujando = false;
   const pinta = () => {
     linea.setAttribute('points', ruta ? ruta.pts.join(' ') : '');
-    barra.style.scale = `${Math.max(0, max - (ruta?.largo || 0)) / 900} 1`;
+    barra.style.scale = `${ruta ? Math.max(0, 1 - ruta.largo / max) : 1} 1`;
     nodos.forEach((k, j) => marcas[j].style.scale = ruta?.visto.includes(k) ? 1.25 : 1);
   };
   // desde casa se dibuja; desde cualquier otro sitio se arrastra el mapa
@@ -2102,7 +2105,7 @@ V.concurso = ['Concurso', tipo => {
   const categoria = id => ganadas(id) === 4 ? 'Maestro' : LIGAS[liga(id)];
   if (!tipo) {
     ensayo = false;
-    Object.entries(PRUEBAS).forEach(([id, [ic, t]], i) => filaMenu(ic, t, `${categoria(id)} ${'🏆'.repeat(ganadas(id))}`, 130 + i * 84, () => ir('concurso', {id})));
+    Object.entries(PRUEBAS).forEach(([id, [ic, t]], i) => filaMenu(ic, t, `${categoria(id)} ${ico('copa', 15).repeat(ganadas(id))}`, 130 + i * 84, () => ir('concurso', {id})));
     el(`<div class="c" style="top:320px"><span class="chip" style="font-size:14px">${haCompetido() ? 'Hoy ya ha competido: puedes ensayar' : 'Una competición al día'}</span></div>`);
     return;
   }
@@ -2145,19 +2148,24 @@ V.concurso = ['Concurso', tipo => {
   luego(siguiente, 700);
 }, 'Cuatro categorías: ganar una abre la siguiente. En trucos los jueces piden 3. Haz el gesto de cada uno antes de que se acabe el tiempo. Cuanto mejor lo sepa, más nota.'];
 
-V.ficha = ['Ficha', () => {
+V.ficha = ['Ficha', logros => {
   if (!nacido()) return;
   cabecera('きろく', 'juntos');
   const p = S.pet.paseos || 0, m = mapas(), sig = SITIOS[m + 1];
-  const barra = v => `<span style="display:inline-block;width:110px;height:9px;border-radius:5px;background:#4a3518;vertical-align:middle"><span style="display:block;width:${v}%;height:100%;border-radius:5px;background:#f6c063"></span></span>`;
-  const copas = t => '🏆'.repeat(ganadas(t)) || '—';
-  const r = el('<div class="a" style="left:72px;top:72px;width:336px;display:flex;flex-direction:column;gap:6px"></div>');
-  [`💗 Cariño ${barra(S.pet.carino || 0)}<br><small>aprende antes los trucos</small>`,
-    `🎾 Agilidad ${barra(S.pet.agilidad || 0)}<br><small>coge más pelotas al vuelo</small>`,
-    `🌸 Paseos: ${p} · ${SITIOS[m][1]}<br><small>${sig ? `${sig[1]} con amistad ${sig[0]}` : 'todos los mapas abiertos'} · premios hoy ${TAMA.libre ? '∞' : `${Math.min(2, premiosHoy())} de 2`}</small>`,
-    `🎓 Concurso de trucos: ${copas('trucos')}<br><small>${ganadas('trucos') === 4 ? 'maestro' : `toca ${LIGAS[liga('trucos')]}: ${LIGA_MIN.trucos[liga('trucos')]} puntos`}</small>`,
-    `🏅 Concurso de pelota: ${copas('pelota')}<br><small>${ganadas('pelota') === 4 ? 'maestro' : `toca ${LIGAS[liga('pelota')]}: ${LIGA_MIN.pelota[liga('pelota')]} al vuelo de 5`}</small>`,
-  ].forEach(t => el(`<div class="chip" style="font-size:14px;text-align:left;line-height:1.35">${t}</div>`, r));
+  const barra = v => `<span style="display:block;width:200px;height:8px;margin-top:3px;border-radius:4px;background:#4a3518"><span style="display:block;width:${Math.min(100, v)}%;height:100%;border-radius:4px;background:#f6c063"></span></span>`;
+  const copas = t => ganadas(t) ? ico('copa', 15).repeat(ganadas(t)) + ' ' : '';
+  const concurso = (id, meta) => copas(id) + (ganadas(id) === 4 ? 'Maestro' : `Toca ${LIGAS[liga(id)]}: ${meta(LIGA_MIN[id][liga(id)])}`);
+  (logros ? [
+    ['paseo', `Paseos: ${p}`, sig ? `${sig[1]} con amistad nivel ${sig[0]}` : 'Todos los mapas abiertos', 'paseo'],
+    ['truco', 'Concurso de trucos', concurso('trucos', n => `${n} puntos`), 'concurso'],
+    ['copa', 'Concurso de pelota', concurso('pelota', n => `${n} al vuelo`), 'concurso'],
+  ] : [
+    ['amistad', 'Amistad', `Nivel ${nivel()} de ${NIVEL_MAX}${barra(amistad())}`, 'paseo'],
+    ['aguante', 'Aguante', `Rutas más largas${barra(aguante() / 9)}`, 'paseo'],
+    ['carino', 'Cariño', `Aprende antes los trucos${barra(S.pet.carino || 0)}`, 'trucos'],
+    ['pelota', 'Agilidad', `Coge más pelotas al vuelo${barra(S.pet.agilidad || 0)}`, 'pelota'],
+  ]).forEach(([ic, titulo, nota, va], i) => filaMenu(ic, titulo, nota, (logros ? 111 : 74) + i * 74, () => ir(va)));
+  [['Cómo está', 0], ['Logros', 1]].forEach(([t, k]) => boton(t, `left:${116 + k * 128}px;top:376px;width:120px;font-size:14px;${k === +!!logros ? 'background:#f6c063;color:#2a2014;font-weight:800' : ''}`, () => ir('ficha', k)));
 }, 'Para qué sirve cada cosa y qué falta para lo siguiente.'];
 
 // acariciar de verdad: frotar con el dedo

@@ -44,7 +44,7 @@ function premia(n) {
   const antes = nivel(); S.pet.amistad = amistad() + n;
   for (let L = antes + 1; L <= nivel(); L++) {
     const oro = L % 2 === 0; if (oro) S.dorada++; if (L === NIVEL_MAX) S.tengo.corona = 1;
-    setTimeout(() => { bien(); aviso(`💗 ¡Amistad nivel ${L}!${oro ? ' Tirada dorada' : ''}`, 3500); }, 4300); // después de lo que esté pasando
+    setTimeout(() => { bien(); aviso(`${ico('amistad', 22)} ¡Amistad nivel ${L}!${oro ? ' Tirada dorada' : ''}`, 3500); }, 4300); // después de lo que esté pasando
   }
 }
 const NUEVA = fam => ({fam, nace: false, toques: 0, dias: [], hoy: {}, estudio: 0, mimos: 0, visto: {}, forma: null, amistad: 0});
