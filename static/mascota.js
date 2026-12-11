@@ -1654,20 +1654,24 @@ function tapa(hoja) {
 }
 const fondo = dibujo_ => el(`<svg class="a" width="480" height="480" viewBox="0 0 480 480" style="left:0;top:0;pointer-events:none">${dibujo_}</svg>`);
 // habitación japonesa: pared clara, ventana redonda al jardín y tatami
-const SALA = '<rect width="480" height="480" fill="#e9d6ad"/><circle cx="240" cy="190" r="132" fill="#8a5a34"/><circle cx="240" cy="190" r="120" fill="#bfe3f5"/><path d="M126 232q50-40 108-8t120-14q-14 98-114 102T126 232Z" fill="#8cc063"/><circle cx="160" cy="132" r="20" fill="#f4a6b8"/><circle cx="184" cy="120" r="15" fill="#f4a6b8"/><circle cx="142" cy="150" r="12" fill="#f4a6b8"/><path d="M240 70v240M120 190h240" stroke="#8a5a34" stroke-width="5"/><rect y="352" width="480" height="128" fill="#b9bd6e"/><path d="M0 352h480" stroke="#5a3a22" stroke-width="8"/><path d="M150 356L96 480M330 356l54 124M0 416h480" stroke="#7f8a44" stroke-width="5"/>';
+const SALA = '<rect width="480" height="480" fill="#e9d6ad"/><circle cx="240" cy="190" r="132" fill="#8a5a34"/><circle cx="240" cy="190" r="120" fill="#bfe3f5"/><path d="M127.6 232q50-40 108-8T357.6 214A120 120 0 0 1 127.6 232Z" fill="#8cc063"/><circle cx="160" cy="132" r="20" fill="#f4a6b8"/><circle cx="184" cy="120" r="15" fill="#f4a6b8"/><circle cx="142" cy="150" r="12" fill="#f4a6b8"/><path d="M240 70v240M120 190h240" stroke="#8a5a34" stroke-width="5"/><rect y="352" width="480" height="128" fill="#b9bd6e"/><path d="M0 352h480" stroke="#5a3a22" stroke-width="8"/><path d="M150 356L96 480M330 356l54 124M0 416h480" stroke="#7f8a44" stroke-width="5"/>';
 // parque: cielo con nubes, colinas, árboles, valla y césped a rayas
 const PARQUE = '<rect width="480" height="180" fill="#a8dcff"/><circle cx="372" cy="92" r="26" fill="#ffe27a"/><g fill="#fff"><circle cx="96" cy="84" r="17"/><circle cx="118" cy="75" r="22"/><circle cx="142" cy="86" r="16"/></g><path d="M0 150q90-55 200-14t160-18q70-16 120 18v44H0Z" fill="#9fd07a"/><g fill="#7a5332"><rect x="48" y="132" width="11" height="42"/><rect x="418" y="136" width="11" height="38"/></g><g fill="#4f9a4a"><circle cx="34" cy="126" r="26"/><circle cx="64" cy="110" r="32"/><circle cx="82" cy="138" r="22"/></g><g fill="#f4a6b8"><circle cx="400" cy="130" r="24"/><circle cx="426" cy="112" r="30"/><circle cx="450" cy="138" r="21"/></g><rect y="170" width="480" height="310" fill="#84c25c"/><path d="M0 206h480v22H0ZM0 268h480v34H0ZM0 348h480v42H0ZM0 436h480v44H0Z" fill="#92cd69"/><g stroke="#fff3da" stroke-width="6" stroke-linecap="round"><path d="M0 160h480M0 172h480"/><path d="M20 150v28M68 150v28M116 150v28M164 150v28M212 150v28M260 150v28M308 150v28M356 150v28M404 150v28M452 150v28"/></g>';
 
 // la clase: la mascota libre para cualquier truco. Sin textos fijos: lo que haya que saber está en el «?»
 function ayudaTrucos() {
   const filas = Object.entries(TRUCOS).map(([k, [jp, es]]) => {
-    const no = dificil(k);
-    return `<span style="display:flex;align-items:center;gap:8px;width:165px;${no ? 'opacity:.5' : ''}">${ico(no ? 'candado' : 'g_' + k, 36)}<span style="line-height:1.25"><b style="font-size:18px">${es}</b><br><small style="font-size:14px;opacity:.8">${no ? 'Amistad 5' : jp}</small>${no ? '' : barraTruco(sabe(k), 90)}</span></span>`;
+    const no = dificil(k), g = no ? null : ganancia(k);
+    // lo que le puede pasar hoy a cada truco
+    const hoy = sabe(k) >= 100 ? '¡Dominado!' : g ? `hoy +${g} %` : g === 0 ? 'ya está por hoy' : 'mañana';
+    return `<span style="display:flex;align-items:center;gap:8px;width:165px;${no ? 'opacity:.5' : ''}">${ico(no ? 'candado' : 'g_' + k, 36)}<span style="line-height:1.25"><b style="font-size:18px">${es}</b><br><small style="font-size:14px;opacity:.8">${no ? 'Amistad 5' : jp}</small>${no ? '' : barraTruco(sabe(k), 90) + `<small style="font-size:13px;font-weight:800;color:${g ? '#9fd08a' : '#c9b48a'}">${hoy}</small>`}</span></span>`;
   }).join('');
-  const hoja = el(`<button class="a" style="left:0;top:0;width:480px;height:480px;border:0;border-radius:0;padding:0;background:#15100a;color:#fff3da;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
-    <b style="font-size:20px">Haz el gesto y dale premio</b>
-    <span style="display:grid;grid-template-columns:165px 165px;gap:16px 14px;text-align:left">${filas}</span>
-    <span style="font-size:16px;opacity:.8">Toca para jugar</span></button>`);
+  const quedan = Math.max(0, trucosDia() - Object.keys(clase()).length);
+  const hoja = el(`<button class="a" style="left:0;top:0;width:480px;height:480px;border:0;border-radius:0;padding:0;background:#15100a;color:#fff3da;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px">
+    <span style="display:flex;flex-direction:column;align-items:center;line-height:1.35"><b style="font-size:19px">Gesto y premio: así aprende</b>
+    <span style="font-size:15px;color:#f6c063">${trucosDia()} trucos distintos al día · ${quedan ? `quedan ${quedan}` : 'hoy ya están'}</span></span>
+    <span style="display:grid;grid-template-columns:165px 165px;gap:9px 14px;text-align:left">${filas}</span>
+    <span style="font-size:14px;opacity:.8">Hacerlos puede siempre · toca para jugar</span></button>`);
   tapa(hoja);
 }
 
