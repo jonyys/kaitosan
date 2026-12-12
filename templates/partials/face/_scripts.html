@@ -862,6 +862,18 @@
   }
 
   socket.on("estado", (data) => aplicarEstado(data.estado));
+  {% if es_kiosko %}
+  // Saludo de arranque: se pide cuando la cara ya pinta fluida (20 cuadros seguidos sin tirones,
+  // o 8 s como mucho); antes, el baile y la boca salen a trompicones.
+  let fluidos = 0, antes = performance.now();
+  const tope = antes + 8000;
+  requestAnimationFrame(function mirar_carga(t) {
+    fluidos = t - antes < 100 ? fluidos + 1 : 0;
+    antes = t;
+    if (fluidos < 20 && t < tope) return requestAnimationFrame(mirar_carga);
+    socket.emit("cara_lista");
+  });
+  {% endif %}
   socket.on("boca", (data) => {
     // Al empezar una frase suele enfatizar con las cejas
     if (data.hablado && !hablando && Math.random() < 0.6) prox.enfasis = ahora + azar(80, 300);

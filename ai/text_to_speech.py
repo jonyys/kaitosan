@@ -801,13 +801,13 @@ class TextToSpeech:
                 on_stop()
             return
 
-        inicio = tmod.time()
+        inicio = tmod.monotonic()
         duracion_total = len(data) / self.sample_rate_device
 
         def control_boca():
             boca_abierta = False
-            while tmod.time() - inicio < duracion_total and not self._callado.is_set():
-                ahora = tmod.time() - inicio
+            while tmod.monotonic() - inicio < duracion_total and not self._callado.is_set():
+                ahora = tmod.monotonic() - inicio
 
                 # Determinar si ahora mismo estamos en un intervalo de habla
                 deberia_hablar = any(
