@@ -171,8 +171,11 @@ V.casa = ['En Japón', (pag = 0) => {
 function fichaForma(f, i) {
   const si = S.mascotas?.[f + i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;z-index:940"></div>');
   const pide = i === 4 ? ['8 días perfectos de los 10', PIDE[f][0][0].toUpperCase() + PIDE[f][0].slice(1)] : i === 3 ? ['Cuidarle bien 7 de los 10 días'] : ['Cuidarle a ratos hasta que crezca'];
-  const tarjetas = (si ? ['¡Ya la tienes! Cumpliste:'] : []).concat(pide.map(t => si ? '✓ ' + t : t)).map(t => `<div style="width:290px;box-sizing:border-box;padding:7px 14px;border-radius:16px;background:${si ? '#5a8a4a55' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
-  el(`<div class="a" style="left:80px;top:${si ? 56 : 74}px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+  // en verde lo cumplido: todo si ya la tienes; si la estás criando, lo que lleve
+  const cria = !si && S.pet?.fam === f && S.pet.forma === null ? S.pet : null, dias = cria?.dias || [];
+  const hecho = k => si || (!!cria && (i === 4 ? (k ? !!(cria.extra || PIDE[f][1](cria)) : dias.filter(x => x === 6).length >= 8) : i === 3 && dias.filter(x => x >= 5).length >= 7));
+  const tarjetas = pide.map((t, k) => `<div style="width:290px;box-sizing:border-box;padding:8px 14px;border-radius:16px;background:${hecho(k) ? '#5a8a4a' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
+  el(`<div class="a" style="left:80px;top:74px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
     <span style="display:block;width:124px;height:124px;border-radius:50%;background:#fff3da14;box-shadow:0 0 0 3px ${i === 4 ? '#ffcf4a' : '#aa8d5f'};${si ? '' : 'filter:brightness(.9)'}"><span style="display:block;line-height:0;padding:7px;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 110)}</span></span>
     <div style="font-size:22px;font-weight:800;margin-top:6px">${si ? PETS[f].n[i] : '？？？'}</div>
     <div style="font-size:13px;color:${i === 4 ? '#ffd45e' : '#f6c063'}">Forma ${i === 4 ? 'épica' : i === 3 ? 'rara' : 'normal'} · ${PETS[f].n[2]}</div>

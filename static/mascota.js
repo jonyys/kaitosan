@@ -1706,8 +1706,11 @@ V.casa = ['En Japón', (pag = 0) => {
 function fichaForma(f, i) {
   const si = S.mascotas?.[f + i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;z-index:940"></div>');
   const pide = i === 4 ? ['8 días perfectos de los 10', PIDE[f][0][0].toUpperCase() + PIDE[f][0].slice(1)] : i === 3 ? ['Cuidarle bien 7 de los 10 días'] : ['Cuidarle a ratos hasta que crezca'];
-  const tarjetas = (si ? ['¡Ya la tienes! Cumpliste:'] : []).concat(pide.map(t => si ? '✓ ' + t : t)).map(t => `<div style="width:290px;box-sizing:border-box;padding:7px 14px;border-radius:16px;background:${si ? '#5a8a4a55' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
-  el(`<div class="a" style="left:80px;top:${si ? 56 : 74}px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+  // en verde lo cumplido: todo si ya la tienes; si la estás criando, lo que lleve
+  const cria = !si && S.pet?.fam === f && S.pet.forma === null ? S.pet : null, dias = cria?.dias || [];
+  const hecho = k => si || (!!cria && (i === 4 ? (k ? !!(cria.extra || PIDE[f][1](cria)) : dias.filter(x => x === 6).length >= 8) : i === 3 && dias.filter(x => x >= 5).length >= 7));
+  const tarjetas = pide.map((t, k) => `<div style="width:290px;box-sizing:border-box;padding:8px 14px;border-radius:16px;background:${hecho(k) ? '#5a8a4a' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
+  el(`<div class="a" style="left:80px;top:74px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
     <span style="display:block;width:124px;height:124px;border-radius:50%;background:#fff3da14;box-shadow:0 0 0 3px ${i === 4 ? '#ffcf4a' : '#aa8d5f'};${si ? '' : 'filter:brightness(.9)'}"><span style="display:block;line-height:0;padding:7px;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 110)}</span></span>
     <div style="font-size:22px;font-weight:800;margin-top:6px">${si ? PETS[f].n[i] : '？？？'}</div>
     <div style="font-size:13px;color:${i === 4 ? '#ffd45e' : '#f6c063'}">Forma ${i === 4 ? 'épica' : i === 3 ? 'rara' : 'normal'} · ${PETS[f].n[2]}</div>
@@ -3000,7 +3003,7 @@ function hojaGoshuin(n, viva) {
   let t = 600, antes = [520, 120];
   const px = q => `${q[0]}px ${q[1]}px`, enP = (x, y) => [(x - base.left) * k, (y - base.top) * k];
   const escribe = (puntos, ms, pinta, rapido) => { // rapido: entre trazos de la misma letra
-    const desde = antes, lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = lejos < 4 ? 0 : Math.min(rapido ? 40 : 600, 120 + lejos * 2);
+    const desde = antes, lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = lejos < 4 ? 0 : Math.min(rapido ? 120 : 450, 100 + lejos * 2);
     antes = puntos[puntos.length - 1];
     luego(() => {
       if (!viaje) return;
@@ -3015,22 +3018,31 @@ function hojaGoshuin(n, viva) {
     g.style.opacity = 0;
     if (g.parentNode.classList.contains('ti')) {
       const r = g.getBoundingClientRect(), alto = r.height * k, grande = alto > 50;
-      // un trazo del pincel por cada trazo de la letra (la fecha, pequeña, con tres como mucho), de arriba abajo
-      const partes = Math.min(grande ? 14 : 3, TRAZOS[g.textContent.trim()] || 4), ms = grande ? 100 : 60;
-      for (let p = 0; p < partes; p++) {
-        const y0 = -10 + 120 * p / partes, y1 = -10 + 120 * (p + 1) / partes, ym = r.top + r.height * (p + .5) / partes;
-        const hasta = x => `polygon(-20% -20%, 120% -20%, 120% ${y0}%, ${x}% ${y0}%, ${x}% ${y1}%, -20% ${y1}%)`;
-        escribe([enP(r.left, ym), enP(r.right, ym)], ms, () => {
-          window.KaitoSonido?.play('pincel', (ms + 20) / 1000);
-          g.style.opacity = ''; g.style.clipPath = p === partes - 1 ? '' : hasta(120);
-          g.animate([{clipPath: hasta(-20)}, {clipPath: hasta(120)}], {duration: ms});
+      // como se escribe de verdad: la letra por zonas (dos por fila, de arriba abajo) y en cada una un trazo corto y
+      // tranquilo, unos tumbados y otros hacia abajo; el pincel solo recorre ese trozo
+      const n = Math.max(2, Math.min(grande ? 8 : 2, TRAZOS[g.textContent.trim()] || 4)), filas = Math.ceil(n / 2), ms = grande ? 190 : 120;
+      const px_ = v => r.left + r.width * v / 100, py_ = v => r.top + r.height * v / 100;
+      for (let p = 0; p < n; p++) {
+        const f = p >> 1, sola = p === n - 1 && n % 2, y0 = f ? 100 * f / filas : -20, y1 = f === filas - 1 ? 120 : 100 * (f + 1) / filas;
+        const x0 = p % 2 ? 50 : -20, x1 = p % 2 || sola ? 120 : 50, abajo = p % 4 === 1 || p % 4 === 2;
+        const forma = (x, y) => `polygon(-20% -20%, 120% -20%, 120% ${y0}%, ${x1}% ${y0}%, ${x1}% ${y}%, ${x}% ${y}%, ${x}% ${y1}%, -20% ${y1}%)`;
+        // tumbado: se abre de izquierda a derecha; hacia abajo: de arriba abajo
+        const de = abajo ? `polygon(-20% -20%, 120% -20%, 120% ${y0}%, ${x1}% ${y0}%, ${x1}% ${y0}%, ${x0}% ${y0}%, ${x0}% ${y1}%, -20% ${y1}%)` : forma(x0, y1);
+        const a = abajo ? `polygon(-20% -20%, 120% -20%, 120% ${y0}%, ${x1}% ${y0}%, ${x1}% ${y1}%, ${x0}% ${y1}%, ${x0}% ${y1}%, -20% ${y1}%)` : forma(x1, y1);
+        const cx = (Math.max(0, x0) + Math.min(100, x1)) / 2, cy = (Math.max(0, y0) + Math.min(100, y1)) / 2;
+        const ancho = Math.min(100, x1) - Math.max(0, x0), altoZona = Math.min(100, y1) - Math.max(0, y0);
+        const puntos = abajo ? [[cx + 3, cy - altoZona * .35], [cx - 2, cy + altoZona * .35]] : [[cx - ancho * .32, cy - 2], [cx + ancho * .32, cy + 3]];
+        escribe(puntos.map(([x, y]) => enP(px_(x), py_(y))), ms, () => {
+          window.KaitoSonido?.play('pincel', ms / 1000);
+          g.style.opacity = ''; g.style.clipPath = p === n - 1 ? '' : a;
+          g.animate([{clipPath: de}, {clipPath: a}], {duration: ms, easing: 'ease-in-out'});
         }, p > 0);
-        t += 25; // se levanta el pincel
+        t += 40; // se levanta el pincel
       }
       return;
     }
     // los dibujos, a tramos: cuanto más largo el trazo, más pinceladas
-    const trazo = g.getTotalLength(), partes = Math.max(1, Math.min(9, Math.round(trazo / 60))), m = g.getScreenCTM(), ms = Math.min(420, 90 + trazo * 3.5 / partes);
+    const trazo = g.getTotalLength(), partes = Math.max(1, Math.min(9, Math.round(trazo / 60))), m = g.getScreenCTM(), ms = Math.max(200, Math.min(520, trazo * 6 / partes));
     const punto = f => { const q = g.getPointAtLength(trazo * f).matrixTransform(m); return enP(q.x, q.y); };
     g.setAttribute('pathLength', 1); g.style.strokeDasharray = '1 2';
     const relleno = g.getAttribute('fill'); if (relleno) g.style.fillOpacity = 0; // la silueta: primero el contorno
@@ -3235,7 +3247,7 @@ V.sellos[1] = arg => {
   if (arg === 'como') return lista();
   if (arg.anuncia) { // primero el anuncio y, al acabar, la hoja en blanco que se va escribiendo
     anunciaSello(arg.n);
-    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }, 40000); }, 5850);
+    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }, 50000); }, 5850);
   } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
   else if (typeof arg === 'object') abreLibreta(arg.abre);
   else acordeon(arg);
