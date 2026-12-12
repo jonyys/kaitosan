@@ -3,7 +3,7 @@
 COSAS.length = 0; COSAS.push(...%COSAS%);
 const MENU = %MENU%, EXTRA = %EXTRA%;
 // lo que viene de serie no toca nunca, y lo exclusivo se gana haciendo algo
-const DE_SERIE = ['hachimaki', 'gorra', 'bonsai', 'tapiz-sakura', 'tapiz-crema', 'solado-tatami', 'solado-madera', 'moqueta-nada', 'moqueta-rosa'];
+const DE_SERIE = ['hachimaki', 'gorra', 'bonsai', 'tapiz-sakura', 'tapiz-crema', 'solado-tatami', 'solado-madera', 'moqueta-nada', 'moqueta-rosa', 'puerta-madera'];
 const sePremia = c => !EXCLUSIVOS[c.id] && !DE_SERIE.includes(c.id);
 const EXCLUSIVOS = {corona: 'con amistad nivel 10', flor: 'paseando por el parque', sol: 'paseando por la playa', kasa: 'paseando por el santuario', gato: 'paseando por el festival', 'moqueta-estrella': 'ganando el concurso maestro de trucos', 'tapiz-arcoiris': 'ganando el concurso maestro de pelota'};
 document.body.insertAdjacentHTML('beforeend', %DEFS%);
@@ -18,18 +18,24 @@ const GAFAS = {
   gcorazon: lentes('<path d="M0 62C-84 12-80-62-34-62q24 0 34 26 10-26 34-26C80-62 84 12 0 62z" fill="#ffb7ce88" stroke="#ff5c8a" stroke-width="10" stroke-linejoin="round"/><path d="M-50-26q6-20 26-18" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>', 'M141 60q44-26 88 0', '#ff5c8a'),
   gestrella: lentes('<path d="M0-72L22-24 74-18 36 18 46 70 0 44-46 70-36 18-74-18-22-24z" fill="#ffe9a077" stroke="#f2a93b" stroke-width="10" stroke-linejoin="round"/><path d="M-30-12l6-18 6 18 18 6-18 6-6 18-6-18-18-6z" fill="#fff"/>', 'M145 66q40-20 80 0', '#f2a93b'),
 };
+// los objetos con dibujo vectorial (v) van a tamaño de la cara, sujetos a la pieza que se mueve: [pieza, su centro en y]
+const ANCLA = {gorro: ['.eyebrows', 105], gafas: ['.eyes', 228], boca: ['', 239], cuello: ['', 239]};
 function viste() {
   document.querySelectorAll('.acc').forEach(n => n.remove());
   const face = document.getElementById('face');
   const pon = (donde, estilo, svg) => svg && face.querySelector(donde)?.insertAdjacentHTML('beforeend', `<div class="acc" style="${estilo}">${svg}</div>`);
-  const g = S.puesto.gorro, o = S.puesto.gafas;
-  if (g === 'auric') pon('.eyes', 'left:50%;top:50%;transform:translate(-50%,-58%);font-size:450px', art(g));
-  else pon('.eyebrows', 'left:50%;bottom:calc(100% - 46px);margin-left:-65px;font-size:130px', art(g));
-  pon('.eyes', 'left:50%;top:50%;transform:translate(-50%,-50%);width:370px', GAFAS[o]);
   face.style.position = 'relative';
+  const viejo = id => cosa(id)?.v ? '' : art(id);
+  Object.entries(ANCLA).forEach(([tipo, [donde, cy]]) => {
+    const v = cosa(S.puesto[tipo])?.v; if (!v) return;
+    const [x, y, w, h] = v.caja;
+    (donde ? face.querySelector(donde) : face)?.insertAdjacentHTML('beforeend', `<div class="acc acc-${tipo}" style="left:50%;top:50%;margin:${y - cy}px 0 0 ${x - 242}px"><svg viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}">${v.s}</svg></div>`);
+  });
+  pon('.eyebrows', 'left:50%;bottom:calc(100% - 46px);margin-left:-65px;font-size:130px', viejo(S.puesto.gorro));
+  pon('.eyes', 'left:50%;top:50%;transform:translate(-50%,-50%);width:370px', GAFAS[S.puesto.gafas]);
   const extra = (estilo, svg) => svg && face.insertAdjacentHTML('beforeend', `<div class="acc" style="${estilo}">${svg}</div>`);
-  extra('left:50%;bottom:18px;margin-left:-55px;font-size:110px', art(S.puesto.boca));
-  extra('left:50%;top:calc(100% - 34px);margin-left:-50px;font-size:100px', art(S.puesto.cuello));
+  extra('left:50%;bottom:18px;margin-left:-55px;font-size:110px', viejo(S.puesto.boca));
+  extra('left:50%;top:calc(100% - 34px);margin-left:-50px;font-size:100px', viejo(S.puesto.cuello));
   const f = FONDOS[S.puesto.fondo];
   document.documentElement.style.setProperty('--cara-fondo', f || '#15100a');
   document.body.style.background = f || '';
@@ -154,6 +160,7 @@ const aCelda = (x, y) => { const a = (x - 240) / TW, b = (y - 185) / TH, c = v =
 const DESPL = {}; // hasta dónde se había corrido cada lista de decorar
 // la puerta de salida, en la pared derecha: shōji de madera con su cartel 出口
 const PUERTA = `<g transform="matrix(1 .5 0 1 332 231)"><rect x="-5" y="-93" width="62" height="93" rx="3" fill="#6b4528"/><rect width="52" height="88" y="-88" fill="#a8743f"/><rect x="6" y="-82" width="40" height="52" fill="#fff6dc"/><path d="M19-82v52M33-82v52M6-65h40M6-47h40" stroke="#a8743f" stroke-width="3"/><path d="M6-22h40v16H6z" fill="#8a5a30"/><circle cx="8" cy="-34" r="3.5" fill="#ffd45e"/><rect x="-1" y="-122" width="54" height="25" rx="5" fill="#2f7a4a" stroke="#fff3da" stroke-width="2"/><g text-anchor="middle" fill="#fff" font-weight="800" font-family="'M PLUS Rounded 1c',sans-serif"><text x="26" y="-112" font-size="7">でぐち</text><text x="26" y="-100" font-size="13">出口</text></g></g>`;
+const PUERTAS = {madera: ['Madera', PUERTA]}; // las demás llegan en capa10
 V.cuarto[1] = (estado, fondo) => {
   if (!estado && !fondo) return ir('mascota');
   S.sala ||= SALA0();
@@ -166,7 +173,7 @@ V.cuarto[1] = (estado, fondo) => {
     <path d="M50 280L240 185V55L50 150z" fill="url(#p-izq)"/><path d="M240 185L430 280V150L240 55z" fill="url(#p-der)"/><path d="M240 185L430 280V150L240 55z" fill="#0002"/>
     <path d="M240 185L430 280 240 375 50 280z" fill="url(#p-suelo)"/>
     <path d="M50 280L240 185 430 280M240 185V55" fill="none" stroke="#7a5430" stroke-width="5"/><path d="M50 280v10L240 385l190-95v-10L240 375z" fill="#6b4528"/>
-    <g transform="translate(240 280)">${ALFOMBRAS[sala.alfombra][1]}</g>${PUERTA}
+    <g transform="translate(240 280)">${ALFOMBRAS[sala.alfombra][1]}</g>${(PUERTAS[sala.puerta] || PUERTAS.madera)[1]}
     ${h < 6 || h >= 20 ? '<path d="M240 185L430 280 240 375 50 280zM50 280V150L240 55l190 95v130L240 185z" fill="#10184055"/>' : ''}</svg>`);
   // al decorar, el cuarto sube y se encoge como la cara en el armario; sala = coordenadas de dentro
   const K = .8, DX = 48, DY = 8, aSala = (x, y) => edita ? [(x - DX) / K, (y - DY) / K] : [x, y];
@@ -200,7 +207,7 @@ V.cuarto[1] = (estado, fondo) => {
   capa = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;pointer-events:none;z-index:0;transform-origin:0 0;transform:translate(${DX}px,${DY}px) scale(${K})"></div>`);
   capa.append(...[...P.children].filter(n => n !== capa));
   const c = el('<div class="a arm-cajon" style="z-index:900"><i></i></div>'), tabs = el('<div class="arm-tabs"></div>', c);
-  [['muebles','Muebles'],['pared','Paredes'],['suelo','Suelo'],['alfombra','Alfombra']].forEach(([t, n]) =>
+  [['muebles','Muebles'],['pared','Paredes'],['suelo','Suelo'],['alfombra','Alfombra'],['puerta','Puerta']].forEach(([t, n]) =>
     el(`<button class="${t === tab ? 'on' : ''}">${n}</button>`, tabs).onclick = () => { pop(); ir('cuarto', t); });
   const r = fila(376, 72); r.classList.add('arm-fila'); r.style.zIndex = 950;
   const mini = (html, sel, f) => {
@@ -222,12 +229,12 @@ V.cuarto[1] = (estado, fondo) => {
       elegido = null; guardar(); pop(); ir('cuarto', 'muebles');
     };
   } else {
-    const grupo = {pared: PAREDES, suelo: SUELOS, alfombra: ALFOMBRAS}[tab];
+    const grupo = {pared: PAREDES, suelo: SUELOS, alfombra: ALFOMBRAS, puerta: PUERTAS}[tab];
     Object.entries(grupo).forEach(([id, def]) => {
-      const muestra = tab === 'alfombra' ? `<svg viewBox="-100 -60 200 120" width="1em" height="1em">${def[1] || '<path d="M-60-40L60 40M60-40L-60 40" stroke="#888" stroke-width="12"/>'}</svg>`
+      const muestra = tab === 'puerta' ? cosa('puerta-' + id).ic : tab === 'alfombra' ? `<svg viewBox="-100 -60 200 120" width="1em" height="1em">${def[1] || '<path d="M-60-40L60 40M60-40L-60 40" stroke="#888" stroke-width="12"/>'}</svg>`
         : `<svg viewBox="0 0 60 60" width="1em" height="1em"><defs>${pat('m-' + tab + id, def[1], def[2], def[3])}</defs><rect width="60" height="60" rx="10" fill="url(#m-${tab + id})"/></svg>`;
       const si = S.tengo[GRUPOS[tab][0] + '-' + id];
-      mini(si ? muestra : `<span style="position:relative;line-height:1"><span style="opacity:.3">${muestra}</span><span style="position:absolute;left:0;right:0;top:6px;font-size:22px;text-align:center">🔒</span></span>`, sala[tab] === id, () => { if (!si) return aviso('Se gana en el gachapón o en las clases', 2600); sala[tab] = id; guardar(); pop(); ir('cuarto', tab); });
+      mini(si ? muestra : `<span style="position:relative;line-height:1"><span style="opacity:.3">${muestra}</span><span style="position:absolute;left:0;right:0;top:6px;font-size:22px;text-align:center">🔒</span></span>`, (sala[tab] || 'madera') === id, () => { if (!si) return aviso('Se gana en el gachapón o en las clases', 2600); sala[tab] = id; guardar(); pop(); ir('cuarto', tab); });
     });
   }
   // la lista sigue donde estaba al elegir o colocar algo

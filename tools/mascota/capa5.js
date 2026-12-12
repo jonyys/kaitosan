@@ -28,10 +28,12 @@ Object.assign(ALFOMBRAS, {
   onigiri: ['Onigiri', '<path d="M0-48Q14-48 70 20Q84 44 50 46H-50Q-84 44-70 20Q-14-48 0-48z" fill="#fff6ee"/><path d="M-26 10h52v36h-52z" fill="#26382c"/>'],
 });
 
-const muestraDe = (tipo, id, def) => tipo === 'moqueta'
+const muestraDe = (tipo, id, def) => tipo === 'puerta'
+  ? `<svg viewBox="314 100 96 166" width="1em" height="1em" style="vertical-align:middle">${def[1]}</svg>`
+  : tipo === 'moqueta'
   ? `<svg viewBox="-100 -60 200 120" width="1em" height="1em" style="vertical-align:middle">${def[1] || '<path d="M-60-40L60 40M60-40L-60 40" stroke="#888" stroke-width="12"/>'}</svg>`
   : `<svg viewBox="0 0 60 60" width="1em" height="1em" style="vertical-align:middle"><defs>${pat('x-' + tipo + id, def[1], def[2], def[3])}</defs><rect width="60" height="60" rx="10" fill="url(#x-${tipo + id})"/></svg>`;
-const GRUPOS = {pared: ['tapiz', PAREDES, 'Pared'], suelo: ['solado', SUELOS, 'Suelo'], alfombra: ['moqueta', ALFOMBRAS, 'Alfombra']};
+const GRUPOS = {pared: ['tapiz', PAREDES, 'Pared'], suelo: ['solado', SUELOS, 'Suelo'], alfombra: ['moqueta', ALFOMBRAS, 'Alfombra'], puerta: ['puerta', PUERTAS, 'Puerta']};
 const RAROS = ['galaxia', 'atardecer', 'estanque', 'cosmos', 'koi', 'momiji'], DORADOS = ['arcoiris', 'estrella'];
 Object.values(GRUPOS).forEach(([tipo, grupo, n]) => Object.entries(grupo).forEach(([id, def]) =>
   COSAS.push({id: `${tipo}-${id}`, ic: muestraDe(tipo, id, def), jp: `${n} ${def[0].toLowerCase()}`, tipo, r: DORADOS.includes(id) ? 2 : RAROS.includes(id) ? 1 : 0, f: null})));
@@ -39,7 +41,7 @@ DE_SERIE.forEach(id => S.tengo[id] = 1);
 
 // premio de clase: algo para la casa que aún no tengas
 function premioDeClase() {
-  const libres = COSAS.filter(c => ['tapiz','solado','moqueta','mueble','pared'].includes(c.tipo) && !S.tengo[c.id] && sePremia(c));
+  const libres = COSAS.filter(c => ['tapiz','solado','moqueta','puerta','mueble','pared'].includes(c.tipo) && !S.tengo[c.id] && sePremia(c));
   if (!libres.length) return;
   const c = azar(libres); S.tengo[c.id] = 1; guardar();
   setTimeout(() => {
@@ -196,9 +198,9 @@ function resumen(lista) {
 }
 
 V.gacha = ['Gachapón', () => {
-  // la tirada del día: una ficha la primera vez que se entra, y se avisa solo entonces
+  // las tiradas del día: dos fichas la primera vez que se entra, y se avisa solo entonces
   const hoy = new Date().toDateString(), regalo = S.gratisDia !== hoy;
-  if (regalo) { S.gratisDia = hoy; S.rep++; guardar(); }
+  if (regalo) { S.gratisDia = hoy; S.rep += 2; guardar(); }
   cabecera('ガチャガチャ');
   P.style.background = 'radial-gradient(circle at 50% 40%,#5a1c3a,#1a0c18 70%)';
   const luces = [...Array(24)].map((_, i) => { const a = i / 24 * 6.28; return `<circle cx="${240 + Math.cos(a) * 222}" cy="${240 + Math.sin(a) * 222}" r="5" fill="${i % 2 ? '#ffd45e' : '#ff8fab'}"><animate attributeName="opacity" values="1;.2;1" dur="1s" begin="${i % 2 * .5}s" repeatCount="indefinite"/></circle>`; }).join('');
@@ -278,6 +280,6 @@ V.gacha = ['Gachapón', () => {
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
   boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta(cinco()); });
-  if (regalo) aviso('🎁 La primera tirada de hoy es gratis: +1 ficha', 2600); else if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
-}, 'Gira la manivela (100 ¥, o gratis con la ficha del día o con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
+  if (regalo) aviso('🎁 Hoy tienes dos tiradas gratis: +2 fichas', 2600); else if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
+}, 'Gira la manivela (100 ¥, o gratis: hay dos fichas al día y las de repetidos) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
 

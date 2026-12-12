@@ -257,7 +257,7 @@
     // armario y cuarto, por tipos (la lista la manda la pantalla del robot)
     // las mismas secciones y en el mismo orden que en el robot: el armario de la cara y luego decorar la casa
     var SECCIONES = [['Gorros', ['gorro']], ['Gafas', ['gafas']], ['Cuello', ['cuello']], ['Bigote', ['boca']], ['Fondo', ['fondo']],
-      ['Muebles y adornos', ['mueble', 'figura', 'pared']], ['Paredes', ['tapiz']], ['Suelo', ['solado']], ['Alfombra', ['moqueta']]];
+      ['Muebles y adornos', ['mueble', 'figura', 'pared']], ['Paredes', ['tapiz']], ['Suelo', ['solado']], ['Alfombra', ['moqueta']], ['Puerta', ['puerta']]];
     var puestos = [].concat.apply([], SECCIONES.map(function (x) { return x[1]; }));
     var cosas = g.catalogo || [];
     $('#ms-cosas').innerHTML = SECCIONES.concat([['Otros', null]]).map(function (sec) {

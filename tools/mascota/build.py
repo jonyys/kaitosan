@@ -30,6 +30,7 @@ def cambia(a, b, n=1):
 exec(R(S + '/capa.py'))
 exec(R(S + '/capa2.py'))
 exec(R(S + '/capa3.py'))
+exec(R(S + '/capa10.py'))
 
 # ── lo que en la demo era de mentira ──
 cambia("window.kaitoDormirse = () => {}; window.kaitoIrAlReloj = () => {};\n", "")

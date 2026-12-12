@@ -6,6 +6,8 @@
 #demo.sobre{pointer-events:auto}
 #demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}
 .acc{position:absolute;pointer-events:none;z-index:4;line-height:0}
+.face.sensei :is(.acc-gafas,.acc-boca,.acc-cuello){display:none}
+.acc svg{overflow:visible}
 .acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}
 .acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}
 /* la mascota: caras (ojos y boca según cómo está) y adornos */
