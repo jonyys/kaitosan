@@ -164,7 +164,7 @@ function hojaGoshuin(n, viva) {
       const ms = grande ? Math.min(1500, alto * 14) : 380;
       // letra grande: tres pasadas suaves de arriba abajo; pequeña (la fecha): una sola, hacia abajo
       const puntos = (grande ? [[.25, .15], [.75, .28], [.28, .55], [.74, .68], [.5, .9]] : [[.4, .15], [.6, .85]]).map(([x, y]) => enP(r.left + r.width * x, r.top + r.height * y));
-      escribe(puntos, ms, () => { g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms, easing: 'ease-in-out'}); });
+      escribe(puntos, ms, () => { window.KaitoSonido?.play('pincel', ms / 1000); g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms, easing: 'ease-in-out'}); });
       return;
     }
     const trazo = g.getTotalLength(), ms = Math.min(2400, 450 + trazo * 6), m = g.getScreenCTM();
@@ -176,7 +176,7 @@ function hojaGoshuin(n, viva) {
     const lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = Math.min(600, 120 + lejos * 2);
     luego(() => { pincel.style.translate = px(puntos[0]); pincel.animate([{translate: px(desde)}, {translate: px(puntos[0])}], {duration: viaje, easing: 'ease-in-out'}); }, t);
     t += viaje;
-    luego(() => { g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); pincel.style.translate = px(puntos[24]); pincel.animate(puntos.map(q => ({translate: px(q)})), {duration: ms}); }, t);
+    luego(() => { window.KaitoSonido?.play('pincel', ms / 1000); g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); pincel.style.translate = px(puntos[24]); pincel.animate(puntos.map(q => ({translate: px(q)})), {duration: ms}); }, t);
     t += ms;
     if (relleno) luego(() => g.style.fillOpacity = '', t);
   });
@@ -192,7 +192,7 @@ function hojaGoshuin(n, viva) {
     const w = Math.max(44, Math.min(150, s.w * k)), alto = w * 180 / 140;
     const m = el(`<div class="a" style="left:${(s.x - base.left) * k - w / 2}px;top:${(s.y - base.top) * k - alto * 155 / 180}px;line-height:0;pointer-events:none">${SELLADOR(w, alto)}</div>`);
     m.animate([{translate: '0 -480px'}, {translate: '0 0'}], {duration: 380, easing: 'ease-in'});
-    luego(() => { s.g.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); if (i === golpes.length - 1) window.KaitoSonido?.play('rin'); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
+    luego(() => { s.g.forEach(g => g.style.opacity = ''); window.KaitoSonido?.play('estampa'); if (i === golpes.length - 1) window.KaitoSonido?.play('rin'); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
   }, t + 200 + i * 950));
 }
 
@@ -359,7 +359,7 @@ V.sellos[1] = arg => {
   if (arg === 'como') return lista();
   if (arg.anuncia) { // primero el anuncio y, al acabar, la hoja en blanco que se va escribiendo
     anunciaSello(arg.n);
-    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => ir('cara'), 40000); }, 4350);
+    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }, 40000); }, 4350);
   } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
   else if (typeof arg === 'object') abreLibreta(arg.abre);
   else acordeon(arg);

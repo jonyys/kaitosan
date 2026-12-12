@@ -255,6 +255,7 @@ V.hanabi[1] = () => {
     <rect y="438" width="480" height="80" fill="#0a0f2a"/>
     <g stroke="#ffcf6a" stroke-width="3" stroke-linecap="round" opacity=".35"><path d="M176 448h22M184 458h10M330 446h30M340 458h16M276 450h14M104 452h18M410 448h14"/></g>
     <path d="M30 372q90 26 175 20M300 390q80 8 150-26" stroke="#8a6a3e" stroke-width="1.5" fill="none" opacity=".7"/>
+    ${[[30, 372], [205, 392], [300, 390], [450, 364]].map(([px, py]) => `<rect x="${px - 3.5}" y="${py - 6}" width="7" height="${448 - py}" rx="2" fill="#7a5530"/><rect x="${px - 6}" y="${py - 11}" width="12" height="6" rx="2" fill="#a8362c"/><ellipse cx="${px}" cy="443" rx="9" ry="3" fill="#000" opacity=".35"/>`).join('')}
     ${farol(58, 391)}${farol(104, 401)}${farol(160, 404)}${farol(352, 402)}${farol(402, 390)}</g>
   </svg>`));
   const x = cv.getContext('2d'); x.scale(.5, .5); const az = Math.random, estrellas = [...Array(60)].map(() => [az() * 480, az() * 330, az() * 1.2 + .4]);
@@ -277,10 +278,16 @@ V.hanabi[1] = () => {
     flash = {x:cx, y:cy, c:c1, v:1};
   };
   const lanza = () => { if (tiro === total) return fin('hanabi', Math.max(0, puntos - (buenos - 3)), `Fuegos perfectos: ${puntos} de ${buenos}`); humo = humos.includes(tiro); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; marca(); window.KaitoSonido?.play('cohete', dura / 1000); };
+  const cartel = (grande, pequeno, color) => {
+    const v = el(`<div class="c" style="top:250px;display:flex;justify-content:center;pointer-events:none;z-index:40"><div style="position:relative;padding:8px 26px 10px;border-radius:22px;background:${color};border:4px solid #fff3da;box-shadow:0 0 22px ${color},0 6px 0 #0006;color:#fff3da;line-height:1.15"><b style="display:block;font-size:28px;white-space:nowrap">${grande}</b><span style="display:block;font-size:14px;white-space:nowrap">${pequeno}</span>${[[-14, -12, 20], [100, -6, 14], [92, 88, 18], [-10, 80, 12]].map(([x, y, t]) => `<svg viewBox="-10 -10 20 20" width="${t}" height="${t}" style="position:absolute;left:${x}%;top:${y}%"><path d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5z" fill="#ffd45e"/></svg>`).join('')}</div></div>`);
+    v.firstChild.animate([{scale: .3, rotate: '-10deg'}, {scale: 1.15, rotate: '3deg', offset: .6}, {scale: 1, rotate: '-2deg'}], {duration: 380});
+    v.firstChild.style.rotate = '-2deg';
+    luego(() => v.remove(), 950);
+  };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
-    if (humo) { if (ok === null) aviso('¡Bien! Era humo', 900); else { puntos = Math.max(0, puntos - 1); mal(); aviso('¡Ese era de humo! −1', 1000); } }
-    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('¡Bien!', 900); } else { mal(); aviso('¡Se te ha escapado!', 900); }
+    if (humo) { if (ok === null) cartel('¡Bien visto!', 'Era de humo', '#3f86a8'); else { puntos = Math.max(0, puntos - 1); mal(); cartel('¡Humo!', '−1 punto', '#6a5a78'); } }
+    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); cartel('¡Precioso!', '+1', '#d9583f'); } else { mal(); cartel('¡Uy!', 'Se te ha escapado', '#6a5a48'); }
     marca();
     luego(lanza, ok && !humo ? 1900 : 1000);
   };

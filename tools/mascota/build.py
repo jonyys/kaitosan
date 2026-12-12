@@ -88,3 +88,9 @@ open('static/mascota.js', 'w', encoding='utf-8', newline='\n').write(salida)
 # nombres de cada familia (huevo, bebé, normal, raro, épico) para el panel de mascotas de la web
 open('static/mascota_familias.json', 'w', encoding='utf-8', newline='\n').write(json.dumps({f: d['n'] for f, d in PETS.items()}, ensure_ascii=False, indent=1))
 print(len(salida))
+# los veinte sellos (nombre y cómo se ganan) para elegirlos en el panel de mascotas
+c8 = R(S + '/capa8.js')
+nombres = json.loads('[' + re.search(r"const ROMAJI = \[(.*?)\];", c8).group(1).replace("'", '"') + ']')
+como = [m[1] for m in re.findall(r",'([^',]+)','([^']+)'\],\s*\n", c8)]
+assert len(nombres) == len(como) == 20, (len(nombres), len(como))
+open('static/mascota_sellos.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(list(zip(nombres, como)), ensure_ascii=False, indent=1))

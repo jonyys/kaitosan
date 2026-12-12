@@ -31,7 +31,11 @@ h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:
 .it small{position:absolute;bottom:1px;right:6px;font-size:13px}
 .sombra{filter:brightness(0) invert(.25)}
 #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}
-#aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}
+#aviso span{position:relative;display:inline-block;max-width:100%;box-sizing:border-box;padding:8px 22px 9px;border-radius:22px;border:4px solid #fff3da;color:#fff3da;font-size:18px;font-weight:800;line-height:1.25;background:#3f86a8;box-shadow:0 0 18px #3f86a899,0 5px 0 #0006;rotate:-2deg}
+#aviso.mal span{background:#6a5a48;box-shadow:0 0 14px #6a5a4899,0 5px 0 #0006}
+#aviso.bien span{background:#d9583f;box-shadow:0 0 22px #d9583fcc,0 5px 0 #0006}
+#aviso.bien span::before,#aviso.bien span::after{content:'✦';position:absolute;color:#ffd45e;font-size:22px;line-height:1;left:-13px;top:-14px}
+#aviso.bien span::after{left:auto;top:auto;right:-12px;bottom:-13px;font-size:18px}
 .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}
 @keyframes sube{to{transform:translateY(-90px);opacity:0}}
 @keyframes bote{50%{transform:translateY(-10px)}}
@@ -106,7 +110,14 @@ function el(html, donde = P) { donde.insertAdjacentHTML('beforeend', html); retu
 let volviendo = false; // se ha pulsado una ✕: ir() vuelve por donde se vino
 function boton(texto, estilo, f, clase = '') { const x = clase === 'volver', b = el(`<button class="a ${clase}" style="${estilo}">${x ? '✕' : texto}</button>`); if (x) b.setAttribute('aria-label', 'Salir'); b.onclick = x ? () => { volviendo = true; f(); volviendo = false; } : f; return b; }
 let tAviso;
-function aviso(t, ms = 2200) { $('#aviso')?.remove(); el(`<div id="aviso"><span>${t}</span></div>`); clearTimeout(tAviso); tAviso = setTimeout(() => $('#aviso')?.remove(), ms); }
+// el color lo da lo que dice: premio (con destellos), «no se puede» o indicación
+const AVISO_MAL = /No te llega|Te faltan|negros|Primero tiene|Hoy ya|Acabas de jugar|Se abre con|Aún no|No he podido/, AVISO_BIEN = /conseguido|gratis|\+\d|Amistad nivel|dorada|Me encanta|dominado|Nacido|crecido|adulto|ÉPICA|rara|Reluciente|Qué limpio|Regalo/i;
+function aviso(t, ms = 2200) {
+  $('#aviso')?.remove();
+  const a = el(`<div id="aviso" class="${AVISO_MAL.test(t) ? 'mal' : AVISO_BIEN.test(t) ? 'bien' : ''}"><span>${t}</span></div>`);
+  a.firstChild.animate([{scale: .3}, {scale: 1.12, offset: .6}, {scale: 1}], {duration: 340});
+  clearTimeout(tAviso); tAviso = setTimeout(() => a.remove(), ms);
+}
 function vuela(ic, x, y) { const v = el(`<div class="vuela" style="left:${x - 15}px;top:${y - 15}px">${ic}</div>`); setTimeout(() => v.remove(), 1200); }
 function xy(e) { const r = P.getBoundingClientRect(); return [(e.clientX - r.left) * 480 / r.width, (e.clientY - r.top) * 480 / r.height]; }
 function dedo(nodo, baja, mueve, sube) {
@@ -408,7 +419,7 @@ V.kingyo = ['きんぎょすくい', () => {
     <g fill="#5a9a5a"><path d="M84 300a34 34 0 1 0 20-30l12 30z"/><path d="M392 180a26 26 0 1 0 14-24l9 24z"/></g><g fill="#f4a6b8"><circle cx="112" cy="316" r="8"/><circle cx="396" cy="190" r="6"/></g>
     <g fill="#cfd8d0" opacity=".5"><ellipse cx="190" cy="400" rx="13" ry="8"/><ellipse cx="220" cy="412" rx="9" ry="6"/><ellipse cx="312" cy="396" rx="11" ry="7"/></g>`);
   cabecera('きんぎょすくい', 'juegos');
-  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null;
+  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null, chapoteo = 0, roto = false;
   const info = el('<div class="c" style="top:62px"></div>');
   const pinta = () => {
     info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<b style="min-width:34px;color:${seg <= 10 ? '#ff8f7a' : '#ffe58f'}">${seg}s</b><span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
@@ -419,7 +430,7 @@ V.kingyo = ['きんぎょすくい', () => {
   // la red solo se mueve cogiéndola (aro o mango) y arrastrando: tocar en otro sitio no la lleva allí
   let aro = [240, 345], agarre = null, andado = 0;
   const coloca = () => { poi.style.left = aro[0] - 45 + 'px'; poi.style.top = aro[1] - 45 + 'px'; }; coloca();
-  const seRompe = () => fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`);
+  const seRompe = () => { if (roto) return; roto = true; window.KaitoSonido?.play('rota'); fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); };
   dedo(P, (x, y, e) => {
     if (e.target.closest('button') || Math.abs(x - aro[0]) > 62 || y < aro[1] - 62 || y > aro[1] + 110) return;
     agarre = [aro[0] - x, aro[1] - y]; andado = 0; poi.style.transform = 'scale(.9)';
@@ -427,6 +438,7 @@ V.kingyo = ['きんぎょすくい', () => {
     if (!agarre) return;
     const q = [Math.max(75, Math.min(405, x + agarre[0])), Math.max(85, Math.min(415, y + agarre[1]))];
     vel = Math.hypot(q[0] - aro[0], q[1] - aro[1]); aro = q; andado += vel; coloca();
+    if (vel > 1.5 && performance.now() - chapoteo > 190) { chapoteo = performance.now(); window.KaitoSonido?.play('chapoteo'); }
     papel -= vel * .028 + (vel > 8 ? vel / 2.2 : 0); pinta(); if (papel <= 0) seRompe();
   }, () => {
     if (!agarre) return;
@@ -438,15 +450,16 @@ V.kingyo = ['きんぎょすくい', () => {
       // algunos se escurren: se dan la vuelta justo al sacarlos (cada pez, solo una vez)
       if (!p.malo && !p.esquivo && Math.random() < .4) { p.esquivo = true; p.a = Math.atan2(p.y - aro[1], p.x - aro[0]); p.prisa = 650; vuela('💨', p.x, p.y); window.KaitoSonido?.play('esquiva'); return; }
       cogido = true; p.n.remove(); peces.splice(peces.indexOf(p), 1);
-      if (p.malo) { papel -= 22; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); }
+      if (p.malo) { papel -= 22; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); window.KaitoSonido?.play('pesca'); }
     });
     if (!cogido) papel -= 6; // sacarla vacía también la moja
     pinta();
+    if (papel <= 0) window.KaitoSonido?.play('rota');
     if (!peces.some(p => !p.malo) || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
   bucle(dt => {
     queda -= dt;
-    if (queda <= 0) return fin('kingyo', Math.max(0, cogidos - 2), `¡Se acabó el tiempo! Peces: ${cogidos}`);
+    if (queda <= 0) return window.KaitoSonido?.play('finTiempo'), fin('kingyo', Math.max(0, cogidos - 2), `¡Se acabó el tiempo! Peces: ${cogidos}`);
     if (Math.ceil(queda / 1000) !== seg) { seg = Math.ceil(queda / 1000); pinta(); }
     peces.forEach(p => { p.a += (Math.random() - .5) * .25;
     // los negros van arrimándose a la red, poco a poco

@@ -167,17 +167,33 @@ V.casa = ['En Japón', (pag = 0) => {
   if (paginas > 1) boton('▶', 'left:210px;top:370px;width:60px;height:44px;padding:0', () => ir('casa', (pag + 1) % paginas));
 }, 'Tus mascotas viven en Japón. Toca una para ver qué hace, traerla, ponerle nombre o despedirte.'];
 
+// cómo se consigue cada forma: una ficha como la de la comida, con lo que pide en tarjetas
+function fichaForma(f, i) {
+  const si = S.mascotas?.[f + i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;z-index:940"></div>');
+  const pide = i === 4 ? ['8 días perfectos de los 10', PIDE[f][0][0].toUpperCase() + PIDE[f][0].slice(1)] : i === 3 ? ['Cuidarle bien 7 de los 10 días'] : ['Cuidarle a ratos hasta que crezca'];
+  const tarjetas = (si ? ['¡Ya la tienes!'] : pide).map(t => `<div style="width:290px;box-sizing:border-box;padding:9px 14px;border-radius:16px;background:${si ? '#5a8a4a55' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
+  el(`<div class="a" style="left:80px;top:74px;width:320px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center">
+    <span style="display:block;width:124px;height:124px;border-radius:50%;background:#fff3da14;box-shadow:0 0 0 3px ${i === 4 ? '#ffcf4a' : '#aa8d5f'};${si ? '' : 'filter:brightness(.9)'}"><span style="display:block;line-height:0;padding:7px;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 110)}</span></span>
+    <div style="font-size:22px;font-weight:800;margin-top:6px">${si ? PETS[f].n[i] : '？？？'}</div>
+    <div style="font-size:13px;color:${i === 4 ? '#ffd45e' : '#f6c063'}">Forma ${i === 4 ? 'épica' : i === 3 ? 'rara' : 'normal'} · ${PETS[f].n[2]}</div>
+    ${tarjetas}</div>`, v);
+  el('<button class="a volver" aria-label="Cerrar">✕</button>', v).onclick = () => v.remove();
+  v.animate([{opacity: 0}, {opacity: 1}], {duration: 220});
+}
+
 V.coleccion[1] = (pag = 0) => {
   cabecera('ずかん', 'mascota');
-  const fams = Object.keys(PETS), hay = Object.keys(S.mascotas || {}).length;
-  el(`<div class="c" style="top:60px;font-size:14px">${hay} de ${fams.length * 3}</div>`);
-  const r = el('<div class="a" style="left:105px;top:88px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;justify-items:center"></div>');
+  const fams = Object.keys(PETS), hay = Object.keys(S.mascotas || {}).length, paginas = Math.ceil(fams.length / 6);
+  el(`<div class="c" style="top:58px;font-size:14px">${hay} de ${fams.length * 3} · pág. ${pag + 1}/${paginas}</div>`);
+  const r = el('<div class="a" style="left:105px;top:84px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;justify-items:center"></div>');
   fams.slice(pag * 6, pag * 6 + 6).forEach(f => [2, 3, 4].forEach(i => {
     const si = S.mascotas?.[f + i];
-    el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
+    el(`<button class="it" style="width:62px;height:46px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 44)}</span></button>`, r).onclick = () => { pop(); fichaForma(f, i); };
   }));
-  boton('▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', (pag + 1) % Math.ceil(fams.length / 6)));
-  boton(`${ico('japon', 26)}<span>En Japón${S.casa?.length ? ` (${S.casa.length})` : ''}</span>`, 'left:140px;top:416px;width:200px;height:42px;padding:0;font:600 14px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)', () => ir('casa'));
+  // las flechas, donde las del álbum
+  boton('◀', 'left:100px;top:394px', () => ir('coleccion', (pag + paginas - 1) % paginas));
+  boton('▶', 'left:330px;top:394px', () => ir('coleccion', (pag + 1) % paginas));
+  boton(`${ico('japon', 26)}<span>En Japón${S.casa?.length ? ` (${S.casa.length})` : ''}</span>`, 'left:165px;top:394px;width:150px;height:42px;padding:0;font:600 14px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)', () => ir('casa'));
 };
 
 /* ============ juntos: como en Nintendogs ============ */

@@ -53,11 +53,11 @@ const TRAMPAS = {
     else Object.entries(d.claves || {}).forEach(([k, v]) => { if (v) (S.mascotas ||= {})[k] = 1; else delete S.mascotas?.[k]; });
   },
   objetos: () => COSAS.forEach(c => S.tengo[c.id] = 1),
-  sellos: d => {
-    let dados = 0;
-    for (let i = 0; i < Math.min(20, +d.n || 1); i++) { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) { mios().push({i: k, f: hoy()}); dados++; } }
-    // uno solo se enseña como ganado de verdad, con su anuncio; «todos» solo rellena la libreta
-    if (dados === 1 && +d.n === 1) { ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte'; }
+  sellos: d => { // d.i: ese sello, con su anuncio; sin él, todos (solo rellena la libreta)
+    const da = k => { if (!mios().some(g => g.i === k)) mios().push({i: k, f: hoy()}); };
+    if (d.i === undefined) return GANADO.forEach((_, k) => da(k));
+    const k = +d.i; if (!GANADO[k] || mios().some(g => g.i === k)) return;
+    da(k); ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte';
   },
   limites: () => { // quita los topes del día: paseo, pelota, concurso, propinas y juegos elegidos
     ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; delete S.gratisDia; S.hechas = {};

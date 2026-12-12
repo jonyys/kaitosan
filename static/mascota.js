@@ -5,7 +5,7 @@ const lee = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r; }
 let GUARDADO, INICIO;
 try { [GUARDADO, INICIO] = await Promise.all([lee('/mascota/guardado').then(r => r.text()), lee('/tamagotchi/estado').then(r => r.json())]); }
 catch (e) { return console.warn('mascota: sin servidor', e); } // sin lo guardado no se arranca: se pisaría
-document.head.insertAdjacentHTML('beforeend', '<style>' + "#demo{--crema:#fff3da;--tinta:#3a2a10}\n#demo button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}\n#demo button:active{transform:scale(.95)}\n#demo button:focus-visible{outline:2px solid var(--miel)}\n#demo button.on{background:var(--miel);color:var(--tinta)}\n#demo button:disabled{opacity:.4}\n#demo .a{position:absolute}\n#demo .c{position:absolute;left:0;width:480px;text-align:center}\n#demo h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}\n#demo .volver{position:absolute;left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:60!important}\n#demo .volver::after{content:'';position:absolute;inset:-10px}\n#demo .big{font-size:20px;padding:10px 22px}\n#demo .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}\n#demo .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}\n#demo .it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}\n#demo .it small{position:absolute;bottom:1px;right:6px;font-size:13px}\n#demo .sombra{filter:brightness(0) invert(.25)}\n#demo #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}\n#demo #aviso span{background:var(--crema);color:var(--tinta);border-radius:20px;padding:6px 16px;display:inline-block;font-size:18px}\n#demo .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}\n@keyframes sube{to{transform:translateY(-90px);opacity:0}}\n@keyframes bote{50%{transform:translateY(-10px)}}\n@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}\n#demo .fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}\n#demo textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}\n#demo{position:fixed;left:0;top:0;width:480px;height:480px;clip-path:circle(50% at 50% 50%);overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 \"M PLUS Rounded 1c\",system-ui,sans-serif;touch-action:none}\n#demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}\n#demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}\n#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}\n#demo.sobre{pointer-events:auto}\n#demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}\n.acc{position:absolute;pointer-events:none;z-index:4;line-height:0}\n.acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}\n.acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}\n/* la mascota: caras (ojos y boca según cómo está) y adornos */\n.oj-f,.oj-d,.bo-d{display:none}\nsvg.feliz .oj-a,svg.dormido .oj-a,svg.dormido .bo-a{display:none}\nsvg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}\n.pet .oj-a{transform-box:fill-box;transform-origin:center}\n.pet.medio .oj-a{transform:scaleY(.55)}\n.pet.parpadea .oj-a{transform:scaleY(.08)}\n.ala{transform-box:fill-box;transform-origin:100% 80%;animation:p-ala .8s ease-in-out infinite}\n.ala.der{transform-origin:0 80%}\n.pet.dormido .ala{animation-duration:2.6s}\n@keyframes p-ala{50%{transform:scaleX(.55)}}\n.ola{animation:p-ola 2.4s linear infinite}\n.al-reves{animation-direction:reverse;animation-duration:3.1s}\n@keyframes p-ola{to{translate:-44px 0}}\n/* la cara de Kaito tiene su propio .fx con opacity:0 y ocultaba moscas, manchas, zZz y notas */\n.pet .fx{opacity:1}\n.pet .fx *{transform-box:fill-box;transform-origin:center}\n.pet .fx text{fill:#fff3da;stroke:#6a3f28;stroke-width:4px;paint-order:stroke}\n.pet .sube{animation:p-sube 1.8s ease-out infinite;opacity:0}\n@keyframes p-sube{15%{opacity:1}100%{opacity:0;translate:0 -46px}}\n.pet .cae{animation:p-cae 1.1s ease-in infinite;opacity:0}\n@keyframes p-cae{20%{opacity:1}100%{opacity:0;translate:0 26px}}\n.pet .zumba{animation:p-zumba 1.6s ease-in-out infinite}\n@keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}\n.pet .late{transform-box:fill-box;transform-origin:center;animation:p-late 1.6s ease-in-out infinite}\n@keyframes p-late{50%{scale:1.05}}\n/* el cajón de la mascota, como el de la cara */\n.cajon{left:0;top:150px;width:480px;height:370px;border-radius:46px 46px 0 0;border-top:1.5px solid #3a2a14;background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55);z-index:30;translate:0 110%;transition:translate .26s cubic-bezier(.5,0,.75,0)}\n#demo .cajon{pointer-events:auto}\n.cajon.abierto{translate:0 0;transition:translate .55s cubic-bezier(.2,1.3,.35,1)}\n#demo .cajon.tirando{transition:none}\n#demo{-webkit-user-select:none;user-select:none}\n/* el menú: calcado del inicio de Ajustes. Los --cristal y --blobs los pone _kiosko.html (también en tema claro) */\n#demo .menu-fondo{inset:0;background:var(--blobs,none),var(--bg,#15100a)}\n#demo .menu-it{width:100px;height:100px;padding:6px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 12px/1.15 \"M PLUS Rounded 1c\",Nunito,\"Segoe UI\",system-ui,sans-serif;color:var(--text,#fff);background:var(--cristal,rgba(255,255,255,.07));border:1px solid var(--cristal-borde,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 var(--brillo-borde,rgba(255,255,255,.14));transition:background .15s ease,transform .1s ease}\n#demo .menu-it svg{width:32px;height:32px;pointer-events:none}\n#demo .menu-it:active{background:var(--border,#3a2a14);transform:scale(.96)}\n#demo .menu-atras{position:absolute;left:214px;top:406px;width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border-fuerte,#5a4020);border-radius:50%;background:var(--surface-2,#261c10);color:var(--rosa-tinta,#f6c063)}\n#demo .menu-atras svg{width:24px;height:24px;pointer-events:none}\n#demo .menu-atras:active{background:var(--border,#3a2a14)}\nhtml.en-armario #face{scale:.62;translate:0 -70px!important;transition:scale .35s,translate .35s}\n#demo .arm-cajon{left:0;top:322px;width:480px;height:170px;border-radius:46px 46px 0 0;border-top:1.5px solid var(--border,#3a2a14);background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55)}\n#demo .arm-cajon>i{position:absolute;left:218px;top:9px;width:44px;height:5px;border-radius:3px;background:#5a4020}\n#demo .arm-tabs{position:absolute;left:80px;top:20px;width:320px;height:34px;display:flex;border-radius:17px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020);box-sizing:border-box}\n#demo .arm-tabs button{flex:1;padding:0;border:0;border-radius:14px;background:none;color:var(--text-soft,#b99a68);font:600 12.5px/1 system-ui,sans-serif}\n#demo .arm-tabs button.on{background:var(--rosa-accion,#e0a44d);color:var(--on-acc,#15100a)}\n#demo .arm-fila{left:90px!important;width:300px!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);align-items:center;gap:10px!important}\n#demo .arm-obj{flex:none;width:60px;height:60px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:42px;line-height:1;border:1.5px solid var(--cristal-borde,rgba(255,255,255,.14));background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)}\n#demo .arm-obj.on{background:var(--rosa-accion,#e0a44d);border-color:var(--rosa-accion,#e0a44d)}\n" + '</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>' + "#demo{--crema:#fff3da;--tinta:#3a2a10}\n#demo button{font:inherit;color:var(--crema);background:#4a3518;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}\n#demo button:active{transform:scale(.95)}\n#demo button:focus-visible{outline:2px solid var(--miel)}\n#demo button.on{background:var(--miel);color:var(--tinta)}\n#demo button:disabled{opacity:.4}\n#demo .a{position:absolute}\n#demo .c{position:absolute;left:0;width:480px;text-align:center}\n#demo h2{position:absolute;top:30px;left:90px;width:300px;text-align:center;font-size:21px;color:var(--miel)}\n#demo .volver{position:absolute;left:336px!important;top:38px!important;bottom:auto!important;width:38px!important;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,243,218,.45);background:rgba(21,16,10,.55);color:#fff3da;font:700 17px/1 system-ui,sans-serif;z-index:60!important}\n#demo .volver::after{content:'';position:absolute;inset:-10px}\n#demo .big{font-size:20px;padding:10px 22px}\n#demo .chip{background:#0007;border-radius:99px;padding:4px 14px;font-size:17px;display:inline-block}\n#demo .rej{position:absolute;display:grid;gap:8px;justify-content:center;align-content:center}\n#demo .it{width:66px;height:66px;border-radius:18px;background:#3a2a12;display:flex;align-items:center;justify-content:center;font-size:34px;padding:0;position:relative}\n#demo .it small{position:absolute;bottom:1px;right:6px;font-size:13px}\n#demo .sombra{filter:brightness(0) invert(.25)}\n#demo #aviso{position:absolute;left:90px;width:300px;top:352px;text-align:center;pointer-events:none;z-index:50}\n#demo #aviso span{position:relative;display:inline-block;max-width:100%;box-sizing:border-box;padding:8px 22px 9px;border-radius:22px;border:4px solid #fff3da;color:#fff3da;font-size:18px;font-weight:800;line-height:1.25;background:#3f86a8;box-shadow:0 0 18px #3f86a899,0 5px 0 #0006;rotate:-2deg}\n#demo #aviso.mal span{background:#6a5a48;box-shadow:0 0 14px #6a5a4899,0 5px 0 #0006}\n#demo #aviso.bien span{background:#d9583f;box-shadow:0 0 22px #d9583fcc,0 5px 0 #0006}\n#demo #aviso.bien span::before,#demo #aviso.bien span::after{content:'✦';position:absolute;color:#ffd45e;font-size:22px;line-height:1;left:-13px;top:-14px}\n#demo #aviso.bien span::after{left:auto;top:auto;right:-12px;bottom:-13px;font-size:18px}\n#demo .vuela{position:absolute;font-size:30px;pointer-events:none;animation:sube 1.2s forwards;z-index:40}\n@keyframes sube{to{transform:translateY(-90px);opacity:0}}\n@keyframes bote{50%{transform:translateY(-10px)}}\n@keyframes tiembla{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}\n#demo .fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}\n#demo textarea{width:100%;height:110px;background:#0005;color:var(--crema);border:0;border-radius:12px;padding:10px;font:13px monospace;user-select:text;-webkit-user-select:text}\n#demo{position:fixed;left:0;top:0;width:480px;height:480px;clip-path:circle(50% at 50% 50%);overflow:hidden;z-index:9000;pointer-events:none;color:#fff3da;font:15px/1.4 \"M PLUS Rounded 1c\",system-ui,sans-serif;touch-action:none}\n#demo *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}\n#demo button{font:inherit;color:#fff3da;background:#4a3518;border:0;border-radius:99px;padding:8px 16px;pointer-events:auto}\n#demo.llena{pointer-events:auto;background:#15100a;z-index:9001}\n#demo.sobre{pointer-events:auto}\n#demo .perla{position:absolute;left:372px;top:352px;width:52px;height:52px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f3c9c4 45%,#b98a86);box-shadow:0 3px 8px #0009}\n.acc{position:absolute;pointer-events:none;z-index:4;line-height:0}\n.acc-g{left:50%;bottom:calc(100% - 4px);margin-left:-90px;font-size:180px}\n.acc-o{left:50%;top:50%;transform:translate(-50%,-50%);font-size:360px}\n/* la mascota: caras (ojos y boca según cómo está) y adornos */\n.oj-f,.oj-d,.bo-d{display:none}\nsvg.feliz .oj-a,svg.dormido .oj-a,svg.dormido .bo-a{display:none}\nsvg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}\n.pet .oj-a{transform-box:fill-box;transform-origin:center}\n.pet.medio .oj-a{transform:scaleY(.55)}\n.pet.parpadea .oj-a{transform:scaleY(.08)}\n.ala{transform-box:fill-box;transform-origin:100% 80%;animation:p-ala .8s ease-in-out infinite}\n.ala.der{transform-origin:0 80%}\n.pet.dormido .ala{animation-duration:2.6s}\n@keyframes p-ala{50%{transform:scaleX(.55)}}\n.ola{animation:p-ola 2.4s linear infinite}\n.al-reves{animation-direction:reverse;animation-duration:3.1s}\n@keyframes p-ola{to{translate:-44px 0}}\n/* la cara de Kaito tiene su propio .fx con opacity:0 y ocultaba moscas, manchas, zZz y notas */\n.pet .fx{opacity:1}\n.pet .fx *{transform-box:fill-box;transform-origin:center}\n.pet .fx text{fill:#fff3da;stroke:#6a3f28;stroke-width:4px;paint-order:stroke}\n.pet .sube{animation:p-sube 1.8s ease-out infinite;opacity:0}\n@keyframes p-sube{15%{opacity:1}100%{opacity:0;translate:0 -46px}}\n.pet .cae{animation:p-cae 1.1s ease-in infinite;opacity:0}\n@keyframes p-cae{20%{opacity:1}100%{opacity:0;translate:0 26px}}\n.pet .zumba{animation:p-zumba 1.6s ease-in-out infinite}\n@keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}\n.pet .late{transform-box:fill-box;transform-origin:center;animation:p-late 1.6s ease-in-out infinite}\n@keyframes p-late{50%{scale:1.05}}\n/* el cajón de la mascota, como el de la cara */\n.cajon{left:0;top:150px;width:480px;height:370px;border-radius:46px 46px 0 0;border-top:1.5px solid #3a2a14;background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55);z-index:30;translate:0 110%;transition:translate .26s cubic-bezier(.5,0,.75,0)}\n#demo .cajon{pointer-events:auto}\n.cajon.abierto{translate:0 0;transition:translate .55s cubic-bezier(.2,1.3,.35,1)}\n#demo .cajon.tirando{transition:none}\n#demo{-webkit-user-select:none;user-select:none}\n/* el menú: calcado del inicio de Ajustes. Los --cristal y --blobs los pone _kiosko.html (también en tema claro) */\n#demo .menu-fondo{inset:0;background:var(--blobs,none),var(--bg,#15100a)}\n#demo .menu-it{width:100px;height:100px;padding:6px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 12px/1.15 \"M PLUS Rounded 1c\",Nunito,\"Segoe UI\",system-ui,sans-serif;color:var(--text,#fff);background:var(--cristal,rgba(255,255,255,.07));border:1px solid var(--cristal-borde,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 var(--brillo-borde,rgba(255,255,255,.14));transition:background .15s ease,transform .1s ease}\n#demo .menu-it svg{width:32px;height:32px;pointer-events:none}\n#demo .menu-it:active{background:var(--border,#3a2a14);transform:scale(.96)}\n#demo .menu-atras{position:absolute;left:214px;top:406px;width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border-fuerte,#5a4020);border-radius:50%;background:var(--surface-2,#261c10);color:var(--rosa-tinta,#f6c063)}\n#demo .menu-atras svg{width:24px;height:24px;pointer-events:none}\n#demo .menu-atras:active{background:var(--border,#3a2a14)}\nhtml.en-armario #face{scale:.62;translate:0 -70px!important;transition:scale .35s,translate .35s}\n#demo .arm-cajon{left:0;top:322px;width:480px;height:170px;border-radius:46px 46px 0 0;border-top:1.5px solid var(--border,#3a2a14);background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55)}\n#demo .arm-cajon>i{position:absolute;left:218px;top:9px;width:44px;height:5px;border-radius:3px;background:#5a4020}\n#demo .arm-tabs{position:absolute;left:80px;top:20px;width:320px;height:34px;display:flex;border-radius:17px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020);box-sizing:border-box}\n#demo .arm-tabs button{flex:1;padding:0;border:0;border-radius:14px;background:none;color:var(--text-soft,#b99a68);font:600 12.5px/1 system-ui,sans-serif}\n#demo .arm-tabs button.on{background:var(--rosa-accion,#e0a44d);color:var(--on-acc,#15100a)}\n#demo .arm-fila{left:90px!important;width:300px!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);align-items:center;gap:10px!important}\n#demo .arm-obj{flex:none;width:60px;height:60px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:42px;line-height:1;border:1.5px solid var(--cristal-borde,rgba(255,255,255,.14));background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.03) 72%)}\n#demo .arm-obj.on{background:var(--rosa-accion,#e0a44d);border-color:var(--rosa-accion,#e0a44d)}\n" + '</style>');
 document.body.insertAdjacentHTML('beforeend', '<div id="demo" aria-hidden="true"></div>');
 const CAT = INICIO.catalogo, TAMA = {objetos: INICIO.objetos, yen: INICIO.yenes, espera: INICIO.espera, hambre: INICIO.hambre, sed: INICIO.sed, libre: INICIO.libre, estudios: INICIO.estudios};
 let activo = !!INICIO.activo, tGuarda;
@@ -54,7 +54,14 @@ function el(html, donde = P) { donde.insertAdjacentHTML('beforeend', html); retu
 let volviendo = false; // se ha pulsado una ✕: ir() vuelve por donde se vino
 function boton(texto, estilo, f, clase = '') { const x = clase === 'volver', b = el(`<button class="a ${clase}" style="${estilo}">${x ? '✕' : texto}</button>`); if (x) b.setAttribute('aria-label', 'Salir'); b.onclick = x ? () => { volviendo = true; f(); volviendo = false; } : f; return b; }
 let tAviso;
-function aviso(t, ms = 2200) { $('#aviso')?.remove(); el(`<div id="aviso"><span>${t}</span></div>`); clearTimeout(tAviso); tAviso = setTimeout(() => $('#aviso')?.remove(), ms); }
+// el color lo da lo que dice: premio (con destellos), «no se puede» o indicación
+const AVISO_MAL = /No te llega|Te faltan|negros|Primero tiene|Hoy ya|Acabas de jugar|Se abre con|Aún no|No he podido/, AVISO_BIEN = /conseguido|gratis|\+\d|Amistad nivel|dorada|Me encanta|dominado|Nacido|crecido|adulto|ÉPICA|rara|Reluciente|Qué limpio|Regalo/i;
+function aviso(t, ms = 2200) {
+  $('#aviso')?.remove();
+  const a = el(`<div id="aviso" class="${AVISO_MAL.test(t) ? 'mal' : AVISO_BIEN.test(t) ? 'bien' : ''}"><span>${t}</span></div>`);
+  a.firstChild.animate([{scale: .3}, {scale: 1.12, offset: .6}, {scale: 1}], {duration: 340});
+  clearTimeout(tAviso); tAviso = setTimeout(() => a.remove(), ms);
+}
 function vuela(ic, x, y) { const v = el(`<div class="vuela" style="left:${x - 15}px;top:${y - 15}px">${ic}</div>`); setTimeout(() => v.remove(), 1200); }
 function xy(e) { const r = P.getBoundingClientRect(); return [(e.clientX - r.left) * 480 / r.width, (e.clientY - r.top) * 480 / r.height]; }
 function dedo(nodo, baja, mueve, sube) {
@@ -327,7 +334,7 @@ V.kingyo = ['きんぎょすくい', () => {
     <g fill="#5a9a5a"><path d="M84 300a34 34 0 1 0 20-30l12 30z"/><path d="M392 180a26 26 0 1 0 14-24l9 24z"/></g><g fill="#f4a6b8"><circle cx="112" cy="316" r="8"/><circle cx="396" cy="190" r="6"/></g>
     <g fill="#cfd8d0" opacity=".5"><ellipse cx="190" cy="400" rx="13" ry="8"/><ellipse cx="220" cy="412" rx="9" ry="6"/><ellipse cx="312" cy="396" rx="11" ry="7"/></g>`);
   cabecera('きんぎょすくい', 'juegos');
-  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null;
+  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null, chapoteo = 0, roto = false;
   const info = el('<div class="c" style="top:62px"></div>');
   const pinta = () => {
     info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<b style="min-width:34px;color:${seg <= 10 ? '#ff8f7a' : '#ffe58f'}">${seg}s</b><span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
@@ -338,7 +345,7 @@ V.kingyo = ['きんぎょすくい', () => {
   // la red solo se mueve cogiéndola (aro o mango) y arrastrando: tocar en otro sitio no la lleva allí
   let aro = [240, 345], agarre = null, andado = 0;
   const coloca = () => { poi.style.left = aro[0] - 45 + 'px'; poi.style.top = aro[1] - 45 + 'px'; }; coloca();
-  const seRompe = () => fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`);
+  const seRompe = () => { if (roto) return; roto = true; window.KaitoSonido?.play('rota'); fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); };
   dedo(P, (x, y, e) => {
     if (e.target.closest('button') || Math.abs(x - aro[0]) > 62 || y < aro[1] - 62 || y > aro[1] + 110) return;
     agarre = [aro[0] - x, aro[1] - y]; andado = 0; poi.style.transform = 'scale(.9)';
@@ -346,6 +353,7 @@ V.kingyo = ['きんぎょすくい', () => {
     if (!agarre) return;
     const q = [Math.max(75, Math.min(405, x + agarre[0])), Math.max(85, Math.min(415, y + agarre[1]))];
     vel = Math.hypot(q[0] - aro[0], q[1] - aro[1]); aro = q; andado += vel; coloca();
+    if (vel > 1.5 && performance.now() - chapoteo > 190) { chapoteo = performance.now(); window.KaitoSonido?.play('chapoteo'); }
     papel -= vel * .028 + (vel > 8 ? vel / 2.2 : 0); pinta(); if (papel <= 0) seRompe();
   }, () => {
     if (!agarre) return;
@@ -357,15 +365,16 @@ V.kingyo = ['きんぎょすくい', () => {
       // algunos se escurren: se dan la vuelta justo al sacarlos (cada pez, solo una vez)
       if (!p.malo && !p.esquivo && Math.random() < .4) { p.esquivo = true; p.a = Math.atan2(p.y - aro[1], p.x - aro[0]); p.prisa = 650; vuela('💨', p.x, p.y); window.KaitoSonido?.play('esquiva'); return; }
       cogido = true; p.n.remove(); peces.splice(peces.indexOf(p), 1);
-      if (p.malo) { papel -= 22; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); bien(); }
+      if (p.malo) { papel -= 22; mal(); aviso('¡Los negros no!', 1200); } else { cogidos++; papel -= 14; vuela('✨', p.x, p.y); window.KaitoSonido?.play('pesca'); }
     });
     if (!cogido) papel -= 6; // sacarla vacía también la moja
     pinta();
+    if (papel <= 0) window.KaitoSonido?.play('rota');
     if (!peces.some(p => !p.malo) || papel <= 0 || cogidos >= 5) fin('kingyo', Math.max(0, cogidos - 2), `¡Has pescado ${cogidos}!`);
   });
   bucle(dt => {
     queda -= dt;
-    if (queda <= 0) return fin('kingyo', Math.max(0, cogidos - 2), `¡Se acabó el tiempo! Peces: ${cogidos}`);
+    if (queda <= 0) return window.KaitoSonido?.play('finTiempo'), fin('kingyo', Math.max(0, cogidos - 2), `¡Se acabó el tiempo! Peces: ${cogidos}`);
     if (Math.ceil(queda / 1000) !== seg) { seg = Math.ceil(queda / 1000); pinta(); }
     peces.forEach(p => { p.a += (Math.random() - .5) * .25;
     // los negros van arrimándose a la red, poco a poco
@@ -864,6 +873,7 @@ V.hanabi[1] = () => {
     <rect y="438" width="480" height="80" fill="#0a0f2a"/>
     <g stroke="#ffcf6a" stroke-width="3" stroke-linecap="round" opacity=".35"><path d="M176 448h22M184 458h10M330 446h30M340 458h16M276 450h14M104 452h18M410 448h14"/></g>
     <path d="M30 372q90 26 175 20M300 390q80 8 150-26" stroke="#8a6a3e" stroke-width="1.5" fill="none" opacity=".7"/>
+    ${[[30, 372], [205, 392], [300, 390], [450, 364]].map(([px, py]) => `<rect x="${px - 3.5}" y="${py - 6}" width="7" height="${448 - py}" rx="2" fill="#7a5530"/><rect x="${px - 6}" y="${py - 11}" width="12" height="6" rx="2" fill="#a8362c"/><ellipse cx="${px}" cy="443" rx="9" ry="3" fill="#000" opacity=".35"/>`).join('')}
     ${farol(58, 391)}${farol(104, 401)}${farol(160, 404)}${farol(352, 402)}${farol(402, 390)}</g>
   </svg>`));
   const x = cv.getContext('2d'); x.scale(.5, .5); const az = Math.random, estrellas = [...Array(60)].map(() => [az() * 480, az() * 330, az() * 1.2 + .4]);
@@ -886,10 +896,16 @@ V.hanabi[1] = () => {
     flash = {x:cx, y:cy, c:c1, v:1};
   };
   const lanza = () => { if (tiro === total) return fin('hanabi', Math.max(0, puntos - (buenos - 3)), `Fuegos perfectos: ${puntos} de ${buenos}`); humo = humos.includes(tiro); tiro++; t = 0; dura = 520 + az() * 380; vuelo = true; marca(); window.KaitoSonido?.play('cohete', dura / 1000); };
+  const cartel = (grande, pequeno, color) => {
+    const v = el(`<div class="c" style="top:250px;display:flex;justify-content:center;pointer-events:none;z-index:40"><div style="position:relative;padding:8px 26px 10px;border-radius:22px;background:${color};border:4px solid #fff3da;box-shadow:0 0 22px ${color},0 6px 0 #0006;color:#fff3da;line-height:1.15"><b style="display:block;font-size:28px;white-space:nowrap">${grande}</b><span style="display:block;font-size:14px;white-space:nowrap">${pequeno}</span>${[[-14, -12, 20], [100, -6, 14], [92, 88, 18], [-10, 80, 12]].map(([x, y, t]) => `<svg viewBox="-10 -10 20 20" width="${t}" height="${t}" style="position:absolute;left:${x}%;top:${y}%"><path d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5z" fill="#ffd45e"/></svg>`).join('')}</div></div>`);
+    v.firstChild.animate([{scale: .3, rotate: '-10deg'}, {scale: 1.15, rotate: '3deg', offset: .6}, {scale: 1, rotate: '-2deg'}], {duration: 380});
+    v.firstChild.style.rotate = '-2deg';
+    luego(() => v.remove(), 950);
+  };
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
-    if (humo) { if (ok === null) aviso('¡Bien! Era humo', 900); else { puntos = Math.max(0, puntos - 1); mal(); aviso('¡Ese era de humo! −1', 1000); } }
-    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('¡Bien!', 900); } else { mal(); aviso('¡Se te ha escapado!', 900); }
+    if (humo) { if (ok === null) cartel('¡Bien visto!', 'Era de humo', '#3f86a8'); else { puntos = Math.max(0, puntos - 1); mal(); cartel('¡Humo!', '−1 punto', '#6a5a78'); } }
+    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); cartel('¡Precioso!', '+1', '#d9583f'); } else { mal(); cartel('¡Uy!', 'Se te ha escapado', '#6a5a48'); }
     marca();
     luego(lanza, ok && !humo ? 1900 : 1000);
   };
@@ -1684,17 +1700,33 @@ V.casa = ['En Japón', (pag = 0) => {
   if (paginas > 1) boton('▶', 'left:210px;top:370px;width:60px;height:44px;padding:0', () => ir('casa', (pag + 1) % paginas));
 }, 'Tus mascotas viven en Japón. Toca una para ver qué hace, traerla, ponerle nombre o despedirte.'];
 
+// cómo se consigue cada forma: una ficha como la de la comida, con lo que pide en tarjetas
+function fichaForma(f, i) {
+  const si = S.mascotas?.[f + i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;z-index:940"></div>');
+  const pide = i === 4 ? ['8 días perfectos de los 10', PIDE[f][0][0].toUpperCase() + PIDE[f][0].slice(1)] : i === 3 ? ['Cuidarle bien 7 de los 10 días'] : ['Cuidarle a ratos hasta que crezca'];
+  const tarjetas = (si ? ['¡Ya la tienes!'] : pide).map(t => `<div style="width:290px;box-sizing:border-box;padding:9px 14px;border-radius:16px;background:${si ? '#5a8a4a55' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
+  el(`<div class="a" style="left:80px;top:74px;width:320px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center">
+    <span style="display:block;width:124px;height:124px;border-radius:50%;background:#fff3da14;box-shadow:0 0 0 3px ${i === 4 ? '#ffcf4a' : '#aa8d5f'};${si ? '' : 'filter:brightness(.9)'}"><span style="display:block;line-height:0;padding:7px;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 110)}</span></span>
+    <div style="font-size:22px;font-weight:800;margin-top:6px">${si ? PETS[f].n[i] : '？？？'}</div>
+    <div style="font-size:13px;color:${i === 4 ? '#ffd45e' : '#f6c063'}">Forma ${i === 4 ? 'épica' : i === 3 ? 'rara' : 'normal'} · ${PETS[f].n[2]}</div>
+    ${tarjetas}</div>`, v);
+  el('<button class="a volver" aria-label="Cerrar">✕</button>', v).onclick = () => v.remove();
+  v.animate([{opacity: 0}, {opacity: 1}], {duration: 220});
+}
+
 V.coleccion[1] = (pag = 0) => {
   cabecera('ずかん', 'mascota');
-  const fams = Object.keys(PETS), hay = Object.keys(S.mascotas || {}).length;
-  el(`<div class="c" style="top:60px;font-size:14px">${hay} de ${fams.length * 3}</div>`);
-  const r = el('<div class="a" style="left:105px;top:88px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;justify-items:center"></div>');
+  const fams = Object.keys(PETS), hay = Object.keys(S.mascotas || {}).length, paginas = Math.ceil(fams.length / 6);
+  el(`<div class="c" style="top:58px;font-size:14px">${hay} de ${fams.length * 3} · pág. ${pag + 1}/${paginas}</div>`);
+  const r = el('<div class="a" style="left:105px;top:84px;width:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;justify-items:center"></div>');
   fams.slice(pag * 6, pag * 6 + 6).forEach(f => [2, 3, 4].forEach(i => {
     const si = S.mascotas?.[f + i];
-    el(`<button class="it" style="width:62px;height:52px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 50)}</span></button>`, r).onclick = () => aviso(si ? PETS[f].n[i] : i === 4 ? `★ Épica: 8 días perfectos de 10 y ${PIDE[f][0]}` : i === 3 ? 'Rara: cuídale bien 7 de los 10 días' : 'Normal: cuídale a ratos', 3200);
+    el(`<button class="it" style="width:62px;height:46px;padding:0;${i === 4 ? 'box-shadow:0 0 0 2px #ffcf4a' : ''}"><span style="display:block;line-height:0;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 44)}</span></button>`, r).onclick = () => { pop(); fichaForma(f, i); };
   }));
-  boton('▶', 'left:398px;top:215px;width:48px;height:48px;padding:0', () => ir('coleccion', (pag + 1) % Math.ceil(fams.length / 6)));
-  boton(`${ico('japon', 26)}<span>En Japón${S.casa?.length ? ` (${S.casa.length})` : ''}</span>`, 'left:140px;top:416px;width:200px;height:42px;padding:0;font:600 14px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)', () => ir('casa'));
+  // las flechas, donde las del álbum
+  boton('◀', 'left:100px;top:394px', () => ir('coleccion', (pag + paginas - 1) % paginas));
+  boton('▶', 'left:330px;top:394px', () => ir('coleccion', (pag + 1) % paginas));
+  boton(`${ico('japon', 26)}<span>En Japón${S.casa?.length ? ` (${S.casa.length})` : ''}</span>`, 'left:165px;top:394px;width:150px;height:42px;padding:0;font:600 14px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020)', () => ir('casa'));
 };
 
 /* ============ juntos: como en Nintendogs ============ */
@@ -2980,7 +3012,7 @@ function hojaGoshuin(n, viva) {
       const ms = grande ? Math.min(1500, alto * 14) : 380;
       // letra grande: tres pasadas suaves de arriba abajo; pequeña (la fecha): una sola, hacia abajo
       const puntos = (grande ? [[.25, .15], [.75, .28], [.28, .55], [.74, .68], [.5, .9]] : [[.4, .15], [.6, .85]]).map(([x, y]) => enP(r.left + r.width * x, r.top + r.height * y));
-      escribe(puntos, ms, () => { g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms, easing: 'ease-in-out'}); });
+      escribe(puntos, ms, () => { window.KaitoSonido?.play('pincel', ms / 1000); g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms, easing: 'ease-in-out'}); });
       return;
     }
     const trazo = g.getTotalLength(), ms = Math.min(2400, 450 + trazo * 6), m = g.getScreenCTM();
@@ -2992,7 +3024,7 @@ function hojaGoshuin(n, viva) {
     const lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = Math.min(600, 120 + lejos * 2);
     luego(() => { pincel.style.translate = px(puntos[0]); pincel.animate([{translate: px(desde)}, {translate: px(puntos[0])}], {duration: viaje, easing: 'ease-in-out'}); }, t);
     t += viaje;
-    luego(() => { g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); pincel.style.translate = px(puntos[24]); pincel.animate(puntos.map(q => ({translate: px(q)})), {duration: ms}); }, t);
+    luego(() => { window.KaitoSonido?.play('pincel', ms / 1000); g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); pincel.style.translate = px(puntos[24]); pincel.animate(puntos.map(q => ({translate: px(q)})), {duration: ms}); }, t);
     t += ms;
     if (relleno) luego(() => g.style.fillOpacity = '', t);
   });
@@ -3008,7 +3040,7 @@ function hojaGoshuin(n, viva) {
     const w = Math.max(44, Math.min(150, s.w * k)), alto = w * 180 / 140;
     const m = el(`<div class="a" style="left:${(s.x - base.left) * k - w / 2}px;top:${(s.y - base.top) * k - alto * 155 / 180}px;line-height:0;pointer-events:none">${SELLADOR(w, alto)}</div>`);
     m.animate([{translate: '0 -480px'}, {translate: '0 0'}], {duration: 380, easing: 'ease-in'});
-    luego(() => { s.g.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); if (i === golpes.length - 1) window.KaitoSonido?.play('rin'); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
+    luego(() => { s.g.forEach(g => g.style.opacity = ''); window.KaitoSonido?.play('estampa'); if (i === golpes.length - 1) window.KaitoSonido?.play('rin'); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
   }, t + 200 + i * 950));
 }
 
@@ -3175,7 +3207,7 @@ V.sellos[1] = arg => {
   if (arg === 'como') return lista();
   if (arg.anuncia) { // primero el anuncio y, al acabar, la hoja en blanco que se va escribiendo
     anunciaSello(arg.n);
-    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => ir('cara'), 40000); }, 4350);
+    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }, 40000); }, 4350);
   } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
   else if (typeof arg === 'object') abreLibreta(arg.abre);
   else acordeon(arg);
@@ -3241,11 +3273,11 @@ const TRAMPAS = {
     else Object.entries(d.claves || {}).forEach(([k, v]) => { if (v) (S.mascotas ||= {})[k] = 1; else delete S.mascotas?.[k]; });
   },
   objetos: () => COSAS.forEach(c => S.tengo[c.id] = 1),
-  sellos: d => {
-    let dados = 0;
-    for (let i = 0; i < Math.min(20, +d.n || 1); i++) { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) { mios().push({i: k, f: hoy()}); dados++; } }
-    // uno solo se enseña como ganado de verdad, con su anuncio; «todos» solo rellena la libreta
-    if (dados === 1 && +d.n === 1) { ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte'; }
+  sellos: d => { // d.i: ese sello, con su anuncio; sin él, todos (solo rellena la libreta)
+    const da = k => { if (!mios().some(g => g.i === k)) mios().push({i: k, f: hoy()}); };
+    if (d.i === undefined) return GANADO.forEach((_, k) => da(k));
+    const k = +d.i; if (!GANADO[k] || mios().some(g => g.i === k)) return;
+    da(k); ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte';
   },
   limites: () => { // quita los topes del día: paseo, pelota, concurso, propinas y juegos elegidos
     ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; delete S.gratisDia; S.hechas = {};
@@ -3387,10 +3419,16 @@ fin = async (juego, puntos, texto) => {
   sincroniza(d);
   if (d.ok) { anotaJuego(juego, estrellas); window.demoJugado(); } // ya suma la amistad y lo apunta: aquí se sumaba otra vez
   if (yo !== vivo) return;
-  estrellas ? bien() : mal();
-  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) + '☆'.repeat(3 - estrellas)}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);
+  // el mismo final que los juegos de la cara: las estrellas salen de una en una, con su musiquita
+  const estrella = llena => `<svg viewBox="0 0 64 64" width="68" height="68" style="opacity:0"><path d="M32 5l8 18 20 2-15 13 5 20-18-10-18 10 5-20L4 25l20-2z" fill="${llena ? '#ffd45e' : '#fff3da29'}" stroke="${llena ? '#e0a82b' : '#fff3da66'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="display:flex;gap:8px">${[0, 1, 2].map(k => estrella(k < estrellas)).join('')}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);
+  // si la partida acabó con su propio aviso (tiempo, red rota), se le deja sonar antes
+  luego(() => {
+    window.KaitoSonido?.play('juegoResultado', estrellas);
+    v.querySelectorAll('svg').forEach((s, k) => luego(() => { s.style.opacity = 1; s.animate([{opacity: 0, scale: .2, rotate: '-40deg'}, {opacity: 1, scale: 1.2, offset: .7}, {opacity: 1, scale: 1, rotate: '0deg'}], {duration: 550}); }, k * 260));
+  }, 700);
   el('<button class="big">Juegos</button>', v).onclick = () => ir('juegos');
-  luego(() => ir('juegos'), 4000);
+  luego(() => ir('juegos'), 5000);
 };
 
 // ── el paso de los días: un día nuevo hace crecer a la mascota; a las 8 h sin baño hay caca ──

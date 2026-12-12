@@ -118,10 +118,16 @@ fin = async (juego, puntos, texto) => {
   sincroniza(d);
   if (d.ok) { anotaJuego(juego, estrellas); window.demoJugado(); } // ya suma la amistad y lo apunta: aquí se sumaba otra vez
   if (yo !== vivo) return;
-  estrellas ? bien() : mal();
-  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="font-size:50px">${'⭐'.repeat(estrellas) + '☆'.repeat(3 - estrellas)}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);
+  // el mismo final que los juegos de la cara: las estrellas salen de una en una, con su musiquita
+  const estrella = llena => `<svg viewBox="0 0 64 64" width="68" height="68" style="opacity:0"><path d="M32 5l8 18 20 2-15 13 5 20-18-10-18 10 5-20L4 25l20-2z" fill="${llena ? '#ffd45e' : '#fff3da29'}" stroke="${llena ? '#e0a82b' : '#fff3da66'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30"><div style="display:flex;gap:8px">${[0, 1, 2].map(k => estrella(k < estrellas)).join('')}</div><div style="font-size:24px;text-align:center;width:340px">${texto}</div><div class="chip">+${d.premio || 0} ¥</div></div>`);
+  // si la partida acabó con su propio aviso (tiempo, red rota), se le deja sonar antes
+  luego(() => {
+    window.KaitoSonido?.play('juegoResultado', estrellas);
+    v.querySelectorAll('svg').forEach((s, k) => luego(() => { s.style.opacity = 1; s.animate([{opacity: 0, scale: .2, rotate: '-40deg'}, {opacity: 1, scale: 1.2, offset: .7}, {opacity: 1, scale: 1, rotate: '0deg'}], {duration: 550}); }, k * 260));
+  }, 700);
   el('<button class="big">Juegos</button>', v).onclick = () => ir('juegos');
-  luego(() => ir('juegos'), 4000);
+  luego(() => ir('juegos'), 5000);
 };
 
 // ── el paso de los días: un día nuevo hace crecer a la mascota; a las 8 h sin baño hay caca ──

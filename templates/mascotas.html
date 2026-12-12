@@ -22,6 +22,11 @@
         .ms-grid input[type="number"], .ms-grid input[type="text"], .ms-grid select { width: 100%; box-sizing: border-box; height: 42px; margin: 0; }
         .ms-grid input[type="checkbox"], .ms-col input[type="checkbox"], .ms-inline input[type="checkbox"] { flex: none; margin: 0; }
         .ms-sub { margin: 14px 0 4px; font-size: 12px; font-weight: 700; color: var(--rosa-tinta); letter-spacing: .04em; text-transform: uppercase; }
+        .ms-sellos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+        .ms-sello { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 9px 11px; border-radius: var(--radio-sm);
+            border: 1px solid var(--border-fuerte); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+        .ms-sello span { font-size: 11px; color: var(--text-soft); line-height: 1.35; }
+        .ms-sello.si { border-color: #5a8a4a; cursor: default; opacity: .65; }
         .ms-tabla { overflow-x: auto; }
         .ms-tabla table { font-size: 12px; min-width: 520px; }
         .ms-col { display: grid; grid-template-columns: minmax(70px, 110px) repeat(3, minmax(0, 1fr)); gap: 8px 10px; align-items: center; font-size: 12px; margin-bottom: 6px; }
@@ -146,14 +151,28 @@
   </details>
 
   <details class="acc">
-    <summary><svg class="ico"><use href="#i-chart"/></svg> Cosas, sellos y contadores</summary>
+    <summary><svg class="ico"><use href="#i-check-circle"/></svg> Sellos <span class="count" id="ms-n-sellos"></span></summary>
     <div class="card">
-      <div class="ms-botones">
-        <button class="btn btn-yellow" data-orden='{"cmd":"objetos"}'>Todas las cosas del armario y del cuarto</button>
-        <button class="btn btn-yellow" data-orden='{"cmd":"sellos","n":1}'>+1 sello (goshuin)</button>
-        <button class="btn btn-yellow" data-orden='{"cmd":"sellos","n":20}'>Todos los sellos</button>
-      </div>
-      <div id="ms-glob" class="ms-grid"></div>
+      <p class="ms-nota">Toca un sello para conseguirlo: en el robot sale su anuncio y después se estampa.</p>
+      <div id="ms-sellos" class="ms-sellos"></div>
+      <div class="ms-botones"><button class="btn btn-yellow" data-orden='{"cmd":"sellos"}'>Conseguir todos (sin animación)</button></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><svg class="ico"><use href="#i-box"/></svg> Gachapón y armario</summary>
+    <div class="card">
+      <div class="ms-botones"><button class="btn btn-yellow" data-orden='{"cmd":"objetos"}'>Todas las cosas del armario y del cuarto</button></div>
+      <div id="ms-gacha" class="ms-grid"></div>
+      <div class="ms-botones"><button class="btn btn-green" id="ms-gacha-aplicar">Aplicar</button></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><svg class="ico"><use href="#i-chart"/></svg> Contadores</summary>
+    <div class="card">
+      <p class="ms-nota">Lo que se lleva acumulado entre todas las mascotas; de aquí salen muchos sellos.</p>
+      <div id="ms-glob"></div>
       <div class="ms-botones"><button class="btn btn-green" id="ms-glob-aplicar">Aplicar</button></div>
     </div>
   </details>
@@ -163,7 +182,7 @@
 
 <script>
 (function () {
-  var E = null, FAM = {}, ANTES = '';
+  var E = null, FAM = {}, SELLOS = [], ANTES = '';
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   var CUIDADOS = ['comida', 'bebida', 'limpio', 'juego', 'truco', 'estudio'], TRUCOS = ['sienta', 'salta', 'pata', 'gira', 'rueda', 'baila'];
@@ -223,12 +242,18 @@
     var col = g.mascotas || {}, fams = Object.keys(FAM), h = '<span class="cab"></span><span class="cab">Normal</span><span class="cab">Rara</span><span class="ep">Épica</span>', n = 0;
     fams.forEach(function (f) { h += '<span>' + esc(FAM[f][2]) + '</span>'; [2, 3, 4].forEach(function (i) { var on = !!col[f + i]; if (on) n++; h += '<label><input type="checkbox" data-col="' + f + i + '"' + (on ? ' checked' : '') + '> <span class="et">' + esc(FAM[f][i]) + '</span></label>'; }); });
     $('#ms-col').innerHTML = h; $('#ms-n-col').textContent = '(' + n + ' de ' + fams.length * 3 + ')';
-    // contadores globales
+    // sellos: cada uno con cómo se gana; los que ya están, marcados
+    var tengo = (g.goshuin || []).map(function (x) { return x.i; });
+    $('#ms-n-sellos').textContent = '(' + tengo.length + ' de ' + SELLOS.length + ')';
+    $('#ms-sellos').innerHTML = SELLOS.map(function (x, i) { var si = tengo.indexOf(i) >= 0; return '<button class="ms-sello' + (si ? ' si' : '') + '" data-sello="' + i + '"' + (si ? ' disabled' : '') + '><b>' + (si ? '✓ ' : '') + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></button>'; }).join('');
+    // contadores globales, cada cosa en su sitio
     var N = g.n || {}, ST = g.stats || {};
-    var campos = [['Fichas del gachapón', 'rep', g.rep], ['Tiradas doradas', 'dorada', g.dorada], ['Día del juego', 'dia', g.dia],
-      ['Paseos (total)', 'n.paseos', N.paseos], ['Mimos (total)', 'n.mimos', N.mimos], ['Baños (total)', 'n.banos', N.banos], ['Yenes gastados', 'n.gasto', N.gasto], ['Piedra, papel o tijera ganados', 'n.janken', N.janken],
-      ['Comidas dadas', 'stats.comida', ST.comida], ['Juegos jugados', 'stats.juego', ST.juego], ['Estudios', 'stats.estudio', ST.estudio]];
-    $('#ms-glob').innerHTML = campos.map(function (c) { return '<label>' + c[0] + '<input type="number" data-ruta="' + c[1] + '" data-orig="' + (c[2] == null ? '' : c[2]) + '" value="' + (c[2] == null ? '' : c[2]) + '"></label>'; }).join('');
+    var campo = function (c) { return '<label>' + c[0] + '<input type="number" data-ruta="' + c[1] + '" data-orig="' + (c[2] == null ? '' : c[2]) + '" value="' + (c[2] == null ? '' : c[2]) + '"></label>'; };
+    var rejilla = function (l) { return '<div class="ms-grid">' + l.map(campo).join('') + '</div>'; };
+    $('#ms-gacha').innerHTML = [['Fichas del gachapón', 'rep', g.rep], ['Tiradas doradas', 'dorada', g.dorada]].map(campo).join('');
+    $('#ms-glob').innerHTML = '<p class="ms-sub">Cuidados</p>' + rejilla([['Comidas dadas', 'stats.comida', ST.comida], ['Baños', 'n.banos', N.banos], ['Mimos', 'n.mimos', N.mimos], ['Paseos', 'n.paseos', N.paseos]]) +
+      '<p class="ms-sub">Juegos y estudio</p>' + rejilla([['Juegos jugados', 'stats.juego', ST.juego], ['Victorias al janken', 'n.janken', N.janken], ['Estudios', 'stats.estudio', ST.estudio]]) +
+      '<p class="ms-sub">General</p>' + rejilla([['Yenes gastados', 'n.gasto', N.gasto], ['Día del juego', 'dia', g.dia]]);
   }
 
   // lo que pide cada familia para la épica, además de 8 días perfectos (las mismas reglas que PIDE en tools/mascota)
@@ -299,6 +324,7 @@
       var o = JSON.parse(b.dataset.orden); if (b.dataset.n) o.n = Math.max(1, Math.min(60, +$('#ms-ndias').value || 1));
       orden(o, b.textContent.trim()); return;
     }
+    if (b.dataset.sello) { orden({cmd: 'sellos', i: +b.dataset.sello}, b.querySelector('b').textContent); return; }
     if (b.dataset.j) {
       var i = +b.dataset.i, j = b.dataset.j;
       if (j === 'despedir' && !confirm('¿Despedirte de esta mascota para siempre?')) return;
@@ -307,6 +333,7 @@
     }
     switch (b.id) {
       case 'ms-aplicar': aplicar($('#ms-form'), 'Cambios en la mascota'); break;
+      case 'ms-gacha-aplicar': aplicar($('#ms-gacha'), 'Gachapón'); break;
       case 'ms-glob-aplicar': aplicar($('#ms-glob'), 'Contadores'); break;
       case 'ms-nueva': orden({cmd: 'nueva', fam: $('#ms-fam-nueva').value, enviar: $('#ms-enviar').checked, nace: $('#ms-nace').checked}, 'Huevo nuevo'); break;
       case 'ms-agregar': orden({cmd: 'agregar', fam: $('#ms-fam-japon').value, forma: $('#ms-forma-japon').value, nombre: $('#ms-nombre-japon').value}, 'Mascota en Japón'); break;
@@ -316,7 +343,8 @@
   $('#ms-quien').addEventListener('change', formulario);
   $('#ms-modo').addEventListener('change', function () { post('/mascotas/modo', {enabled: this.checked}).then(function (j) { msg('Modo mascota ' + (j.activo ? 'activado' : 'desactivado'), 'ok'); cargar(); }); });
 
-  fetch('/static/mascota_familias.json').then(function (r) { return r.json(); }).then(function (f) {
+  Promise.all(['familias', 'sellos'].map(function (n) { return fetch('/static/mascota_' + n + '.json').then(function (r) { return r.json(); }); })).then(function (j) {
+    var f = j[0]; SELLOS = j[1];
     FAM = f; var opts = Object.keys(f).map(function (k) { return '<option value="' + k + '">' + esc(f[k][2]) + '</option>'; }).join('');
     $('#ms-fam-nueva').innerHTML = opts; $('#ms-fam-japon').innerHTML = opts;
     return cargar(function () { msg(''); });

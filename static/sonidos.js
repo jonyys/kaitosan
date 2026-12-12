@@ -112,6 +112,14 @@
       mel.forEach((f, i) => { if (f) { t(f, .5, { v: .17, a: .01, r: .62, tipo: "triangle", w: i * .25 }); t(f * 2, .2, { v: .03, w: i * .25, r: .25 }); } });
       t([131, 110, 147, 131][c], 1.9, { v: .11, a: .08, r: 1.9 }); t([196, 165, 220, 196][c], 1.9, { v: .05, a: .1, r: 1.9, w: .02 });
     },
+    // Pescar peces: el agua al mover la red, el papel que se rasga y la campana de «se acabó el tiempo»
+    chapoteo() { n(.2, 700, { v: .4, q: 1.2, to: 1900, a: .06, lineal: true }); t(320, .09, { v: .08, to: 620, w: .03 }); },
+    rota() { [0, .05, .09, .16].forEach((w, i) => n(.06, 3600 - i * 500, { v: .7 - i * .08, q: 1.6, to: 1200, w })); t(300, .45, { v: .3, to: 80, tipo: "sawtooth", w: .2 }); },
+    pesca() { t(260, .13, { v: .5, to: 950 }); t(700, .08, { v: .25, w: .14, to: 1500 }); t(900, .07, { v: .18, w: .23, to: 1900 }); }, // «plop» y dos burbujas, sin el roce del que huye
+    finTiempo() { [0, .22, .44].forEach((w) => t(988, .16, { v: .35, tipo: "square", w, r: .2 })); t(659, .5, { v: .35, tipo: "square", w: .68, r: .65 }); },
+    // El pincel sobre el papel mientras escribe (d = segundos del trazo) y el golpe del sello
+    pincel(d = .4) { n(d, 1600, { v: .55, q: .8, to: 2600, a: Math.min(.12, d / 3), lineal: true }); n(d, 5200, { v: .16, q: 1.5, to: 3800, a: .05, lineal: true }); },
+    estampa() { t(130, .3, { v: 1, to: 45 }); n(.1, 900, { v: 1, tipo: "lowpass", to: 150 }); t(430, .09, { v: .55, to: 220, tipo: "triangle" }); n(.05, 2400, { v: .6, q: 1.2 }); },
     // Sello ganado, de santuario: la campana grande que resuena, un koto que sube en escala japonesa y la campanilla (rin) al final
     rin(w = 0) { [[1318, .16, 2.6], [2637, .05, 1.8], [3534, .025, 1.2], [1324, .08, 2.6]].forEach(([f, v, r]) => t(f, r, { v, r, w })); }, // dos parciales casi iguales: laten
     sello() {
