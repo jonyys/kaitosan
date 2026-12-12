@@ -63,20 +63,18 @@
         El diagnóstico ofusca las claves del <code>.env</code>. Revísalo antes de compartirlo.
     </p>
 
+    <details class="aj-mas"><summary>Restaurar una copia</summary>
     {# --- Restaurar BD (Fase 10) — multipart + flash + redirect (§7.2) --- #}
     <form method="POST" action="/admin/ajustes/sistema/restaurar"
           enctype="multipart/form-data" style="margin-top:16px"
           onsubmit="return confirm('Se sustituirá la base de datos actual (se guarda una copia automática antes). ¿Continuar?');">
-        <label class="et" for="bd-file">Restaurar BD desde un fichero</label>
+        <label class="et" for="bd-file">Fichero .db</label>
         <input type="file" id="bd-file" name="bd" accept=".db,.sqlite,.sqlite3"
                style="width:100%; margin-bottom:8px">
         <button class="btn btn-red">Restaurar base de datos</button>
     </form>
 
-    <p class="et" style="color:var(--text-soft); margin:20px 0 0">
-        Actualizar y reiniciar el servicio están en el menú
-        <svg class="ico"><use href="#i-wrench"/></svg> de la cabecera del panel.
-    </p>
+    </details>
 </div>
 
 <script>

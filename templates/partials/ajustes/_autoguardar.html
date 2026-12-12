@@ -1,0 +1,57 @@
+<style>
+    /* Cada ajuste es una fila: nombre a la izquierda, control a la derecha. Se guarda solo, sin botones. */
+    .acc form { margin: 0; }
+    .acc .fila input:not([type="range"]):not([type="checkbox"]), .acc .fila select { width: auto; max-width: 60%; margin: 0; }
+    .acc .fila :is(select, input).ancho { max-width: 100%; width: 100%; }
+    .acc .fila input[type="range"] { width: 100%; height: 32px; }
+    .acc .fila small { flex-basis: 100%; color: var(--text-soft); font-size: 13px; line-height: 1.4; }
+    .aj-sub { margin: 22px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--rosa-tinta); }
+    .acc input[type="checkbox"].sw {
+        appearance: none; -webkit-appearance: none; flex: none; width: 50px; height: 30px; margin: 0; border-radius: 99px;
+        border: 1px solid var(--border-fuerte); cursor: pointer; transition: background-color .15s;
+        background: radial-gradient(circle closest-side, #fff 88%, transparent) left 3px center / 22px 22px no-repeat var(--surface-2);
+    }
+    .acc input[type="checkbox"].sw:checked { background-position: right 3px center; background-color: var(--rosa-accion); border-color: var(--rosa-accion); }
+    .acc input:disabled, .acc select:disabled { opacity: .45; }
+    details.aj-mas { margin-top: 18px; }
+    details.aj-mas > summary { cursor: pointer; font-weight: 700; color: var(--text-soft); padding: 8px 0; }
+    #aj-toast {
+        position: fixed; left: 50%; top: 18px; translate: -50% 0; z-index: 200; max-width: 280px; width: max-content;
+        padding: 9px 18px; border-radius: 99px; text-align: center; font-weight: 700; font-size: 14px; line-height: 1.3;
+        background: #1c150c; color: #f6c063; border: 1px solid #5a4020; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+        opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    #aj-toast.ver { opacity: 1; }
+    #aj-toast.mal { color: #ff9d98; border-color: #e5645f; }
+</style>
+<div id="aj-toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+    var t = document.getElementById('aj-toast'), reloj, cola = Promise.resolve();
+    window.ajToast = function (texto, mal) {
+        t.textContent = texto.replace(/^[✅❌⚠️\s]+/, '');
+        t.classList.toggle('mal', !!mal);
+        t.classList.add('ver');
+        clearTimeout(reloj);
+        reloj = setTimeout(function () { t.classList.remove('ver'); }, mal ? 5000 : 1800);
+    };
+    // en orden, para que un cambio rápido no adelante al anterior
+    function guardar(form, datos) {
+        cola = cola.then(function () {
+            return fetch(form.getAttribute('action'), { method: 'POST', headers: { 'X-Auto': '1' }, body: datos })
+                .then(function (r) { return r.json(); })
+                .then(function (d) { window.ajToast(d.msg || 'Guardado', !d.ok); })
+                .catch(function () { window.ajToast('No se pudo guardar', true); });
+        });
+    }
+    document.addEventListener('change', function (e) {
+        var f = e.target.closest('form[data-auto]');
+        if (!f || !e.target.name) return;
+        var d = new URLSearchParams(new FormData(f));
+        // al pasar a manual no se reenvía la hora con la que se cargó la página
+        if (e.target.name === 'modo') d.delete('datetime');
+        guardar(f, d);
+    });
+    document.addEventListener('submit', function (e) { if (e.target.matches('form[data-auto]')) e.preventDefault(); }, true);
+})();
+</script>

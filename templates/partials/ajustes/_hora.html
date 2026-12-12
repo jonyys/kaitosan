@@ -1,67 +1,38 @@
 <div class="card" id="hora">
     <h2><svg class="ico"><use href="#i-clock"/></svg> Hora y fecha</h2>
-    <div class="fila">
-        <span class="et">Hora del sistema</span>
-        <span class="val">{{ (hora.hora or '')|replace('T', ' ') or '—' }}</span>
-    </div>
-    <div class="fila">
-        <span class="et">Zona horaria</span>
-        <span class="val">{{ hora.zona or '—' }}</span>
-    </div>
-    <div class="fila">
-        <span class="et">Hora automática (NTP)</span>
-        <span class="val {% if hora.ntp %}ok{% else %}err{% endif %}">{% if hora.ntp %}<svg class="ico"><use href="#i-check-circle"/></svg> activada{% else %}<svg class="ico"><use href="#i-x-circle"/></svg> desactivada{% endif %}</span>
-    </div>
-    <div class="fila">
-        <span class="et">Zona automática por ubicación</span>
-        <span class="val {% if hora.tz_auto %}ok{% else %}err{% endif %}">{% if hora.tz_auto %}<svg class="ico"><use href="#i-check-circle"/></svg> activada{% else %}<svg class="ico"><use href="#i-x-circle"/></svg> desactivada{% endif %}</span>
-    </div>
-
-    <h2 style="margin-top:20px">Cambiar hora</h2>
-    <form method="POST" action="/admin/ajustes/hora">
-        <label class="et" for="hora-modo">Modo</label>
-        <select id="hora-modo" name="modo">
-            <option value="ntp" {{ 'selected' if hora.ntp }}>Automática (NTP)</option>
-            <option value="manual" {{ 'selected' if not hora.ntp }}>Manual</option>
-        </select>
-        <label class="et" for="hora-dt">Fecha y hora (solo en modo manual)</label>
-        <input type="datetime-local" id="hora-dt" name="datetime"
-               value="{{ (hora.hora or '')[:16] }}" {{ 'disabled' if hora.ntp }}>
-        <button class="btn btn-green">Guardar hora</button>
-    </form>
-
-    <h2 style="margin-top:20px">Cambiar zona horaria</h2>
-    <form method="POST" action="/admin/ajustes/zona">
-        <label class="et" style="display:flex; align-items:center; gap:10px;">
-            <input type="checkbox" name="auto" value="1" {{ 'checked' if hora.tz_auto }}>
-            Detectar por ubicación
+    <form method="POST" action="/admin/ajustes/hora" data-auto>
+        <label class="fila">
+            <span class="et">Hora automática</span>
+            <input type="checkbox" class="sw" id="hora-ntp" name="modo" value="ntp" {{ 'checked' if hora.ntp }}>
+            <input type="hidden" name="modo" value="manual">
         </label>
-        <p class="empty" style="text-align:left; font-style:normal; padding:4px 0 8px">
-            Al activarlo se hace 1 consulta a un servicio de geolocalización por IP.
-        </p>
-        <label class="et" for="zona-tz">O elige una zona</label>
-        <select id="zona-tz" name="tz">
-            {% for z in zonas %}
-            <option value="{{ z }}" {{ 'selected' if z == hora.zona }}>{{ z }}</option>
-            {% endfor %}
-        </select>
-        <button class="btn btn-green">Guardar zona</button>
+        <label class="fila">
+            <span class="et">Fecha y hora</span>
+            <input type="datetime-local" class="ancho" id="hora-dt" name="datetime" value="{{ (hora.hora or '')[:16] }}" {{ 'disabled' if hora.ntp }}>
+        </label>
+    </form>
+    <form method="POST" action="/admin/ajustes/zona" data-auto>
+        <label class="fila">
+            <span class="et">Zona según ubicación</span>
+            <input type="checkbox" class="sw" id="zona-auto" name="auto" value="1" {{ 'checked' if hora.tz_auto }}>
+            <small>Consulta un servicio de localización por IP.</small>
+        </label>
+        <label class="fila">
+            <span class="et">Zona horaria</span>
+            <select id="zona-tz" name="tz" {{ 'disabled' if hora.tz_auto }}>
+                {% for z in zonas %}
+                <option value="{{ z }}" {{ 'selected' if z == hora.zona }}>{{ z }}</option>
+                {% endfor %}
+            </select>
+        </label>
     </form>
 </div>
 
-<style>
-    #hora .val.ok  { color: var(--ok-tinta);      font-weight: 700; }
-    #hora .val.err { color: var(--peligro-tinta); font-weight: 700; }
-</style>
-
 <script>
 (function () {
-    // En modo NTP el selector de fecha/hora manual va deshabilitado.
-    var modo = document.getElementById('hora-modo');
-    var dt = document.getElementById('hora-dt');
-    if (!modo || !dt) return;
-    function sync() { dt.disabled = (modo.value === 'ntp'); }
-    modo.addEventListener('change', sync);
-    sync();
+    [['hora-ntp', 'hora-dt'], ['zona-auto', 'zona-tz']].forEach(function (p) {
+        var sw = document.getElementById(p[0]), campo = document.getElementById(p[1]);
+        sw.addEventListener('change', function () { campo.disabled = sw.checked; });
+    });
 })();
 </script>

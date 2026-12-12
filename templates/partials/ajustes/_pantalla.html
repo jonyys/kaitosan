@@ -1,18 +1,15 @@
 <div class="card">
     <h2><svg class="ico"><use href="#i-sun"/></svg> Pantalla</h2>
 
-    {# --- Brillo (solo si hay backlight controlable, §5/§11) --- #}
     {% if brillo.soportado %}
     {% set pct = (brillo.valor / brillo.max * 100)|round|int if brillo.max else 0 %}
-    <form method="POST" action="/admin/ajustes/brillo">
-        <div class="fila">
+    <form method="POST" action="/admin/ajustes/brillo" data-auto>
+        <label class="fila">
             <span class="et">Brillo</span>
             <span class="val" id="bri-val">{{ pct }}%</span>
-        </div>
-        <input type="range" id="bri" name="brillo" min="10" max="100" step="5"
-               value="{{ pct }}" style="width:100%; margin-bottom:8px"
-               oninput="document.getElementById('bri-val').textContent = this.value + '%'">
-        <button class="btn btn-green">Guardar brillo</button>
+            <input type="range" name="brillo" min="10" max="100" step="5" value="{{ pct }}"
+                   oninput="document.getElementById('bri-val').textContent = this.value + '%'">
+        </label>
     </form>
     {% else %}
     <div class="fila">
@@ -21,22 +18,18 @@
     </div>
     {% endif %}
 
-    {# --- Tema de la pantalla del robot: oscuro o claro --- #}
     {% set tema_actual = (kiosko_pantalla or {}).get('tema', 'oscuro') %}
-    <div style="margin-top:4px">
-        <span class="et" style="display:block; margin-bottom:6px">Tema de la pantalla del robot</span>
+    <div class="fila">
+        <span class="et">Tema del robot</span>
         <div class="tema-rb" role="group" aria-label="Tema de la pantalla del robot">
             <button type="button" data-tema-robot="oscuro" aria-pressed="{{ 'true' if tema_actual == 'oscuro' else 'false' }}"><svg class="ico"><use href="#i-moon"/></svg> Oscuro</button>
             <button type="button" data-tema-robot="claro" aria-pressed="{{ 'true' if tema_actual == 'claro' else 'false' }}"><svg class="ico"><use href="#i-sun"/></svg> Claro</button>
         </div>
-        <p class="et" style="color:var(--text-soft); margin:8px 0 0">
-            Cambia el reloj, Ajustes, el cajón y las alarmas. La cara se queda igual, y de noche el reloj sigue oscuro.
-        </p>
     </div>
     <style>
-        .tema-rb { display: flex; gap: 8px; }
+        .tema-rb { display: flex; gap: 6px; }
         .tema-rb button {
-            flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+            display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px;
             border: 1.5px solid var(--border-fuerte); border-radius: var(--radio-pill); background: var(--surface-2);
             color: var(--text); font: inherit; font-weight: 700; cursor: pointer;
         }
@@ -61,47 +54,27 @@
         })();
     </script>
 
-    {# --- Salvapantallas: minutos de inactividad hasta mostrar solo el reloj --- #}
-    <form method="POST" action="/admin/ajustes/pantalla/inactividad" style="margin-top:20px">
-        <label class="et" for="inact">Tiempo de inactividad (salvapantallas)</label>
-        <p class="et" style="color:var(--text-soft); margin:4px 0 8px">
-            Minutos sin actividad antes de que la pantalla del robot muestre solo el reloj.
-        </p>
-        <div class="fila">
-            <span class="et">Minutos</span>
-            <input type="number" name="minutos" id="inact" min="1" max="120" step="1"
-                   value="{{ inactividad_min }}" style="max-width:6rem; margin:0">
-        </div>
-        <button class="btn btn-green" style="margin-top:10px">Guardar</button>
+    <form method="POST" action="/admin/ajustes/pantalla/inactividad" data-auto>
+        <label class="fila">
+            <span class="et">Salvapantallas (min)</span>
+            <input type="number" name="minutos" min="1" max="120" step="1" value="{{ inactividad_min }}" style="width:5.5rem">
+            <small>Sin actividad, la pantalla muestra solo el reloj.</small>
+        </label>
     </form>
 
-    {# --- Modo noche: en una franja el /reloj (salvapantallas) pasa a oscuro --- #}
-    <form method="POST" action="/admin/ajustes/pantalla/noche" style="margin-top:24px">
-        <label class="et" for="noche-on">Modo noche</label>
-        <p class="et" style="color:var(--text-soft); margin:4px 0 8px">
-            En esta franja el reloj se muestra oscuro con números claros: se leen
-            con la pantalla atenuada y sin dar mucha luz.
-        </p>
-        <div class="fila">
-            <span class="et">Activado</span>
-            <input type="checkbox" name="enabled" id="noche-on" value="1"
-                   {% if noche.enabled %}checked{% endif %}>
-        </div>
-        <div class="fila">
+    <h3 class="aj-sub">Modo noche</h3>
+    <form method="POST" action="/admin/ajustes/pantalla/noche" data-auto>
+        <label class="fila">
+            <span class="et">Reloj oscuro de noche</span>
+            <input type="checkbox" class="sw" name="enabled" value="1" {% if noche.enabled %}checked{% endif %}>
+        </label>
+        <label class="fila">
             <span class="et">Desde</span>
-            <input type="time" name="start" value="{{ noche.start }}"
-                   style="max-width:8rem; margin:0">
-        </div>
-        <div class="fila">
+            <input type="time" name="start" value="{{ noche.start }}">
+        </label>
+        <label class="fila">
             <span class="et">Hasta</span>
-            <input type="time" name="end" value="{{ noche.end }}"
-                   style="max-width:8rem; margin:0">
-        </div>
-        <button class="btn btn-green" style="margin-top:10px">Guardar modo noche</button>
+            <input type="time" name="end" value="{{ noche.end }}">
+        </label>
     </form>
-
-    {# --- Sitio reservado para más ajustes de pantalla --- #}
-    <p class="et" style="color:var(--text-soft); margin-top:20px">
-        Más ajustes de pantalla (rotación, tiempo hasta apagar) — próximamente.
-    </p>
 </div>

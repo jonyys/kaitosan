@@ -35,7 +35,7 @@ import sounddevice  # noqa: E402,F401
 import soundfile as sf  # noqa: E402
 _musica_de_carga("-HUP")
 
-from flask import Flask, render_template, request, jsonify, Response, send_file, abort
+from flask import Flask, get_flashed_messages, render_template, request, jsonify, Response, send_file, abort
 from werkzeug.utils import secure_filename
 from flask_socketio import SocketIO
 from dotenv import load_dotenv
@@ -955,6 +955,16 @@ def _flash_resultado(resultado, ok_msg):
         flash("✅ " + ok_msg, "success")
     else:
         flash("❌ " + resultado.get("error", "no se pudo completar la acción"), "error")
+
+
+@app.after_request
+def _respuesta_auto(resp):
+    """Ajustes guarda solo (cabecera X-Auto): en vez de redirigir con un flash, se devuelve el aviso en JSON.
+    Si la sesión ha caducado la redirección va al login y se deja pasar, para que no cuente como guardado."""
+    if request.headers.get("X-Auto") and resp.status_code == 302 and resp.location.endswith(url_for("ajustes")):
+        avisos = get_flashed_messages(with_categories=True)
+        resp = jsonify({"ok": not any(c == "error" for c, _ in avisos), "msg": " ".join(m for _, m in avisos)})
+    return resp
 
 
 @app.route("/admin/ajustes/hora", methods=["POST"])

@@ -2,12 +2,6 @@
   <h2>
     <svg class="ico"><use href="#i-key" /></svg> Cuenta del panel
   </h2>
-  <div class="fila">
-    <span class="et">Nombre de usuario</span>
-    <span class="val">{{ admin_user or 'laura' }}</span>
-  </div>
-
-  <h2 style="margin-top: 20px">Cambiar usuario y contraseña</h2>
   <form method="POST" action="/admin/ajustes/cuenta">
     <label class="et" for="cuenta-user">Nombre de usuario</label>
     <input
@@ -34,14 +28,8 @@
       id="cuenta-nueva"
       name="password_nueva"
       autocomplete="new-password"
+      placeholder="vacía = no cambia"
     />
-    <p
-      class="empty"
-      style="text-align: left; font-style: normal; padding: 4px 0 8px"
-    >
-      Déjala vacía si solo quieres cambiar el nombre de usuario.
-    </p>
-
     <button class="btn btn-green">Guardar cambios</button>
   </form>
 </div>

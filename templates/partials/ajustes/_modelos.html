@@ -1,11 +1,8 @@
 <div class="card full">
     <h2><svg class="ico"><use href="#i-chip"/></svg> Modelos de IA</h2>
 
-    <h3 class="mod-sec">Groq · charla, tareas y reserva</h3>
-    <p class="et" style="color:var(--text-soft); margin:0 0 12px">
-        Groq lo usa Kaito para la charla normal, las tareas (tool calls) y como
-        reserva. El sensei ya no va por aquí. La lista sale de tu API key en vivo.
-    </p>
+    <h3 class="mod-sec">Groq</h3>
+    <p class="et" style="color:var(--text-soft); margin:0 0 12px">Charla, tareas y reserva.</p>
 
     <p id="modelos-msg" class="et" style="min-height:1.4em"></p>
 
@@ -23,18 +20,12 @@
             <div id="mod-tools" class="mod-lista"></div>
         </fieldset>
 
-        <button class="btn btn-green" type="submit" style="margin-top:16px">Guardar modelos de Groq</button>
     </form>
 
     <hr class="mod-sep">
 
-    <h3 class="mod-sec">Sensei · modelos de OpenRouter</h3>
-    <p class="et" style="color:var(--text-soft); margin:0 0 12px">
-        Los turnos del sensei van a OpenRouter. La lista se prueba <b>en orden</b>:
-        el primero que responda gana; si da rate limit o falla, se pasa al
-        siguiente. Escribe el slug exacto de OpenRouter
-        (p. ej. <code>qwen/qwen3.7-flash</code>) para añadir uno que no esté.
-    </p>
+    <h3 class="mod-sec">Sensei (OpenRouter)</h3>
+    <p class="et" style="color:var(--text-soft); margin:0 0 12px">Se prueban <b>en orden</b>: si uno falla, pasa al siguiente.</p>
 
     <p id="or-msg" class="et" style="min-height:1.4em"></p>
 
@@ -49,10 +40,6 @@
                           background:var(--bg); color:var(--text); font-family:inherit; font-size:inherit">
             <button id="or-add" type="button" class="btn">Añadir</button>
         </div>
-
-        <button id="or-guardar" type="button" class="btn btn-green" style="margin-top:16px">
-            Guardar lista
-        </button>
 
         <h3 class="mod-sec" style="margin-top:22px">Gasto por modelo</h3>
         <div id="or-uso" style="overflow-x:auto"></div>
@@ -170,7 +157,7 @@
             up.disabled = i === 0;
             up.addEventListener('click', function () {
                 orModelos.splice(i - 1, 0, orModelos.splice(i, 1)[0]);
-                pintarLista();
+                cambiaLista();
             });
 
             var down = document.createElement('button');
@@ -178,14 +165,14 @@
             down.disabled = i === orModelos.length - 1;
             down.addEventListener('click', function () {
                 orModelos.splice(i + 1, 0, orModelos.splice(i, 1)[0]);
-                pintarLista();
+                cambiaLista();
             });
 
             var del = document.createElement('button');
             del.type = 'button'; del.textContent = '×'; del.title = 'quitar';
             del.addEventListener('click', function () {
                 orModelos.splice(i, 1);
-                pintarLista();
+                cambiaLista();
             });
 
             row.appendChild(pos);
@@ -261,54 +248,34 @@
         if (!v) return;
         if (orModelos.indexOf(v) === -1) orModelos.push(v);
         inp.value = '';
-        pintarLista();
+        cambiaLista();
     });
     document.getElementById('or-nuevo').addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); document.getElementById('or-add').click(); }
     });
 
-    document.getElementById('or-guardar').addEventListener('click', function () {
-        var btn = this;
-        btn.disabled = true;
-        orMsg.textContent = 'Guardando…';
-        fetch('/admin/ajustes/modelos/openrouter', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ modelos: orModelos })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-            orMsg.innerHTML = d.ok
-                ? ico('check-circle') + ' Lista guardada. Se aplica al reiniciar el servicio.'
-                : ico('x-circle') + ' ' + esc(d.error || 'no se pudo guardar');
-            if (d.ok && d.modelos) { orModelos = d.modelos.slice(); pintarLista(); }
-        })
-        .catch(function () { orMsg.innerHTML = ico('x-circle') + ' error de red'; })
-        .finally(function () { btn.disabled = false; });
-    });
-
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var btn = form.querySelector('button[type="submit"]');
-        btn.disabled = true;
-        msg.textContent = 'Guardando…';
-        fetch('/admin/ajustes/modelos', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                principal: document.getElementById('mod-principal').value,
-                alternativos: marcados('mod-alternativos'),
-                tools: marcados('mod-tools')
+    function enviar(url, datos) {
+        return fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(datos) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                ajToast(d.ok ? 'Guardado. Se aplica al reiniciar el servicio.' : (d.error || 'No se pudo guardar'), !d.ok);
+                return d;
             })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-            msg.innerHTML = d.ok
-                ? ico('check-circle') + ' Modelos guardados. Se aplican al reiniciar el servicio.'
-                : ico('x-circle') + ' ' + esc(d.error || 'no se pudo guardar');
-        })
-        .catch(function () { msg.innerHTML = ico('x-circle') + ' error de red'; })
-        .finally(function () { btn.disabled = false; });
+            .catch(function () { ajToast('No se pudo guardar', true); });
+    }
+
+    function cambiaLista() {
+        pintarLista();
+        enviar('/admin/ajustes/modelos/openrouter', { modelos: orModelos });
+    }
+
+    form.addEventListener('change', function () {
+        enviar('/admin/ajustes/modelos', {
+            principal: document.getElementById('mod-principal').value,
+            alternativos: marcados('mod-alternativos'),
+            tools: marcados('mod-tools')
+        });
     });
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
 })();
 </script>

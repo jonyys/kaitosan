@@ -37,13 +37,13 @@
     <div id="wifi-guardadas"><p class="empty">Cargando…</p></div>
 
     {# Recuperación: portal de configuración (§3.4) #}
-    <hr style="border:none; border-top:1px solid var(--border); margin:22px 0">
-    <label class="et" style="display:block; color:var(--peligro)">Abrir portal de configuración</label>
+    <details class="aj-mas"><summary>Portal de configuración</summary>
     <p class="et" style="color:var(--text-soft); margin:4px 0 10px">
         Baja el WiFi actual y levanta la red <code>Kaitosan-Setup</code> para elegir
         otra red desde el móvil. <strong>Esta página se desconectará.</strong>
     </p>
     <button type="button" class="btn btn-red" id="wifi-portal-btn"><svg class="ico"><use href="#i-antenna"/></svg> Abrir «Kaitosan-Setup»</button>
+    </details>
 </div>
 
 <style>

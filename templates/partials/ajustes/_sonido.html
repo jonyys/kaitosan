@@ -1,88 +1,70 @@
 <div class="card">
     <h2><svg class="ico"><use href="#i-sound"/></svg> Sonido</h2>
 
-    {# --- Volumen (Fase 6) --- #}
-    <form method="POST" action="/admin/ajustes/volumen">
-        <div class="fila">
+    <h3 class="aj-sub">Altavoz</h3>
+    <form method="POST" action="/admin/ajustes/volumen" data-auto>
+        <label class="fila">
             <span class="et">Volumen</span>
             <span class="val" id="vol-val">{{ volumen }}%</span>
-        </div>
-        <input type="range" id="vol" name="volumen" min="0" max="100" step="5"
-               value="{{ volumen }}" style="width:100%; margin-bottom:8px"
-               oninput="document.getElementById('vol-val').textContent = this.value + '%'">
-        <button class="btn btn-green">Guardar volumen</button>
+            <input type="range" name="volumen" min="0" max="100" step="5" value="{{ volumen }}"
+                   oninput="document.getElementById('vol-val').textContent = this.value + '%'">
+        </label>
     </form>
-
-    {# --- Sonidos de la cara: gestos, comida, juegos y yenes (la voz no se toca) --- #}
-    <form method="POST" action="/admin/ajustes/sonidos-cara" style="margin-top:20px">
-        <div class="fila">
+    <form method="POST" action="/admin/ajustes/sonidos-cara" data-auto>
+        <label class="fila">
             <span class="et">Sonidos de la cara</span>
-            <input type="checkbox" name="on" value="1" {% if sonidos_cara %}checked{% endif %}>
-        </div>
-        <p class="et" style="color:var(--text-soft); margin:4px 0 8px">
-            Los ruiditos de Kaito al hacer gestos, comer o jugar. Desmárcalo para silenciarlos sin quitar la voz.
-        </p>
-        <button class="btn btn-green">Guardar</button>
+            <input type="checkbox" class="sw" name="on" value="1" {% if sonidos_cara %}checked{% endif %}>
+            <small>Gestos, comida y juegos. La voz no cambia.</small>
+        </label>
     </form>
-
-    {# --- Dispositivo de salida (Fase 8) --- #}
-    <form method="POST" action="/admin/ajustes/audio/salida" style="margin-top:20px">
-        <label class="et" for="audio-salida">Altavoz (salida de audio)</label>
-        <select id="audio-salida" name="id">
-            <option value="">Automático (según el .env)</option>
-            {% for d in audio_salidas %}
-            <option value="{{ d.id }}" {{ 'selected' if d.id == audio_output else '' }}>{{ d.nombre }}</option>
-            {% endfor %}
-        </select>
-        <button class="btn btn-green">Guardar altavoz</button>
+    <form method="POST" action="/admin/ajustes/audio/salida" data-auto>
+        <label class="fila">
+            <span class="et">Salida</span>
+            <select class="ancho" name="id">
+                <option value="">Automático (según el .env)</option>
+                {% for d in audio_salidas %}
+                <option value="{{ d.id }}" {{ 'selected' if d.id == audio_output else '' }}>{{ d.nombre }}</option>
+                {% endfor %}
+            </select>
+        </label>
     </form>
+    <div class="fila">
+        <span class="et">Tono de prueba</span>
+        <button type="button" class="btn btn-yellow" onclick="probarAudio('salida', this)"><svg class="ico"><use href="#i-play"/></svg> Probar</button>
+    </div>
 
-    {# --- Dispositivo de entrada (Fase 8) --- #}
-    <form method="POST" action="/admin/ajustes/audio/entrada" style="margin-top:20px">
-        <label class="et" for="audio-entrada">Micrófono (entrada de audio)</label>
-        <select id="audio-entrada" name="id">
-            <option value="">Automático (según el .env)</option>
-            {% for d in audio_entradas %}
-            <option value="{{ d.id }}" {{ 'selected' if d.id == audio_input else '' }}>{{ d.nombre }}</option>
-            {% endfor %}
-        </select>
-        <button class="btn btn-green">Guardar micrófono</button>
+    <h3 class="aj-sub">Micrófono</h3>
+    <form method="POST" action="/admin/ajustes/audio/entrada" data-auto>
+        <label class="fila">
+            <span class="et">Entrada</span>
+            <select class="ancho" name="id">
+                <option value="">Automático (según el .env)</option>
+                {% for d in audio_entradas %}
+                <option value="{{ d.id }}" {{ 'selected' if d.id == audio_input else '' }}>{{ d.nombre }}</option>
+                {% endfor %}
+            </select>
+        </label>
     </form>
-
-    {# --- Ganancia del micrófono (Fase 8) --- #}
-    <form method="POST" action="/admin/ajustes/audio/micro-ganancia" style="margin-top:20px">
-        <div class="fila">
-            <span class="et">Ganancia del micrófono</span>
+    <form method="POST" action="/admin/ajustes/audio/micro-ganancia" data-auto>
+        <label class="fila">
+            <span class="et">Ganancia</span>
             <span class="val" id="mic-gain-val">{{ micro_ganancia }}%</span>
-        </div>
-        <input type="range" id="mic-gain" name="ganancia" min="0" max="100" step="5"
-               value="{{ micro_ganancia }}" style="width:100%; margin-bottom:8px"
-               oninput="document.getElementById('mic-gain-val').textContent = this.value + '%'">
-        <button class="btn btn-green">Guardar ganancia</button>
+            <input type="range" name="ganancia" min="0" max="100" step="5" value="{{ micro_ganancia }}"
+                   oninput="document.getElementById('mic-gain-val').textContent = this.value + '%'">
+        </label>
     </form>
-
-    {# --- Umbral de activación del wakeword ("Kaito") --- #}
-    <form method="POST" action="/admin/ajustes/audio/wakeword-umbral" style="margin-top:20px">
-        <div class="fila">
-            <span class="et">Umbral de activación de «Ey, Kaito san»</span>
+    <form method="POST" action="/admin/ajustes/audio/wakeword-umbral" data-auto>
+        <label class="fila">
+            <span class="et">Exigencia de «Ey, Kaito san»</span>
             <span class="val" id="ww-val">{{ '%.2f'|format(wakeword_umbral) }}</span>
-        </div>
-        <input type="range" id="ww" name="umbral" min="0.05" max="0.95" step="0.05"
-               value="{{ wakeword_umbral }}" style="width:100%; margin-bottom:8px"
-               oninput="document.getElementById('ww-val').textContent = (+this.value).toFixed(2)">
-        <p class="et" style="color:var(--text-soft); margin:0 0 8px">
-            Más bajo = se activa más fácil pero también con ruido o silencio. Más alto = hay que
-            vocalizar «Ey, Kaito san» con claridad.
-        </p>
-        <button class="btn btn-green">Guardar umbral</button>
+            <input type="range" name="umbral" min="0.05" max="0.95" step="0.05" value="{{ wakeword_umbral }}"
+                   oninput="document.getElementById('ww-val').textContent = (+this.value).toFixed(2)">
+            <small>Más bajo, salta más fácil (también con ruido). Más alto, hay que vocalizar.</small>
+        </label>
     </form>
-
-    {# --- Pruebas (Fase 8) — fetch, sin recargar (§7.2) --- #}
-    <div class="actions" style="margin-top:20px">
-        <button type="button" class="btn btn-yellow"
-                onclick="probarAudio('salida', this)"><svg class="ico"><use href="#i-play"/></svg> Probar sonido</button>
-        <button type="button" class="btn btn-yellow"
-                onclick="probarAudio('micro', this)"><svg class="ico"><use href="#i-mic"/></svg> Probar micro</button>
+    <div class="fila">
+        <span class="et">Grabar y escuchar</span>
+        <button type="button" class="btn btn-yellow" onclick="probarAudio('micro', this)"><svg class="ico"><use href="#i-mic"/></svg> Probar</button>
     </div>
     <p id="audio-prueba-msg" class="et" style="min-height:1.4em"></p>
 </div>
