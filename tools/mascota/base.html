@@ -419,7 +419,7 @@ V.kingyo = ['きんぎょすくい', () => {
     <g fill="#5a9a5a"><path d="M84 300a34 34 0 1 0 20-30l12 30z"/><path d="M392 180a26 26 0 1 0 14-24l9 24z"/></g><g fill="#f4a6b8"><circle cx="112" cy="316" r="8"/><circle cx="396" cy="190" r="6"/></g>
     <g fill="#cfd8d0" opacity=".5"><ellipse cx="190" cy="400" rx="13" ry="8"/><ellipse cx="220" cy="412" rx="9" ry="6"/><ellipse cx="312" cy="396" rx="11" ry="7"/></g>`);
   cabecera('きんぎょすくい', 'juegos');
-  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null, chapoteo = 0, roto = false;
+  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null, avance = 0, burbujas = 0, ultimaBurbuja = 0, roto = false;
   const info = el('<div class="c" style="top:62px"></div>');
   const pinta = () => {
     info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<b style="min-width:34px;color:${seg <= 10 ? '#ff8f7a' : '#ffe58f'}">${seg}s</b><span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
@@ -433,12 +433,13 @@ V.kingyo = ['きんぎょすくい', () => {
   const seRompe = () => { if (roto) return; roto = true; window.KaitoSonido?.play('rota'); fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); };
   dedo(P, (x, y, e) => {
     if (e.target.closest('button') || Math.abs(x - aro[0]) > 62 || y < aro[1] - 62 || y > aro[1] + 110) return;
-    agarre = [aro[0] - x, aro[1] - y]; andado = 0; poi.style.transform = 'scale(.9)';
+    agarre = [aro[0] - x, aro[1] - y]; andado = 0; avance = 0; poi.style.transform = 'scale(.9)';
   }, (x, y) => {
     if (!agarre) return;
     const q = [Math.max(75, Math.min(405, x + agarre[0])), Math.max(85, Math.min(415, y + agarre[1]))];
     vel = Math.hypot(q[0] - aro[0], q[1] - aro[1]); aro = q; andado += vel; coloca();
-    if (vel > 1.5 && performance.now() - chapoteo > 190) { chapoteo = performance.now(); window.KaitoSonido?.play('chapoteo'); }
+    // una burbuja al arrancar y luego una por cada trecho que avanza: si la red va despacio suenan separadas, parada no suena
+    avance += vel; if (avance > (andado < 100 ? 14 : 90) && performance.now() - ultimaBurbuja > 320) { avance = 0; ultimaBurbuja = performance.now(); window.KaitoSonido?.play('burbuja', burbujas++); }
     papel -= vel * .028 + (vel > 8 ? vel / 2.2 : 0); pinta(); if (papel <= 0) seRompe();
   }, () => {
     if (!agarre) return;

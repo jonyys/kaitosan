@@ -59,6 +59,18 @@
     fin = Math.max(fin, s + d);
   }
 
+  // un roce de pincel: ruido que entra y sale en arco (sin golpe) y con un grano que ondula
+  function roce(w, d) {
+    const sr = ac.sampleRate, N = Math.ceil(sr * d), b = ac.createBuffer(1, N, sr), x = b.getChannelData(0);
+    let g = 1, meta = 1;
+    for (let i = 0; i < N; i++) { if (i % Math.round(sr / 30) === 0) meta = 1 - .15 * Math.random(); g += (meta - g) * .004; x[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * i / N), 2.4) * g; }
+    const s = ac.currentTime + w, src = ac.createBufferSource(), alto = ac.createBiquadFilter(), bajo = ac.createBiquadFilter(), m = ac.createGain();
+    src.buffer = b; alto.type = "lowpass"; alto.frequency.value = 2200; bajo.type = "highpass"; bajo.frequency.value = 800; m.gain.value = .45;
+    src.connect(alto); alto.connect(bajo); bajo.connect(m); m.connect(destino || out);
+    src.start(s);
+    fin = Math.max(fin, s + d);
+  }
+
   const SONIDOS = {
     caricia() { t(330, .5, { v: .25, a: .15, to: 370, r: .6 }); t(495, .5, { v: .12, a: .15, w: .05, r: .6 }); },
     cosquillas() { for (let i = 0; i < 20; i++) t(700 + (i % 2) * 160, .07, { tipo: "square", v: .12, w: i * .085, to: 800 + (i % 2) * 200 }); },
@@ -113,12 +125,12 @@
       t([131, 110, 147, 131][c], 1.9, { v: .11, a: .08, r: 1.9 }); t([196, 165, 220, 196][c], 1.9, { v: .05, a: .1, r: 1.9, w: .02 });
     },
     // Pescar peces: el agua al mover la red, el papel que se rasga y la campana de «se acabó el tiempo»
-    chapoteo() { n(.2, 700, { v: .4, q: 1.2, to: 1900, a: .06, lineal: true }); t(320, .09, { v: .08, to: 620, w: .03 }); },
+    burbuja(k = 0) { t(420 + (k % 3) * 130, .09, { v: .35, to: 900 + (k % 3) * 160 }); },
     rota() { [0, .05, .09, .16].forEach((w, i) => n(.06, 3600 - i * 500, { v: .7 - i * .08, q: 1.6, to: 1200, w })); t(300, .45, { v: .3, to: 80, tipo: "sawtooth", w: .2 }); },
     pesca() { t(260, .13, { v: .5, to: 950 }); t(700, .08, { v: .25, w: .14, to: 1500 }); t(900, .07, { v: .18, w: .23, to: 1900 }); }, // «plop» y dos burbujas, sin el roce del que huye
     finTiempo() { [0, .22, .44].forEach((w) => t(988, .16, { v: .35, tipo: "square", w, r: .2 })); t(659, .5, { v: .35, tipo: "square", w: .68, r: .65 }); },
     // El pincel sobre el papel mientras escribe (d = segundos del trazo) y el golpe del sello
-    pincel(d = .4) { n(d, 1600, { v: .55, q: .8, to: 2600, a: Math.min(.12, d / 3), lineal: true }); n(d, 5200, { v: .16, q: 1.5, to: 3800, a: .05, lineal: true }); },
+    pincel(d = .15) { roce(0, d); }, // una pincelada: suena una por cada trazo que se dibuja
     estampa() { t(130, .3, { v: 1, to: 45 }); n(.1, 900, { v: 1, tipo: "lowpass", to: 150 }); t(430, .09, { v: .55, to: 220, tipo: "triangle" }); n(.05, 2400, { v: .6, q: 1.2 }); },
     // Sello ganado, de santuario: la campana grande que resuena, un koto que sube en escala japonesa y la campanilla (rin) al final
     rin(w = 0) { [[1318, .16, 2.6], [2637, .05, 1.8], [3534, .025, 1.2], [1324, .08, 2.6]].forEach(([f, v, r]) => t(f, r, { v, r, w })); }, // dos parciales casi iguales: laten

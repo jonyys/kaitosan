@@ -22,11 +22,8 @@
         .ms-grid input[type="number"], .ms-grid input[type="text"], .ms-grid select { width: 100%; box-sizing: border-box; height: 42px; margin: 0; }
         .ms-grid input[type="checkbox"], .ms-col input[type="checkbox"], .ms-inline input[type="checkbox"] { flex: none; margin: 0; }
         .ms-sub { margin: 14px 0 4px; font-size: 12px; font-weight: 700; color: var(--rosa-tinta); letter-spacing: .04em; text-transform: uppercase; }
-        .ms-sellos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 12px; }
-        .ms-sello { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 9px 11px; border-radius: var(--radio-sm);
-            border: 1px solid var(--border-fuerte); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
-        .ms-sello span { font-size: 11px; color: var(--text-soft); line-height: 1.35; }
-        .ms-sello.si { border-color: #5a8a4a; cursor: default; opacity: .65; }
+        .ms-col.sin { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        .ms-col small { display: block; font-size: 10px; color: var(--text-soft); line-height: 1.3; }
         .ms-tabla { overflow-x: auto; }
         .ms-tabla table { font-size: 12px; min-width: 520px; }
         .ms-col { display: grid; grid-template-columns: minmax(70px, 110px) repeat(3, minmax(0, 1fr)); gap: 8px 10px; align-items: center; font-size: 12px; margin-bottom: 6px; }
@@ -153,18 +150,28 @@
   <details class="acc">
     <summary><svg class="ico"><use href="#i-check-circle"/></svg> Sellos <span class="count" id="ms-n-sellos"></span></summary>
     <div class="card">
-      <p class="ms-nota">Toca un sello para conseguirlo: en el robot sale su anuncio y después se estampa.</p>
-      <div id="ms-sellos" class="ms-sellos"></div>
-      <div class="ms-botones"><button class="btn btn-yellow" data-orden='{"cmd":"sellos"}'>Conseguir todos (sin animación)</button></div>
+      <p class="ms-nota">Marca o desmarca y pulsa «Aplicar». Si marcas uno solo, en el robot sale su anuncio.</p>
+      <div id="ms-sellos" class="ms-col sin"></div>
+      <div class="ms-botones">
+        <button class="btn btn-green" id="ms-sellos-aplicar">Aplicar</button>
+        <button class="btn btn-yellow" data-orden='{"cmd":"sellos","modo":"todo"}'>Todas</button>
+        <button class="btn btn-ghost" data-orden='{"cmd":"sellos","modo":"nada"}' data-confirma="¿Vaciar la libreta de sellos?">Ninguna</button>
+      </div>
     </div>
   </details>
 
   <details class="acc">
     <summary><svg class="ico"><use href="#i-box"/></svg> Gachapón y armario</summary>
     <div class="card">
-      <div class="ms-botones"><button class="btn btn-yellow" data-orden='{"cmd":"objetos"}'>Todas las cosas del armario y del cuarto</button></div>
       <div id="ms-gacha" class="ms-grid"></div>
-      <div class="ms-botones"><button class="btn btn-green" id="ms-gacha-aplicar">Aplicar</button></div>
+      <div class="ms-botones"><button class="btn btn-green" id="ms-gacha-aplicar">Aplicar fichas y tiradas</button></div>
+      <p class="ms-nota">Las cosas del armario y del cuarto. Marca o desmarca y pulsa «Aplicar».</p>
+      <div id="ms-cosas"></div>
+      <div class="ms-botones">
+        <button class="btn btn-green" id="ms-cosas-aplicar">Aplicar</button>
+        <button class="btn btn-yellow" data-orden='{"cmd":"cosas","modo":"todo"}'>Todas</button>
+        <button class="btn btn-ghost" data-orden='{"cmd":"cosas","modo":"nada"}' data-confirma="¿Vaciar el armario y el cuarto?">Ninguna</button>
+      </div>
     </div>
   </details>
 
@@ -245,7 +252,12 @@
     // sellos: cada uno con cómo se gana; los que ya están, marcados
     var tengo = (g.goshuin || []).map(function (x) { return x.i; });
     $('#ms-n-sellos').textContent = '(' + tengo.length + ' de ' + SELLOS.length + ')';
-    $('#ms-sellos').innerHTML = SELLOS.map(function (x, i) { var si = tengo.indexOf(i) >= 0; return '<button class="ms-sello' + (si ? ' si' : '') + '" data-sello="' + i + '"' + (si ? ' disabled' : '') + '><b>' + (si ? '✓ ' : '') + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></button>'; }).join('');
+    var casilla = function (attr, clave, nombre, como, on, fija) { return '<label><input type="checkbox" ' + attr + '="' + clave + '"' + (on ? ' checked' : '') + (fija ? ' disabled' : '') + '> <span class="et">' + esc(nombre) + '<small>' + esc(como) + '</small></span></label>'; };
+    $('#ms-sellos').innerHTML = SELLOS.map(function (x, i) { return casilla('data-sello', i, x[0], x[1], tengo.indexOf(i) >= 0); }).join('');
+    // armario y cuarto, por tipos (la lista la manda la pantalla del robot)
+    var TIPOS = {gorro: 'Gorros', gafas: 'Gafas', fondo: 'Fondos', pared: 'Paredes', suelo: 'Suelos', alfombra: 'Alfombras'}, grupos = {};
+    (g.catalogo || []).forEach(function (c) { var t = TIPOS[c[2]] || 'Muebles y adornos'; (grupos[t] = grupos[t] || []).push(c); });
+    $('#ms-cosas').innerHTML = Object.keys(grupos).map(function (t) { return '<p class="ms-sub">' + t + '</p><div class="ms-col sin">' + grupos[t].map(function (c) { return casilla('data-cosa', c[0], c[1], c[3], c[4] || !!(g.tengo || {})[c[0]], c[4]); }).join('') + '</div>'; }).join('') || '<p class="ms-nota">La lista llega cuando la pantalla del robot esté abierta.</p>';
     // contadores globales, cada cosa en su sitio
     var N = g.n || {}, ST = g.stats || {};
     var campo = function (c) { return '<label>' + c[0] + '<input type="number" data-ruta="' + c[1] + '" data-orig="' + (c[2] == null ? '' : c[2]) + '" value="' + (c[2] == null ? '' : c[2]) + '"></label>'; };
@@ -314,6 +326,13 @@
   }
   function aplicar(zona, que) { var c = cambios(zona); if (!c.length) { msg('No has cambiado nada'); return; } orden({cmd: 'set', cambios: c}, que + ' (' + c.length + ' cambio' + (c.length > 1 ? 's' : '') + ')'); }
 
+  function marcadas(attr, cmd, que) {
+    var claves = {}, n = 0;
+    document.querySelectorAll('[' + attr + ']').forEach(function (c) { if (c.checked !== c.defaultChecked) { claves[c.getAttribute(attr)] = c.checked; n++; } });
+    if (!n) { msg('No has cambiado nada'); return; }
+    orden({cmd: cmd, claves: claves}, que + ' (' + n + ' cambio' + (n > 1 ? 's' : '') + ')');
+  }
+
   // ---- eventos
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
@@ -324,7 +343,6 @@
       var o = JSON.parse(b.dataset.orden); if (b.dataset.n) o.n = Math.max(1, Math.min(60, +$('#ms-ndias').value || 1));
       orden(o, b.textContent.trim()); return;
     }
-    if (b.dataset.sello) { orden({cmd: 'sellos', i: +b.dataset.sello}, b.querySelector('b').textContent); return; }
     if (b.dataset.j) {
       var i = +b.dataset.i, j = b.dataset.j;
       if (j === 'despedir' && !confirm('¿Despedirte de esta mascota para siempre?')) return;
@@ -333,6 +351,8 @@
     }
     switch (b.id) {
       case 'ms-aplicar': aplicar($('#ms-form'), 'Cambios en la mascota'); break;
+      case 'ms-sellos-aplicar': marcadas('data-sello', 'sellos', 'Sellos'); break;
+      case 'ms-cosas-aplicar': marcadas('data-cosa', 'cosas', 'Armario'); break;
       case 'ms-gacha-aplicar': aplicar($('#ms-gacha'), 'Gachapón'); break;
       case 'ms-glob-aplicar': aplicar($('#ms-glob'), 'Contadores'); break;
       case 'ms-nueva': orden({cmd: 'nueva', fam: $('#ms-fam-nueva').value, enviar: $('#ms-enviar').checked, nace: $('#ms-nace').checked}, 'Huevo nuevo'); break;

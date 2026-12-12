@@ -1052,7 +1052,7 @@ def ajustes_mascota_trampa():
 # El estado de la mascota vive en la pantalla del robot (static/mascota.js) y se guarda en settings["mascota_guardado"].
 # El panel lo lee de ahí y le manda órdenes por el socket ("mascota_cmd"): la pantalla las aplica con las reglas del juego y lo vuelve a guardar.
 ORDENES_MASCOTA = {"recarga", "set", "dia", "forma", "nueva", "quitar", "mandar", "traer", "despedir", "agregar", "parte",
-                   "coleccion", "objetos", "sellos", "limites", "trucos"}
+                   "coleccion", "objetos", "cosas", "sellos", "limites", "trucos"}
 
 @app.route("/mascotas")
 @login_requerido

@@ -196,6 +196,9 @@ function resumen(lista) {
 }
 
 V.gacha = ['Gachapón', () => {
+  // la tirada del día: una ficha la primera vez que se entra, y se avisa solo entonces
+  const hoy = new Date().toDateString(), regalo = S.gratisDia !== hoy;
+  if (regalo) { S.gratisDia = hoy; S.rep++; guardar(); }
   cabecera('ガチャガチャ');
   P.style.background = 'radial-gradient(circle at 50% 40%,#5a1c3a,#1a0c18 70%)';
   const luces = [...Array(24)].map((_, i) => { const a = i / 24 * 6.28; return `<circle cx="${240 + Math.cos(a) * 222}" cy="${240 + Math.sin(a) * 222}" r="5" fill="${i % 2 ? '#ffd45e' : '#ff8fab'}"><animate attributeName="opacity" values="1;.2;1" dur="1s" begin="${i % 2 * .5}s" repeatCount="indefinite"/></circle>`; }).join('');
@@ -243,13 +246,11 @@ V.gacha = ['Gachapón', () => {
   const a = (x, y) => Math.atan2(y - 318, x - 242) * 180 / Math.PI;
   function paga(n, precio) {
     if (ocupado) return false;
-    const delDia = n === 1 && !S.dorada && S.gratisDia !== new Date().toDateString();
-    conFicha = n === 1 && !S.dorada && !delDia && S.rep > 0;
-    const gratis = delDia || conFicha || (n === 1 && S.dorada > 0);
+    conFicha = n === 1 && !S.dorada && S.rep > 0;
+    const gratis = conFicha || (n === 1 && S.dorada > 0);
     if (!gratis && S.yen < precio) { aviso('No te llega: ' + precio + ' ¥'); mal(); return false; }
     ocupado = true;
-    if (delDia) { S.gratisDia = new Date().toDateString(); guardar(); aviso('🎁 La primera del día, gratis', 1500); }
-    else if (conFicha) { S.rep--; guardar(); $('#fichas').textContent = S.rep; aviso('🎟️ Tirada con ficha', 1500); }
+    if (conFicha) { S.rep--; guardar(); $('#fichas').textContent = S.rep; aviso('🎟️ Tirada con ficha', 1500); }
     else if (!gratis) { S.yen -= precio; $('#yen').textContent = S.yen; gasta(precio, $('#yen'), [179, 305]); }
     const m = el('<div class="a" style="left:164px;top:230px;width:30px;height:30px;border-radius:50%;background:#ffd45e;border:3px solid #c8901a;z-index:5"></div>');
     m.animate([{translate: '0 -60px'}, {translate: '0 70px', scale: .4}], {duration: 420}).onfinish = () => m.remove(); son([1568, 2093]);
@@ -277,6 +278,6 @@ V.gacha = ['Gachapón', () => {
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
   boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta(cinco()); });
-  if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.gratisDia !== new Date().toDateString()) aviso('🎁 La primera tirada de hoy es gratis', 2200); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
-}, 'Gira la manivela (la primera del día es gratis; luego 100 ¥, o gratis con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
+  if (regalo) aviso('🎁 La primera tirada de hoy es gratis: +1 ficha', 2600); else if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
+}, 'Gira la manivela (100 ¥, o gratis con la ficha del día o con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
 

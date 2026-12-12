@@ -379,5 +379,10 @@ V.omikuji[1] = () => {
     });
   };
 };
+// la lista del armario (nombre, tipo y cómo se gana) para elegirlas en el panel de mascotas
+{
+  const cat = COSAS.map(c => [c.id, c.jp, c.tipo, DE_SERIE.includes(c.id) ? 'Viene de serie' : EXCLUSIVOS[c.id] ? `Se gana ${EXCLUSIVOS[c.id]}` : `Gachapón · ${['común', 'raro', 'dorado'][c.r]}`, DE_SERIE.includes(c.id)]);
+  if (JSON.stringify(cat) !== JSON.stringify(S.catalogo)) { S.catalogo = cat; guardar(); }
+}
 alDia();
 enciende();

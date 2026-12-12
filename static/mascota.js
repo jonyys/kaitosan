@@ -334,7 +334,7 @@ V.kingyo = ['きんぎょすくい', () => {
     <g fill="#5a9a5a"><path d="M84 300a34 34 0 1 0 20-30l12 30z"/><path d="M392 180a26 26 0 1 0 14-24l9 24z"/></g><g fill="#f4a6b8"><circle cx="112" cy="316" r="8"/><circle cx="396" cy="190" r="6"/></g>
     <g fill="#cfd8d0" opacity=".5"><ellipse cx="190" cy="400" rx="13" ry="8"/><ellipse cx="220" cy="412" rx="9" ry="6"/><ellipse cx="312" cy="396" rx="11" ry="7"/></g>`);
   cabecera('きんぎょすくい', 'juegos');
-  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null, chapoteo = 0, roto = false;
+  let queda = 35000, seg = 35, cogidos = 0, papel = 100, ultimo = null, vel = 0, red = null, avance = 0, burbujas = 0, ultimaBurbuja = 0, roto = false;
   const info = el('<div class="c" style="top:62px"></div>');
   const pinta = () => {
     info.innerHTML = `<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${pez(30, '#ffc94a', '#ffe39a')} ${cogidos}<b style="min-width:34px;color:${seg <= 10 ? '#ff8f7a' : '#ffe58f'}">${seg}s</b><span style="display:inline-block;width:80px;height:9px;border-radius:5px;background:#0006;overflow:hidden"><span style="display:block;width:${Math.max(0, papel)}%;height:100%;background:#fff3da"></span></span></span>`;
@@ -348,12 +348,13 @@ V.kingyo = ['きんぎょすくい', () => {
   const seRompe = () => { if (roto) return; roto = true; window.KaitoSonido?.play('rota'); fin('kingyo', Math.max(0, cogidos - 2), `Se rompió la red. Peces: ${cogidos}`); };
   dedo(P, (x, y, e) => {
     if (e.target.closest('button') || Math.abs(x - aro[0]) > 62 || y < aro[1] - 62 || y > aro[1] + 110) return;
-    agarre = [aro[0] - x, aro[1] - y]; andado = 0; poi.style.transform = 'scale(.9)';
+    agarre = [aro[0] - x, aro[1] - y]; andado = 0; avance = 0; poi.style.transform = 'scale(.9)';
   }, (x, y) => {
     if (!agarre) return;
     const q = [Math.max(75, Math.min(405, x + agarre[0])), Math.max(85, Math.min(415, y + agarre[1]))];
     vel = Math.hypot(q[0] - aro[0], q[1] - aro[1]); aro = q; andado += vel; coloca();
-    if (vel > 1.5 && performance.now() - chapoteo > 190) { chapoteo = performance.now(); window.KaitoSonido?.play('chapoteo'); }
+    // una burbuja al arrancar y luego una por cada trecho que avanza: si la red va despacio suenan separadas, parada no suena
+    avance += vel; if (avance > (andado < 100 ? 14 : 90) && performance.now() - ultimaBurbuja > 320) { avance = 0; ultimaBurbuja = performance.now(); window.KaitoSonido?.play('burbuja', burbujas++); }
     papel -= vel * .028 + (vel > 8 ? vel / 2.2 : 0); pinta(); if (papel <= 0) seRompe();
   }, () => {
     if (!agarre) return;
@@ -1447,6 +1448,9 @@ function resumen(lista) {
 }
 
 V.gacha = ['Gachapón', () => {
+  // la tirada del día: una ficha la primera vez que se entra, y se avisa solo entonces
+  const hoy = new Date().toDateString(), regalo = S.gratisDia !== hoy;
+  if (regalo) { S.gratisDia = hoy; S.rep++; guardar(); }
   cabecera('ガチャガチャ');
   P.style.background = 'radial-gradient(circle at 50% 40%,#5a1c3a,#1a0c18 70%)';
   const luces = [...Array(24)].map((_, i) => { const a = i / 24 * 6.28; return `<circle cx="${240 + Math.cos(a) * 222}" cy="${240 + Math.sin(a) * 222}" r="5" fill="${i % 2 ? '#ffd45e' : '#ff8fab'}"><animate attributeName="opacity" values="1;.2;1" dur="1s" begin="${i % 2 * .5}s" repeatCount="indefinite"/></circle>`; }).join('');
@@ -1494,13 +1498,11 @@ V.gacha = ['Gachapón', () => {
   const a = (x, y) => Math.atan2(y - 318, x - 242) * 180 / Math.PI;
   function paga(n, precio) {
     if (ocupado) return false;
-    const delDia = n === 1 && !S.dorada && S.gratisDia !== new Date().toDateString();
-    conFicha = n === 1 && !S.dorada && !delDia && S.rep > 0;
-    const gratis = delDia || conFicha || (n === 1 && S.dorada > 0);
+    conFicha = n === 1 && !S.dorada && S.rep > 0;
+    const gratis = conFicha || (n === 1 && S.dorada > 0);
     if (!gratis && S.yen < precio) { aviso('No te llega: ' + precio + ' ¥'); mal(); return false; }
     ocupado = true;
-    if (delDia) { S.gratisDia = new Date().toDateString(); guardar(); aviso('🎁 La primera del día, gratis', 1500); }
-    else if (conFicha) { S.rep--; guardar(); $('#fichas').textContent = S.rep; aviso('🎟️ Tirada con ficha', 1500); }
+    if (conFicha) { S.rep--; guardar(); $('#fichas').textContent = S.rep; aviso('🎟️ Tirada con ficha', 1500); }
     else if (!gratis) { S.yen -= precio; $('#yen').textContent = S.yen; gasta(precio, $('#yen'), [179, 305]); }
     const m = el('<div class="a" style="left:164px;top:230px;width:30px;height:30px;border-radius:50%;background:#ffd45e;border:3px solid #c8901a;z-index:5"></div>');
     m.animate([{translate: '0 -60px'}, {translate: '0 70px', scale: .4}], {duration: 420}).onfinish = () => m.remove(); son([1568, 2093]);
@@ -1528,8 +1530,8 @@ V.gacha = ['Gachapón', () => {
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
   boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta(cinco()); });
-  if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.gratisDia !== new Date().toDateString()) aviso('🎁 La primera tirada de hoy es gratis', 2200); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
-}, 'Gira la manivela (la primera del día es gratis; luego 100 ¥, o gratis con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
+  if (regalo) aviso('🎁 La primera tirada de hoy es gratis: +1 ficha', 2600); else if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
+}, 'Gira la manivela (100 ¥, o gratis con la ficha del día o con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
 
 /* ============ doce familias ============ */
 Object.assign(PIDE, {
@@ -1704,8 +1706,8 @@ V.casa = ['En Japón', (pag = 0) => {
 function fichaForma(f, i) {
   const si = S.mascotas?.[f + i], v = el('<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;z-index:940"></div>');
   const pide = i === 4 ? ['8 días perfectos de los 10', PIDE[f][0][0].toUpperCase() + PIDE[f][0].slice(1)] : i === 3 ? ['Cuidarle bien 7 de los 10 días'] : ['Cuidarle a ratos hasta que crezca'];
-  const tarjetas = (si ? ['¡Ya la tienes!'] : pide).map(t => `<div style="width:290px;box-sizing:border-box;padding:9px 14px;border-radius:16px;background:${si ? '#5a8a4a55' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
-  el(`<div class="a" style="left:80px;top:74px;width:320px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center">
+  const tarjetas = (si ? ['¡Ya la tienes! Cumpliste:'] : []).concat(pide.map(t => si ? '✓ ' + t : t)).map(t => `<div style="width:290px;box-sizing:border-box;padding:7px 14px;border-radius:16px;background:${si ? '#5a8a4a55' : '#fff3da14'};font-size:15px;line-height:1.25">${t}</div>`).join('');
+  el(`<div class="a" style="left:80px;top:${si ? 56 : 74}px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
     <span style="display:block;width:124px;height:124px;border-radius:50%;background:#fff3da14;box-shadow:0 0 0 3px ${i === 4 ? '#ffcf4a' : '#aa8d5f'};${si ? '' : 'filter:brightness(.9)'}"><span style="display:block;line-height:0;padding:7px;${si ? '' : 'filter:brightness(0) invert(.35)'}">${dibujo(f, i, 110)}</span></span>
     <div style="font-size:22px;font-weight:800;margin-top:6px">${si ? PETS[f].n[i] : '？？？'}</div>
     <div style="font-size:13px;color:${i === 4 ? '#ffd45e' : '#f6c063'}">Forma ${i === 4 ? 'épica' : i === 3 ? 'rara' : 'normal'} · ${PETS[f].n[2]}</div>
@@ -2979,6 +2981,10 @@ const SELLADOR = (w, h) => `<svg width="${w}" height="${h}" viewBox="-70 -110 14
 <rect x="-19" y="-38" width="38" height="8" rx="4" fill="#c8342a"/><path d="M-16-36H10" stroke="#ff9a88" stroke-width="1.6" stroke-linecap="round"/>
 <g fill="none" stroke="#c8342a" stroke-width="3.2" stroke-linecap="round"><path d="M12-34C28-46 40-30 26-28S14-32 12-34M12-34C30-28 30-14 20-18S14-30 12-34"/><path d="M14-32Q34-20 33-4"/></g>
 <circle cx="12" cy="-34" r="4.500" fill="#e0483a"/><path d="M29-5h9l3 20q-7 4-15 0z" fill="#d9402f"/><rect x="28" y="-8" width="11" height="6" rx="2" fill="url(#u-filete)"/></svg>`;
+// cuántos trazos tiene cada signo de los sellos: así se escriben (y suenan) por partes
+const TRAZOS = Object.fromEntries(('び3 り2 世5 主5 今4 仏4 伏6 住7 八2 出5 利7 北5 厳17 吉6 国8 園13 大3 天4 太4 奉8 学8 宮10 宰10 寺6 就12 岡8 島10 幡15 府8 弁5 悲12 成6 戸4 招8 拝8 日4 明8 春9 東8 根10 ' +
+  '業13 殿13 水4 治8 清11 満12 照13 熱15 猫11 田5 盧16 眠10 社7 祇8 神9 福13 稲14 箱15 結12 縁15 聖13 舎8 荷10 見7 観18 財10 那7 野11 金8 閣14 雲12 音9 鶴21 鹿11 ' +
+  '令5 和8 年6 月4 一1 二2 三3 四5 五4 六4 七2 九2 十2 〇1').split(' ').map(x => [x[0], +x.slice(1)]));
 function hojaGoshuin(n, viva) {
   const {i, f} = mios()[n], [dib] = GOSHUIN(f)[i];
   const h = el(`<svg class="a" width="264" height="380" viewBox="0 0 264 380" style="left:108px;top:52px;background:#fefdf9;border-radius:3px;overflow:hidden;pointer-events:none">${FILTROS}${dib}</svg>`);
@@ -2993,8 +2999,8 @@ function hojaGoshuin(n, viva) {
   // como una mano: va hasta donde toca, escribe sin prisa y nunca salta de un sitio a otro
   let t = 600, antes = [520, 120];
   const px = q => `${q[0]}px ${q[1]}px`, enP = (x, y) => [(x - base.left) * k, (y - base.top) * k];
-  const escribe = (puntos, ms, pinta) => {
-    const desde = antes, lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = lejos < 4 ? 0 : Math.min(600, 120 + lejos * 2);
+  const escribe = (puntos, ms, pinta, rapido) => { // rapido: entre trazos de la misma letra
+    const desde = antes, lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = lejos < 4 ? 0 : Math.min(rapido ? 40 : 600, 120 + lejos * 2);
     antes = puntos[puntos.length - 1];
     luego(() => {
       if (!viaje) return;
@@ -3009,23 +3015,34 @@ function hojaGoshuin(n, viva) {
     g.style.opacity = 0;
     if (g.parentNode.classList.contains('ti')) {
       const r = g.getBoundingClientRect(), alto = r.height * k, grande = alto > 50;
-      const ms = grande ? Math.min(1500, alto * 14) : 380;
-      // letra grande: tres pasadas suaves de arriba abajo; pequeña (la fecha): una sola, hacia abajo
-      const puntos = (grande ? [[.25, .15], [.75, .28], [.28, .55], [.74, .68], [.5, .9]] : [[.4, .15], [.6, .85]]).map(([x, y]) => enP(r.left + r.width * x, r.top + r.height * y));
-      escribe(puntos, ms, () => { window.KaitoSonido?.play('pincel', ms / 1000); g.style.opacity = ''; g.animate([{clipPath: 'inset(-20% -20% 120% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)'}], {duration: ms, easing: 'ease-in-out'}); });
+      // un trazo del pincel por cada trazo de la letra (la fecha, pequeña, con tres como mucho), de arriba abajo
+      const partes = Math.min(grande ? 14 : 3, TRAZOS[g.textContent.trim()] || 4), ms = grande ? 100 : 60;
+      for (let p = 0; p < partes; p++) {
+        const y0 = -10 + 120 * p / partes, y1 = -10 + 120 * (p + 1) / partes, ym = r.top + r.height * (p + .5) / partes;
+        const hasta = x => `polygon(-20% -20%, 120% -20%, 120% ${y0}%, ${x}% ${y0}%, ${x}% ${y1}%, -20% ${y1}%)`;
+        escribe([enP(r.left, ym), enP(r.right, ym)], ms, () => {
+          window.KaitoSonido?.play('pincel', (ms + 20) / 1000);
+          g.style.opacity = ''; g.style.clipPath = p === partes - 1 ? '' : hasta(120);
+          g.animate([{clipPath: hasta(-20)}, {clipPath: hasta(120)}], {duration: ms});
+        }, p > 0);
+        t += 25; // se levanta el pincel
+      }
       return;
     }
-    const trazo = g.getTotalLength(), ms = Math.min(2400, 450 + trazo * 6), m = g.getScreenCTM();
-    const puntos = Array.from({length: 25}, (_, i) => { const q = g.getPointAtLength(trazo * i / 24).matrixTransform(m); return enP(q.x, q.y); });
+    // los dibujos, a tramos: cuanto más largo el trazo, más pinceladas
+    const trazo = g.getTotalLength(), partes = Math.max(1, Math.min(9, Math.round(trazo / 60))), m = g.getScreenCTM(), ms = Math.min(420, 90 + trazo * 3.5 / partes);
+    const punto = f => { const q = g.getPointAtLength(trazo * f).matrixTransform(m); return enP(q.x, q.y); };
     g.setAttribute('pathLength', 1); g.style.strokeDasharray = '1 2';
     const relleno = g.getAttribute('fill'); if (relleno) g.style.fillOpacity = 0; // la silueta: primero el contorno
-    // el trazo va a ritmo constante, igual que los puntos del pincel
-    const desde = antes; antes = puntos[24];
-    const lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = Math.min(600, 120 + lejos * 2);
-    luego(() => { pincel.style.translate = px(puntos[0]); pincel.animate([{translate: px(desde)}, {translate: px(puntos[0])}], {duration: viaje, easing: 'ease-in-out'}); }, t);
-    t += viaje;
-    luego(() => { window.KaitoSonido?.play('pincel', ms / 1000); g.style.opacity = ''; g.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: ms}); pincel.style.translate = px(puntos[24]); pincel.animate(puntos.map(q => ({translate: px(q)})), {duration: ms}); }, t);
-    t += ms;
+    for (let p = 0; p < partes; p++) {
+      const puntos = Array.from({length: 9}, (_, q) => punto((p + q / 8) / partes));
+      escribe(puntos, ms, () => {
+        window.KaitoSonido?.play('pincel', ms / 1000);
+        g.style.opacity = ''; g.style.strokeDashoffset = 1 - (p + 1) / partes;
+        g.animate([{strokeDashoffset: 1 - p / partes}, {strokeDashoffset: 1 - (p + 1) / partes}], {duration: ms});
+      }, p > 0);
+      t += 35;
+    }
     if (relleno) luego(() => g.style.fillOpacity = '', t);
   });
   luego(() => { pincel.animate([{translate: px(antes)}, {translate: '620px -80px'}], {duration: 700, easing: 'ease-in'}).onfinish = () => pincel.remove(); pincel.style.translate = '620px -80px'; }, t);
@@ -3175,7 +3192,7 @@ function anunciaSello(n) {
     <circle class="halo" cx="240" cy="186" r="104" fill="#ffd97a" opacity=".12"/>
     <circle class="enso" cx="240" cy="186" r="122" fill="none" stroke="#e9bd58" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 240 186)"/>
     <g fill="#d9472f"><path d="M160 130q80 16 160 0l5 20q-85 15-170 0z"/><rect x="176" y="172" width="128" height="12"/><rect x="190" y="148" width="15" height="112"/><rect x="275" y="148" width="15" height="112"/><rect x="233" y="150" width="14" height="24"/></g>
-  </svg><div class="c texto" style="top:336px;font-size:27px;font-weight:800;color:#ffe9b0;text-shadow:0 0 14px #e9a93a">Has ganado un sello</div><div class="c texto" style="top:378px;font-size:14px;color:#cbb8e6">${rotulo(mios()[n].i)}</div></div>`);
+  </svg><div class="c texto" style="top:320px;font-size:27px;font-weight:800;color:#ffe9b0;text-shadow:0 0 14px #e9a93a">Has ganado un sello</div><div class="c texto" style="top:356px;font-size:14px;color:#cbb8e6">${rotulo(mios()[n].i)}</div><div class="c texto" style="top:384px"><span style="display:inline-block;max-width:270px;padding:6px 14px;border-radius:16px;background:#fff3da1f;border:1px solid #e9bd58;color:#fff3da;font-size:14px;line-height:1.3"><b style="color:#ffd97a">Lo has ganado por:</b><br>${GOSHUIN(mios()[n].f)[mios()[n].i][2]}</span></div></div>`);
   v.animate([{opacity: 0}, {opacity: 1}], {duration: 500});
   v.querySelector('.enso').animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 1800, easing: 'ease-in-out'});
   v.querySelector('.halo').animate([{opacity: .06}, {opacity: .22}, {opacity: .06}], {duration: 2400, iterations: Infinity});
@@ -3184,7 +3201,7 @@ function anunciaSello(n) {
     const l = el(`<div class="a" style="left:${60 + Math.random() * 360}px;top:${200 + Math.random() * 220}px;width:6px;height:6px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 10px 3px #ffc94a88;opacity:0"></div>`, v);
     l.animate([{opacity: 0, translate: '0 0'}, {opacity: 1, offset: .35}, {opacity: 0, translate: `${Math.random() * 60 - 30}px -${90 + Math.random() * 120}px`}], {duration: 2200 + Math.random() * 1800, delay: Math.random() * 1600});
   }
-  luego(() => fundido(0, 1, v), 3600);
+  luego(() => fundido(0, 1, v), 5100);
 }
 // da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
 function revisaSellos() {
@@ -3196,7 +3213,18 @@ function revisaSellos() {
   mios().push({i, f: hoy()}); guardar();
   ir('sellos', {n: mios().length - 1, anuncia: true});
 }
-setInterval(revisaSellos, 4000);
+// lo que se gana haciendo algo (no en el gachapón) también se anuncia, diciendo por qué
+function revisaCosas() {
+  const ganadas = Object.keys(EXCLUSIVOS).filter(id => S.tengo[id]);
+  if (!S.anunciadas) { S.anunciadas = ganadas; return guardar(); } // lo que ya estaba no se anuncia de golpe
+  const id = ganadas.find(k => !S.anunciadas.includes(k)), c = id && COSAS.find(x => x.id === id);
+  if (!c || !activo || !['cara', 'menu', 'mascota'].includes(pantalla) || hablando || window.kaitoJugando || document.querySelector('.face.sensei') || P.querySelector('[style*="z-index:98"], [style*="z-index:99"]')) return;
+  S.anunciadas.push(id); guardar();
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#15100a;z-index:98"><div class="a" style="left:80px;top:80px;width:320px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#ffe9b0">¡Nuevo en tu armario!</div><div style="font-size:120px;line-height:1">${c.ic}</div><div style="font-size:19px;font-weight:800">${c.jp}</div><div style="width:290px;box-sizing:border-box;padding:8px 14px;border-radius:16px;background:#fff3da14;font-size:15px"><b style="color:#f6c063">Lo has ganado por:</b><br>${EXCLUSIVOS[id]}</div></div></div>`);
+  el('<button class="a volver" aria-label="Cerrar">✕</button>', v).onclick = () => v.remove();
+  window.KaitoSonido?.play('sello'); confeti(40, ['#ffd45e', '#ff8fab', '#fff3da']);
+}
+setInterval(() => { revisaSellos(); revisaCosas(); }, 4000);
 
 // la misma ✕ de siempre, centrada arriba: a la derecha pisaba la libreta
 const cierra = a => { const b = boton('', '', () => ir(a), 'volver'); b.style.setProperty('left', '221px', 'important'); b.style.setProperty('top', '22px', 'important'); return b; };
@@ -3207,7 +3235,7 @@ V.sellos[1] = arg => {
   if (arg === 'como') return lista();
   if (arg.anuncia) { // primero el anuncio y, al acabar, la hoja en blanco que se va escribiendo
     anunciaSello(arg.n);
-    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }, 40000); }, 4350);
+    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }, 40000); }, 5850);
   } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
   else if (typeof arg === 'object') abreLibreta(arg.abre);
   else acordeon(arg);
@@ -3273,11 +3301,24 @@ const TRAMPAS = {
     else Object.entries(d.claves || {}).forEach(([k, v]) => { if (v) (S.mascotas ||= {})[k] = 1; else delete S.mascotas?.[k]; });
   },
   objetos: () => COSAS.forEach(c => S.tengo[c.id] = 1),
-  sellos: d => { // d.i: ese sello, con su anuncio; sin él, todos (solo rellena la libreta)
-    const da = k => { if (!mios().some(g => g.i === k)) mios().push({i: k, f: hoy()}); };
-    if (d.i === undefined) return GANADO.forEach((_, k) => da(k));
-    const k = +d.i; if (!GANADO[k] || mios().some(g => g.i === k)) return;
-    da(k); ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte';
+  sellos: d => { // como la colección: claves {número: sí/no}, o todo / nada
+    const claves = d.modo ? Object.fromEntries(GANADO.map((_, k) => [k, d.modo === 'todo'])) : d.claves || {}, nuevos = [];
+    Object.entries(claves).forEach(([k, v]) => {
+      const i = mios().findIndex(g => g.i === +k);
+      if (v && i < 0 && GANADO[k]) { mios().push({i: +k, f: hoy()}); nuevos.push(+k); } else if (!v && i >= 0) mios().splice(i, 1);
+    });
+    // uno solo se enseña como ganado de verdad, con su anuncio
+    if (!d.modo && nuevos.length === 1) { ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte'; }
+  },
+  cosas: d => {
+    const claves = d.modo ? Object.fromEntries(COSAS.map(c => [c.id, d.modo === 'todo'])) : d.claves || {};
+    Object.entries(claves).forEach(([id, v]) => {
+      if (DE_SERIE.includes(id) || !COSAS.some(c => c.id === id)) return;
+      if (v) { S.tengo[id] = 1; return; }
+      delete S.tengo[id]; delete S.muebles[id]; Object.keys(S.puesto).forEach(k => { if (S.puesto[k] === id) S.puesto[k] = null; });
+      if (S.anunciadas) S.anunciadas = S.anunciadas.filter(x => x !== id);
+    });
+    if (d.modo) S.anunciadas = Object.keys(EXCLUSIVOS).filter(id => S.tengo[id]); // «todas» no encadena un aviso por cosa
   },
   limites: () => { // quita los topes del día: paseo, pelota, concurso, propinas y juegos elegidos
     ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; delete S.gratisDia; S.hechas = {};
@@ -3680,6 +3721,11 @@ V.omikuji[1] = () => {
     });
   };
 };
+// la lista del armario (nombre, tipo y cómo se gana) para elegirlas en el panel de mascotas
+{
+  const cat = COSAS.map(c => [c.id, c.jp, c.tipo, DE_SERIE.includes(c.id) ? 'Viene de serie' : EXCLUSIVOS[c.id] ? `Se gana ${EXCLUSIVOS[c.id]}` : `Gachapón · ${['común', 'raro', 'dorado'][c.r]}`, DE_SERIE.includes(c.id)]);
+  if (JSON.stringify(cat) !== JSON.stringify(S.catalogo)) { S.catalogo = cat; guardar(); }
+}
 alDia();
 enciende();
 

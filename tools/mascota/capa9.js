@@ -53,11 +53,24 @@ const TRAMPAS = {
     else Object.entries(d.claves || {}).forEach(([k, v]) => { if (v) (S.mascotas ||= {})[k] = 1; else delete S.mascotas?.[k]; });
   },
   objetos: () => COSAS.forEach(c => S.tengo[c.id] = 1),
-  sellos: d => { // d.i: ese sello, con su anuncio; sin él, todos (solo rellena la libreta)
-    const da = k => { if (!mios().some(g => g.i === k)) mios().push({i: k, f: hoy()}); };
-    if (d.i === undefined) return GANADO.forEach((_, k) => da(k));
-    const k = +d.i; if (!GANADO[k] || mios().some(g => g.i === k)) return;
-    da(k); ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte';
+  sellos: d => { // como la colección: claves {número: sí/no}, o todo / nada
+    const claves = d.modo ? Object.fromEntries(GANADO.map((_, k) => [k, d.modo === 'todo'])) : d.claves || {}, nuevos = [];
+    Object.entries(claves).forEach(([k, v]) => {
+      const i = mios().findIndex(g => g.i === +k);
+      if (v && i < 0 && GANADO[k]) { mios().push({i: +k, f: hoy()}); nuevos.push(+k); } else if (!v && i >= 0) mios().splice(i, 1);
+    });
+    // uno solo se enseña como ganado de verdad, con su anuncio
+    if (!d.modo && nuevos.length === 1) { ir('sellos', {n: mios().length - 1, anuncia: true}); return 'aparte'; }
+  },
+  cosas: d => {
+    const claves = d.modo ? Object.fromEntries(COSAS.map(c => [c.id, d.modo === 'todo'])) : d.claves || {};
+    Object.entries(claves).forEach(([id, v]) => {
+      if (DE_SERIE.includes(id) || !COSAS.some(c => c.id === id)) return;
+      if (v) { S.tengo[id] = 1; return; }
+      delete S.tengo[id]; delete S.muebles[id]; Object.keys(S.puesto).forEach(k => { if (S.puesto[k] === id) S.puesto[k] = null; });
+      if (S.anunciadas) S.anunciadas = S.anunciadas.filter(x => x !== id);
+    });
+    if (d.modo) S.anunciadas = Object.keys(EXCLUSIVOS).filter(id => S.tengo[id]); // «todas» no encadena un aviso por cosa
   },
   limites: () => { // quita los topes del día: paseo, pelota, concurso, propinas y juegos elegidos
     ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; delete S.gratisDia; S.hechas = {};
