@@ -80,7 +80,7 @@ function pasaDia() {
   let paso = m.dias.length === 2 ? 'crece' : null;
   if (m.dias.length >= 10) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
-    m.forma = perfectos >= 8 && PIDE[m.fam][1](m) ? 4 : buenos >= 7 ? 3 : 2;
+    m.forma = perfectos >= 8 && (m.extra || PIDE[m.fam][1](m)) ? 4 : buenos >= 7 ? 3 : 2;
     (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto'; m.parte = true; // se va a Japón en cuanto la veas
   }
   guardar(); return paso;

@@ -206,7 +206,7 @@ V.armario = ['Armario', () => {
 V.comida = ['Comida', () => { ir('cara'); abreCajon(); }, 'Es el cajón real del robot.'];
 window.demoDado = (o) => {
   S.stats.comida++;
-  if (S.antojo === o.id) { S.antojo = null; setTimeout(() => { gana(50, 6); gesto('corazones'); aviso('それ！ だいすき！ +50 ¥'); if (pantalla === 'cara') ir('cara'); }, 3200); } else gana(0, 2);
+  if (S.antojo === o.id) { S.antojo = null; setTimeout(() => { gana(50, 6); gesto('corazones'); aviso('¡Me encanta! +50 ¥'); if (pantalla === 'cara') ir('cara'); }, 3200); } else gana(0, 2);
 
 };
 window.demoJugado = () => { S.stats.juego++; gana(0, 2); tarea('juego'); };
@@ -485,14 +485,14 @@ V.taiko = ['たいこ', () => {
       const g = i / 12 * 6.283, t = el(`<div class="a" style="left:${x - 9}px;top:${y - 9}px;width:18px;height:18px;border-radius:50%;background:${['#ffc94a', '#e0483a', '#4a4252'][i % 3]};pointer-events:none;z-index:7"></div>`);
       t.animate([{translate: '0 0', scale: 1}, {translate: `${Math.cos(g) * 150}px ${Math.sin(g) * 150}px`, scale: .3, opacity: 0}], {duration: 520, easing: 'ease-out'}).onfinish = () => t.remove();
     }
-    const pum = el('<div class="c" style="top:180px;font-size:56px;font-weight:900;color:#fff;text-shadow:0 0 12px #e0483a,0 4px 0 #8a2a1a;pointer-events:none;z-index:8">ドカン！</div>');
+    const pum = el('<div class="c" style="top:180px;font-size:56px;font-weight:900;color:#fff;text-shadow:0 0 12px #e0483a,0 4px 0 #8a2a1a;pointer-events:none;z-index:8">¡BOOM!</div>');
     pum.animate([{scale: .4}, {scale: 1.25}, {scale: 1}], {duration: 260}); luego(() => pum.remove(), 600);
     P.animate([{translate: '0 0'}, {translate: '-14px 6px'}, {translate: '12px -8px'}, {translate: '-8px 4px'}, {translate: '0 0'}], {duration: 360});
   };
   const juzga = (nota, bien_) => {
     nota.listo = true; hechas++; if (bien_) { ok++; if (nota.tipo !== 'bomba') nota.n.remove(); }
     cuenta.firstChild.textContent = `◎ ${ok} / ${TOTAL}`;
-    racha = bien_ ? racha + 1 : 0; combo.textContent = racha > 2 ? `${racha} れんぞく！` : '';
+    racha = bien_ ? racha + 1 : 0; combo.textContent = racha > 2 ? `¡${racha} seguidas!` : '';
     marca.innerHTML = bien_ ? '<span style="color:#9be08e">◎</span>' : '<span style="color:#ff8f7a">✕</span>';
     marca.animate([{scale: 1.6, opacity: 1}, {scale: 1, opacity: 1}], {duration: 160});
     if (hechas === TOTAL) luego(() => fin('taiko', ok >= TOTAL * .9 ? 3 : ok >= TOTAL * .78 ? 2 : ok >= TOTAL * .58 ? 1 : 0, `${ok} / ${TOTAL}`), 900);
@@ -657,7 +657,7 @@ V.bano[1] = () => {
     const s = 22 + Math.random() * 30, b = el(`<div class="a" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfe6f588 55%,#8fd3ee55);border:1px solid #fff8;pointer-events:none;transition:transform .9s,opacity .9s"></div>`);
     b.getBoundingClientRect(); b.style.transform = 'translateY(-40px) scale(1.3)'; b.style.opacity = 0; luego(() => b.remove(), 900); son([900 + Math.random() * 600]);
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 50) { k.v--; k.n.style.opacity = k.v / 8; } });
-    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ ✨', 3000); }
+    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); gesto('rubor'); aviso('¡Qué limpio! ✨', 3000); }
   };
   dedo(P, frota, frota);
 };
@@ -889,7 +889,7 @@ V.hanabi[1] = () => {
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
     if (humo) { if (ok === null) aviso('¡Bien! Era humo', 900); else { puntos = Math.max(0, puntos - 1); mal(); aviso('¡Ese era de humo! −1', 1000); } }
-    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
+    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('¡Bien!', 900); } else { mal(); aviso('¡Se te ha escapado!', 900); }
     marca();
     luego(lanza, ok && !humo ? 1900 : 1000);
   };
@@ -1015,7 +1015,7 @@ function pasaDia() {
   let paso = m.dias.length === 2 ? 'crece' : null;
   if (m.dias.length >= 10) {
     const perfectos = m.dias.filter(n => n === 6).length, buenos = m.dias.filter(n => n >= 5).length;
-    m.forma = perfectos >= 8 && PIDE[m.fam][1](m) ? 4 : buenos >= 7 ? 3 : 2;
+    m.forma = perfectos >= 8 && (m.extra || PIDE[m.fam][1](m)) ? 4 : buenos >= 7 ? 3 : 2;
     (S.mascotas ||= {})[m.fam + m.forma] = 1; paso = 'adulto'; m.parte = true; // se va a Japón en cuanto la veas
   }
   guardar(); return paso;
@@ -1120,7 +1120,7 @@ function come(o) {
   setTimeout(() => {
     if (yo !== vivo || !c.isConnected) return;
     c.remove(); window.KaitoSonido?.play('pufa'); salta(); vuela('💗', 240, 170);
-    aviso(bebe ? 'ぷはぁ〜' : 'おいしい！', 1800);
+    aviso(bebe ? '¡Qué fresquito!' : '¡Qué rico!', 1800);
   }, 2500);
 }
 
@@ -1213,7 +1213,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
       ficha(o, `Comprar · ${o.precio} ¥`, async () => {
         const res = await (await window.fetch('/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
         sincroniza(res); sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
-        N().gasto = (N().gasto || 0) + o.precio; guardar(); gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); aviso(`${o.jp}を かいました！`, 1500); });
+        N().gasto = (N().gasto || 0) + o.precio; guardar(); gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); });
       });
     };
   });
@@ -1221,7 +1221,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
 window.demoDado = o => {
   if (TAMA[o.cat === 'bebida' ? 'sed' : 'hambre'] >= 80) cuida(o.cat);
   S.stats.comida++;
-  if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('それ！ だいすき！ +50 ¥'), 900); } else gana(0, 2);
+  if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('¡Me encanta! +50 ¥'), 900); } else gana(0, 2);
 
 };
 
@@ -1478,11 +1478,13 @@ V.gacha = ['Gachapón', () => {
   const a = (x, y) => Math.atan2(y - 318, x - 242) * 180 / Math.PI;
   function paga(n, precio) {
     if (ocupado) return false;
-    conFicha = n === 1 && !S.dorada && S.rep > 0;
-    const gratis = conFicha || (n === 1 && S.dorada > 0);
+    const delDia = n === 1 && !S.dorada && S.gratisDia !== new Date().toDateString();
+    conFicha = n === 1 && !S.dorada && !delDia && S.rep > 0;
+    const gratis = delDia || conFicha || (n === 1 && S.dorada > 0);
     if (!gratis && S.yen < precio) { aviso('No te llega: ' + precio + ' ¥'); mal(); return false; }
     ocupado = true;
-    if (conFicha) { S.rep--; guardar(); $('#fichas').textContent = S.rep; aviso('🎟️ Tirada con ficha', 1500); }
+    if (delDia) { S.gratisDia = new Date().toDateString(); guardar(); aviso('🎁 La primera del día, gratis', 1500); }
+    else if (conFicha) { S.rep--; guardar(); $('#fichas').textContent = S.rep; aviso('🎟️ Tirada con ficha', 1500); }
     else if (!gratis) { S.yen -= precio; $('#yen').textContent = S.yen; gasta(precio, $('#yen'), [179, 305]); }
     const m = el('<div class="a" style="left:164px;top:230px;width:30px;height:30px;border-radius:50%;background:#ffd45e;border:3px solid #c8901a;z-index:5"></div>');
     m.animate([{translate: '0 -60px'}, {translate: '0 70px', scale: .4}], {duration: 420}).onfinish = () => m.remove(); son([1568, 2093]);
@@ -1510,8 +1512,8 @@ V.gacha = ['Gachapón', () => {
   });
   const abajo = 'top:414px;bottom:auto;width:112px;height:36px;padding:0;font-size:15px;white-space:nowrap;z-index:2'; // juntos y dentro del círculo
   boton('×5 · 450 ¥', `left:184px;${abajo};background:#ffc93c;color:#3a2a10;font-weight:bold`, () => { if (paga(5, 450)) suelta(cinco()); });
-  if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
-}, 'Gira la manivela (100 ¥, o gratis con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
+  if (S.dorada) aviso('🌟 ¡Tirada dorada!', 1800); else if (S.gratisDia !== new Date().toDateString()) aviso('🎁 La primera tirada de hoy es gratis', 2200); else if (S.rep) aviso('🎟️ Tienes ficha: la manivela sale gratis', 2200);
+}, 'Gira la manivela (la primera del día es gratis; luego 100 ¥, o gratis con una ficha de repetido) o pulsa ×5 (trae al menos una rara). Toca la cápsula 3 veces: si brilla en morado es rara; en oro, dorada. Cada 10 tiradas hay una dorada segura.'];
 
 /* ============ doce familias ============ */
 Object.assign(PIDE, {
@@ -1557,7 +1559,7 @@ function jubila() {
 function trae(i) {
   const [m] = S.casa.splice(i, 1); jubila();
   if (m.guardada && m.guardada !== new Date().toDateString()) m.hoy = {}; // los cuidados de otro día no cuentan hoy; sin fecha, se dejan como estaban
-  delete m.guardada; S.pet = m; guardar(); ir('mascota'); aviso(`ただいま！ ${nombreDe(m)} ha vuelto`, 3000);
+  delete m.guardada; S.pet = m; guardar(); ir('mascota'); aviso(`${nombreDe(m)} ha vuelto`, 3000);
 }
 const cortina = (html = '', z = 980) => el(`<div class="a" style="left:-30px;top:-30px;width:540px;height:540px;padding:30px;box-sizing:border-box;background:#15100af7;z-index:${z};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;color:#fff3da;text-align:center">${html}</div>`);
 const filaDe = v => el('<div style="display:flex;gap:12px;justify-content:center"></div>', v);
@@ -3006,7 +3008,7 @@ function hojaGoshuin(n, viva) {
     const w = Math.max(44, Math.min(150, s.w * k)), alto = w * 180 / 140;
     const m = el(`<div class="a" style="left:${(s.x - base.left) * k - w / 2}px;top:${(s.y - base.top) * k - alto * 155 / 180}px;line-height:0;pointer-events:none">${SELLADOR(w, alto)}</div>`);
     m.animate([{translate: '0 -480px'}, {translate: '0 0'}], {duration: 380, easing: 'ease-in'});
-    luego(() => { s.g.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); if (i === golpes.length - 1) bien(); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
+    luego(() => { s.g.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); if (i === golpes.length - 1) window.KaitoSonido?.play('rin'); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
   }, t + 200 + i * 950));
 }
 
@@ -3089,7 +3091,7 @@ function portada() {
 }
 
 // la tapa gira sobre el lomo y debajo ya está la hoja
-function abre(n) {
+function abreLibreta(n) {
   const libro = acordeon(n);
   const t = el(`<div class="a" style="left:108px;top:52px;width:264px;height:380px;transform-origin:0 50%;pointer-events:none;backface-visibility:hidden;will-change:transform">${TAPA}</div>`, libro);
   son([300, 420], 'triangle');
@@ -3129,6 +3131,29 @@ function lista() {
   cierra('sellos');
 }
 
+// un paño del color de la noche: sube para apagar el anuncio y baja para descubrir la hoja
+function fundido(de, a, donde) {
+  const p = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#07050f;z-index:97;pointer-events:none;opacity:${a}"></div>`, donde);
+  p.animate([{opacity: de}, {opacity: a}], {duration: 700, easing: 'ease-in-out'}).onfinish = () => { if (!a) p.remove(); };
+}
+// antes de estampar el sello: la noche del santuario, un círculo de pincel dorado, el torii y luciérnagas subiendo
+function anunciaSello(n) {
+  window.KaitoSonido?.play('sello');
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;z-index:98;overflow:hidden;background:radial-gradient(circle at 50% 40%,#4a2c66,#171030 55%,#07050f)"><svg viewBox="0 0 480 480" width="480" height="480">
+    <circle class="halo" cx="240" cy="186" r="104" fill="#ffd97a" opacity=".12"/>
+    <circle class="enso" cx="240" cy="186" r="122" fill="none" stroke="#e9bd58" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 240 186)"/>
+    <g fill="#d9472f"><path d="M160 130q80 16 160 0l5 20q-85 15-170 0z"/><rect x="176" y="172" width="128" height="12"/><rect x="190" y="148" width="15" height="112"/><rect x="275" y="148" width="15" height="112"/><rect x="233" y="150" width="14" height="24"/></g>
+  </svg><div class="c texto" style="top:336px;font-size:27px;font-weight:800;color:#ffe9b0;text-shadow:0 0 14px #e9a93a">Has ganado un sello</div><div class="c texto" style="top:378px;font-size:14px;color:#cbb8e6">${rotulo(mios()[n].i)}</div></div>`);
+  v.animate([{opacity: 0}, {opacity: 1}], {duration: 500});
+  v.querySelector('.enso').animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 1800, easing: 'ease-in-out'});
+  v.querySelector('.halo').animate([{opacity: .06}, {opacity: .22}, {opacity: .06}], {duration: 2400, iterations: Infinity});
+  v.querySelectorAll('.texto').forEach(t => t.animate([{opacity: 0, translate: '0 14px'}, {opacity: 0, translate: '0 14px', offset: .5}, {opacity: 1, translate: '0 0'}], {duration: 1900}));
+  for (let k = 0; k < 18; k++) {
+    const l = el(`<div class="a" style="left:${60 + Math.random() * 360}px;top:${200 + Math.random() * 220}px;width:6px;height:6px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 10px 3px #ffc94a88;opacity:0"></div>`, v);
+    l.animate([{opacity: 0, translate: '0 0'}, {opacity: 1, offset: .35}, {opacity: 0, translate: `${Math.random() * 60 - 30}px -${90 + Math.random() * 120}px`}], {duration: 2200 + Math.random() * 1800, delay: Math.random() * 1600});
+  }
+  luego(() => fundido(0, 1, v), 3600);
+}
 // da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
 function revisaSellos() {
   if (!activo) return;
@@ -3137,8 +3162,7 @@ function revisaSellos() {
   const i = GANADO.findIndex((ya, k) => !mios().some(g => g.i === k) && ya());
   if (i < 0) return;
   mios().push({i, f: hoy()}); guardar();
-  ir('sellos', {n: mios().length - 1});
-  luego(() => ir('cara'), 40000);
+  ir('sellos', {n: mios().length - 1, anuncia: true});
 }
 setInterval(revisaSellos, 4000);
 
@@ -3149,8 +3173,11 @@ V.sellos[1] = arg => {
   const hay = mios().length;
   if (arg === undefined) { portada(); return cierra('menu'); }
   if (arg === 'como') return lista();
-  if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
-  else if (typeof arg === 'object') abre(arg.abre);
+  if (arg.anuncia) { // primero el anuncio y, al acabar, la hoja en blanco que se va escribiendo
+    anunciaSello(arg.n);
+    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => ir('cara'), 40000); }, 4350);
+  } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
+  else if (typeof arg === 'object') abreLibreta(arg.abre);
   else acordeon(arg);
   cierra('sellos');
 };
@@ -3216,7 +3243,7 @@ const TRAMPAS = {
   objetos: () => COSAS.forEach(c => S.tengo[c.id] = 1),
   sellos: d => { for (let i = 0; i < Math.min(20, +d.n || 1); i++) { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) mios().push({i: k, f: hoy()}); } },
   limites: () => { // quita los topes del día: paseo, pelota, concurso, propinas y juegos elegidos
-    ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; S.hechas = {};
+    ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; delete S.gratisDia; S.hechas = {};
   },
   trucos: () => { if (S.pet) { S.pet.trucos ||= {}; ['sienta', 'salta', 'pata', 'gira', 'rueda', 'baila'].forEach(t => S.pet.trucos[t] = 100); } },
 };
@@ -3288,7 +3315,7 @@ kendama: '<path d="M44 12C30 10 22 20 22 32" stroke="#fff3da" stroke-width="2" f
 koma: '<rect x="29" y="4" width="6" height="14" rx="3" fill="#b97f3e"/><path d="M8 26c0-6 11-10 24-10s24 4 24 10c0 10-14 18-22 30q-2 3-4 0C22 44 8 36 8 26z" fill="#c0392b"/><ellipse cx="32" cy="26" rx="24" ry="9" fill="#f2c14e"/><ellipse cx="32" cy="25" rx="16" ry="6" fill="#2f4a3a"/><ellipse cx="32" cy="24" rx="8" ry="3" fill="#fff3da"/><path d="M14 37q18 10 36 0" stroke="#fff3da" stroke-width="3" fill="none"/>',
 };
 function descansa(id) {
-  if (TAMA.espera?.[id]) return aviso(`さっきやった！ (en ${TAMA.espera[id]} min)`), true;
+  if (TAMA.espera?.[id]) return aviso(`Acabas de jugar: vuelve en ${TAMA.espera[id]} min`), true;
   return false;
 }
 V.juegos[1] = () => {
@@ -3310,7 +3337,8 @@ V.juegos[1] = () => {
       ir('cara');
       // al acabar o salir con la ✕, de vuelta al menú de juegos (salvo que haya entrado la clase)
       // en el mismo instante: así la tarjeta tapa antes de que llegue a verse la cara. Al volver, el menú sin subir desde abajo
-      KaitoJuegos.jugar(o.id, e => { window.kaitoFinJuego(o, e, () => window.demoJugado()); if (!document.querySelector('.face.sensei')) { pantalla = 'juegos'; ir('juegos'); } });
+      KaitoJuegos.jugar(o.id, e => { window.kaitoFinJuego(o, e, () => window.demoJugado()); if (e != null && !TAMA.libre) TAMA.espera = {...TAMA.espera, [o.id]: 60}; // ya sale apagado, sin esperar al servidor
+      if (!document.querySelector('.face.sensei')) { pantalla = 'juegos'; ir('juegos'); } });
     };
   });
 };
@@ -3596,7 +3624,7 @@ V.omikuji[1] = () => {
         const asoma = suaviza(tramo(t, 2000, 2450)), cae = tramo(t, 2550, 2950), bota = Math.sin(Math.PI * tramo(t, 2950, 3250)) * 22;
         const y = 196 + asoma * 100 + cae * cae * 100 - bota, g = suaviza(tramo(t, 2650, 3000)) * 90;
         p.setAttribute('opacity', 1); p.setAttribute('transform', `translate(240 ${y.toFixed(1)}) rotate(${g.toFixed(1)})`);
-        if (cae === 1 && !e.dataset.ya) { e.dataset.ya = 1; son([300, 200]); aviso(`だい ${S.papel + 1} ばん`, 1300); }
+        if (cae === 1 && !e.dataset.ya) { e.dataset.ya = 1; son([300, 200]); aviso(`Número ${S.papel + 1}`, 1300); }
         const alza = suaviza(tramo(t, 3500, 4400)); // se levanta para que se lea
         if (alza) p.setAttribute('transform', `translate(240 ${396 - alza * 166}) rotate(${90 - alza * 90}) scale(${1 + alza * .7})`);
         bote.setAttribute('opacity', 1 - alza); sombra.setAttribute('opacity', .35 * (1 - alza));

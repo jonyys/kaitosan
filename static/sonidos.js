@@ -112,6 +112,14 @@
       mel.forEach((f, i) => { if (f) { t(f, .5, { v: .17, a: .01, r: .62, tipo: "triangle", w: i * .25 }); t(f * 2, .2, { v: .03, w: i * .25, r: .25 }); } });
       t([131, 110, 147, 131][c], 1.9, { v: .11, a: .08, r: 1.9 }); t([196, 165, 220, 196][c], 1.9, { v: .05, a: .1, r: 1.9, w: .02 });
     },
+    // Sello ganado, de santuario: la campana grande que resuena, un koto que sube en escala japonesa y la campanilla (rin) al final
+    rin(w = 0) { [[1318, .16, 2.6], [2637, .05, 1.8], [3534, .025, 1.2], [1324, .08, 2.6]].forEach(([f, v, r]) => t(f, r, { v, r, w })); }, // dos parciales casi iguales: laten
+    sello() {
+      [[98, .5, 4.2], [98.8, .25, 4.2], [196, .14, 3], [271, .1, 2.6], [411, .05, 1.8]].forEach(([f, v, r]) => t(f, r, { v, r, a: .02 }));
+      n(.25, 300, { v: .25, tipo: "lowpass", to: 90 }); // el golpe del mazo
+      [440, 466, 587, 659, 880].forEach((f, i) => { const w = .9 + i * .28; t(f, .5, { v: .2, r: 1.1, w, tipo: "triangle" }); t(f * 2, .18, { v: .04, r: .3, w }); n(.012, 3500, { v: .06, q: 3, w }); });
+      SONIDOS.rin(2.5);
+    },
     // El avión que llega rodando por la pista, y el aviso de que se sube
     llegada() { n(1.5, 1900, { v: .8, q: .7, to: 350, a: .05 }); t(250, 1.4, { tipo: "sawtooth", v: .04, to: 110, r: 1.4 }); },
     ding() { t(1175, .55, { v: .22, r: .7 }); t(880, .8, { v: .22, w: .38, r: .9 }); },

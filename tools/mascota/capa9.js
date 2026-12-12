@@ -55,7 +55,7 @@ const TRAMPAS = {
   objetos: () => COSAS.forEach(c => S.tengo[c.id] = 1),
   sellos: d => { for (let i = 0; i < Math.min(20, +d.n || 1); i++) { const k = GANADO.findIndex((_, j) => !mios().some(g => g.i === j)); if (k >= 0) mios().push({i: k, f: hoy()}); } },
   limites: () => { // quita los topes del día: paseo, pelota, concurso, propinas y juegos elegidos
-    ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; S.hechas = {};
+    ['paseoDia', 'concursoDia', 'pelotaAmistad', 'paseoAmistad'].forEach(k => { if (S.pet) delete S.pet[k]; }); delete S.propina; delete S.juegos; delete S.gratisDia; S.hechas = {};
   },
   trucos: () => { if (S.pet) { S.pet.trucos ||= {}; ['sienta', 'salta', 'pata', 'gira', 'rueda', 'baila'].forEach(t => S.pet.trucos[t] = 100); } },
 };

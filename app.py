@@ -522,6 +522,7 @@ def tamagotchi_jugar():
     except ValueError:
         estrellas = 0
     r = tamagotchi.jugar(request.form.get("juego", ""), estrellas)
+    print(f"🎮 {request.form.get('juego')} {estrellas}★ → {r}")  # qué juego y si contó, para rastrear repeticiones
     return jsonify({"ok": bool(r) and not r.get("repetido"), "activo": tamagotchi.activo(), **(r or {}), **tamagotchi.estado()})
 
 
@@ -1092,11 +1093,16 @@ def mascotas_modo():
 @app.route("/mascotas/trampa", methods=["POST"])
 @login_requerido
 def mascotas_trampa():
-    accion = (request.get_json(force=True, silent=True) or {}).get("accion", "")
-    if not tamagotchi.trampa(accion):
+    d = request.get_json(force=True, silent=True) or {}
+    accion = d.get("accion", "")
+    try:
+        cantidad = max(1, min(99999, int(d.get("cantidad") or 500)))
+    except (TypeError, ValueError):
+        cantidad = 500
+    if not tamagotchi.trampa(accion, cantidad=cantidad):
         return jsonify({"ok": False, "error": "Activa antes el modo mascota"}), 409
     if accion == "yenes":
-        socketio.emit("yenes", {"cantidad": 500, "motivo": "trampa"})
+        socketio.emit("yenes", {"cantidad": cantidad, "motivo": "trampa"})
     socketio.emit("mascota", {})
     socketio.emit("mascota_cmd", {"cmd": "refresco"})  # la capa de la mascota se repinta sin salir y entrar
     return jsonify({"ok": True, "ilimitado": tamagotchi.ilimitado()})

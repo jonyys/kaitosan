@@ -10,6 +10,10 @@ ctx.window = ctx.globalThis = ctx;
 const src = fs.readFileSync(__dirname + '/../../static/mascota.js', 'utf8')
   .replace(/\nalDia\(\);\s*\nenciende\(\);/, '\n') // sin pintar pantallas
   .replace('const sePremia', 'globalThis.__t = () => ({S, TAMA, NUEVA, pasaDia, premia, nivel, propina, dificil, CUIDADOS, leccion, ganancia, cinco, sabe, GANADO, GOSHUIN, COSAS, anotaJuego, PAPELETAS, saca, traza, mapas, agenda, amistadDePaseo, atrapa, altura, choca}); const sePremia');
+// dos funciones con el mismo nombre se pisan sin avisar (así se atascó el gachapón); tarea y viste se pisan a propósito
+const nombres = [...src.matchAll(/^(?:async )?function ([\w$]+)/gm)].map(m => m[1]);
+const repes = [...new Set(nombres.filter((n, k) => nombres.indexOf(n) !== k))].filter(n => !['tarea', 'viste'].includes(n));
+if (repes.length) throw new Error('funciones repetidas: ' + repes.join(', '));
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 

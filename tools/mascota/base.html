@@ -566,14 +566,14 @@ V.taiko = ['たいこ', () => {
       const g = i / 12 * 6.283, t = el(`<div class="a" style="left:${x - 9}px;top:${y - 9}px;width:18px;height:18px;border-radius:50%;background:${['#ffc94a', '#e0483a', '#4a4252'][i % 3]};pointer-events:none;z-index:7"></div>`);
       t.animate([{translate: '0 0', scale: 1}, {translate: `${Math.cos(g) * 150}px ${Math.sin(g) * 150}px`, scale: .3, opacity: 0}], {duration: 520, easing: 'ease-out'}).onfinish = () => t.remove();
     }
-    const pum = el('<div class="c" style="top:180px;font-size:56px;font-weight:900;color:#fff;text-shadow:0 0 12px #e0483a,0 4px 0 #8a2a1a;pointer-events:none;z-index:8">ドカン！</div>');
+    const pum = el('<div class="c" style="top:180px;font-size:56px;font-weight:900;color:#fff;text-shadow:0 0 12px #e0483a,0 4px 0 #8a2a1a;pointer-events:none;z-index:8">¡BOOM!</div>');
     pum.animate([{scale: .4}, {scale: 1.25}, {scale: 1}], {duration: 260}); luego(() => pum.remove(), 600);
     P.animate([{translate: '0 0'}, {translate: '-14px 6px'}, {translate: '12px -8px'}, {translate: '-8px 4px'}, {translate: '0 0'}], {duration: 360});
   };
   const juzga = (nota, bien_) => {
     nota.listo = true; hechas++; if (bien_) { ok++; if (nota.tipo !== 'bomba') nota.n.remove(); }
     cuenta.firstChild.textContent = `◎ ${ok} / ${TOTAL}`;
-    racha = bien_ ? racha + 1 : 0; combo.textContent = racha > 2 ? `${racha} れんぞく！` : '';
+    racha = bien_ ? racha + 1 : 0; combo.textContent = racha > 2 ? `¡${racha} seguidas!` : '';
     marca.innerHTML = bien_ ? '<span style="color:#9be08e">◎</span>' : '<span style="color:#ff8f7a">✕</span>';
     marca.animate([{scale: 1.6, opacity: 1}, {scale: 1, opacity: 1}], {duration: 160});
     if (hechas === TOTAL) luego(() => fin('taiko', ok >= TOTAL * .9 ? 3 : ok >= TOTAL * .78 ? 2 : ok >= TOTAL * .58 ? 1 : 0, `${ok} / ${TOTAL}`), 900);

@@ -81,7 +81,7 @@ cambia("['comida','🍙','Comida']", "['comida','🍙','Comida']")
 corta("V.comida = ", "V.bano = ", r'''V.comida = ['Comida', () => { ir('cara'); abreCajon(); }, 'Es el cajón real del robot.'];
 window.demoDado = (o) => {
   S.stats.comida++;
-  if (S.antojo === o.id) { S.antojo = null; setTimeout(() => { gana(50, 6); gesto('corazones'); aviso('それ！ だいすき！ +50 ¥'); if (pantalla === 'cara') ir('cara'); }, 3200); } else gana(0, 2);
+  if (S.antojo === o.id) { S.antojo = null; setTimeout(() => { gana(50, 6); gesto('corazones'); aviso('¡Me encanta! +50 ¥'); if (pantalla === 'cara') ir('cara'); }, 3200); } else gana(0, 2);
 
 };
 window.demoJugado = () => { S.stats.juego++; gana(0, 2); tarea('juego'); };

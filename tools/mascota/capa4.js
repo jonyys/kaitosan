@@ -34,7 +34,7 @@ function come(o) {
   setTimeout(() => {
     if (yo !== vivo || !c.isConnected) return;
     c.remove(); window.KaitoSonido?.play('pufa'); salta(); vuela('💗', 240, 170);
-    aviso(bebe ? 'ぷはぁ〜' : 'おいしい！', 1800);
+    aviso(bebe ? '¡Qué fresquito!' : '¡Qué rico!', 1800);
   }, 2500);
 }
 
@@ -127,7 +127,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
       ficha(o, `Comprar · ${o.precio} ¥`, async () => {
         const res = await (await window.fetch('/tamagotchi/comprar', {method: 'POST', body: new URLSearchParams({objeto: o.id})})).json();
         sincroniza(res); if (!res.ok) return aviso('Te faltan yenes');
-        N().gasto = (N().gasto || 0) + o.precio; guardar(); gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); aviso(`${o.jp}を かいました！`, 1500); });
+        N().gasto = (N().gasto || 0) + o.precio; guardar(); gasta(o.precio, $('#yen'), o, () => { ir('tienda', cat); });
       });
     };
   });
@@ -135,7 +135,7 @@ V.tienda = ['Tienda', (cat = 'comida') => {
 window.demoDado = o => {
   if (TAMA[o.cat === 'bebida' ? 'sed' : 'hambre'] >= 80) cuida(o.cat);
   S.stats.comida++;
-  if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('それ！ だいすき！ +50 ¥'), 900); } else gana(0, 2);
+  if (S.antojo === o.id) { S.antojo = null; gana(50, 6); setTimeout(() => aviso('¡Me encanta! +50 ¥'), 900); } else gana(0, 2);
 
 };
 

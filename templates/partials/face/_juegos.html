@@ -68,6 +68,8 @@
 
   #juegoPantalla .nube { position: absolute; left: 50%; top: 50%; width: 220px; height: 110px; margin: 6px 0 0 -110px; opacity: 0; pointer-events: none; will-change: transform; }
   #juegoPantalla .nube.pasa { opacity: 1; animation: jNube 3.4s linear infinite; }
+  #juegoPantalla .nube.media.pasa { margin-top: -72px; animation: jNube 2.7s -1.2s linear infinite reverse; }
+  #juegoPantalla .nube.alta.pasa { margin-top: -158px; animation: jNube 4.3s -2.6s linear infinite; }
   @keyframes jNube { from { transform: translateX(-380px); } to { transform: translateX(380px); } }
 
   /* Peonza: aro de cuerda alrededor de la peonza */
@@ -133,7 +135,10 @@
   </div>
   <div class="viento" id="juegoViento" data-j="kendama"></div>
   <div class="cuenta" id="juegoCuenta" data-j="temari"></div>
+  <div class="cuenta" id="juegoMiradas" data-j="mirada"></div>
   <svg class="nube" data-j="temari" id="juegoNube" viewBox="0 0 220 110"><g fill="#e8e2f0"><circle cx="52" cy="66" r="40"/><circle cx="104" cy="46" r="46"/><circle cx="160" cy="62" r="42"/><rect x="40" y="60" width="140" height="46" rx="23"/></g></svg>
+  <svg class="nube media" data-j="temari" viewBox="0 0 220 110"><g fill="#e8e2f0"><circle cx="52" cy="66" r="40"/><circle cx="104" cy="46" r="46"/><circle cx="160" cy="62" r="42"/><rect x="40" y="60" width="140" height="46" rx="23"/></g></svg>
+  <svg class="nube alta" data-j="temari" viewBox="0 0 220 110"><g fill="#e8e2f0"><circle cx="52" cy="66" r="40"/><circle cx="104" cy="46" r="46"/><circle cx="160" cy="62" r="42"/><rect x="40" y="60" width="140" height="46" rx="23"/></g></svg>
   <div class="cartel" id="juegoCartel"><b></b><span></span></div>
   <button class="lado izq" data-j="mirada" data-d="-1" aria-label="Izquierda"><svg viewBox="0 0 64 64"><path d="M43 10 21 32l22 22" fill="none" stroke="#fff3da" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="lado der" data-j="mirada" data-d="1" aria-label="Derecha"><svg viewBox="0 0 64 64"><path d="M21 10l22 22-22 22" fill="none" stroke="#fff3da" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -235,14 +240,17 @@
         async ronda(r, racha) {
           const n = 4 + r, seq = Array.from({ length: n }, () => (Math.random() < .5 ? -1 : 1));
           const guinos = seq.map(() => Math.random() < .3); guinos[1 + Math.floor(Math.random() * (n - 1))] = true;
+          const cuantas = document.getElementById("juegoMiradas"), van = (quien, k) => { cuantas.textContent = `${quien} ${k} / ${n}`; };
+          van("👀", 0);
           decir("みて…", "Mira bien", "abajo"); await vivo(esp(800)); callar(); await vivo(esp(300));
           for (const [i, d] of seq.entries()) {
-            mirarSuave(d * 13, 0); SND("juegoMira", d);
+            mirarSuave(d * 13, 0); SND("juegoMira", d); van("👀", i + 1);
             if (guinos[i]) hacerGesto("guino", true);
             await vivo(esp(guinos[i] ? 900 : 440)); if (guinos[i]) terminarGesto(); mirarSuave(0, 0); await vivo(esp(guinos[i] ? 300 : 200));
           }
           decir("どっち？", "¡Ahora tú!", "abajo");
           lados.forEach((l) => l.classList.add("listo"));
+          van("👆", 0);
           let ok = true;
           for (let i = 0; i < n && ok; i++) {
             const d = await vivo(new Promise((res) => {
@@ -252,7 +260,7 @@
             ok = d[0] === (guinos[i] ? -seq[i] : seq[i]);
             d[1].style.setProperty("--f", ok ? "#8fd17a" : "#ef6b5b");
             d[1].classList.remove("flash"); void d[1].offsetWidth; d[1].classList.add("flash");
-            mirarSuave(d[0] * 13, 0);
+            mirarSuave(d[0] * 13, 0); van("👆", i + 1);
             SND(ok ? "juegoAcierto" : "juegoFallo", i + racha);
             await vivo(esp(260)); mirarSuave(0, 0);
           }
@@ -281,7 +289,7 @@
           let u = .2, ult = performance.now(), botes = 0, fin = null; // u: 0 = recién botada, .5 = arriba, 1 = en el suelo. Sale subiendo, ya por encima del centro
           marcador.textContent = `0 / ${meta}`; const y = () => suelo - 4 * H * Math.min(u, 1) * (1 - Math.min(u, 1)) - 30;
           pos(temari, 0, y()); temari.style.opacity = 1;
-          document.getElementById("juegoNube").classList.toggle("pasa", r > 0);
+          pant.querySelectorAll(".nube").forEach((n) => n.classList.toggle("pasa", r > 0));
           const antes = pant.onpointerdown;
           const tocar = (e) => {
             if (e.target.closest(".salir") || fin) return;
@@ -306,7 +314,7 @@
           }).finally(() => pant.removeEventListener("pointerdown", tocar)));
           if (t.ok) { SND("juegoAcierto", 5); } else SND("juegoFallo");
           await vivo(esp(900));
-          temari.style.opacity = 0; mirarSuave(0, 0); document.getElementById("juegoNube").classList.remove("pasa");
+          temari.style.opacity = 0; mirarSuave(0, 0); pant.querySelectorAll(".nube").forEach((n) => n.classList.remove("pasa"));
           return t.ok;
         },
       },
@@ -439,6 +447,7 @@
       pant.querySelectorAll("[data-j]").forEach((el) => { el.style.display = el.dataset.j === id ? "" : "none"; });
       vaso.style.opacity = bola.style.opacity = temari.style.opacity = 0;
       marcador.textContent = "";
+      document.getElementById("juegoMiradas").textContent = "";
       getSelection().removeAllRanges();
       marcar([], -1);
       pant.classList.add("on", "intro");
@@ -457,7 +466,7 @@
         }
         e = res.filter(Boolean).length;
         await resultado(e);
-      } catch (x) { if (x !== "cortado") console.error(x); e = null; }
+      } catch (x) { if (x !== "cortado") console.error(x); } // salir en el resultado no anula la partida ya jugada
       corriendo = false; window.kaitoJugando = false; cortar = null;
       callar();
       pant.classList.remove("on");

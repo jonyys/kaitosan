@@ -62,9 +62,9 @@
       <div class="ms-botones">
         <button class="btn btn-yellow" data-trampa="llenar">Llenar hambre y sed</button>
         <button class="btn btn-yellow" data-trampa="vaciar">Vaciar (ver sus caras)</button>
-        <button class="btn btn-yellow" data-trampa="yenes">+500 ¥</button>
         <button class="btn btn-yellow" data-trampa="objetos">+3 de cada comida y bebida</button>
         <button class="btn btn-yellow" data-trampa="ilimitado" id="ms-ilimitado">Juegos ilimitados</button>
+        <span class="ms-inline" style="margin:0;flex-wrap:nowrap;gap:8px"><input type="number" id="ms-yenes" placeholder="¥" min="1" max="99999" style="width:100px" aria-label="Yenes a añadir"><button class="btn btn-yellow" data-trampa="yenes" style="width:48px;height:48px;padding:0;display:grid;place-items:center" aria-label="Añadir yenes" title="Añadir yenes"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg></button></span>
       </div>
     </div>
   </details>
@@ -231,6 +231,23 @@
     $('#ms-glob').innerHTML = campos.map(function (c) { return '<label>' + c[0] + '<input type="number" data-ruta="' + c[1] + '" data-orig="' + (c[2] == null ? '' : c[2]) + '" value="' + (c[2] == null ? '' : c[2]) + '"></label>'; }).join('');
   }
 
+  // lo que pide cada familia para la épica, además de 8 días perfectos (las mismas reglas que PIDE en tools/mascota)
+  var PIDE = {
+    A: ['Sello de Fushimi Inari (gastar 1.000 ¥)', function (m, g) { return (g.goshuin || []).some(function (s) { return s.i === 4; }); }],
+    B: ['Estudiar 9 de los 10 días', function (m) { return m.estudio >= 9; }],
+    C: ['Ver los fuegos artificiales', function (m) { return (m.visto || {}).hanabi; }],
+    D: ['Salir a pasear 3 veces', function (m) { return m.paseos >= 3; }],
+    E: ['Sacar un omikuji', function (m) { return (m.visto || {}).omikuji; }],
+    F: ['Salir a pasear 5 veces', function (m) { return m.paseos >= 5; }],
+    G: ['Acariciarle 7 veces', function (m) { return m.mimos >= 7; }],
+    H: ['Tener 1.000 yenes ahorrados', function () { return (E.tama || {}).yenes >= 1000; }],
+    I: ['Un truco aprendido al máximo', function (m) { return TRUCOS.some(function (t) { return (m.trucos || {})[t] >= 100; }); }],
+    J: ['Ganar un concurso de trucos (oro)', function (m) { return m.oro; }],
+    K: ['Acariciarle 7 veces', function (m) { return m.mimos >= 7; }],
+    L: ['Jugar a la pelota 5 veces', function (m) { return m.pelotas >= 5; }],
+    M: ['Que domine el baile', function (m) { return (m.trucos || {}).baila >= 100; }],
+    N: ['Salir de paseo 10 veces', function (m) { return m.paseos >= 10; }]
+  };
   // formulario generado: un campo por dato de la mascota elegida
   function formulario() {
     var g = E.guardado || {}, ruta = $('#ms-quien').value, m = ruta === 'pet' ? g.pet : (g.casa || [])[+ruta.split('.')[1]];
@@ -239,6 +256,7 @@
     var chk = function (et, k, v, valor) { return '<label class="chk"><input type="checkbox" data-ruta="' + ruta + '.' + k + '" data-orig="' + (v ? '1' : '') + '" data-valor="' + valor + '"' + (v ? ' checked' : '') + '> ' + et + '</label>'; };
     var fam = Object.keys(FAM).map(function (f) { return '<option value="' + f + '"' + (f === m.fam ? ' selected' : '') + '>' + esc(FAM[f][2]) + '</option>'; }).join('');
     var fo = [['', 'Creciendo'], ['2', 'Normal'], ['3', 'Rara'], ['4', 'Épica']].map(function (x) { return '<option value="' + x[0] + '"' + (String(m.forma == null ? '' : m.forma) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    var pide = PIDE[m.fam], extra = !pide ? '' : pide[1](m, g) ? '<label class="chk"><input type="checkbox" checked disabled> ' + pide[0] + ' (ya cumplido)</label>' : chk(pide[0], 'extra', m.extra, 'true');
     var h = '<p class="ms-sub">General</p><p class="ms-nota">Nota de cada día: una cifra por cada día vivido, separadas por comas (6 = día perfecto, 5 = bueno). Ahora lleva <b>' + (m.dias || []).length + ' día' + ((m.dias || []).length === 1 ? '' : 's') + '</b>; con 10 se hace adulta.</p><div class="ms-grid">' +
       '<label>Nombre<input type="text" maxlength="10" data-ruta="' + ruta + '.nombre" data-orig="' + esc(m.nombre || '') + '" value="' + esc(m.nombre || '') + '"></label>' +
       '<label>Familia<select data-ruta="' + ruta + '.fam" data-orig="' + m.fam + '" data-tipo="texto">' + fam + '</select></label>' +
@@ -250,7 +268,7 @@
       num('Mimos', 'mimos', m.mimos) + num('Días estudiados', 'estudio', m.estudio) + num('Paseos', 'paseos', m.paseos) + num('Pelotas', 'pelotas', m.pelotas) + num('Toques', 'toques', m.toques) + '</div>' +
       '<p class="ms-sub">Trucos (0-100)</p><div class="ms-grid">' + TRUCOS.map(function (t) { return num(t, 'trucos.' + t, (m.trucos || {})[t], 100); }).join('') + '</div>' +
       '<p class="ms-sub">Hecho hoy</p><div class="ms-grid">' + CUIDADOS.map(function (c) { return chk(c, 'hoy.' + c, (m.hoy || {})[c], '1'); }).join('') + '</div>' +
-      '<p class="ms-sub">Ha visto</p><div class="ms-grid">' + chk('Fuegos artificiales', 'visto.hanabi', (m.visto || {}).hanabi, '1') + chk('Omikuji', 'visto.omikuji', (m.visto || {}).omikuji, '1') + '</div>';
+      '<p class="ms-sub">Requisito extra para la épica</p><p class="ms-nota">Además de 8 días perfectos de 10. Cuenta al hacerse adulta.</p><div class="ms-grid" style="grid-template-columns:1fr">' + extra + '</div>';
     $('#ms-form').innerHTML = h;
   }
   function valorDe(i) {
@@ -274,7 +292,8 @@
   // ---- eventos
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.trampa) { post('/mascotas/trampa', {accion: b.dataset.trampa}).then(function (j) { msg(j.ok ? '✓ Hecho' : (j.error || 'No se ha podido'), j.ok ? 'ok' : 'aviso'); cargar(); }); return; }
+    if (b.dataset.trampa === 'yenes' && !(+$('#ms-yenes').value >= 1)) { msg('Escribe cuántos yenes quieres', 'aviso'); return; }
+    if (b.dataset.trampa) { post('/mascotas/trampa', {accion: b.dataset.trampa, cantidad: +$('#ms-yenes').value}).then(function (j) { msg(j.ok ? '✓ Hecho' : (j.error || 'No se ha podido'), j.ok ? 'ok' : 'aviso'); cargar(); }); return; }
     if (b.dataset.orden) {
       if (b.dataset.confirma && !confirm(b.dataset.confirma)) return;
       var o = JSON.parse(b.dataset.orden); if (b.dataset.n) o.n = Math.max(1, Math.min(60, +$('#ms-ndias').value || 1));

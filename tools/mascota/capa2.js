@@ -48,7 +48,7 @@ V.bano[1] = () => {
     const s = 22 + Math.random() * 30, b = el(`<div class="a" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfe6f588 55%,#8fd3ee55);border:1px solid #fff8;pointer-events:none;transition:transform .9s,opacity .9s"></div>`);
     b.getBoundingClientRect(); b.style.transform = 'translateY(-40px) scale(1.3)'; b.style.opacity = 0; luego(() => b.remove(), 900); son([900 + Math.random() * 600]);
     m.forEach(k => { if (k.v > 0 && Math.hypot(x - k.x, y - k.y) < 50) { k.v--; k.n.style.opacity = k.v / 8; } });
-    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); gesto('rubor'); aviso('さっぱりした！ ✨', 3000); }
+    if (m.every(k => k.v <= 0)) { fin_ = true; S.sucio = 0; S.limpio = Date.now(); cuida('limpio'); gana(10, 4); bien(); gesto('rubor'); aviso('¡Qué limpio! ✨', 3000); }
   };
   dedo(P, frota, frota);
 };
@@ -280,7 +280,7 @@ V.hanabi[1] = () => {
   const boom = ok => {
     vuelo = false; const y = 410 - t * 330;
     if (humo) { if (ok === null) aviso('¡Bien! Era humo', 900); else { puntos = Math.max(0, puntos - 1); mal(); aviso('¡Ese era de humo! −1', 1000); } }
-    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('たまや！', 900); } else { mal(); aviso('ぷすっ…', 900); }
+    else if (ok) { puntos++; estalla(240, y); window.KaitoSonido?.play('petardo'); aviso('¡Bien!', 900); } else { mal(); aviso('¡Se te ha escapado!', 900); }
     marca();
     luego(lanza, ok && !humo ? 1900 : 1000);
   };

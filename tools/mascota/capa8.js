@@ -192,7 +192,7 @@ function hojaGoshuin(n, viva) {
     const w = Math.max(44, Math.min(150, s.w * k)), alto = w * 180 / 140;
     const m = el(`<div class="a" style="left:${(s.x - base.left) * k - w / 2}px;top:${(s.y - base.top) * k - alto * 155 / 180}px;line-height:0;pointer-events:none">${SELLADOR(w, alto)}</div>`);
     m.animate([{translate: '0 -480px'}, {translate: '0 0'}], {duration: 380, easing: 'ease-in'});
-    luego(() => { s.g.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); if (i === golpes.length - 1) bien(); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
+    luego(() => { s.g.forEach(g => g.style.opacity = ''); son([150, 110], 'triangle'); if (i === golpes.length - 1) window.KaitoSonido?.play('rin'); m.animate([{translate: '0 0'}, {translate: '0 -480px'}], {duration: 360, delay: 140, easing: 'ease-in'}).onfinish = () => m.remove(); }, 390);
   }, t + 200 + i * 950));
 }
 
@@ -275,7 +275,7 @@ function portada() {
 }
 
 // la tapa gira sobre el lomo y debajo ya está la hoja
-function abre(n) {
+function abreLibreta(n) {
   const libro = acordeon(n);
   const t = el(`<div class="a" style="left:108px;top:52px;width:264px;height:380px;transform-origin:0 50%;pointer-events:none;backface-visibility:hidden;will-change:transform">${TAPA}</div>`, libro);
   son([300, 420], 'triangle');
@@ -315,6 +315,29 @@ function lista() {
   cierra('sellos');
 }
 
+// un paño del color de la noche: sube para apagar el anuncio y baja para descubrir la hoja
+function fundido(de, a, donde) {
+  const p = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;background:#07050f;z-index:97;pointer-events:none;opacity:${a}"></div>`, donde);
+  p.animate([{opacity: de}, {opacity: a}], {duration: 700, easing: 'ease-in-out'}).onfinish = () => { if (!a) p.remove(); };
+}
+// antes de estampar el sello: la noche del santuario, un círculo de pincel dorado, el torii y luciérnagas subiendo
+function anunciaSello(n) {
+  window.KaitoSonido?.play('sello');
+  const v = el(`<div class="a" style="left:0;top:0;width:480px;height:480px;z-index:98;overflow:hidden;background:radial-gradient(circle at 50% 40%,#4a2c66,#171030 55%,#07050f)"><svg viewBox="0 0 480 480" width="480" height="480">
+    <circle class="halo" cx="240" cy="186" r="104" fill="#ffd97a" opacity=".12"/>
+    <circle class="enso" cx="240" cy="186" r="122" fill="none" stroke="#e9bd58" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 240 186)"/>
+    <g fill="#d9472f"><path d="M160 130q80 16 160 0l5 20q-85 15-170 0z"/><rect x="176" y="172" width="128" height="12"/><rect x="190" y="148" width="15" height="112"/><rect x="275" y="148" width="15" height="112"/><rect x="233" y="150" width="14" height="24"/></g>
+  </svg><div class="c texto" style="top:336px;font-size:27px;font-weight:800;color:#ffe9b0;text-shadow:0 0 14px #e9a93a">Has ganado un sello</div><div class="c texto" style="top:378px;font-size:14px;color:#cbb8e6">${rotulo(mios()[n].i)}</div></div>`);
+  v.animate([{opacity: 0}, {opacity: 1}], {duration: 500});
+  v.querySelector('.enso').animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 1800, easing: 'ease-in-out'});
+  v.querySelector('.halo').animate([{opacity: .06}, {opacity: .22}, {opacity: .06}], {duration: 2400, iterations: Infinity});
+  v.querySelectorAll('.texto').forEach(t => t.animate([{opacity: 0, translate: '0 14px'}, {opacity: 0, translate: '0 14px', offset: .5}, {opacity: 1, translate: '0 0'}], {duration: 1900}));
+  for (let k = 0; k < 18; k++) {
+    const l = el(`<div class="a" style="left:${60 + Math.random() * 360}px;top:${200 + Math.random() * 220}px;width:6px;height:6px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 10px 3px #ffc94a88;opacity:0"></div>`, v);
+    l.animate([{opacity: 0, translate: '0 0'}, {opacity: 1, offset: .35}, {opacity: 0, translate: `${Math.random() * 60 - 30}px -${90 + Math.random() * 120}px`}], {duration: 2200 + Math.random() * 1800, delay: Math.random() * 1600});
+  }
+  luego(() => fundido(0, 1, v), 3600);
+}
 // da el primero que ya se haya ganado y aún no esté en la libreta, solo con la pantalla libre
 function revisaSellos() {
   if (!activo) return;
@@ -323,8 +346,7 @@ function revisaSellos() {
   const i = GANADO.findIndex((ya, k) => !mios().some(g => g.i === k) && ya());
   if (i < 0) return;
   mios().push({i, f: hoy()}); guardar();
-  ir('sellos', {n: mios().length - 1});
-  luego(() => ir('cara'), 40000);
+  ir('sellos', {n: mios().length - 1, anuncia: true});
 }
 setInterval(revisaSellos, 4000);
 
@@ -335,8 +357,11 @@ V.sellos[1] = arg => {
   const hay = mios().length;
   if (arg === undefined) { portada(); return cierra('menu'); }
   if (arg === 'como') return lista();
-  if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
-  else if (typeof arg === 'object') abre(arg.abre);
+  if (arg.anuncia) { // primero el anuncio y, al acabar, la hoja en blanco que se va escribiendo
+    anunciaSello(arg.n);
+    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => ir('cara'), 40000); }, 4350);
+  } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
+  else if (typeof arg === 'object') abreLibreta(arg.abre);
   else acordeon(arg);
   cierra('sellos');
 };

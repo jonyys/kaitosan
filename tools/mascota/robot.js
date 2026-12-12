@@ -51,7 +51,7 @@ kendama: '<path d="M44 12C30 10 22 20 22 32" stroke="#fff3da" stroke-width="2" f
 koma: '<rect x="29" y="4" width="6" height="14" rx="3" fill="#b97f3e"/><path d="M8 26c0-6 11-10 24-10s24 4 24 10c0 10-14 18-22 30q-2 3-4 0C22 44 8 36 8 26z" fill="#c0392b"/><ellipse cx="32" cy="26" rx="24" ry="9" fill="#f2c14e"/><ellipse cx="32" cy="25" rx="16" ry="6" fill="#2f4a3a"/><ellipse cx="32" cy="24" rx="8" ry="3" fill="#fff3da"/><path d="M14 37q18 10 36 0" stroke="#fff3da" stroke-width="3" fill="none"/>',
 };
 function descansa(id) {
-  if (TAMA.espera?.[id]) return aviso(`さっきやった！ (en ${TAMA.espera[id]} min)`), true;
+  if (TAMA.espera?.[id]) return aviso(`Acabas de jugar: vuelve en ${TAMA.espera[id]} min`), true;
   return false;
 }
 V.juegos[1] = () => {
@@ -73,7 +73,8 @@ V.juegos[1] = () => {
       ir('cara');
       // al acabar o salir con la ✕, de vuelta al menú de juegos (salvo que haya entrado la clase)
       // en el mismo instante: así la tarjeta tapa antes de que llegue a verse la cara. Al volver, el menú sin subir desde abajo
-      KaitoJuegos.jugar(o.id, e => { window.kaitoFinJuego(o, e, () => window.demoJugado()); if (!document.querySelector('.face.sensei')) { pantalla = 'juegos'; ir('juegos'); } });
+      KaitoJuegos.jugar(o.id, e => { window.kaitoFinJuego(o, e, () => window.demoJugado()); if (e != null && !TAMA.libre) TAMA.espera = {...TAMA.espera, [o.id]: 60}; // ya sale apagado, sin esperar al servidor
+      if (!document.querySelector('.face.sensei')) { pantalla = 'juegos'; ir('juegos'); } });
     };
   });
 };
@@ -359,7 +360,7 @@ V.omikuji[1] = () => {
         const asoma = suaviza(tramo(t, 2000, 2450)), cae = tramo(t, 2550, 2950), bota = Math.sin(Math.PI * tramo(t, 2950, 3250)) * 22;
         const y = 196 + asoma * 100 + cae * cae * 100 - bota, g = suaviza(tramo(t, 2650, 3000)) * 90;
         p.setAttribute('opacity', 1); p.setAttribute('transform', `translate(240 ${y.toFixed(1)}) rotate(${g.toFixed(1)})`);
-        if (cae === 1 && !e.dataset.ya) { e.dataset.ya = 1; son([300, 200]); aviso(`だい ${S.papel + 1} ばん`, 1300); }
+        if (cae === 1 && !e.dataset.ya) { e.dataset.ya = 1; son([300, 200]); aviso(`Número ${S.papel + 1}`, 1300); }
         const alza = suaviza(tramo(t, 3500, 4400)); // se levanta para que se lea
         if (alza) p.setAttribute('transform', `translate(240 ${396 - alza * 166}) rotate(${90 - alza * 90}) scale(${1 + alza * .7})`);
         bote.setAttribute('opacity', 1 - alza); sombra.setAttribute('opacity', .35 * (1 - alza));
