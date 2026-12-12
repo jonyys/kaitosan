@@ -72,37 +72,54 @@ V.menu[1] = () => {
   v.setAttribute('aria-label', 'Volver');
 };
 
-V.album[1] = (pag = 0) => {
+// arrastrar con el dedo una lista (en la Pi el táctil llega como ratón); un arrastre no cuenta como toque
+function arrastra(r, vertical) {
+  const eje = vertical ? 'clientY' : 'clientX', donde = vertical ? 'scrollTop' : 'scrollLeft';
+  let p0 = null, s0 = 0, movido = false;
+  r.addEventListener('pointerdown', e => { p0 = e[eje]; s0 = r[donde]; movido = false; });
+  r.addEventListener('pointermove', e => {
+    if (p0 === null || (!movido && Math.abs(e[eje] - p0) < 10)) return;
+    if (!movido) { movido = true; try { r.setPointerCapture(e.pointerId); } catch {} }
+    r[donde] = s0 - (e[eje] - p0);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => r.addEventListener(t, () => p0 = null));
+  r.addEventListener('click', e => { if (movido) { movido = false; e.stopPropagation(); } }, true);
+  return r;
+}
+
+// el álbum, por clases: arriba cara o cuarto, debajo las mismas pestañas que el armario y que Decorar, y la lista se desliza
+V.album[1] = arg => {
+  const {s = 'cara', t = 0, y = 0} = arg || {};
+  const SECCIONES = {cara: ['Cara', ROPA], cuarto: ['Cuarto', [[['mueble', 'figura'], 'Muebles'], ['pared', 'Adornos'], ['tapiz', 'Paredes'], ['solado', 'Suelo'], ['moqueta', 'Alfombra'], ['puerta', 'Puerta']]]};
   cabecera('ずかん');
-  const n = COSAS.filter(c => S.tengo[c.id]).length, paginas = Math.ceil(COSAS.length / 16);
-  el(`<div class="c" style="top:58px;font-size:14px">${n} de ${COSAS.length} · ${S.rep} fichas · pág. ${pag + 1}/${paginas}</div>`);
-  const r = el('<div class="rej" style="left:60px;top:84px;width:360px;height:300px;grid-template-columns:repeat(4,68px);gap:6px"></div>');
-  COSAS.slice(pag * 16, pag * 16 + 16).forEach(c => {
-    const b = el(`<button class="it" style="width:68px;height:68px;font-size:52px;line-height:1;${c.r === 2 ? 'box-shadow:inset 0 0 0 3px #f6c063' : ''}"><span class="${S.tengo[c.id] ? '' : 'sombra'}">${c.ic}</span></button>`, r);
+  const pestanas = (estilo, lista, on, f) => {
+    const n = el(`<div class="arm-tabs" style="${estilo}"></div>`);
+    lista.forEach(([k, nombre]) => el(`<button class="${k === on ? 'on' : ''}">${nombre}</button>`, n).onclick = () => { pop(); f(k); });
+  };
+  pestanas('left:160px;top:62px;width:160px', Object.entries(SECCIONES).map(([k, v]) => [k, v[0]]), s, k => ir('album', {s: k}));
+  const clases = SECCIONES[s][1];
+  pestanas('left:54px;top:102px;width:372px', clases.map(([, n], i) => [i, n]), t, i => ir('album', {s, t: i}));
+  const tipos = [clases[t][0]].flat(), todos = COSAS.filter(c => tipos.includes(c.tipo)), mios = todos.filter(c => S.tengo[c.id]).length;
+  el(`<div class="c" style="top:142px;font-size:13px">${mios} de ${todos.length} · ${S.rep} fichas</div>`);
+  const r = arrastra(el('<div class="a alb-rej"></div>'), true);
+  // primero lo conseguido
+  [...todos].sort((a, b) => !S.tengo[a.id] - !S.tengo[b.id]).forEach(c => {
+    const b = el(`<button class="arm-obj ${c.r === 2 ? 'oro' : ''}"><span class="${S.tengo[c.id] ? '' : 'sombra'}">${c.ic}</span></button>`, r);
+    [b, ...b.querySelectorAll('*')].forEach(n => n.style.touchAction = 'none');
     b.onclick = () => {
       if (S.tengo[c.id]) aviso(c.jp);
       else if (EXCLUSIVOS[c.id]) aviso(`Se consigue ${EXCLUSIVOS[c.id]}`);
-      else if (S.rep >= 3) { S.rep -= 3; S.tengo[c.id] = 1; guardar(); bien(); ir('album', pag); aviso(`¡${c.jp} conseguido!`); }
+      else if (S.rep >= 3) { S.rep -= 3; S.tengo[c.id] = 1; guardar(); bien(); ir('album', {s, t, y: r.scrollTop}); aviso(`¡${c.jp} conseguido!`); }
       else aviso('Sale en el gachapón');
     };
   });
-  boton('◀', 'left:100px;top:394px', () => ir('album', (pag + paginas - 1) % paginas));
-  boton('▶', 'left:330px;top:394px', () => ir('album', (pag + 1) % paginas));
+  r.scrollTop = y;
 };
 
 // fila que se desliza con el dedo encima de los objetos, sin barra del navegador
 const fila = (top, alto) => {
   const r = el(`<div class="a fila" style="left:88px;top:${top}px;width:304px;height:${alto}px;display:flex;flex-wrap:nowrap;justify-content:safe center;gap:6px;overflow:hidden;pointer-events:auto;touch-action:none"></div>`);
-  let x0 = null, sl = 0, movido = false;
-  r.addEventListener('pointerdown', e => { x0 = e.clientX; sl = r.scrollLeft; movido = false; });
-  r.addEventListener('pointermove', e => {
-    if (x0 === null || (!movido && Math.abs(e.clientX - x0) < 10)) return;
-    if (!movido) { movido = true; try { r.setPointerCapture(e.pointerId); } catch {} }
-    r.scrollLeft = sl - (e.clientX - x0);
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => r.addEventListener(t, () => x0 = null));
-  r.addEventListener('click', e => { if (movido) { movido = false; e.stopPropagation(); } }, true); // arrastrar no pone el objeto
-  return r;
+  return arrastra(r); // arrastrar no pone el objeto
 };
 const ROPA = [['gorro','Gorros'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
 // el armario es un cajón como el de la comida: la cara sube y se encoge para que se vea todo lo puesto

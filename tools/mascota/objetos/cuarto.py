@@ -92,6 +92,9 @@ d(M, 'sofapanda', 'Sofá panda', sombra(30),
   c(16, 16, 8, '#33282a'), c(48, 16, 8, '#33282a'), r(9, 12, 46, 34, '#fffdf8', 18, '#c9bdb4', 1.5),
   e(23, 27, 6, 7, '#33282a', a='transform="rotate(35 23 27)"'), e(41, 27, 6, 7, '#33282a', a='transform="rotate(-35 41 27)"'), c(24, 27, 2.4, '#fff'), c(40, 27, 2.4, '#fff'), e(32, 34, 3, 2, '#33282a'), p('M28 37q4 3 8 0', s='#33282a', w=1.4),
   r(3, 34, 13, 21, '#33282a', 6), r(48, 34, 13, 21, '#33282a', 6), r(11, 42, 42, 14, '#fffdf8', 6, '#c9bdb4', 1.5), r(9, 55, 6, 5, '#6b4226'), r(49, 55, 6, 5, '#6b4226'))
+d(M, 'lseta', 'Lámpara setas', sombra(24),
+  c(32, 28, 28, '#ffe9a022'), p('M24 32h16l3 26q-11 4-22 0z', '#fff3e0', '#d9b48a', 1.5), p('M6 34C8 12 20 6 32 6s24 6 26 28q-26 8-52 0z', '#ff8a70', '#c4432c', 1.8),
+  c(20, 20, 5, '#fff6e6'), c(36, 13, 4, '#fff6e6'), c(45, 26, 5, '#fff6e6'), cara(32, 44, .75, True), p('M44 46h8l2 12H42z', '#fff3e0', '#d9b48a', 1.2), p('M38 48q2-10 10-10t10 10z', '#ffc24a', '#c4861c', 1.2), flor(12, 56, 4, '#fff'))
 
 # ───────────── PARED ─────────────
 d(W, 'relojgato', 'Reloj gato', p('M32 46q0 12 10 14', s='#3a3440', w=5), p('M14 18l-2-15 14 8M50 18l2-15-14 8', '#3a3440'), c(32, 30, 23, '#3a3440'), c(32, 32, 16, '#fffaf0'),
@@ -135,19 +138,28 @@ d(F, 'buhito', 'Búho en su rama', p('M4 54q28 5 56-4M46 52l8 8', s='#8a5a2e', w
 def caja(w_, h, col): return f'<rect width="{w_}" height="{h}" fill="{col}"/>'
 
 PAREDES = {
+  'seigaiha': ['Olas seigaiha', 40, 20, caja(40, 20, '#cfe6f6') + ''.join(c(x, y, rr, '#cfe6f6', '#6fa8d4', 2) for x, y in ((0, 10), (40, 10), (20, 20), (0, 30), (40, 30)) for rr in (19, 13, 7))],
   'fresas': ['Fresas con nata', 44, 44, caja(44, 44, '#fff6ea') + ''.join(p(f'M{x-7} {y-3}q7-6 14 0 0 9-7 13-7-4-7-13z', '#ff6f86') + p(f'M{x-6} {y-5}l6 3 6-3-6-2z', '#6fbf5e') + c(x - 2, y + 2, .8, '#ffe58a') + c(x + 2, y + 5, .8, '#ffe58a') for x, y in ((11, 11), (33, 33)))],
   'gatitos': ['Gatitos', 52, 52, caja(52, 52, '#ffe9c9') + ''.join(p(f'M{x-9} {y-1}l-1-10 7 4q3-1 6 0l7-4-1 10q1 9-9 9t-9-8z', '#f6a95a') + cara(x, y, .55, True, False) for x, y in ((13, 14), (39, 40)))],
+  'atardecer': ['Atardecer', 96, 150, caja(96, 150, '#ffb38a') + r(0, 0, 96, 50, '#ff8f9c', 0) + c(48, 62, 17, '#ffe58a') + p('M0 100l30-36 22 26 16-18 28 30v48H0z', '#8d6bae') + p('M0 120q24-18 48 0t48 0v30H0z', '#5a4a80')],
   'burbujas': ['Fondo del mar', 60, 60, caja(60, 60, '#2f7189') + ''.join(c(x, y, rr, '#bfe6f533', '#bfe6f5', 1.2) for x, y, rr in ((12, 14, 6), (40, 40, 9), (48, 10, 3), (20, 46, 4))) + p('M26 24q8-8 16 0-8 8-16 0l-6 5v-10z', '#ffab5e') + c(38, 23, 1.3, '#111')],
+  'asanoha': ['Asanoha verde', 40, 70, caja(40, 70, '#dcefd2') + p('M20 0v70M0 0l40 23M40 0L0 23M0 23l40 24M40 23L0 47M0 47l40 23M40 47L0 70M0 12h40M0 35h40M0 58h40', s='#8fbf7a', w=1.3)],
 }
 SUELOS = {
+  'espiga': ['Parqué en espiga', 40, 40, caja(40, 40, '#d9a86a') + p('M0 0l20 20L40 0M0 20l20 20 20-20M20 0v40', s='#a8743f', w=2) + p('M5 9l10 10M25 29l10-10', s='#e8c08a', w=3)],
+  'ichimatsu': ['Cuadros índigo', 32, 32, caja(32, 32, '#eef2fa') + r(0, 0, 16, 16, '#5a72b8', 0) + r(16, 16, 16, 16, '#5a72b8', 0)],
+  'agua': ['Estanque con nenúfares', 70, 50, caja(70, 50, '#63c3dd') + p('M6 12q6-4 12 0M40 40q6-4 12 0', s='#bfeaf6', w=2) + e(46, 16, 11, 7, '#6fbf5e') + p('M46 16l11-3v6z', '#63c3dd') + flor(42, 13, 6, '#ffb7ce') + e(16, 36, 8, 5, '#6fbf5e')],
+  'musgo': ['Piedras de jardín', 54, 40, caja(54, 40, '#7fb05a') + e(15, 12, 13, 9, '#c9c6bb', '#8d8b80', 1.5) + e(40, 29, 12, 9, '#b9b7ad', '#8d8b80', 1.5) + flor(42, 7, 4, '#fff') + p('M8 32l2-6 2 6M22 34l2-5 2 5', s='#4f8f3a', w=1.5)],
   'galleta': ['Galleta', 36, 36, caja(36, 36, '#e8b46a') + r(3, 3, 30, 30, '#f2c985', 7, '#c48d42', 1.5) + ''.join(c(x, y, 1.8, '#b97f3a') for x in (11, 25) for y in (11, 25)) + c(18, 18, 2, '#b97f3a')],
   'petalos': ['Pétalos sobre madera', 64, 36, caja(64, 36, '#8a5a3a') + p('M0 0h64M0 18h64M22 0v18M46 18v18', s='#5e3a22', w=1.5) + ''.join(g(f'translate({x} {y}) rotate({a})', p('M0 0c-6-3-5-10 0-7 5-3 6 4 0 7z', col)) for x, y, a, col in ((10, 12, 30, '#ffb7ce'), (38, 8, -50, '#ffd9e4'), (52, 30, 80, '#ff9fbc'), (24, 30, -10, '#ffb7ce')))],
 }
 ALFOMBRAS = {
   'gatoa': ['Gato', g('scale(1 .55)', p('M-72-30l-8-52 40 24M72-30l8-52-40 24', '#f6a95a', '#c4772c', 3), e(0, 2, 88, 70, '#f6a95a', '#c4772c', 3), e(0, 24, 52, 38, '#fff3e0'), p('M-34-8q12-14 24 0M10-8q12-14 24 0M-10 18q5 10 10 0q5 10 10 0', s=EYE, w=5), e(-52, 14, 13, 8, '#ff7f9d'), e(52, 14, 13, 8, '#ff7f9d'), p('M-64 26l-36 4M-62 40l-30 14M64 26l36 4M62 40l30 14', s='#fff3da', w=4))],
   'nubea': ['Nube', g('scale(1 .55)', *[c(x, y, rr, '#fff', '#b9d4ea', 4) for x, y, rr in ((-58, 6, 36), (58, 6, 36), (-26, -30, 40), (28, -28, 36), (-22, 32, 34), (26, 32, 36))], e(0, 2, 70, 46, '#fff'), cara(0, -2, 3, True))],
+  'onigiria': ['Onigiri', g('scale(1 .55)', p('M0-92c22 0 52 34 84 96s20 74-4 80q-80 20-160 0c-24-6-36-18-4-80S-22-92 0-92z', '#fffaf0', '#d9c7a3', 4), r(-36, 30, 72, 66, '#2f5844', 8), cara(0, -18, 3.2))],
   'arcoiris': ['Arcoíris', g('scale(1 .55)', *[e(0, 0, rr, rr, col) for rr, col in ((92, '#ff9aa8'), (76, '#ffd07a'), (60, '#fff2a0'), (44, '#a8e6a0'), (28, '#9fd4ff'), (13, '#d9c6ff'))])],
   'sandia': ['Sandía', g('scale(1 .55)', c(0, 0, 90, '#5fae52'), c(0, 0, 80, '#dff2c0'), c(0, 0, 72, '#ff6f7a'), *[e(x, y, 4, 7, '#3a2420', a=f'transform="rotate({a} {x} {y})"') for x, y, a in ((-36, -20, 40), (0, -42, 0), (36, -20, -40), (-30, 28, -40), (30, 28, 40), (0, 6, 0))])],
   'hoja': ['Hoja de loto', g('scale(1 .55)', p('M10 0L84-36A92 92 0 1 0 88 28z', '#7ac763', '#4f8f3a', 4), p('M10 0L-80 0M10 0L-36-64M10 0L-36 64M10 0L34-78M10 0L34 78', s='#a8e08e', w=5), c(-34, -22, 8, '#e8f8ff'), flor(52, 46, 26, '#ffb7ce'))],
+  'koi': ['Estanque koi redondo', g('scale(1 .55)', c(0, 0, 92, '#63c3dd', '#8d8b80', 9), c(0, 0, 62, 'none', '#bfeaf6', 3), g('rotate(20)', p('M-56-8q20-34 48-10l18-12-4 22 6 20-20-8q-28 20-48-12z', '#ff8a4c'), c(-42, -12, 4, '#2a1a0e')), g('rotate(200)', p('M-56-8q20-30 48-10l18-12-4 22 6 20-20-8q-28 20-48-12z', '#fff'), c(-42, -12, 4, '#2a1a0e'), c(-24, -10, 9, '#e5533d')))],
   'zabuton': ['Tatami sakura', p('M0-50L100 0 0 50-100 0z', '#cfc27a', '#c85a7c', 9) + p('M-66 0L0-33 66 0 0 33z', 'none', '#b8ab66', 2) + ''.join(g(f'translate({x} {y}) scale(1 .6)', flor(0, 0, 11, '#ffb7ce')) for x, y in ((0, -38), (76, 0), (0, 38), (-76, 0)))],
 }

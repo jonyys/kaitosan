@@ -506,10 +506,10 @@ V.pelota = ['Tirar la pelota', concurso => {
 /* ---- paseo como en Nintendogs: se dibuja la ruta en la cuadrícula y por el camino se ve lo que has elegido ---- */
 const SITIOS = [ // amistad que abre el mapa, nombre, lugar propio, suelo del mapa, cielo y césped, y ropa que se puede desenterrar (el índice es el de HALLAZGOS en el servidor)
   [1, 'Barrio', 'estanque', '#a9cf7c', 'linear-gradient(#8fd0ff 0,#fff0d8 56%,#ecd29a 56% 80%,#8cc063 80%)', 'flor'],
-  [3, 'Playa', 'playa', '#f0dca4', 'linear-gradient(#7cc8ff 0,#e4f7ff 42%,#3f9ac8 42% 49%,#58b4d8 49% 56%,#f6dca0 56% 80%,#e9c986 80%)', 'sol'],
-  [5, 'Montaña', 'montana', '#9ec48a', 'linear-gradient(#b8d8f0 0,#eef5e0 56%,#d9c6a0 56% 80%,#6f9e5c 80%)', 'kasa'],
-  [8, 'Festival', 'festival', '#8a7aa8', 'linear-gradient(#141a48 0,#4a3270 56%,#8a6a5a 56% 80%,#4a3a52 80%)', 'gato']];
-const ROPA_ES = {flor: 'Flor para el pelo', sol: 'Gafas de sol', kasa: 'Sombrero de paja', gato: 'Orejas de gato'};
+  [3, 'Playa', 'playa', '#f0dca4', 'linear-gradient(#7cc8ff 0,#e4f7ff 42%,#3f9ac8 42% 49%,#58b4d8 49% 56%,#f6dca0 56% 80%,#e9c986 80%)', 'fx-sol2'],
+  [5, 'Montaña', 'montana', '#9ec48a', 'linear-gradient(#b8d8f0 0,#eef5e0 56%,#d9c6a0 56% 80%,#6f9e5c 80%)', 'gx-amigasa'],
+  [8, 'Festival', 'festival', '#8a7aa8', 'linear-gradient(#141a48 0,#4a3270 56%,#8a6a5a 56% 80%,#4a3a52 80%)', 'gx-gatogorro']];
+const ROPA_ES = {flor: 'Flor para el pelo', 'fx-sol2': 'Gafas de sol', 'gx-amigasa': 'Sombrero de paja', 'gx-gatogorro': 'Gorro de gatito'};
 const NOMBRES = {casa: 'Casa', santuario: 'Santuario', parque: 'Parque', tienda: 'Tienda', vecino: 'Vecino', estanque: 'Estanque', playa: 'Playa', montana: 'Mirador', festival: 'Festival', duda: ''};
 // un dibujo por lugar (260×200, con el suelo en y=190): sirve de icono en el mapa y de paisaje en el paseo
 const copa = (x, y, c = '#5f9e55', k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-5" y="0" width="10" height="30" rx="3" fill="#7a5332"/><circle cx="-17" cy="-6" r="22" fill="${c}"/><circle cx="17" cy="-4" r="22" fill="${c}"/><circle cy="-22" r="28" fill="${c}"/><circle cx="-9" cy="-30" r="11" fill="#fff" opacity=".18"/></g>`;

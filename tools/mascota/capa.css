@@ -53,6 +53,9 @@ svg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}
 html.en-armario #face{scale:.62;translate:0 -70px!important;transition:scale .35s,translate .35s}
 #demo .arm-cajon{left:0;top:322px;width:480px;height:170px;border-radius:46px 46px 0 0;border-top:1.5px solid var(--border,#3a2a14);background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55)}
 #demo .arm-cajon>i{position:absolute;left:218px;top:9px;width:44px;height:5px;border-radius:3px;background:#5a4020}
+#demo .alb-rej{left:88px;top:162px;width:304px;height:262px;display:grid;grid-template-columns:repeat(4,68px);grid-auto-rows:68px;gap:8px 10px;justify-content:center;align-content:start;overflow:hidden;pointer-events:auto;touch-action:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#demo .alb-rej .arm-obj{width:68px;height:68px;font-size:46px}
+#demo .alb-rej .arm-obj.oro{box-shadow:inset 0 0 0 3px #f6c063}
 #demo .arm-tabs{position:absolute;left:80px;top:20px;width:320px;height:34px;display:flex;border-radius:17px;background:var(--cristal,#1d160d);border:1.5px solid var(--cristal-borde,#5a4020);box-sizing:border-box}
 #demo .arm-tabs button{flex:1;padding:0;border:0;border-radius:14px;background:none;color:var(--text-soft,#b99a68);font:600 12.5px/1 system-ui,sans-serif}
 #demo .arm-tabs button.on{background:var(--rosa-accion,#e0a44d);color:var(--on-acc,#15100a)}

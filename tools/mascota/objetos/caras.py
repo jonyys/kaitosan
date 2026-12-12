@@ -7,6 +7,10 @@ G, GA, B, C = {}, {}, {}, {}  # gorros, gafas, bigotes, cuello: id -> (nombre, s
 def d(dic, i, n, *s): dic[i] = (n, ''.join(s))
 
 # ───────────── GORROS ─────────────
+d(G, 'rana', 'Gorrito ranita',
+  p('M146 108C146 52 190 36 242 36s96 16 96 72q-96-26-192 0z', '#8fd477', '#4e8f45', 4),
+  *[c(x, 46, 27, '#8fd477', '#4e8f45', 4) + c(x, 45, 17, '#fff') + c(x, 47, 10, '#2b1a20') + c(x - 4, 43, 3.5, '#fff') for x in (190, 294)],
+  e(186, 82, 14, 8, '#ff8fab'), e(298, 82, 14, 8, '#ff8fab'), p('M224 76q9 10 18 0q9 10 18 0', s='#3f6b38', w=4))
 d(G, 'gatogorro', 'Gorro de gatito',
   p('M148 112C140 74 150 46 160 20l38 24q44-12 88 0l38-24c10 26 20 54 12 92q-92-28-188 0z', '#f6e2c6', '#b98e66', 4),
   p('M166 34l8 24 16-10zM318 34l-8 24-16-10z', '#ff9db4'),
@@ -23,6 +27,17 @@ d(G, 'gatodur', 'Gatito durmiendo',
   p('M188 72l-6-42 34 24M254 56l26-32 8 44', '#fdfaf2', '#c9b9a4', 4), p('M190 62l-2-20 16 12zM262 54l14-17 4 24z', '#ffb0bf'),
   p('M196 86q9 8 18 0M244 86q9 8 18 0', s=EYE, w=4), p('M222 96q4 5 8 0q4 5 8 0', s=EYE, w=3), e(188, 98, 10, 6, '#ffb0bf'), e(274, 98, 10, 6, '#ffb0bf'),
   p('M318 104q36 6 24-30', s='#c9b9a4', w=19), p('M318 104q36 6 24-30', s='#f2a65e', w=12), p('M294 62q22 2 26 26-22 6-32-10z', '#f2a65e'))
+d(G, 'sakura', 'Corona de sakura',
+  p('M140 108Q242 44 344 108', s='#8a5a34', w=9),
+  *[e(x, y, 14, 6, '#8fc46a', a=f'transform="rotate({a} {x} {y})"') for x, y, a in ((154, 110, 40), (196, 66, -20), (290, 66, 20), (330, 110, -40))],
+  flor(148, 98, 21, '#ffc9da'), flor(176, 78, 26, '#ff9fbc'), flor(212, 67, 22, '#fff0f4'), flor(246, 62, 32, '#ffb7ce'), flor(282, 70, 22, '#fff0f4'), flor(312, 80, 26, '#ff9fbc'), flor(338, 100, 21, '#ffc9da'),
+  g('rotate(20 366 150)', e(366, 150, 6, 9, '#ffc9da')), g('rotate(-30 122 160)', e(122, 160, 5, 8, '#ffb7ce')))
+d(G, 'kitsune', 'Máscara kitsune de lado',
+  g('translate(300 78) rotate(22)',
+    p('M-48-50l30 24h36l30-24 6 48C50 30 20 52 0 58-20 52-50 30-54-2z', '#fffaf2', '#c9b08c', 4),
+    p('M-40-38l18 20-20 8zM40-38l-18 20 20 8z', '#e5533d'), p('M-34-2q14-16 30 0q-15 7-30 0zM4-2q16-16 30 0q-15 7-30 0z', '#2a1a10'),
+    p('M-36-10q17-18 34-2M36-10q-17-18-34-2M0-42v20M-44 14l22 5M44 14l-22 5M-38 28l18-1M38 28l-18-1', s='#e5533d', w=5), e(0, 28, 7, 5, '#2a1a10'), p('M-11 42q11 7 22 0', s='#e5533d', w=4)),
+  p('M150 116Q220 96 258 76', s='#c0392b', w=5), p('M356 100q24 22 12 56M350 108q8 30-8 52', s='#c0392b', w=5), c(368, 158, 8, '#ffd45e'), c(342, 162, 8, '#ffd45e'))
 d(G, 'seta', 'Sombrero seta',
   p('M126 108C128 40 180 10 242 10s114 30 116 98q-116-40-232 0z', '#ef5f5f', '#a9342f', 5),
   e(186, 58, 19, 15, '#fff6e6'), e(246, 34, 22, 13, '#fff6e6'), e(304, 62, 17, 16, '#fff6e6'), e(236, 74, 11, 9, '#fff6e6'), e(146, 92, 9, 10, '#fff6e6'), e(342, 94, 8, 9, '#fff6e6'),
@@ -36,6 +51,10 @@ d(G, 'tortuga', 'Tortuguita surfera',
   p('M150 108q92 30 186-4 6 12-10 20-82 30-166 2-14-8-10-18z', '#5ec7d6', '#2e8796', 4), p('M168 118q74 18 150-3', s='#fff3da', w=6),
   e(232, 82, 48, 34, '#4f9d5d', '#2f6b3c', 4), p('M214 58l36 0 14 24-14 24h-36l-14-24z', '#74bd78', '#2f6b3c', 3),
   c(290, 74, 28, '#a9dc8c', '#4f9d5d', 4), cara(290, 70, 1.5), e(194, 108, 16, 8, '#a9dc8c', '#4f9d5d', 3), e(272, 110, 16, 8, '#a9dc8c', '#4f9d5d', 3))
+d(G, 'amigasa', 'Sombrero de paja',
+  p('M126 116Q200 20 242 16q42 4 116 100-116 26-232 0z', '#e9c679', '#9c7436', 5),
+  *[p(f'M242 18Q{x} 70 {x2} 122', s='#c49b52', w=2.5) for x, x2 in ((200, 166), (222, 206), (242, 242), (262, 278), (284, 318))],
+  p('M184 62q58 18 116 0', s='#c0392b', w=9), flor(296, 66, 17, '#ffb7ce'))
 d(G, 'pingu', 'Capucha de pingüino',
   p('M150 116C142 44 188 18 242 18s100 26 92 98q-20-30-46-32-24 2-46 22-22-20-46-22-26 2-46 32z', '#3f5a78', '#26374c', 5),
   e(208, 62, 13, 16, '#fff'), e(276, 62, 13, 16, '#fff'), c(210, 65, 8, '#1c1014'), c(274, 65, 8, '#1c1014'), c(207, 61, 3, '#fff'), c(271, 61, 3, '#fff'),
@@ -47,6 +66,10 @@ d(G, 'estrellas', 'Diadema de estrellitas',
   p('M144 116q98-76 196 0', s='#8d6bd1', w=9), p('M176 82q-8-22-4-38M242 62V30M308 82q8-22 4-38', s='#c9b6f2', w=4),
   estrella(172, 40, 24, '#ffd95e', '#d99a1c', 3), estrella(242, 28, 27, '#ffd95e', '#d99a1c', 3), estrella(312, 40, 24, '#ffd95e', '#d99a1c', 3),
   cara(242, 28, 1.0, True), brillo(138, 66, 9), brillo(346, 70, 11), brillo(206, 24, 6))
+d(G, 'conejocaido', 'Orejas de conejo caídas',
+  p('M196 74C150 20 98 58 94 130c-2 30 30 32 36 4 8-44 36-54 70-32zM288 74c46-54 98-16 102 56 2 30-30 32-36 4-8-44-36-54-70-32z', '#fff4ea', '#d5b39a', 4),
+  p('M180 74c-34-16-58 8-68 56M304 74c34-16 58 8 68 56', s='#ffabc2', w=13),
+  p('M178 100q64-52 128 0', s='#ffb7ce', w=12), flor(282, 74, 18, '#ff8fb0'))
 d(G, 'tokin', 'Cinta ninja',
   p('M118 96q124-44 248 0l-4 30q-120-40-240 0z', '#35406b', '#1f2744', 4),
   r(200, 68, 84, 38, '#cfd8e3', 9, '#7c8aa0', 4), *[c(x, y, 3, '#7c8aa0') for x in (210, 274) for y in (78, 96)],
@@ -60,6 +83,12 @@ d(G, 'tarta', 'Gorrito de cumpleaños',
   g('rotate(14 290 70)', p('M246 112L292 8l46 104q-46 16-92 0z', '#7fd0e8', '#3f8fae', 4), p('M262 76l44-20M254 96l62-30M278 40l18-8', s='#fff3da', w=8),
     c(292, 10, 14, '#ff6f8e', '#c2405e', 3), *[c(x, 114, 8, '#ffd95e') for x in (252, 272, 292, 312, 332)]),
   *[g(f'rotate({a} {x} {y})', r(x, y, 7, 15, col, 3)) for x, y, a, col in ((160, 60, 30, '#ff8fab'), (190, 34, -40, '#ffd95e'), (146, 106, 70, '#8fd477'), (214, 72, 10, '#c9b6f2'))])
+d(G, 'origami', 'Kabuto de papel',
+  p('M140 108L242 14l102 94z', '#fff6e2', '#b9a27a', 4), p('M242 14l-60 94h-42zM242 14l60 94h42z', '#f08a7a', '#b9554a', 3),
+  p('M170 108l-44-60 62 34zM314 108l44-60-62 34z', '#ffd95e', '#c4902a', 4), r(150, 100, 184, 22, '#fff6e2', 4, '#b9a27a', 4), c(242, 72, 14, '#e5533d'))
+d(G, 'coronita', 'Coronita de princesa',
+  p('M190 92l-6-52 30 26 28-44 28 44 30-26-6 52q-52-14-104 0z', '#ffd95e', '#c4902a', 5), r(188, 88, 108, 17, '#ffc53d', 8, '#c4902a', 4),
+  corazon(242, 74, 13, '#ff6f8e', '#c2405e'), c(206, 76, 6, '#7fd0e8'), c(278, 76, 6, '#7fd0e8'), c(184, 40, 7, '#fff0b8'), c(242, 22, 8, '#fff0b8'), c(300, 40, 7, '#fff0b8'), brillo(326, 34, 11), brillo(160, 70, 8))
 
 # ───────────── GAFAS ─────────────
 L, R_ = 132, 352
@@ -68,16 +97,19 @@ def puente(col, w=10, y=220): return p(f'M206 {y}q36-22 72 0', s=col, w=w)
 def patillas(col, w=9): return p('M48 214L14 196M436 214l34-18', s=col, w=w)
 def refl(x, y): return p(f'M{x-48} {y-18}q10-28 38-36M{x-52} {y+4}v2', s='#fff', w=9)
 
+d(GA, 'finas', 'Redondas doradas finas', par(lambda x, y, s: c(x, y, 80, '#fff6c81c', '#e8b44a', 7) + p(f'M{x+20} {y-60}q24 10 34 32', s='#fff8', w=6)), puente('#e8b44a', 7, 214), patillas('#e8b44a', 6))
 d(GA, 'carey', 'Cuadradas de carey', par(lambda x, y, s: r(x - 80, y - 66, 160, 128, '#ffffff14', 44, '#8a4f22', 15) + p(f'M{x-66} {y-58}h30M{x+34} {y+52}h24M{x+70} {y-34}v16', s='#d9933f', w=7) + refl(x, y)), puente('#8a4f22', 12, 206), patillas('#8a4f22', 12))
 d(GA, 'gatuna', 'Ojo de gato rosas', par(lambda x, y, s: p(f'M{x-78*s} {y-44}L{x-98*s} {y-88}L{x-40*s} {y-70}Q{x+84*s} {y-64} {x+76*s} {y-8}Q{x+66*s} {y+62} {x} {y+62}Q{x-78*s} {y+56} {x-78*s} {y-44}Z', '#ff9fbc22', '#f2739b', 12) + c(x - 74 * s, y - 64, 6, '#fff') + refl(x, y)), puente('#f2739b', 10, 204))
 d(GA, 'flores', 'Gafas de margarita', par(lambda x, y, s: ''.join(e(x, y - 82, 26, 30, '#fff', '#e0c6d0', 3, f'transform="rotate({a} {x} {y})"') for a in range(0, 360, 45)) + c(x, y, 70, '#2a1a1000', '#ffc93e', 16) + c(x, y, 62, '#ffd45e22')), puente('#6fae4f', 9))
 d(GA, 'nube', 'Gafas nube', par(lambda x, y, s: p(f'M{x-62} {y+52}c-34-4-36-52-6-58-10-40 32-62 58-40 20-30 68-16 66 18 34 2 38 50 6 62q-10 24-40 18-20 18-44 4-22 12-40-4z', '#bfe3ff38', '#fff', 11) + refl(x + 10, y)), puente('#fff', 9, 216))
+d(GA, 'corazon', 'Corazones rojos', par(lambda x, y, s: corazon(x, y + 4, 76, '#ff4d6d55', '#e0294f', 12) + p(f'M{x-58} {y-22}q6-28 30-26', s='#fff', w=10)), puente('#e0294f', 11, 204), patillas('#e0294f'))
 d(GA, 'mariposa', 'Gafas mariposa', par(lambda x, y, s: p(f'M{x+62*s} {y}C{x+80*s} {y-96} {x-112*s} {y-108} {x-84*s} {y-20}C{x-70*s} {y+10} {x-108*s} {y+80} {x-40*s} {y+68}C{x+10*s} {y+66} {x+56*s} {y+50} {x+62*s} {y}Z', '#b79cf033', '#8d6bd1', 11) + c(x - 66 * s, y - 56, 9, '#ffd45e') + c(x - 46 * s, y - 68, 5, '#fff') + c(x - 68 * s, y + 46, 7, '#7fd0e8')), puente('#8d6bd1', 9, 206), p('M222 196q-10-30-26-34M262 196q10-30 26-34', s='#8d6bd1', w=5), c(194, 160, 7, '#ffd45e'), c(290, 160, 7, '#ffd45e'))
 d(GA, 'piscina', 'Gafas de bucear', p('M54 212L12 196M430 212l42-16', s='#ff8a3d', w=20), par(lambda x, y, s: r(x - 84, y - 66, 168, 132, '#7fe0ee40', 62, '#ff8a3d', 18) + r(x - 70, y - 52, 140, 104, 'none', 48, '#fff3da', 4) + refl(x, y)), puente('#ff8a3d', 18, 226),
   p('M428 266q22 6 22-28V128', s='#3fc0d0', w=18), r(436, 108, 28, 28, '#ff8a3d', 9))
 d(GA, 'antifaz', 'Antifaz de festival', p('M32 196C60 132 184 138 242 180c58-42 182-48 210 16 4 92-78 112-128 100-44-10-52-48-82-48s-38 38-82 48c-50 12-132-8-128-100z M132 178c-78 0-78 100 0 100s78-100 0-100z M352 178c-78 0-78 100 0 100s78-100 0-100z', '#c0392b', '#ffd45e', 7, 'fill-rule="evenodd"'),
   p('M54 190q30-26 66-22M430 190q-30-26-66-22M226 210q16-10 32 0', s='#ffd45e', w=6), estrella(242, 188, 17, '#ffd45e'), p('M40 196q-30 30-12 80M444 196q30 30 12 80', s='#ffd45e', w=6))
 d(GA, 'monoculo', 'Monóculo con cadena', c(R_, 228, 82, '#bfe6f526', '#d8a23a', 12), c(R_, 228, 90, 'none', '#f7d67a', 3), refl(R_, 228), p('M420 276q34 60 8 104t-60 62', s='#d8a23a', w=5, x='stroke-dasharray="3 9"'), c(366, 444, 8, '#d8a23a'))
+d(GA, 'sol2', 'Sol retro', par(lambda x, y, s: c(x, y, 76, '#3b1d2ee8', '#ff9f43', 11) + p(f'M{x-54} {y-10}q8-40 46-48', s='#fff9', w=12) + c(x - 56, y + 18, 6, '#fff9')), puente('#ff9f43', 10, 206), patillas('#ff9f43'))
 d(GA, 'estrellas2', 'Ojos brillantes', par(lambda x, y, s: brillo(x - 62 * s, y - 68, 30, '#fff') + brillo(x + 66 * s, y + 52, 18, '#ffe27a') + estrella(x - 82 * s, y + 46, 11, '#ffb7ce') + e(x - 48 * s, y + 92, 34, 15, '#ff7f9d', a='opacity=".65"') + p(f'M{x-66*s} {y+86}l-8 14M{x-48*s} {y+86}l-8 14M{x-30*s} {y+86}l-8 14', s='#ff4d77', w=4)))
 
 # ───────────── BIGOTES ─────────────
@@ -108,10 +140,16 @@ d(C, 'pajag', 'Pajarita grande de lunares',
 d(C, 'lazor', 'Lazo de seda rosa',
   p('M236 412c-40-44-102-30-90 6s62 26 90 6zM248 412c40-44 102-30 90 6s-62 26-90 6z', '#ffa9c4', '#d9628a', 5),
   p('M228 426l-34 46 22-4 8 12 26-50zM256 426l34 46-22-4-8 12-26-50z', '#ff8fb0', '#d9628a', 4), c(242, 418, 18, '#ff8fb0', '#d9628a', 4), p('M166 408q10-14 28-10M318 408q-10-14-28-10', s='#fff', w=6))
+d(C, 'cascabelg', 'Collar con cascabel',
+  p('M110 390q132 66 264 0', s='#c0392b', w=26), p('M110 390q132 66 264 0', s='#ff8a7a', w=4, x='stroke-dasharray="6 14"'),
+  c(242, 446, 30, '#ffd23e', '#b98a10', 5), p('M213 444q29 10 58 0', s='#b98a10', w=4), c(242, 456, 7, '#4a3008'), p('M242 462v12', s='#4a3008', w=5), c(230, 434, 7, '#fff8'))
 d(C, 'lei', 'Collar de flores hawaiano', *[flor(x, y, 25, col) for x, y, col in ((108, 388, '#ff8fb0'), (142, 416, '#ffd45e'), (184, 436, '#fff0f4'), (346, 416, '#8fd0ff'), (380, 388, '#ff8fb0'), (302, 436, '#ff9f5e'), (242, 446, '#ff6f8e'))])
 d(C, 'babero', 'Babero con onigiri',
   p('M150 388q92 40 184 0c22 56-22 92-92 92s-114-36-92-92z', '#fffaf0', '#d9c7a3', 5), p('M152 390q90 40 180 0', s='#7fc4e8', w=11),
   p('M242 424c8 0 34 40 24 44q-24 8-48 0c-10-4 16-44 24-44z', '#fff', '#8a7a60', 3), r(228, 456, 28, 16, '#2f5844', 3), cara(242, 446, 1.1, True))
+d(C, 'marineg', 'Cuello marinero',
+  p('M96 384q50 4 146 66 96-62 146-66-6 74-44 96l-102-30-102 30q-38-22-44-96z', '#fffaf2', '#8aa6d0', 5),
+  p('M112 398q50 14 130 68 80-54 130-68', s='#3f66b0', w=7), p('M222 448h40l-8 18 22 30h-22l-12-20-12 20h-22l22-30z', '#e9574a', '#9c2a1c', 4))
 d(C, 'medalla', 'Medalla de campeón',
   p('M168 384l60 58h28l60-58h-36l-38 40-38-40z', '#4f8fd9', '#2b5a92', 4), c(242, 446, 32, '#ffd23e', '#b98a10', 5), c(242, 446, 22, 'none', '#fff0b8', 3), estrella(242, 447, 17, '#fff6cf', '#b98a10', 2.5))
 d(C, 'omamori', 'Amuleto omamori',

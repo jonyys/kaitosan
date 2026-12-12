@@ -144,7 +144,7 @@ function alDia() {
   const ensucia = hasta => { if (!S.sucio && S.limpio && S.limpio + 20 * 3600e3 <= hasta) { S.sucio = 1; S.limpio = 0; cambia = true; } };
   // la amistad era una para todas: la que había se queda con la mascota de ahora
   if (S.pet && S.pet.amistad === undefined) { S.pet.amistad = S.amistad || 0; cambia = true; }
-  if (S.pet && nivel() >= NIVEL_MAX && !S.tengo.corona) { S.tengo.corona = 1; cambia = true; } // por si ya llegaba con los puntos de antes
+  if (S.pet && nivel() >= NIVEL_MAX && !S.tengo['gx-coronita']) { S.tengo['gx-coronita'] = 1; cambia = true; } // por si ya llegaba con los puntos de antes
   // los días contados sobre 4 cuidados pasan a la escala de 6
   if (!S.v2) { S.v2 = 1; if (S.pet?.dias) S.pet.dias = S.pet.dias.map(n => n >= 4 ? 6 : n >= 3 ? 5 : n); cambia = true; }
   // restos de viaje, diario y fiestas, que ya no existen

@@ -68,6 +68,11 @@ dv('nubecara', 'Ventana nube', *[c(x, y, rr, '#fff', '#b9d4ea', 2) for x, y, rr 
 # ───────────── MÁS SUELOS ─────────────
 SUELOS = {
   'miel': ['Panal de miel', 36, 62, caja(36, 62, '#ffd45e') + p('M18 0v10L36 21v20L18 52v10M18 10L0 21v20l18 11', s='#d99a1c', w=3)],
+  'picnic': ['Mantel de picnic', 30, 30, caja(30, 30, '#fff6ee') + '<rect width="15" height="30" fill="#ff6f6f" opacity=".45"/><rect width="30" height="15" fill="#ff6f6f" opacity=".45"/>'],
+  'playa': ['Arena con conchas', 70, 56, caja(70, 56, '#f4ddaa') + estrella(18, 16, 9, '#ff9f5e', '#d9702c', 1) + p('M46 44q-9-1-9-10 9-8 18 0 0 9-9 10z', '#ffc2b0', '#d9806a', 1) + p('M46 44v-14M42 43l-3-11M50 43l3-11', s='#d9806a', w=1) + ''.join(c(x, y, 1.3, '#cfae74') for x, y in ((40, 8), (60, 18), (10, 40), (28, 30), (62, 50)))],
+  'huellas': ['Nieve con huellas', 60, 60, caja(60, 60, '#f2f7ff') + ''.join(g(f'translate({x} {y}) rotate(30)', e(0, 3, 6, 5, '#b9cde8'), *[c(a, b, 2.4, '#b9cde8') for a, b in ((-7, -3), (-2.5, -7), (2.5, -7), (7, -3))]) for x, y in ((16, 18), (44, 46)))],
+  'cielo': ['Caminar por las nubes', 80, 54, caja(80, 54, '#8fd0ff') + ''.join(c(x, y, rr, '#fff') for x, y, rr in ((16, 18, 9), (27, 13, 11), (37, 19, 8), (54, 42, 8), (64, 38, 10), (73, 44, 7))) + brillo(60, 14, 5) + brillo(20, 44, 4)],
+  'galaxia': ['Galaxia', 90, 80, caja(90, 80, '#2c2557') + c(24, 26, 10, '#ff9fbc') + e(24, 26, 17, 4, 'none', '#ffe27a', 2) + c(66, 58, 6, '#7fe0ff') + estrella(64, 18, 6, '#ffe27a') + estrella(20, 62, 4.5, '#ffe27a') + ''.join(c(x, y, 1.2, '#fff') for x, y in ((46, 8), (8, 44), (44, 46), (80, 34), (38, 70), (84, 74)))],
   'limones': ['Azulejos con limones', 44, 44, caja(44, 44, '#fff') + p('M0 0h44v44H0z', s='#5a9ad8', w=3) + ''.join(c(x, y, 5, '#bfe3ff') for x, y in ((0, 0), (44, 0), (0, 44), (44, 44))) + e(22, 22, 11, 9, '#ffd84d', '#d9a81c', 1.5) + p('M26 13q8-6 11 1-6 5-11-1z', '#6fae4f')],
   'sakuraagua': ['Río con pétalos', 76, 48, caja(76, 48, '#4f93c0') + p('M0 14q19-9 38 0t38 0M0 38q19-9 38 0t38 0', s='#a8dcf0', w=2) + ''.join(flor(x, y, rr, col) for x, y, rr, col in ((20, 25, 7, '#ffb7ce'), (56, 8, 5, '#fff'), (60, 30, 6, '#ff9fbc')))],
 }
@@ -82,6 +87,7 @@ ALFOMBRAS = {
   'donut': ['Dónut', plana(c(0, 0, 92, '#e8b46a', '#b97f3a', 4), p('M0-80c46 0 80 30 80 74q-10 20-20 4-2 34-24 24-14 40-32 6-20 34-34 2-30 24-30-20-22 4-20-20C-78-52-44-80 0-80z', '#ff9fbc', '#d9628a', 3), c(0, -4, 28, '#b5804c', '#b97f3a', 4), *[r(x, y, 7, 18, col, 3.5, a=f'transform="rotate({a} {x} {y})"') for x, y, a, col in ((-44, -40, 40, '#fff'), (0, -58, 90, '#7fd0e8'), (44, -36, -40, '#ffd45e'), (52, 8, 10, '#8fd477'), (-56, 4, -20, '#ffd45e'), (-20, 46, 70, '#fff'), (26, 40, -60, '#b79cf0'))])],
   'corazona': ['Corazón con puntilla', plana(corazon(0, 10, 88, '#fff', '#ffb7ce', 4), corazon(0, 10, 74, '#ff9fbc'), corazon(0, 10, 56, 'none', '#fff', 5), cara(0, 0, 2.6, True))],
   'margarita': ['Margarita', plana(*[e(0, -56, 26, 40, '#fff', '#c9d4ea', 4, f'transform="rotate({a})"') for a in range(0, 360, 45)], c(0, 0, 42, '#ffd45e', '#d99a1c', 4), cara(0, -2, 2.4))],
+  'luna': ['Luna dormilona', plana(c(0, 0, 92, '#2c3a70'), c(0, 0, 80, 'none', '#ffe27a', 3, 'stroke-dasharray="6 14"'), c(-4, 0, 58, '#ffe58a'), c(24, -16, 46, '#2c3a70'), cara(-30, 14, 1.8, True), estrella(36, -34, 17, '#ffe27a'), estrella(48, 22, 11, '#fff'), estrella(10, 46, 9, '#ffe27a'))],
   'melocoton': ['Melocotón', plana(p('M0 86C-66 78-104 22-84-30S-24-78 0-52c24-26 64-30 84 22S66 78 0 86z', '#ffb08a', '#e0785a', 4), p('M0-52q-16 28-6 60', s='#e0785a', w=4), p('M2-56q18-40 60-28-14 34-60 28z', '#8fd477', '#4f8f3a', 3), cara(0, 24, 3))],
   'runner': ['Camino de pétalos', ''.join(g(f'translate({x} {y}) scale(1 .55)', flor(0, 0, 27, col)) for x, y, col in ((-66, -30, '#ffc6d8'), (-30, -14, '#fff0f4'), (6, 2, '#ff9fbc'), (42, 18, '#fff0f4'), (76, 34, '#ffc6d8')))],
 }
