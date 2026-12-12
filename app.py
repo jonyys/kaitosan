@@ -1098,6 +1098,7 @@ def mascotas_trampa():
     if accion == "yenes":
         socketio.emit("yenes", {"cantidad": 500, "motivo": "trampa"})
     socketio.emit("mascota", {})
+    socketio.emit("mascota_cmd", {"cmd": "refresco"})  # la capa de la mascota se repinta sin salir y entrar
     return jsonify({"ok": True, "ilimitado": tamagotchi.ilimitado()})
 
 @app.route("/admin/ajustes/pantalla/noche", methods=["POST"])

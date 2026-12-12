@@ -7,6 +7,7 @@
     {% include 'partials/admin/_estilos.html' %}
     <style>
         .ms-wrap { max-width: 900px; margin: 0 auto; }
+        .ms-wrap h1 { justify-content: space-between; flex-wrap: wrap; }
         .ms-wrap .acc-list { max-width: none; }
         .ms-estado { position: sticky; top: 8px; z-index: 20; margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radio-sm);
             background: var(--surface-2); border: 1px solid var(--border-fuerte); color: var(--text); font-size: 13px; }
@@ -49,7 +50,7 @@
 
 {% include 'partials/_panel_scripts.html' %}
 
-<div id="ms-estado" class="ms-estado" role="status">Cargando…</div>
+<div id="ms-estado" class="ms-estado" role="status" style="display:none"></div>
 
 <div class="acc-list">
 
@@ -168,7 +169,12 @@
   var CUIDADOS = ['comida', 'bebida', 'limpio', 'juego', 'truco', 'estudio'], TRUCOS = ['sienta', 'salta', 'pata', 'gira', 'rueda', 'baila'];
   var NOM_FORMA = {2: 'Normal', 3: 'Rara', 4: 'Épica'};
 
-  function msg(t, cls) { var n = $('#ms-estado'); n.textContent = t; n.className = 'ms-estado ' + (cls || ''); }
+  var RELOJ = 0;
+  // el aviso se va solo; sin texto no se ve la barra
+  function msg(t, cls) {
+    var n = $('#ms-estado'); n.textContent = t; n.className = 'ms-estado ' + (cls || ''); n.style.display = t ? '' : 'none';
+    clearTimeout(RELOJ); if (t) RELOJ = setTimeout(function () { msg(''); }, cls === 'aviso' ? 9000 : 4000);
+  }
   function post(ruta, cuerpo) {
     return fetch(ruta, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo || {})}).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
   }
@@ -294,7 +300,7 @@
   fetch('/static/mascota_familias.json').then(function (r) { return r.json(); }).then(function (f) {
     FAM = f; var opts = Object.keys(f).map(function (k) { return '<option value="' + k + '">' + esc(f[k][2]) + '</option>'; }).join('');
     $('#ms-fam-nueva').innerHTML = opts; $('#ms-fam-japon').innerHTML = opts;
-    return cargar(function () { msg('Listo. Los cambios llegan a la pantalla del robot al momento.'); });
+    return cargar(function () { msg(''); });
   });
 })();
 </script>

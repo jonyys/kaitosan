@@ -49,7 +49,7 @@ const ANIMA = {
 
 /* estados: [ms, ojos, postura(t), adornos]. Los adornos van en coordenadas del dibujo (128x128) */
 const emo = (t, x, y, s, cls = '', d = 0) => `<text class="${cls}" x="${x}" y="${y}" font-size="${s}" text-anchor="middle" style="animation-delay:${d}s">${t}</text>`;
-const nube = c => `<g class="late"><ellipse cx="128" cy="6" rx="26" ry="21" fill="#fff3da"/><circle cx="104" cy="28" r="5" fill="#fff3da"/><circle cx="96" cy="38" r="3" fill="#fff3da"/>${emo(c, 128, 15, 26)}</g>`;
+const nube = (c, dib = '') => `<g class="late"><ellipse cx="128" cy="6" rx="26" ry="21" fill="#fff3da"/><circle cx="104" cy="28" r="5" fill="#fff3da"/><circle cx="96" cy="38" r="3" fill="#fff3da"/>${emo(c, 128, 15, 26)}${dib}</g>`;
 const varios = (n, f) => [...Array(n)].map((_, i) => f(i)).join('');
 const k01 = (t, a, b) => suave(sube(t, a, b));
 const sentado = () => mezcla({}, POSTURAS.sentado, 1);
@@ -63,6 +63,7 @@ const ESTADOS = {
   sucio: [3200, 'medio', t => { const r = k01(t, .35, .45) - k01(t, .75, .85), s = Math.sin(t * 50) * r; return {cabeza: [0, 2, -13 * r + 2 * s], bd: [6 * r, -16 * r + 3 * s, -150 * r + 10 * s, 1, 1], cola: [0, 3, 20]}; }, [[40, 62, 9], [88, 92, 11], [52, 104, 7]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="#6a4a28" opacity=".75"/>`).join('') + emo('🪰', 14, 34, 16, 'zumba') + emo('🪰', 112, 20, 14, 'zumba', .7)],
   hambre: [3600, 'medio', t => { const g = t > .6 && t < .75 ? Math.sin(t * 70) * 1.4 : 0, po = sentado(); po.cabeza = [g, 12 + 2 * Math.sin(t * Math.PI * 2), -6]; po.torso[0] += g; po.bi = [10, 6, -34]; po.bd = [-10, 6, 34]; return po; }, nube('🍙')],
   sed: [1400, 'medio', t => { const s = Math.abs(Math.sin(t * Math.PI * 4)), po = sentado(); po.cabeza = [0, 8 + 3 * s, 4]; po.torso[3] += .03 * s; return po; }, nube('🥤') + emo('💦', 22, 36, 18, 'cae')],
+  antojo: [6000, '', t => ESTADOS.reposo[2](t), () => nube('', `<use href="#o-${S.antojo}" x="112" y="-10" width="32" height="32"/>`)],
   aburrido: [5000, 'medio', t => { const a = k01(t, .1, .25) - k01(t, .4, .55), b = k01(t, .55, .7) - k01(t, .85, .98), po = sentado(); po.cabeza = [-4 * a + 4 * b, 10, -16 * a + 16 * b]; po.cola = [0, 5, 40]; return po; }, emo('…', 124, 26, 28, 'late') + emo('💨', 108, 78, 16, 'sube', 1)],
   duerme: [4200, 'dormido', t => { const r = .5 - .5 * Math.cos(t * Math.PI * 2); return {torso: [0, 12 - r, 0, 1.18 + .02 * r, .8 + .04 * r], cabeza: [-6, 20 - 2 * r, 13], bi: [-6, 12, 52, 1, .85], bd: [6, 12, -52, 1, .85], pi: [-12, 2, 78], pd: [12, 2, -78], cola: [-4, 8, 52]}; }, emo('z', 108, 44, 15, 'sube') + emo('z', 118, 32, 20, 'sube', .6) + emo('Z', 128, 18, 26, 'sube', 1.2)],
 };
@@ -104,7 +105,7 @@ function muneco(x, y, px, reposo = 'reposo') {
     ult = ahora;
     if (actual && ahora - t0 >= dura) actual = null;
     const id = actual || reposo, [ms, ojos, f, fx] = ESTADOS[id];
-    if (id !== puesto) { puesto = id; b.classList.remove('feliz', 'medio', 'dormido'); if (ojos) b.classList.add(ojos); adornos.innerHTML = callado && actual ? '' : fx; }
+    if (id !== puesto) { puesto = id; b.classList.remove('feliz', 'medio', 'dormido'); if (ojos) b.classList.add(ojos); adornos.innerHTML = callado && actual ? '' : typeof fx === 'function' ? fx() : fx; }
     b.classList.toggle('parpadea', (!ojos || ojos === 'medio') && ahora % 3700 < 130);
     pinta(f(((actual ? ahora - t0 : ahora) / ms) % 1), ahora, id);
   });
@@ -192,13 +193,10 @@ V.mascota[1] = (base => () => {
   abre(false);
   velo.onclick = () => abre(false);
   const texto = (t, top, css = '') => el(`<div class="c" style="top:${top}px;${css}">${t}</div>`, cajon);
-  // si algo le falta mucho, o se le antoja algo, lo dice en el sitio del nombre
-  const falta = m.nace && [['hambre', '🍙', 'おなか すいた'], ['sed', '🍵', 'のどが かわいた']].filter(([k]) => TAMA[k] < 30).sort((p, q) => TAMA[p[0]] - TAMA[q[0]])[0];
-  const dice = m.nace && S.antojo !== null ? `💭 ${CAT.find(k => k.id === S.antojo).jp} たべたい！` : falta ? `${falta[1]} ${falta[2]}…` : '';
   const adulta = m.forma !== null;
   if (adulta && m.nace) { cajon.style.top = '172px'; cajon.style.height = '348px'; } // sin flores, el cajón es más bajo
   // tocar el nombre lo cambia
-  const rotulo = texto(`<button aria-label="Cambiar nombre" style="height:32px;padding:0 24px;background:none;font:inherit">${dice ? `<span class="chip">${dice}</span>` : m.nombre || (m.nace ? nombreDe(m) : 'たまご')}</button>`, 20, 'font-size:19px;font-weight:800;line-height:1.2');
+  const rotulo = texto(`<button aria-label="Cambiar nombre" style="height:32px;padding:0 24px;background:none;font:inherit">${m.nombre || (m.nace ? nombreDe(m) : 'たまご')}</button>`, 20, 'font-size:19px;font-weight:800;line-height:1.2');
   rotulo.firstElementChild.onclick = () => { pop(); ponNombre(m, () => ir('mascota')); };
   // una flor por día: rosa = perfecto, apagada = pasado sin completar, oscura = por llegar
   if (m.nace && !adulta) texto(Array.from({length: 10}, (_, i) => flor(m.dias[i] === 6 ? '#f4a6b8' : i < m.dias.length ? '#9a8670' : '#4a3c2c')).join(''), 50, 'display:flex;justify-content:center;gap:5px');
@@ -215,7 +213,7 @@ V.mascota[1] = (base => () => {
   });
   casillas.push({nombre: 'Decorar', dibujo: ico('farol', 38), aro: true, f: () => { entraDeco = true; ir('cuarto', 'muebles'); }});
   if (adulta && !creciendo()) casillas.push({nombre: 'Huevo', aria: 'Nuevo huevo', dibujo: ico('huevo', 38), aro: true,
-    f: () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} volverá a Japón y podrás traerle cuando quieras</small>`, () => viajeAJapon(m))});
+    f: () => pregunta(`¿Abrir un huevo nuevo?<br><small style="opacity:.75">${nombreDe(m)} se irá a vivir a Japón y podrás traerle cuando quieras</small>`, () => viajeAJapon(m))});
   const rejilla = el(`<div class="a" style="left:0;top:${adulta ? 66 : m.nace ? 80 : 70}px;width:480px;display:flex;flex-direction:column;align-items:center;row-gap:12px"></div>`, cajon);
   for (let n = 0; n < casillas.length; n += 4) {
     const fila_ = el('<div style="display:flex;gap:4px"></div>', rejilla);

@@ -32,8 +32,8 @@ svg.feliz .oj-f,svg.dormido .oj-d,svg.dormido .bo-d{display:inline}
 @keyframes p-cae{20%{opacity:1}100%{opacity:0;translate:0 26px}}
 .pet .zumba{animation:p-zumba 1.6s ease-in-out infinite}
 @keyframes p-zumba{25%{translate:14px -10px}50%{translate:-6px -18px}75%{translate:-16px -4px}}
-.pet .late{animation:p-late 1.2s ease-in-out infinite}
-@keyframes p-late{50%{scale:1.14}}
+.pet .late{transform-box:fill-box;transform-origin:center;animation:p-late 1.6s ease-in-out infinite}
+@keyframes p-late{50%{scale:1.05}}
 /* el cajón de la mascota, como el de la cara */
 .cajon{left:0;top:150px;width:480px;height:370px;border-radius:46px 46px 0 0;border-top:1.5px solid #3a2a14;background:var(--bg,#15100a);box-shadow:0 -14px 36px rgba(0,0,0,.55);z-index:30;translate:0 110%;transition:translate .26s cubic-bezier(.5,0,.75,0)}
 #demo .cajon{pointer-events:auto}

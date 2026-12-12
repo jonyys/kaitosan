@@ -22,6 +22,8 @@ function unDiaMas(perfecto) {
 const AVISO_PASO = {nace: 'うまれた！ (¡Ha nacido!)', crece: '¡Ha crecido!', adulto: m => m.forma === 4 ? '★ ¡FORMA ÉPICA! ★' : m.forma === 3 ? '¡Forma rara!' : '¡Ya es adulto!'};
 const ADULTA = (fam, forma, extra = {}) => ({...NUEVA(fam), nace: true, forma, dias: Array(10).fill(6), amistad: 30, ...extra});
 const TRAMPAS = {
+  // los botones de hambre, sed, yenes y comida cambian el servidor: se relee y se repinta
+  refresco: async () => sincroniza(await fetch('/tamagotchi/estado').then(r => r.json())),
   recarga: async () => { const n = await fetch('/mascota/guardado').then(r => r.json()); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, n); },
   set: d => (d.cambios || []).forEach(([r, v]) => ponRuta(r, v)),
   dia: d => { let paso = null; for (let i = 0; i < Math.min(60, +d.n || 1); i++) paso = unDiaMas(d.perfecto) || paso; return paso; },
@@ -62,7 +64,13 @@ socket.on('mascota_cmd', async d => {
   try {
     const r = await f(d);
     guardar();
-    if (r !== 'aparte') ir(pantalla === 'cara' ? 'cara' : pantalla); // se vuelve a pintar con lo nuevo
+    if (r !== 'aparte') {
+      const abierto = document.querySelector('#demo .cajon.abierto');
+      ir(pantalla === 'cara' ? 'cara' : pantalla); // se vuelve a pintar con lo nuevo
+      // si el cajón estaba abierto, sigue abierto (con su velo, que va justo delante)
+      const c = abierto && document.querySelector('#demo .cajon');
+      if (c) { c.classList.add('abierto'); c.previousElementSibling.style.display = ''; }
+    }
     if (d.cmd === 'dia' && r) { destello(); aviso(typeof AVISO_PASO[r] === 'function' ? AVISO_PASO[r](S.pet) : AVISO_PASO[r], 3200); }
   } catch (e) { console.warn('mascota_cmd', d.cmd, e); }
 });
