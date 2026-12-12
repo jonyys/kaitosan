@@ -22,8 +22,7 @@ LISTA = (
  L('fondo', t('fuji,Monte Fuji,1;sakura,Cerezos,0;mar,Gran ola,0')) +
  L('pared', t('ventana,Ventana shoji,0;guirnalda,Guirnalda de estrellas,0;furin,Campanilla fūrin,0;pergamino,Pergamino,1;lnube,Lámpara nube,0;farol,Farolillo,0;abanico,Abanico,0')) +
  L('mueble', t('bonsai,Bonsái,0;daruma,Daruma,0;neko,Maneki neko,2;futon,Futón,0;kotatsu,Kotatsu,1;andon,Lámpara andon,0;zabuton,Cojín zabuton,0;tetera,Tetera,0;biombo,Biombo,1;koinobori,Carpa koinobori,1;pecera,Pecera,1;estante,Estantería manga,0;tele,Tele retro,1;ikebana,Ikebana,0;tanuki,Peluche tanuki,0;lluna,Lámpara luna,1;batido,Batido de burbujas,0;pconejo,Peluche conejito,0;shiba,Cama de shiba,2;gatotorre,Gato en su torre,1;seta,Taburete seta,0;cactus,Cactus feliz,0;cpez,Cojín pez,0;tostada,Tostada dormilona,0;ranita,Maceta ranita,0')) +
- L('figura', t('fig1,Zorro,0;fig2,Panda,0;fig3,Pingüino,1;fig4,Dragón,2')) +
- L('comida', t('sushi,Sushi,1'))
+ L('figura', t('fig1,Zorro,0;fig2,Panda,0;fig3,Pingüino,1;fig4,Dragón,2'))
 )
 COSAS = [{'id': i, 'ic': ART[n], 'jp': n, 'tipo': tp, 'r': r, 'f': f} for i, n, tp, r, f in LISTA]
 menu = {k: ART[n] for k, n in dict(gacha='Gachapón', album='Álbum', armario='Armario', juegos='Minijuegos', comida='Sushi', bano='Baño', cuarto='Habitación (casa)', omikuji='Suerte', sellos='Sellos', amistad='Amistad').items()}

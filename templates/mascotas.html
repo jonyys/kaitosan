@@ -255,9 +255,15 @@
     var casilla = function (attr, clave, nombre, como, on, fija) { return '<label><input type="checkbox" ' + attr + '="' + clave + '"' + (on ? ' checked' : '') + (fija ? ' disabled' : '') + '> <span class="et">' + esc(nombre) + '<small>' + esc(como) + '</small></span></label>'; };
     $('#ms-sellos').innerHTML = SELLOS.map(function (x, i) { return casilla('data-sello', i, x[0], x[1], tengo.indexOf(i) >= 0); }).join('');
     // armario y cuarto, por tipos (la lista la manda la pantalla del robot)
-    var TIPOS = {gorro: 'Gorros', gafas: 'Gafas', fondo: 'Fondos', pared: 'Paredes', suelo: 'Suelos', alfombra: 'Alfombras'}, grupos = {};
-    (g.catalogo || []).forEach(function (c) { var t = TIPOS[c[2]] || 'Muebles y adornos'; (grupos[t] = grupos[t] || []).push(c); });
-    $('#ms-cosas').innerHTML = Object.keys(grupos).map(function (t) { return '<p class="ms-sub">' + t + '</p><div class="ms-col sin">' + grupos[t].map(function (c) { return casilla('data-cosa', c[0], c[1], c[3], c[4] || !!(g.tengo || {})[c[0]], c[4]); }).join('') + '</div>'; }).join('') || '<p class="ms-nota">La lista llega cuando la pantalla del robot esté abierta.</p>';
+    // las mismas secciones y en el mismo orden que en el robot: el armario de la cara y luego decorar la casa
+    var SECCIONES = [['Gorros', ['gorro']], ['Gafas', ['gafas']], ['Cuello', ['cuello']], ['Bigote', ['boca']], ['Fondo', ['fondo']],
+      ['Muebles y adornos', ['mueble', 'figura', 'pared']], ['Paredes', ['tapiz']], ['Suelo', ['solado']], ['Alfombra', ['moqueta']]];
+    var puestos = [].concat.apply([], SECCIONES.map(function (x) { return x[1]; }));
+    var cosas = g.catalogo || [];
+    $('#ms-cosas').innerHTML = SECCIONES.concat([['Otros', null]]).map(function (sec) {
+      var lista = cosas.filter(function (c) { return sec[1] ? sec[1].indexOf(c[2]) >= 0 : puestos.indexOf(c[2]) < 0; });
+      return lista.length ? '<p class="ms-sub">' + sec[0] + '</p><div class="ms-col sin">' + lista.map(function (c) { return casilla('data-cosa', c[0], c[1], c[3], c[4] || !!(g.tengo || {})[c[0]], c[4]); }).join('') + '</div>' : '';
+    }).join('') || '<p class="ms-nota">La lista llega cuando la pantalla del robot esté abierta.</p>';
     // contadores globales, cada cosa en su sitio
     var N = g.n || {}, ST = g.stats || {};
     var campo = function (c) { return '<label>' + c[0] + '<input type="number" data-ruta="' + c[1] + '" data-orig="' + (c[2] == null ? '' : c[2]) + '" value="' + (c[2] == null ? '' : c[2]) + '"></label>'; };

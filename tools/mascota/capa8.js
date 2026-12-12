@@ -224,13 +224,13 @@ function hojaGoshuin(n, viva) {
 // se pliegan una hacia atrás y otra hacia delante, y los cantos siguen unidos. No se redibuja al pasar:
 // las hojas se crean antes de que lleguen a verse. Solo transform y opacidad (la Pi).
 function acordeon(n) {
-  const W = 264, PLIEGUE = 72, hay = mios().length, total = Math.max(20, hay); // la tapa (-1), tus sellos y hojas en blanco
+  const W = 264, PLIEGUE = 72, hay = mios().length, total = hay; // la tapa (-1) y tus sellos
   const libro = el('<div class="a" style="left:0;top:0;width:480px;height:480px;perspective:1100px;transform-style:preserve-3d;touch-action:none;transform-origin:240px 242px;scale:.84"></div>');
   const nombre = el('<div class="c" style="top:420px;font-size:13px;pointer-events:none"></div>');
   const hojas = new Map();
   const crea = j => {
-    const m = mios()[j], cara = j < 0 ? TAPA : m ? `<svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${FILTROS}${GOSHUIN(m.f)[m.i][0]}</svg>` : '';
-    const d = el(`<div class="a" style="left:0;top:52px;width:${W}px;height:380px;background:#fefdf9;box-shadow:inset 0 0 0 1px #cdbb95;transform-origin:0 50%;pointer-events:none;will-change:transform;backface-visibility:hidden">${cara}<div style="position:absolute;inset:0;background:#000;opacity:0"></div></div>`, libro);
+    const m = mios()[j], cara = j < 0 ? TAPA : m ? `<svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${GOSHUIN(m.f)[m.i][0].replace(/ filter="[^"]*"/g, '')}</svg>` : '';
+    const d = el(`<div class="a" style="left:0;top:52px;width:${W}px;height:380px;background:#fefdf9;box-shadow:inset 0 0 0 1px #cdbb95;transform-origin:0 50%;pointer-events:none;will-change:transform;backface-visibility:hidden">${cara}<div style="position:absolute;inset:0;background:#000;opacity:0;will-change:opacity"></div></div>`, libro);
     hojas.set(j, {d, sombra: d.lastElementChild});
   };
   let pos = n, visto = -1;
@@ -292,7 +292,7 @@ ${SAKURA(222, 52, 2.5, 12)}${SAKURA(188, 30, 1.5, -20)}${SAKURA(236, 98, 1.3, 40
 
 function portada() {
   const hay = mios().length, tapa = el(`<button class="a" style="left:108px;top:52px;width:264px;height:380px;padding:0;border:0;background:none;line-height:0;scale:.84;box-shadow:6px 6px 0 #f3ead4, 0 10px 22px #0009;border-radius:6px 12px 12px 6px" aria-label="Abrir la libreta">${TAPA}</button>`);
-  tapa.onclick = () => hay ? ir('sellos', {abre: hay - 1}) : aviso('Aún no hay sellos');
+  tapa.onclick = () => hay ? ir('sellos', {abre: 0}) : aviso('Aún no hay sellos');
   el(`<div class="c" style="top:420px;font-size:14px;color:#f6c063;pointer-events:none">${hay} de 20</div>`);
   const redondo = 'top:214px;width:52px;height:52px;padding:0;border-radius:50%;line-height:1';
   boton('?', `left:32px;${redondo};font-size:28px;font-weight:800`, () => ir('sellos', 'como')).setAttribute('aria-label', 'Cómo se consiguen');

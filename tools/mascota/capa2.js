@@ -98,7 +98,7 @@ const fila = (top, alto) => {
   r.addEventListener('click', e => { if (movido) { movido = false; e.stopPropagation(); } }, true); // arrastrar no pone el objeto
   return r;
 };
-const ROPA = [['gorro','Cabeza'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
+const ROPA = [['gorro','Gorros'],['gafas','Gafas'],['cuello','Cuello'],['boca','Bigote'],['fondo','Fondo']];
 // el armario es un cajón como el de la comida: la cara sube y se encoge para que se vea todo lo puesto
 V.armario[1] = (tab = 'gorro', scroll = 0, entra = true) => {
   viste();
