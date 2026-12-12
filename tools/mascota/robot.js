@@ -93,7 +93,10 @@ NUEVOS.forEach(id => {
   V[id][1] = arg => {
     cabecera('', 'juegos');
     el(`<div class="a" style="left:80px;top:150px;width:320px;text-align:center"><div style="font-size:38px;font-weight:800;line-height:1.1;color:#ffe58f">${V[id][0]}</div><div style="margin-top:14px;font-size:18px;line-height:1.35">${COMO[id]}</div></div>`);
-    luego(() => { P.innerHTML = ''; juego(arg); }, 3200);
+    let ya = false;
+    const empieza = () => { if (ya) return; ya = true; P.onpointerdown = null; P.innerHTML = ''; juego(arg); };
+    P.onpointerdown = e => { if (!e.target.closest('button')) empieza(); }; // con un toque se entra ya
+    luego(empieza, 3200);
   };
 });
 const irJuego = ir;

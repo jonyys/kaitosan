@@ -135,11 +135,15 @@ const SELLADOR = (w, h) => `<svg width="${w}" height="${h}" viewBox="-70 -110 14
 const TRAZOS = Object.fromEntries(('び3 り2 世5 主5 今4 仏4 伏6 住7 八2 出5 利7 北5 厳17 吉6 国8 園13 大3 天4 太4 奉8 学8 宮10 宰10 寺6 就12 岡8 島10 幡15 府8 弁5 悲12 成6 戸4 招8 拝8 日4 明8 春9 東8 根10 ' +
   '業13 殿13 水4 治8 清11 満12 照13 熱15 猫11 田5 盧16 眠10 社7 祇8 神9 福13 稲14 箱15 結12 縁15 聖13 舎8 荷10 見7 観18 財10 那7 野11 金8 閣14 雲12 音9 鶴21 鹿11 ' +
   '令5 和8 年6 月4 一1 二2 三3 四5 五4 六4 七2 九2 十2 〇1').split(' ').map(x => [x[0], +x.slice(1)]));
+// al irse sola, la hoja se funde en vez de desaparecer de golpe
+function cierreSuave() { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }
 function hojaGoshuin(n, viva) {
   const {i, f} = mios()[n], [dib] = GOSHUIN(f)[i];
   const h = el(`<svg class="a" width="264" height="380" viewBox="0 0 264 380" style="left:108px;top:52px;background:#fefdf9;border-radius:3px;overflow:hidden;pointer-events:none">${FILTROS}${dib}</svg>`);
   el(`<div class="c" style="top:442px;font-size:13px;pointer-events:none">${rotulo(i)}</div>`);
   if (!viva) return;
+  // un toque en la hoja salta la animación (la ✕ va por encima y sigue cerrando)
+  el('<div class="a" style="left:0;top:0;width:480px;height:480px"></div>').onclick = () => { ir('sellos', {n, quieta: true}); window.KaitoSonido?.play('rin'); luego(cierreSuave, 12000); };
   // primero se escribe: letra a letra, y los dibujos trazo a trazo
   const sellos = [...h.querySelectorAll('.se')].filter(g => g.getBBox().width < 230); // el pan de oro es papel, ya está
   sellos.forEach(g => g.style.opacity = 0);
@@ -150,7 +154,7 @@ function hojaGoshuin(n, viva) {
   let t = 600, antes = [520, 120];
   const px = q => `${q[0]}px ${q[1]}px`, enP = (x, y) => [(x - base.left) * k, (y - base.top) * k];
   const escribe = (puntos, ms, pinta, rapido) => { // rapido: entre trazos de la misma letra
-    const desde = antes, lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = lejos < 4 ? 0 : Math.min(rapido ? 120 : 450, 100 + lejos * 2);
+    const desde = antes, lejos = Math.hypot(puntos[0][0] - desde[0], puntos[0][1] - desde[1]), viaje = lejos < 4 ? 0 : Math.min(rapido ? 70 : 340, 60 + lejos * 1.5);
     antes = puntos[puntos.length - 1];
     luego(() => {
       if (!viaje) return;
@@ -167,7 +171,7 @@ function hojaGoshuin(n, viva) {
       const r = g.getBoundingClientRect(), alto = r.height * k, grande = alto > 50;
       // como se escribe de verdad: la letra por zonas (dos por fila, de arriba abajo) y en cada una un trazo corto y
       // tranquilo, unos tumbados y otros hacia abajo; el pincel solo recorre ese trozo
-      const n = Math.max(2, Math.min(grande ? 8 : 2, TRAZOS[g.textContent.trim()] || 4)), filas = Math.ceil(n / 2), ms = grande ? 190 : 120;
+      const n = Math.max(2, Math.min(grande ? 8 : 2, TRAZOS[g.textContent.trim()] || 4)), filas = Math.ceil(n / 2), ms = grande ? 125 : 85;
       const px_ = v => r.left + r.width * v / 100, py_ = v => r.top + r.height * v / 100;
       for (let p = 0; p < n; p++) {
         const f = p >> 1, sola = p === n - 1 && n % 2, y0 = f ? 100 * f / filas : -20, y1 = f === filas - 1 ? 120 : 100 * (f + 1) / filas;
@@ -189,7 +193,7 @@ function hojaGoshuin(n, viva) {
       return;
     }
     // los dibujos, a tramos: cuanto más largo el trazo, más pinceladas
-    const trazo = g.getTotalLength(), partes = Math.max(1, Math.min(9, Math.round(trazo / 60))), m = g.getScreenCTM(), ms = Math.max(200, Math.min(520, trazo * 6 / partes));
+    const trazo = g.getTotalLength(), partes = Math.max(1, Math.min(9, Math.round(trazo / 60))), m = g.getScreenCTM(), ms = Math.max(130, Math.min(340, trazo * 4 / partes));
     const punto = f => { const q = g.getPointAtLength(trazo * f).matrixTransform(m); return enP(q.x, q.y); };
     g.setAttribute('pathLength', 1); g.style.strokeDasharray = '1 2';
     const relleno = g.getAttribute('fill'); if (relleno) g.style.fillOpacity = 0; // la silueta: primero el contorno
@@ -223,15 +227,53 @@ function hojaGoshuin(n, viva) {
 // el goshuincho va plegado en acordeón: una tira en zigzag. La hoja que miras queda plana, las de al lado
 // se pliegan una hacia atrás y otra hacia delante, y los cantos siguen unidos. No se redibuja al pasar:
 // las hojas se crean antes de que lleguen a verse. Solo transform y opacidad (la Pi).
+// Cada hoja se convierte una vez en una imagen fija: la Pi mueve fotos y no vuelve a calcular el dibujo al girarlas.
+// Dentro de una imagen no llegan las fuentes de la página, así que van metidas las letras de los sellos.
+let fuentesSello;
+const fuentes = () => fuentesSello ||= (async () => {
+  const hoja = document.querySelector('link[href*="Zhi+Mang"]').href, letras = [...new Set(LETRAS)].join('');
+  let css = await (await fetch(hoja + '&text=' + encodeURIComponent(letras))).text();
+  for (const [, url] of css.matchAll(/url\((https:[^)]+)\)/g)) {
+    const blob = await (await fetch(url)).blob();
+    css = css.replace(url, await new Promise(ok => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(blob); }));
+  }
+  return css;
+})().catch(e => { fuentesSello = null; throw e; });
+const fotos = new Map();
+let enCola = Promise.resolve(); // de una en una, para que la Pi no se atragante
+function foto(m) {
+  const clave = m.i + m.f;
+  if (!fotos.has(clave)) {
+    const hecha = enCola.then(async () => {
+      const css = await fuentes(), caja = document.createElement('div'), img = new Image();
+      // con los mismos filtros de tinta que la hoja escrita: aquí solo se calculan una vez
+      caja.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="264" height="380" viewBox="0 0 264 380"><style>${css}</style>${FILTROS}${GOSHUIN(m.f)[m.i][0]}</svg>`;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(caja.firstElementChild));
+      await img.decode();
+      const c = document.createElement('canvas'); c.width = 264; c.height = 380; c.style.display = 'block';
+      c.getContext('2d').drawImage(img, 0, 0, 264, 380);
+      await new Promise(r => setTimeout(r, 30));
+      return c;
+    });
+    enCola = hecha.catch(() => {});
+    fotos.set(clave, hecha.catch(e => { fotos.delete(clave); throw e; }));
+  }
+  return fotos.get(clave);
+}
 function acordeon(n) {
-  const W = 264, PLIEGUE = 72, hay = mios().length, total = hay; // la tapa (-1) y tus sellos
+  const W = 264, PLIEGUE = 72, hay = mios().length, total = Math.max(20, hay); // la tapa (-1), tus sellos y las hojas que faltan
   const libro = el('<div class="a" style="left:0;top:0;width:480px;height:480px;perspective:1100px;transform-style:preserve-3d;touch-action:none;transform-origin:240px 242px;scale:.84"></div>');
   const nombre = el('<div class="c" style="top:420px;font-size:13px;pointer-events:none"></div>');
   const hojas = new Map();
   const crea = j => {
-    const m = mios()[j], cara = j < 0 ? TAPA : m ? `<svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${GOSHUIN(m.f)[m.i][0].replace(/ filter="[^"]*"/g, '')}</svg>` : '';
+    const m = mios()[j], cara = j < 0 ? FORRO : m ? `<svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${GOSHUIN(m.f)[m.i][0].replace(/ filter="[^"]*"/g, '')}</svg>` : '';
     const d = el(`<div class="a" style="left:0;top:52px;width:${W}px;height:380px;background:#fefdf9;box-shadow:inset 0 0 0 1px #cdbb95;transform-origin:0 50%;pointer-events:none;will-change:transform;backface-visibility:hidden">${cara}<div style="position:absolute;inset:0;background:#000;opacity:0;will-change:opacity"></div></div>`, libro);
     hojas.set(j, {d, sombra: d.lastElementChild});
+    // se enseña el dibujo y, en cuanto está la foto, se cambia por ella (sin fuentes se queda el dibujo)
+    const sv = m && j >= 0 && d.querySelector('svg');
+    if (sv) foto(m).then(f => {
+      const c = f.cloneNode(); c.getContext('2d').drawImage(f, 0, 0); sv.replaceWith(c);
+    }).catch(() => {});
   };
   let pos = n, visto = -1;
   const pon = () => {
@@ -278,6 +320,7 @@ function acordeon(n) {
     pon();
   });
   pon();
+  libro.hojas = hojas;
   return libro;
 }
 
@@ -292,6 +335,7 @@ ${SAKURA(222, 52, 2.5, 12)}${SAKURA(188, 30, 1.5, -20)}${SAKURA(236, 98, 1.3, 40
 
 function portada() {
   const hay = mios().length, tapa = el(`<button class="a" style="left:108px;top:52px;width:264px;height:380px;padding:0;border:0;background:none;line-height:0;scale:.84;box-shadow:6px 6px 0 #f3ead4, 0 10px 22px #0009;border-radius:6px 12px 12px 6px" aria-label="Abrir la libreta">${TAPA}</button>`);
+  mios().forEach(m => foto(m).catch(() => {}));
   tapa.onclick = () => hay ? ir('sellos', {abre: 0}) : aviso('Aún no hay sellos');
   el(`<div class="c" style="top:420px;font-size:14px;color:#f6c063;pointer-events:none">${hay} de 20</div>`);
   const redondo = 'top:214px;width:52px;height:52px;padding:0;border-radius:50%;line-height:1';
@@ -299,12 +343,19 @@ function portada() {
 }
 
 // la tapa gira sobre el lomo y debajo ya está la hoja
+const FORRO = '<div style="width:264px;height:380px;box-sizing:border-box;background:#e9d3a6;border:12px solid #d4b27a"></div>';
 function abreLibreta(n) {
-  const libro = acordeon(n);
-  const t = el(`<div class="a" style="left:108px;top:52px;width:264px;height:380px;transform-origin:0 50%;pointer-events:none;backface-visibility:hidden;will-change:transform">${TAPA}</div>`, libro);
+  const libro = acordeon(n), cara = (dentro, gira) => `<div style="position:absolute;inset:0;backface-visibility:hidden;${gira ? 'transform:rotateY(180deg)' : ''}">${dentro}</div>`;
+  // mientras se abre, debajo solo está la primera hoja: el forro y las demás aparecen al terminar
+  libro.hojas.forEach((h, j) => { if (j !== n) h.d.style.visibility = 'hidden'; });
+  const t = el(`<div class="a" style="left:108px;top:52px;width:264px;height:380px;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none;will-change:transform">${cara(TAPA)}${cara(FORRO, true)}</div>`, libro);
   son([300, 420], 'triangle');
-  t.style.transform = 'translateZ(2px) rotateY(-125deg)';
-  t.animate([{transform: 'translateZ(2px) rotateY(0deg)'}, {transform: 'translateZ(2px) rotateY(-125deg)'}], {duration: 800, easing: 'cubic-bezier(.45,0,.3,1)'}).onfinish = () => t.remove();
+  const abierta = 'translateZ(2px) rotateY(-108deg)'; // donde queda el forro de la tira
+  t.style.transform = abierta;
+  t.animate([{transform: 'translateZ(2px) rotateY(0deg)'}, {transform: abierta}], {duration: 800, easing: 'cubic-bezier(.45,0,.3,1)'}).onfinish = () => {
+    libro.hojas.forEach((h, j) => { h.d.style.visibility = ''; if (j < n) h.sombra.animate([{opacity: 0}, {opacity: h.sombra.style.opacity}], {duration: 300}); if (j > n) h.d.animate([{opacity: 0}, {opacity: 1}], {duration: 300}); });
+    t.remove();
+  };
 }
 
 // la lista entera, que se desplaza arrastrando (en la Pi el dedo llega como ratón: el scroll nativo no vale).
@@ -394,8 +445,10 @@ V.sellos[1] = arg => {
   if (arg === 'como') return lista();
   if (arg.anuncia) { // primero el anuncio y, al acabar, la hoja en blanco que se va escribiendo
     anunciaSello(arg.n);
-    luego(() => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(() => { fundido(0, 1); luego(() => { ir('cara'); fundido(1, 0); }, 700); }, 50000); }, 5850);
-  } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, true);
+    const sigue = () => { ir('sellos', {n: arg.n}); fundido(1, 0); luego(cierreSuave, 50000); };
+    P.lastElementChild.onclick = sigue; // con un toque se pasa ya a la hoja
+    luego(sigue, 5850);
+  } else if (typeof arg === 'object' && 'n' in arg) hojaGoshuin(arg.n, !arg.quieta);
   else if (typeof arg === 'object') abreLibreta(arg.abre);
   else acordeon(arg);
   cierra('sellos');
