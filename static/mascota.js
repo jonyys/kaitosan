@@ -3119,7 +3119,7 @@ function acordeon(n) {
   const nombre = el('<div class="c" style="top:420px;font-size:13px;pointer-events:none"></div>');
   const hojas = new Map();
   const crea = j => {
-    const m = mios()[j], cara = j < 0 ? FORRO : m ? `<svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${GOSHUIN(m.f)[m.i][0].replace(/ filter="[^"]*"/g, '')}</svg>` : '';
+    const m = mios()[j], cara = j < 0 ? FORRO : j === total ? TAPA : m ? `<svg width="${W}" height="380" viewBox="0 0 264 380" style="display:block;overflow:hidden">${GOSHUIN(m.f)[m.i][0].replace(/ filter="[^"]*"/g, '')}</svg>` : '';
     const d = el(`<div class="a" style="left:0;top:52px;width:${W}px;height:380px;background:#fefdf9;box-shadow:inset 0 0 0 1px #cdbb95;transform-origin:0 50%;pointer-events:none;will-change:transform;backface-visibility:hidden">${cara}<div style="position:absolute;inset:0;background:#000;opacity:0;will-change:opacity"></div></div>`, libro);
     hojas.set(j, {d, sombra: d.lastElementChild});
     // se enseña el dibujo y, en cuanto está la foto, se cambia por ella (sin fuentes se queda el dibujo)
@@ -3130,7 +3130,7 @@ function acordeon(n) {
   };
   let pos = n, visto = -1;
   const pon = () => {
-    const a0 = Math.max(-1, Math.floor(pos) - 3), a1 = Math.min(total - 1, Math.ceil(pos) + 3);
+    const a0 = Math.max(-1, Math.floor(pos) - 3), a1 = Math.min(total, Math.ceil(pos) + 3);
     for (let j = a0; j <= a1; j++) if (!hojas.has(j)) crea(j);
     hojas.forEach((h, j) => { if (j < a0 - 2 || j > a1 + 2) { h.d.remove(); hojas.delete(j); } });
     // la tira, de canto a canto
