@@ -261,7 +261,8 @@
     var puestos = [].concat.apply([], SECCIONES.map(function (x) { return x[1]; }));
     var cosas = g.catalogo || [];
     $('#ms-cosas').innerHTML = SECCIONES.concat([['Otros', null]]).map(function (sec) {
-      var lista = cosas.filter(function (c) { return sec[1] ? sec[1].indexOf(c[2]) >= 0 : puestos.indexOf(c[2]) < 0; });
+      var lista = cosas.filter(function (c) { return sec[1] ? sec[1].indexOf(c[2]) >= 0 : puestos.indexOf(c[2]) < 0; })
+        .sort(function (a, b) { return (a[5] || 0) - (b[5] || 0) || a[1].localeCompare(b[1], 'es'); }); // comunes, raros, dorados; dentro, por nombre
       return lista.length ? '<p class="ms-sub">' + sec[0] + '</p><div class="ms-col sin">' + lista.map(function (c) { return casilla('data-cosa', c[0], c[1], c[3], c[4] || !!(g.tengo || {})[c[0]], c[4]); }).join('') + '</div>' : '';
     }).join('') || '<p class="ms-nota">La lista llega cuando la pantalla del robot esté abierta.</p>';
     // contadores globales, cada cosa en su sitio
